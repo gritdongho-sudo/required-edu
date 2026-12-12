@@ -51,3 +51,44 @@ function nextBtn(el, label, fn) {
 function explain(ok, title, text) {
   return `<div class="fb ${ok === true ? 'good' : ok === false ? 'bad' : 'note'}"><b>${esc(title)}</b> ${esc(text)}</div>`;
 }
+
+// 사람 그림. item: paper, two, phone, sign, card, headset, apron, sad(시무룩한 얼굴)
+function person(c, item = '') {
+    const it = {
+      paper: '<rect x="40" y="46" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
+      two: '<rect x="36" y="44" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/><rect x="42" y="49" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
+      phone: '<rect x="40" y="38" width="12" height="20" rx="3" fill="#1f1b4d"/><circle cx="46" cy="43" r="2" fill="#ffd23f"/>',
+      sign: '<line x1="50" y1="30" x2="50" y2="70" stroke="#1f1b4d" stroke-width="3"/><rect x="36" y="6" width="28" height="24" rx="3" fill="#ffd23f" stroke="#1f1b4d" stroke-width="2.5"/><text x="50" y="23" text-anchor="middle" font-size="12" font-family="Jua">2번</text>',
+      card: '<rect x="38" y="48" width="18" height="12" rx="2" fill="#dbeafe" stroke="#1f1b4d" stroke-width="2.5"/>',
+      headset: '<path d="M17 22 a15 15 0 0 1 30 0" fill="none" stroke="#1f1b4d" stroke-width="3"/><rect x="13" y="19" width="6" height="10" rx="2" fill="#1f1b4d"/><path d="M16 29 q2 8 12 8" fill="none" stroke="#1f1b4d" stroke-width="2.5"/>',
+      apron: '<path d="M20 52 h24 v40 h-24 z" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
+    }[item] || '';
+    return `<svg viewBox="0 0 64 96" class="fig" aria-hidden="true"><path d="M10 94 V56 q0-18 22-18 q22 0 22 18 V94" fill="${c}" stroke="#1f1b4d" stroke-width="3"/><circle cx="32" cy="22" r="14" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><circle cx="27" cy="22" r="2" fill="#1f1b4d"/><circle cx="37" cy="22" r="2" fill="#1f1b4d"/><path d="${item === 'sad' ? 'M27 31 q5 -5 10 0' : 'M27 29 q5 4 10 0'}" fill="none" stroke="#1f1b4d" stroke-width="2.5" stroke-linecap="round"/>${it}</svg>`;
+  }
+
+// 한 화면 무대. 그림 장면은 무대 크기에 맞춰 줄고, 아래 막대에 한 줄 안내와 버튼이 있어요.
+function elFrame(el, scene, left) {
+  el.innerHTML = `<div class="el-stage"><div class="el-scene">${scene}</div>
+    <div class="el-bar"><div class="el-left">${left || ''}</div><p class="el-say" role="status" aria-live="polite"></p><div class="el-act"></div></div></div>`;
+  const g = el.closest('.game');
+  if (g && typeof g.scrollIntoView === 'function') { try { g.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  const st = el.querySelector('.el-stage'), sayEl = st.querySelector('.el-say');
+  return {
+    st, scene: st.querySelector('.el-scene'), left: st.querySelector('.el-left'), act: st.querySelector('.el-act'),
+    say(t, ok) { sayEl.className = 'el-say' + (ok === true ? ' good' : ok === false ? ' bad' : ''); sayEl.textContent = t; },
+    button(label, fn) { this.act.innerHTML = ''; const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = label; b.onclick = fn; this.act.appendChild(b); return b; },
+  };
+}
+const elDots = n => `<span class="found-dots" aria-label="찾은 수">${'<i></i>'.repeat(n)}</span>`;
+const elFill = (F, n) => F.left.querySelectorAll('.found-dots i').forEach((d, k) => d.classList.toggle('on', k < n));
+
+// 단계마다 나오는 핵심 카드. 무대 위에 덮여요.
+function keyCard(F, o, onNext) {
+  const k = document.createElement('div'); k.className = 'keycard'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', '핵심 정리');
+  k.innerHTML = `<div class="kc-in${o.wide ? ' wide' : ''}"><p class="kc-tag">핵심 정리</p><h3>${esc(o.title)}</h3>${o.extra || ''}
+    <ul class="kc-pts${o.four ? ' four' : ''}">${o.points.map(p => `<li class="${p.miss ? 'miss' : ''}"><b>${esc(p.i)}</b><span>${esc(p.t)}</span></li>`).join('')}</ul>
+    <div class="kc-foot"><p class="kc-score">${esc(o.note || '')}</p></div></div>`;
+  F.st.appendChild(k);
+  nextBtn(k.querySelector('.kc-foot'), o.next, onNext);
+}
+
