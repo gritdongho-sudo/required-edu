@@ -41,13 +41,17 @@ function hub() {
     </div>
     <div class="board">${hs.map((h, k) => {
       const d = S.done[h.id];
-      return `<a class="hall-tile${d ? ' done' : ''}" href="#hall-${h.id}" style="--c:${h.color};--cs:${h.cs}">
-        <span class="mark">${esc(h.mark)}</span>
+      return `<a class="hall-tile p-${h.id}${d ? ' done' : ''}" href="#hall-${h.id}" style="--c:${h.color};--cs:${h.cs}">
+        <span class="tile-no">${k + 1}</span><span class="mark">${ART.icon(h.id)}</span>
         <span class="topic">${esc(h.topic)}</span>
         <strong>${esc(h.title)}</strong>
         <span class="sum">${esc(h.summary)}</span>
         <span class="state">${d ? `배지 획득 · ${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}` : `${h.rounds.filter(fits).length}라운드 + 결정의 순간`}</span>
       </a>`; }).join('')}</div>
+  </section>
+  <section class="panel route">
+    <div class="route-head"><h2>내 말판</h2><p class="hint">한 칸씩 마치면 말이 앞으로 가요.</p></div>
+    ${ART.board(hs, S.done)}
   </section>
   <section class="band">
     <div class="steps-line">${['브리핑 카드', '미니게임 라운드', '결정의 순간', '생각 정리', '배지'].map((s, k) => `<div><b>${k + 1}</b>${s}</div>`).join('')}</div>
@@ -75,9 +79,10 @@ function hallRun(h) {
   const rounds = h.rounds.filter(fits).map(r => Object.assign({}, r, r.items ? { items: r.items.filter(fits) } : {}, r.lines ? { lines: r.lines.filter(fits) } : {}));
   const res = { rounds: [], scenario: null, reflect: '' };
   const total = rounds.length + 4; // 브리핑, 라운드들, 결정, 생각, 배지
-  const head = (k, label) => `<div class="hall-head" style="--c:${h.color};--cs:${h.cs}">
-    <a href="#" class="btn small ghost">체험관 목록</a><span class="mark sm">${esc(h.mark)}</span><div><small>${esc(h.topic)}</small><h2>${esc(h.title)}</h2></div><span class="lvtag">${LEVELS[S.level].name}</span></div>
-    <div class="track" aria-label="진행 ${k + 1} / ${total}"><i style="transform:scaleX(${(k + 1) / total})"></i></div>
+  const steps = ['브리핑', ...rounds.map((r, i) => `라운드 ${i + 1}`), '결정', '생각', '배지'];
+  const head = (k, label) => `<div class="hall-head p-${h.id}" style="--c:${h.color};--cs:${h.cs}">
+    <a href="#" class="btn small back">체험관 목록</a><span class="mark sm">${ART.icon(h.id)}</span><div><small>${esc(h.topic)}</small><h2>${esc(h.title)}</h2></div><span class="lvtag">${LEVELS[S.level].name}</span></div>
+    <ol class="dots" style="--c:${h.color};--cs:${h.cs}" aria-label="진행 ${Math.max(k + 1, 0)} / ${total}">${steps.map((t, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><b>${i < k ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
     <p class="stage">${esc(label)}</p>`;
 
   const intro = () => {
@@ -107,7 +112,7 @@ function hallRun(h) {
     GAMES[r.type](rr, app.querySelector('#g'), out => {
       res.rounds.push(Object.assign({ id: `R${i + 1}` }, out));
       const pct = out.max ? out.score / out.max : 1;
-      app.querySelector('#g').innerHTML = `<div class="round-end"><p class="big-num">${out.score}<small> / ${out.max}</small></p><p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p><button class="btn primary" id="rn">${i + 1 < rounds.length ? '다음 라운드' : '결정의 순간으로'}</button></div>`;
+      app.querySelector('#g').innerHTML = `<div class="round-end"><p class="big-num stamp">${out.score}<small> / ${out.max}</small></p><p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p><button class="btn primary" id="rn">${i + 1 < rounds.length ? '다음 라운드' : '결정의 순간으로'}</button></div>`;
       app.querySelector('#rn').onclick = () => round(i + 1); app.querySelector('#rn').focus();
     });
   };
@@ -139,7 +144,7 @@ function hallRun(h) {
     save();
     const left = halls().filter(x => !S.done[x.id]);
     app.innerHTML = head(total - 1, '배지 획득') + `<section class="badge-wrap" style="--c:${h.color};--cs:${h.cs}">
-      <div class="badge"><span>${esc(h.mark)}</span></div><h2>${esc(h.badge)}</h2>
+      ${ART.confetti()}${ART.medal(h.id)}<p class="got">배지 획득</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
       <dl class="facts"><div><dt>라운드 점수</dt><dd>${sc} / ${mx}</dd></div><div><dt>결정의 순간</dt><dd>${esc(res.scenario.grade)} · ${esc(res.scenario.title)}</dd></div></dl>
       <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>`;
@@ -193,11 +198,11 @@ function cert() {
   if (!ok) { app.innerHTML = `<section class="panel"><p>아직 마치지 않은 체험관이 있어요.</p><div class="row-end"><a class="btn primary" href="#">체험관 목록</a></div></section>`; return; }
   app.innerHTML = `<section class="panel no-print"><label class="q" for="nm">이수증에 넣을 이름</label><input id="nm" maxlength="20" value="${esc(S.name)}" placeholder="이름"><p class="hint">이름은 이 기기에만 저장돼요.</p>
     <div class="row-end"><button class="btn primary" id="pr">인쇄하기</button><a class="btn ghost" href="#">체험관 목록</a></div><p class="hint" id="pm" role="status"></p></section>
-    <article class="certificate"><p class="c-sub">${esc(CONFIG.SCHOOL_NAME || '')}</p><h1>${esc(CONFIG.CERT_TITLE)}</h1>
+    <article class="certificate"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><p class="c-sub">${esc(CONFIG.SCHOOL_NAME || '')}</p><h1>${esc(CONFIG.CERT_TITLE)}</h1>
     <p class="c-name"><span id="cn">${esc(S.name || '이름')}</span> 학생</p>
     <p>아래 필수교육 체험관을 모두 마쳤음을 확인합니다.</p>
     <table><thead><tr><th>체험관</th><th>교육</th><th>완료일</th><th>별</th></tr></thead><tbody>${hs.map(h => { const d = S.done[h.id]; return `<tr><td>${esc(h.title)}</td><td>${esc(h.topic)}</td><td>${esc(d.at)}</td><td>${'★'.repeat(d.stars)}</td></tr>`; }).join('')}</tbody></table>
-    <p class="c-date">${new Date().toLocaleDateString('ko-KR')}</p></article>`;
+    <div class="c-foot"><p class="c-date">${new Date().toLocaleDateString('ko-KR')}</p>${ART.seal(hs)}</div></article>`;
   const nm = app.querySelector('#nm');
   nm.oninput = () => { S.name = nm.value.trim(); save(); app.querySelector('#cn').textContent = S.name || '이름'; };
   app.querySelector('#pr').onclick = () => { try { window.print(); } catch (e) {} app.querySelector('#pm').textContent = '인쇄 창이 열리지 않으면 배포된 사이트 주소에서 다시 눌러 주세요.'; };
