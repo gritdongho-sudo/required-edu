@@ -1,89 +1,182 @@
-// 장애인식개선관. 모든 인물과 학교는 가상입니다.
+// 장애인식개선관: 학교 지도 걷기(장벽 고치기) -> 말 고치기 -> 이어달리기 작전판. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'disability', title: '함께 걷는 길', topic: '장애인식개선', color: '#14b8a6', cs: '#0f766e', mark: '길',
-  summary: '학교 곳곳의 장벽을 찾고, 말과 행동을 함께 사는 방식으로 바꿔요.',
+  genre: '지도 탐험과 작전판 만들기',
+  summary: '친구의 자리에서 학교 지도를 걸으며 막힌 곳을 고치고, 모두가 뛸 수 있는 이어달리기 규칙을 만들어요.',
+  story: {
+    e: '가상초등학교에 새 친구 서윤이가 왔어요. 서윤이는 휠체어를 타요. 교문에서 과학실까지 서윤이 자리에서 직접 걸어 보고, 막힌 곳을 고쳐 길을 열어요.',
+    m: '가상중학교 친구들과 과학실까지 가야 해요. 휠체어를 타는 서윤, 앞이 보이지 않는 도현의 자리에서 차례로 학교 지도를 걸어 보고, 막힌 곳을 고쳐 길을 열어요.',
+    h: '가상고등학교 친구들과 과학실까지 가야 해요. 휠체어를 타는 서윤, 앞이 보이지 않는 도현, 소리를 듣기 어려운 하린의 자리에서 차례로 학교 지도를 걸어 보고, 막힌 곳을 고쳐 길을 열어요.',
+  },
+  go: '교문에서 출발하기',
   badge: '길 여는 사람',
   help: ['naapd', '1388', 'wee'],
-  cards: [
-    { t: '장벽은 어디에 있을까?', b: '계단만 있는 입구 앞에서 휠체어 사용자가 멈춘다면, 문제는 다리가 아니라 계단이에요. 장애는 사람과 환경이 만나는 곳에서 생기는 어려움이고, 환경을 바꾸면 어려움도 줄어요.', e: '계단만 있으면 휠체어를 탄 친구는 들어갈 수 없어요. 경사로를 만들면 함께 들어갈 수 있어요. 바꿔야 할 건 친구가 아니라 환경이에요.' },
-    { t: '말이 생각을 만든다', b: '"장애우"보다 "장애인", "정상인"보다 "비장애인"이 맞는 말이에요. 장애를 빗댄 표현(결정장애, 벙어리장갑)은 다른 말로 바꿀 수 있어요.' },
-    { t: '도움은 먼저 묻고', b: '도움이 필요해 보여도 먼저 "도와줄까?" 하고 물어요. 괜찮다고 하면 존중하고, 원하면 원하는 방식대로 도와요.' },
-    { t: '법이 지키는 것', b: '장애를 이유로 학교 입학, 수업, 활동에서 차별하는 것은 장애인차별금지법이 금지해요. 함께 배우기 위한 편의(자막, 경사로, 보조 기기)를 제공하는 것도 학교의 책임이에요.', lv: 'mh' },
-    { t: '심화: 모두를 위한 디자인', b: '처음부터 누구나 쓸 수 있게 만드는 것을 유니버설 디자인이라고 해요. 경사로는 유모차, 캐리어를 끄는 사람에게도, 자막은 소음 속 시청자에게도 도움이 돼요.', only: 'h' },
+  stages: [
+    { id: 'map', label: '지도 걷기', title: '교문에서 과학실까지', what: '친구의 자리에서 지도를 걷고, 막힌 곳마다 알맞은 방법으로 고쳐요.',
+      intro: '화살표 버튼이나 키보드 화살표로 움직여요. 막힌 곳에 닿으면 고칠 방법을 골라요. 고치는 데 코인이 들어요.',
+      run(el, done, ctx) { disabilityMap(el, done, ctx); } },
+    { id: 'words', label: '말 고치기', title: '말풍선 속 낱말 고치기', what: '문장에서 상처가 되는 낱말을 찾아 눌러 바꿔요.',
+      intro: '먼저 고칠 낱말을 누르고, 바꿀 말을 골라요.',
+      run(el, done, ctx) { disabilityWords(el, done, ctx); } },
+    { id: 'relay', label: '작전판', title: '반 대항 이어달리기 작전판', what: '규칙 카드 3장을 골라 모두가 뛰는 경기를 만들어요.',
+      intro: '규칙 카드를 3장 골라요. 참여, 공정, 재미 계기판이 바로 움직여요.',
+      run(el, done, ctx) { disabilityRelay(el, done, ctx); } },
   ],
-  rounds: [
-    { type: 'find', title: '학교 지도 속 장벽', intro: '가상중학교 곳곳의 모습이에요. 누군가에게 장벽이 되는 곳을 모두 찾아 눌러요.', grid: true,
-      doc: '가상중학교 둘러보기',
-      lines: [
-        { id: 'm1', text: '정문: 계단 다섯 칸만 있고 경사로가 없다', bad: true, why: '휠체어, 목발 사용자는 들어올 수 없어요. 경사로가 필요해요.' },
-        { id: 'm2', text: '복도: 점자블록 위에 자전거가 세워져 있다', bad: true, why: '점자블록을 막으면 시각장애인이 길을 잃거나 다칠 수 있어요.' },
-        { id: 'm3', text: '도서관: 책장 사이가 넓고 낮은 책상이 있다', bad: false },
-        { id: 'm4', text: '강당: 영상에 자막이 없다', bad: true, why: '청각장애인은 내용을 알 수 없어요. 자막이나 수어 통역이 필요해요.' },
-        { id: 'm5', text: '엘리베이터: 버튼 옆에 점자가 있다', bad: false },
-        { id: 'm6', text: '게시판: 공지가 어른 키 높이에 작은 글씨로만 붙어 있다', bad: true, why: '키가 낮은 사람, 휠체어 사용자, 저시력인은 읽기 어려워요.' },
-        { id: 'm7', text: '화장실: 문이 좁고 칸 안에 손잡이가 없다', bad: true, why: '휠체어 사용자가 들어갈 수 없고 몸을 지탱할 곳이 없어요.' },
-        { id: 'm8', text: '급식실: 그림과 글로 된 메뉴판이 있다', bad: false },
-      ] },
-    { type: 'choice', title: '말풍선 고쳐 쓰기', intro: '밑줄 친 표현을 더 알맞은 말로 바꿔요.',
-      items: [
-        { id: 'w1', text: '"오늘은 [벙어리장갑]을 꼈어."', options: ['손모아장갑', '바보장갑', '그대로 둔다'], ans: 0, why: '말을 못 하는 사람을 낮춰 부르던 말에서 왔어요. "손모아장갑"이라고 해요.' },
-        { id: 'w2', text: '"점심 메뉴를 못 고르겠어. 나 [결정장애]인가 봐."', options: ['결정이 어려워', '결정장애가 맞아', '머리가 나빠'], ans: 0, why: '장애를 부족함의 뜻으로 쓰는 말이에요. 있는 그대로 "결정이 어려워"라고 해요.' },
-        { id: 'w3', text: '"장애인과 [정상인]이 함께하는 체육대회"', options: ['비장애인', '일반인', '보통 사람'], ans: 0, why: '"정상"의 반대가 장애라는 뜻이 담겨요. "비장애인"이 맞아요.' },
-        { id: 'w4', text: '"우리 반 [장애우] 친구"', options: ['장애가 있는 친구', '불쌍한 친구', '그대로 둔다'], ans: 0, why: '"장애우"는 스스로를 부를 수 없는 말이라 쓰지 않아요. "장애인", "장애가 있는 친구"라고 해요.' },
-        { id: 'w5', text: '"그 팀은 [절름발이] 같은 수비를 했다."', options: ['균형이 무너진', '다리가 아픈', '그대로 둔다'], ans: 0, why: '장애를 빗대 비하하는 표현이에요. 뜻하는 바를 그대로 말해요.', lv: 'mh' },
-      ] },
-    { type: 'swipe', title: '도움 에티켓 OX', intro: '함께 지내는 방법으로 알맞을까요?',
-      labels: ['X 다시 생각', 'O 좋아요'],
-      items: [
-        { id: 'e1', text: '시각장애인을 도울 때 먼저 팔을 잡아 이끈다.', ans: 0, why: '먼저 도움이 필요한지 묻고, 상대가 내 팔이나 어깨를 잡게 해요.' },
-        { id: 'e2', text: '휠체어 사용자와 오래 이야기할 땐 눈높이를 맞춘다.', ans: 1, why: '눈높이를 맞추면 대화가 편해요.' },
-        { id: 'e3', text: '안내견이 귀여워서 쓰다듬고 간식을 준다.', ans: 0, why: '안내견은 일하는 중이에요. 만지거나 부르거나 먹이를 주면 안 돼요.' },
-        { id: 'e4', text: '청각장애 친구와 말할 때 입 모양이 보이게 또박또박 말한다.', ans: 1, why: '입 모양을 읽는 친구도 있어요. 글로 써서 대화해도 좋아요.' },
-        { id: 'e5', text: '휠체어를 허락 없이 밀어 준다.', ans: 0, why: '휠체어는 몸의 일부처럼 느껴져요. 꼭 먼저 물어요.' },
-        { id: 'e6', text: '발달장애 친구에게 짧고 분명한 말로 차례를 알려 준다.', ans: 1, why: '쉬운 말과 순서 안내는 누구에게나 도움이 돼요.', lv: 'mh' },
-      ] },
-    { type: 'sort', title: '어떤 편의가 필요할까?', intro: '각 편의 지원이 주로 누구의 장벽을 없애는지 넣어요.',
-      buckets: [{ id: 'move', label: '이동' }, { id: 'see', label: '보기' }, { id: 'hear', label: '듣기' }, { id: 'know', label: '이해하기' }],
-      items: [
-        { id: 'p1', text: '경사로와 엘리베이터', ans: 'move', why: '휠체어, 목발 사용자의 이동을 도와요.' },
-        { id: 'p2', text: '점자 안내판과 음성 안내', ans: 'see', why: '눈 대신 손과 귀로 정보를 얻게 해요.' },
-        { id: 'p3', text: '영상 자막과 수어 통역', ans: 'hear', why: '소리 대신 글과 수어로 정보를 얻게 해요.' },
-        { id: 'p4', text: '그림이 함께 있는 쉬운 글 안내문', ans: 'know', why: '복잡한 내용을 이해하기 쉽게 해요.' },
-        { id: 'p5', text: '넓은 문과 손잡이가 있는 화장실', ans: 'move', why: '휠체어가 들어가고 몸을 지탱할 수 있어요.' },
-        { id: 'p6', text: '화면 글자 크게 보기', ans: 'see', why: '저시력인도 읽을 수 있어요.', lv: 'mh' },
-      ] },
-  ],
-  scenario: {
-    title: '결정의 순간: 반 대항 이어달리기',
-    gauges: ['존중', '참여', '팀워크'],
-    start: 's1',
-    scenes: {
-      s1: { text: '체육대회 반 대항 이어달리기를 앞두고 있어요. 우리 반 지우는 휠체어를 사용해요. 한 친구가 "지우는 응원 맡으면 되지 않아?"라고 해요.',
-        choices: [
-          { text: '지우에게 어떻게 참여하고 싶은지 먼저 묻는다', eff: [1, 1, 1], next: 's2', note: '당사자의 뜻을 먼저 듣는 게 출발점이에요.' },
-          { text: '지우를 위해 응원 담당으로 정해 준다', eff: [-1, -1, 0], next: 's2', note: '배려처럼 보여도 본인 뜻을 묻지 않으면 참여 기회를 빼앗을 수 있어요.' },
-        ] },
-      s2: { text: '지우가 "나도 달리고 싶어. 휠체어로 한 구간 맡을게"라고 해요. 다른 반에서 "그럼 불공평하다"는 말이 나와요.',
-        choices: [
-          { text: '체육 선생님과 반 대표들이 모여 모든 반에 같은 조건으로 적용할 규칙을 함께 정하자고 한다', eff: [1, 1, 1], next: 's3', note: '모두가 함께 정한 규칙이면 공정함과 참여를 함께 지킬 수 있어요.' },
-          { text: '불공평하다는 말이 나왔으니 지우는 빠지는 게 낫다고 한다', eff: [-1, -1, -1], next: 's3', note: '장벽을 없애는 대신 사람을 빼는 선택이에요.' },
-        ] },
-      s3: { text: '새 규칙이 정해졌어요. 모든 반이 한 구간은 "공 굴리며 달리기"로 바꾸고, 지우는 휠체어로 그 구간을 맡았어요. 연습 첫날, 바통 넘기기가 잘 안 돼요.',
-        choices: [
-          { text: '지우와 다음 주자가 함께 바통 넘기는 높이와 위치를 맞춰 본다', eff: [1, 1, 1], next: null, note: '서로 맞추는 연습이 팀을 만들어요.' },
-          { text: '"그러니까 처음부터 안 된다고 했잖아"라고 말한다', eff: [-1, 0, -1], next: null, note: '어려움은 연습으로 풀 문제예요. 한 사람 탓으로 돌리지 않아요.' },
-        ] },
-    },
-    endings: [
-      { min: 5, grade: 'S', title: '길을 연 팀', text: '규칙을 바꿔 모두가 뛸 수 있는 경기를 만들었어요.' },
-      { min: 2, grade: 'A', title: '함께 달린 팀', text: '함께 뛰었어요. 다음엔 처음부터 당사자의 뜻을 먼저 물어봐요.' },
-      { min: 0, grade: 'B', title: '반쪽 응원단', text: '배려와 참여는 달라요. 함께할 방법을 다시 찾아봐요.' },
-      { min: -99, grade: 'C', title: '닫힌 출발선', text: '바꿔야 할 것은 사람이 아니라 규칙과 환경이에요.' },
-    ],
-  },
   reflect: {
-    e: '우리 학교에서 누군가에게 불편할 것 같은 곳 한 곳과 바꾸는 방법을 써 보세요.',
-    m: '오늘 찾은 장벽 하나를 골라, 그 장벽을 없애기 위해 학생이 할 수 있는 일을 써 보세요.',
-    h: '"장애는 환경과의 관계에서 생긴다"는 말을 오늘 체험한 장면을 예로 들어 설명해 보세요.',
+    e: '서윤이 자리에서 학교를 걸어 보니 어땠는지, 우리 학교에서 고치고 싶은 곳 한 군데를 써 보세요.',
+    m: '오늘 고친 장벽 하나를 골라, 그 장벽이 장애가 있는 친구와 없는 친구 모두에게 어떤 차이를 만드는지 써 보세요.',
+    h: '장애를 "개인의 문제"가 아니라 "환경과 관계의 문제"로 볼 때 달라지는 점을 오늘 체험을 예로 들어 써 보세요.',
   },
 });
+
+function disabilityMap(el, done, ctx) {
+  const P = { w: { n: '서윤', d: '휠체어를 타요', c: '#14b8a6' }, v: { n: '도현', d: '앞이 보이지 않아 흰지팡이로 걸어요', c: '#f59e0b' }, d: { n: '하린', d: '소리를 듣기 어려워요', c: '#ef4444' } };
+  const order = byLv({ e: ['w'], m: ['w', 'v'], h: ['w', 'v', 'd'] });
+  const map = ['S.a.....', '#######e', '...b....', '.#######', '..c..d.G'];
+  const W = 8, H = 5;
+  const B = {
+    a: { at: '현관 앞', t: '현관 앞에 계단 세 칸이 있어요.', who: ['w'], o: [
+      { t: '경사로를 놓는다', cost: 3, ok: true, why: '경사로는 휠체어, 유모차, 짐수레 모두에게 편해요.' },
+      { t: '친구들이 매번 휠체어를 들어 옮긴다', cost: 1, ok: false, why: '매번 남의 힘에 기대야 하고 다칠 수 있어요. 길 자체를 고쳐야 해요.' },
+      { t: '"계단 주의" 안내판을 붙인다', cost: 1, ok: false, why: '안내판은 계단을 없애 주지 않아요.' } ] },
+    e: { at: '현관 문', t: '무거운 여닫이문이라 혼자 열기 어려워요.', who: ['w'], o: [
+      { t: '버튼을 누르면 열리는 자동문으로 바꾼다', cost: 3, ok: true, why: '손이 바쁜 사람, 힘이 약한 사람 모두 쉽게 드나들어요.' },
+      { t: '문을 항상 활짝 열어 둔다', cost: 0, ok: false, why: '겨울 추위와 안전 문제로 오래 가지 못해요.' },
+      { t: '문 앞에서 기다리라고 한다', cost: 0, ok: false, why: '기다려야만 지나갈 수 있다면 길이 막힌 거예요.' } ] },
+    b: { at: '복도', t: '점자블록 위에 자전거와 화분이 놓여 있어요.', who: ['v'], o: [
+      { t: '물건을 치우고 "점자블록 위 물건 금지" 약속을 정한다', cost: 1, ok: true, why: '점자블록은 앞이 보이지 않는 사람의 길이에요. 위에 아무것도 두지 않아요.' },
+      { t: '점자블록을 떼어 낸다', cost: 2, ok: false, why: '길을 알려 주는 표시가 사라져요.' },
+      { t: '자전거에 경고 스티커를 붙인다', cost: 1, ok: false, why: '보이지 않으면 스티커도 소용없어요.' } ] },
+    c: { at: '엘리베이터', t: '엘리베이터 버튼이 높고, 점자나 음성 안내가 없어요.', who: ['w', 'v'], o: [
+      { t: '버튼을 낮추고 점자와 음성 안내를 더한다', cost: 3, ok: true, why: '한 번 고치면 휠체어를 탄 사람과 앞이 보이지 않는 사람 모두에게 길이 열려요.' },
+      { t: '엘리베이터를 선생님만 쓰게 한다', cost: 0, ok: false, why: '꼭 필요한 사람이 쓸 수 없게 돼요.' },
+      { t: '버튼 옆에 큰 글씨 안내를 붙인다', cost: 1, ok: false, why: '버튼 높이와 점자 문제는 그대로예요.' } ] },
+    d: { at: '과학실 앞', t: '"수업 장소가 2층으로 바뀌었어요"라는 안내가 방송으로만 나와요.', who: ['d'], o: [
+      { t: '방송과 함께 화면 자막과 문자로도 알린다', cost: 2, ok: true, why: '소리와 글자로 함께 알리면 시끄러운 곳에 있던 사람에게도 전해져요.' },
+      { t: '방송 소리를 더 크게 키운다', cost: 1, ok: false, why: '소리를 듣기 어려운 사람에게는 크기만 키워도 전해지지 않아요.' },
+      { t: '친구가 대신 듣고 알려 주게 한다', cost: 0, ok: false, why: '매번 누군가에 기대야 하면 혼자 움직일 수 없어요.' } ] },
+  };
+  let coins = byLv({ e: 12, m: 14, h: 16 }), pi = 0, x = 0, y = 0, steps = 0, score = 0, max = 0; const wrong = [], fixed = new Set(), tried = new Set();
+  el.innerHTML = `<div class="split wide"><div><div class="who" id="who"></div><div class="grid-map" id="gm" style="--w:${W}">${map.map((r, j) => [...r].map((ch, i) => `<div class="cell ${ch === '#' ? 'wall' : B[ch] ? 'bar' : ''}${ch === 'S' ? ' start' : ch === 'G' ? ' goal' : ''}" data-x="${i}" data-y="${j}" data-ch="${ch}">${ch === 'S' ? '<small>교문</small>' : ch === 'G' ? '<small>과학실</small>' : B[ch] ? `<small>${esc(B[ch].at)}</small>` : ''}</div>`).join('')).join('')}<span class="avatar" id="av"></span></div>
+    <div class="pad"><button class="btn" data-m="0,-1" aria-label="위로">↑</button><button class="btn" data-m="-1,0" aria-label="왼쪽으로">←</button><button class="btn" data-m="0,1" aria-label="아래로">↓</button><button class="btn" data-m="1,0" aria-label="오른쪽으로">→</button></div></div>
+    <aside class="side"><p class="coins">코인 <b id="cn">${coins}</b></p><p class="hint">걸음 <b id="st">0</b></p><div id="fix" aria-live="polite"></div></aside></div><div class="fbz" role="status" aria-live="polite"></div>`;
+  const av = el.querySelector('#av'), fix = el.querySelector('#fix'), f = el.querySelector('.fbz');
+  const cell = (i, j) => el.querySelector(`.cell[data-x="${i}"][data-y="${j}"]`);
+  const put = () => { av.style.transform = `translate(${x * 100}%, ${y * 100}%)`; el.querySelector('#st').textContent = steps; };
+  const who = () => { const p = P[order[pi]]; av.style.setProperty('--pc', p.c); av.textContent = p.n.slice(0, 1); el.querySelector('#who').innerHTML = `<b style="background:${p.c}">${esc(p.n)}</b> ${esc(p.d)} <small>(${pi + 1} / ${order.length})</small>`; };
+  let busy = false;
+  const move = (dx, dy) => {
+    if (busy) return;
+    const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
+    const ch = map[ny][nx]; if (ch === '#') return;
+    const me = order[pi];
+    if (B[ch] && B[ch].who.includes(me) && !fixed.has(ch)) return block(ch, nx, ny);
+    x = nx; y = ny; steps++; put();
+    if (ch === 'G') arrive();
+  };
+  const block = (ch, nx, ny) => {
+    busy = true; const b = B[ch]; cell(nx, ny).classList.add('hit'); buzz(false);
+    const key = order[pi] + ch; if (!tried.has(key)) { tried.add(key); max++; }
+    fix.innerHTML = `<div class="op-say"><b>${esc(b.at)}: 막혔어요</b><p>${esc(b.t)}</p></div>` + shuffle(b.o).map(o => `<button class="btn piece" data-t="${esc(o.t)}">${esc(o.t)} <small>코인 ${o.cost}</small></button>`).join('');
+    fix.querySelectorAll('.piece').forEach(btn => btn.onclick = () => {
+      const o = b.o.find(z => z.t === btn.dataset.t);
+      let extra = '';
+      if (o.cost > coins) {
+        if (!o.ok) { f.innerHTML = explain(false, '코인이 모자라요', '다른 방법을 골라요.'); return; }
+        extra = ' 코인이 모자라 학교에 예산을 더 요청했어요. 처음부터 알맞게 고치면 아낄 수 있어요.'; coins = 0;
+      } else coins -= o.cost;
+      el.querySelector('#cn').textContent = coins;
+      if (o.ok) {
+        fixed.add(ch); cell(nx, ny).classList.add('fixed'); cell(nx, ny).classList.remove('hit'); fix.innerHTML = '';
+        if (!wrong.includes(key)) score++;
+        f.innerHTML = explain(true, '길이 열렸어요', o.why + (b.who.length > 1 ? ' 한 번 고친 길은 다른 친구에게도 열려 있어요.' : '') + extra); busy = false; buzz(true);
+      } else { if (!wrong.includes(key)) wrong.push(key); btn.disabled = true; btn.classList.add('mine'); f.innerHTML = explain(false, '아직 막혀 있어요', o.why); }
+    });
+  };
+  const arrive = () => {
+    busy = true; fix.innerHTML = '';
+    const p = P[order[pi]];
+    f.innerHTML = explain(true, `${p.n}이가 과학실에 도착했어요`, `${steps}걸음. 코인 ${coins}개가 남았어요.`);
+    nextBtn(f, pi + 1 < order.length ? `다음 친구: ${P[order[pi + 1]].n}` : '지도 걷기 마치기', () => {
+      f.innerHTML = '';
+      if (pi + 1 < order.length) { pi++; x = 0; y = 0; steps = 0; who(); put(); busy = false; return; }
+      ctx.state.coins = coins; ctx.state.fixed = fixed.size;
+      done({ score, max, wrong, summary: `장벽 ${fixed.size}곳을 고쳤어요. 코인 ${coins}개가 남았어요.` });
+    });
+  };
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.m.split(',').map(Number); move(dx, dy); });
+  onKey(el, e => { const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (m && !['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) { e.preventDefault(); move(...m); } });
+  who(); put();
+}
+
+function disabilityWords(el, done) {
+  const S2 = pickLv([
+    { w: ['서윤이는', '장애를 앓고 있어.'], bad: 1, o: [{ t: '장애가 있어.', ok: true }, { t: '장애로 고생해.', ok: false }, { t: '불쌍해.', ok: false }], why: '장애는 앓는 병이 아니에요. "장애가 있다"고 말해요.' },
+    { w: ['장애인과', '정상인이', '함께 달렸다.'], bad: 1, o: [{ t: '비장애인이', ok: true }, { t: '일반인이', ok: false }, { t: '보통 사람이', ok: false }], why: '"정상"의 반대는 "비정상"이 돼요. 장애가 없는 사람은 "비장애인"이라고 해요.' },
+    { w: ['겨울엔', '벙어리장갑이', '따뜻해.'], bad: 1, o: [{ t: '손모아장갑이', ok: true }, { t: '말없는장갑이', ok: false }, { t: '그냥장갑이', ok: false }], why: '말을 못 하는 사람을 낮춰 부르던 말이 들어 있어요. "손모아장갑"이라고 바꿔 불러요.' },
+    { w: ['도현이는', '장애에도 불구하고', '달리기를 잘해!'], bad: 1, o: [{ t: '정말', ok: true }, { t: '장애를 이겨 내고', ok: false }, { t: '불쌍하지만', ok: false }], why: '장애를 이겨 내야 할 것으로만 보면 그 사람의 실력이 가려져요. 그냥 잘한다고 말해요.' },
+    { w: ['너무 많아서', '결정 장애가 왔어.'], bad: 1, o: [{ t: '고르기가 어려워.', ok: true }, { t: '결정 바보가 됐어.', ok: false }, { t: '결정 장애인 됐어.', ok: false }], why: '"장애"를 부족하다는 뜻으로 쓰면 장애가 있는 사람을 낮추게 돼요.', lv: 'mh' },
+    { w: ['그 기사는', '외눈박이 시선으로', '쓰였다.'], bad: 1, o: [{ t: '한쪽으로 치우친 시선으로', ok: true }, { t: '눈 하나로', ok: false }, { t: '애꾸눈 시선으로', ok: false }], why: '신체 특징을 "치우침"의 비유로 쓰지 않아요.', lv: 'h' },
+  ]);
+  let i = 0, score = 0; const wrong = [];
+  el.innerHTML = `<div id="mt"></div><div class="say" id="say"></div><div id="rep"></div><div class="fbz" role="status" aria-live="polite"></div>`;
+  const resp = meter(el.querySelector('#mt'), '존중', 50);
+  const say = el.querySelector('#say'), rep = el.querySelector('#rep'), f = el.querySelector('.fbz');
+  let miss = 0;
+  const show = () => {
+    if (i >= S2.length) return done({ score, max: S2.length, wrong, summary: `존중 계기판 ${resp.v}` });
+    const s = S2[i]; miss = 0; f.innerHTML = ''; rep.innerHTML = '';
+    say.innerHTML = `<p class="count">${i + 1} / ${S2.length}</p><p class="bubble">${s.w.map((w, k) => `<button class="word" data-k="${k}">${esc(w)}</button>`).join(' ')}</p>`;
+    say.querySelectorAll('.word').forEach(b => b.onclick = () => {
+      if (+b.dataset.k !== s.bad) { miss++; b.classList.add('nope'); f.innerHTML = explain(null, '그 낱말은 괜찮아요', '다른 낱말을 찾아봐요.'); return; }
+      b.classList.add('found');
+      say.querySelectorAll('.word').forEach(x => x.disabled = true);
+      rep.innerHTML = `<p class="q">무엇으로 바꿀까요?</p><div class="opts">${shuffle(s.o).map(o => `<button class="btn reply" data-t="${esc(o.t)}">${esc(o.t)}</button>`).join('')}</div>`;
+      rep.querySelectorAll('.reply').forEach(r => r.onclick = () => {
+        const o = s.o.find(z => z.t === r.dataset.t), ok = o.ok && miss === 0;
+        b.textContent = s.o.find(z => z.ok).t; b.classList.add('fixedw');
+        ok ? score++ : wrong.push('w' + (i + 1)); resp.add(o.ok ? (miss ? 6 : 12) : -10); buzz(o.ok);
+        rep.innerHTML = ''; f.innerHTML = explain(o.ok, o.ok ? '바뀌었어요' : '이렇게 바꿔요', s.why);
+        nextBtn(f, '다음 문장', () => { i++; show(); });
+      });
+    });
+  };
+  show();
+}
+
+function disabilityRelay(el, done) {
+  const cards = pickLv([
+    { t: '구간 거리를 다르게 하고, 각자 맞는 구간을 고른다', p: 30, f: 10, j: 10, good: true },
+    { t: '바통 대신 손바닥 터치도 넘겨주기로 인정한다', p: 15, f: 10, j: 5, good: true },
+    { t: '출발 신호를 소리와 깃발로 함께 준다', p: 15, f: 10, j: 0, good: true, lv: 'mh' },
+    { t: '서윤이는 응원만 맡는다', p: -40, f: -10, j: -10, good: false, why: '빼 주는 건 배려가 아니라 배제예요.' },
+    { t: '휠체어를 탄 친구가 있는 팀에 무조건 1등 점수를 준다', p: 5, f: -30, j: -15, good: false, why: '결과를 정해 주면 존중이 아니라 특혜가 되고, 경기의 재미도 사라져요.' },
+    { t: '팀 이름은 반장이 혼자 정한다', p: -5, f: -5, j: 0, good: false, why: '경기 규칙과 상관없고, 함께 정하는 게 좋아요.' },
+    { t: '연습 시간에 팀원 모두가 서로의 구간을 한 번씩 뛰어 본다', p: 10, f: 5, j: 15, good: true, lv: 'e' },
+  ]);
+  const pick = 3, on = new Set();
+  el.innerHTML = `<div class="split wide"><div class="rcards">${shuffle(cards).map(c => `<button class="rcard" aria-pressed="false" data-t="${esc(c.t)}">${esc(c.t)}</button>`).join('')}</div>
+    <aside class="side"><div id="mt"></div><p class="hint">고른 카드 <b id="pk">0</b> / ${pick}</p></aside></div>
+    <div class="track-run" id="tr" aria-hidden="true">${['서윤', '도현', '하린', '나'].map((n, k) => `<span class="runner" style="--k:${k}">${n.slice(0, 1)}</span>`).join('')}<i class="finish"></i></div>
+    <div class="fbz" role="status" aria-live="polite"></div><div class="row-end"><button class="btn primary" id="go" disabled>경기 시작</button></div>`;
+  const mt = el.querySelector('#mt'), P = meter(mt, '참여', 40), F = meter(mt, '공정', 50, 'var(--brand)'), J = meter(mt, '재미', 50, 'var(--sun)');
+  const go = el.querySelector('#go'), f = el.querySelector('.fbz');
+  const calc = () => { let p = 40, fa = 50, j = 50; on.forEach(t => { const c = cards.find(z => z.t === t); p += c.p; fa += c.f; j += c.j; }); P.set(p); F.set(fa); J.set(j); el.querySelector('#pk').textContent = on.size; go.disabled = on.size !== pick; };
+  el.querySelectorAll('.rcard').forEach(b => b.onclick = () => {
+    const t = b.dataset.t;
+    if (on.has(t)) on.delete(t); else { if (on.size >= pick) return; on.add(t); }
+    b.setAttribute('aria-pressed', on.has(t)); calc();
+  });
+  go.onclick = () => {
+    go.remove(); el.querySelectorAll('.rcard').forEach(b => b.disabled = true);
+    const chosen = cards.filter(c => on.has(c.t)), good = chosen.filter(c => c.good).length;
+    el.querySelector('#tr').classList.add('run');
+    later(el, 1600, () => {
+      const sum = P.v + F.v + J.v;
+      const g = sum >= 230 ? { grade: 'S', title: '모두가 뛴 경기' } : sum >= 190 ? { grade: 'A', title: '거의 모두의 경기' } : sum >= 150 ? { grade: 'B', title: '누군가 빠진 경기' } : { grade: 'C', title: '다시 짤 작전' };
+      f.innerHTML = explain(good === pick, g.title, chosen.filter(c => !c.good).map(c => c.why).join(' ') || '모두가 자기 자리에서 뛸 수 있고, 경기도 공정하고 재미있어요. 이렇게 처음부터 모두를 생각해 만드는 걸 "유니버설 디자인"이라고 해요.');
+      nextBtn(f, '결말 보기', () => done(Object.assign({ score: good, max: pick, wrong: chosen.filter(c => !c.good).map(c => 'card-' + cards.indexOf(c)), summary: `참여 ${P.v}, 공정 ${F.v}, 재미 ${J.v}` }, g)));
+    });
+  };
+  calc();
+}

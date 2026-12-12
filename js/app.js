@@ -46,7 +46,7 @@ function hub() {
         <span class="topic">${esc(h.topic)}</span>
         <strong>${esc(h.title)}</strong>
         <span class="sum">${esc(h.summary)}</span>
-        <span class="state">${d ? `배지 획득 · ${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}` : `${h.rounds.filter(fits).length}라운드 + 결정의 순간`}</span>
+        <span class="state">${d ? `배지 획득 · ${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}` : esc(h.genre)}</span>
       </a>`; }).join('')}</div>
   </section>
   <section class="panel route">
@@ -54,7 +54,7 @@ function hub() {
     ${ART.board(hs, S.done)}
   </section>
   <section class="band">
-    <div class="steps-line">${['브리핑 카드', '미니게임 라운드', '결정의 순간', '생각 정리', '배지'].map((s, k) => `<div><b>${k + 1}</b>${s}</div>`).join('')}</div>
+    <div class="steps-line">${['관마다 다른 이야기', '직접 움직이는 체험', '선택이 바꾸는 결말', '생각 정리', '배지'].map((s, k) => `<div><b>${k + 1}</b>${s}</div>`).join('')}</div>
     <div class="band-row">
       ${n === hs.length && hs.length ? '<a class="btn primary big" href="#cert">이수증 받기</a>' : `<p class="hint">모든 체험관을 마치면 이수증 버튼이 열려요.</p>`}
       <a class="btn ghost" href="#teacher">선생님용 안내와 편성 기준표</a>
@@ -75,56 +75,43 @@ function confirmBox(msg, yes) {
 
 function hallRun(h) {
   helpBar(h);
-  const cards = h.cards.filter(fits).filter(onlyOk);
-  const rounds = h.rounds.filter(fits).map(r => Object.assign({}, r, r.items ? { items: r.items.filter(fits) } : {}, r.lines ? { lines: r.lines.filter(fits) } : {}));
-  const res = { rounds: [], scenario: null, reflect: '' };
-  const total = rounds.length + 4; // 브리핑, 라운드들, 결정, 생각, 배지
-  const steps = ['브리핑', ...rounds.map((r, i) => `라운드 ${i + 1}`), '결정', '생각', '배지'];
-  const head = (k, label) => `<div class="hall-head p-${h.id}" style="--c:${h.color};--cs:${h.cs}">
+  const stages = h.stages.filter(fits);
+  const ctx = { h, state: {}, results: [] };
+  const steps = [...stages.map(st => st.label), '생각', '배지'];
+  const total = steps.length;
+  const sty = `--c:${h.color};--cs:${h.cs}`;
+  const head = (k, label) => `<div class="hall-head p-${h.id}" style="${sty}">
     <a href="#" class="btn small back">체험관 목록</a><span class="mark sm">${ART.icon(h.id)}</span><div><small>${esc(h.topic)}</small><h2>${esc(h.title)}</h2></div><span class="lvtag">${LEVELS[S.level].name}</span></div>
-    <ol class="dots" style="--c:${h.color};--cs:${h.cs}" aria-label="진행 ${Math.max(k + 1, 0)} / ${total}">${steps.map((t, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><b>${i < k ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
-    <p class="stage">${esc(label)}</p>`;
+    <ol class="dots" style="${sty}" aria-label="진행 ${Math.max(k + 1, 0)} / ${total}">${steps.map((t, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><b>${i < k ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+    ${label ? `<p class="stage">${esc(label)}</p>` : ''}`;
 
   const intro = () => {
-    app.innerHTML = head(-1, '시작') + `<section class="panel" style="--c:${h.color};--cs:${h.cs}">
-      <p class="lead">${esc(h.summary)}</p>
-      <ol class="plan"><li>브리핑 카드 ${cards.length}장</li>${rounds.map(r => `<li>${esc(r.title)}</li>`).join('')}<li>${esc(h.scenario.title)}</li><li>생각 정리</li><li>배지: ${esc(h.badge)}</li></ol>
-      <p class="hint">체험 속 사람, 학교, 가게는 모두 가상이에요. 40분 안팎이 걸려요.</p>
-      <div class="row-end"><button class="btn primary big" id="go">시작하기</button></div></section>`;
-    app.querySelector('#go').onclick = brief;
+    const story = sub(byLv(h.story));
+    app.innerHTML = head(-1, '') + `<section class="panel opening p-${h.id}" style="${sty}">
+      <div class="op-art">${ART.icon(h.id, 'emb big')}</div>
+      <div class="op-copy"><p class="op-tag">${esc(h.genre)}</p><p class="lead">${esc(story)}</p>
+      <ol class="plan">${stages.map(st => `<li><b>${esc(st.label)}</b> ${esc(st.what)}</li>`).join('')}<li><b>생각</b> 오늘 체험을 한두 문장으로 정리해요</li></ol>
+      <p class="hint">이야기 속 사람, 학교, 가게는 모두 가상이에요. 40분 안팎이 걸려요.</p>
+      <div class="row-end"><button class="btn primary big" id="go">${esc(h.go || '시작하기')}</button></div></div></section>`;
+    app.querySelector('#go').onclick = () => stage(0);
   };
-  const brief = () => {
-    app.innerHTML = head(0, '브리핑: 카드를 눌러 뒤집어 읽어요') + `<div class="cards">${cards.map((c, k) => `<button class="flip" data-k="${k}" aria-pressed="false" style="--c:${h.color};--cs:${h.cs}"><span class="front"><b>${k + 1}</b>${esc(c.t)}</span><span class="back"><b>${esc(c.t)}</b>${esc(sub(S.level === 'e' && c.e ? c.e : c.b))}</span></button>`).join('')}</div>
-      <div class="row-end"><button class="btn primary" id="next" disabled>카드를 모두 뒤집어요</button></div>`;
-    const seen = new Set(), nx = app.querySelector('#next');
-    app.querySelectorAll('.flip').forEach(b => b.onclick = () => {
-      const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); seen.add(b.dataset.k);
-      if (seen.size === cards.length) { nx.disabled = false; nx.textContent = '라운드 시작'; }
-    });
-    nx.onclick = () => round(0);
-  };
-  const round = i => {
-    if (i >= rounds.length) return scenario();
-    const r = rounds[i];
-    const rr = JSON.parse(JSON.stringify(r), (k, v) => typeof v === 'string' ? sub(v) : v);
-    app.innerHTML = head(i + 1, `라운드 ${i + 1} / ${rounds.length}`) + `<section class="game" style="--c:${h.color};--cs:${h.cs}"><h3>${esc(rr.title)}</h3><p class="hint">${esc(rr.intro)}</p><div id="g"></div></section>`;
+  const stage = i => {
+    if (i >= stages.length) return reflect();
+    const st = stages[i];
+    app.innerHTML = head(i, sub(byLv(st.title))) + `<section class="game play-${h.id}" style="${sty}">${st.intro ? `<p class="hint">${esc(sub(byLv(st.intro)))}</p>` : ''}<div id="g"></div></section>`;
     window.scrollTo(0, 0);
-    GAMES[r.type](rr, app.querySelector('#g'), out => {
-      res.rounds.push(Object.assign({ id: `R${i + 1}` }, out));
+    st.run(app.querySelector('#g'), out => {
+      ctx.results.push(Object.assign({ id: st.id || `S${i + 1}` }, out));
+      if (out.skipEnd) return stage(i + 1);
       const pct = out.max ? out.score / out.max : 1;
-      app.querySelector('#g').innerHTML = `<div class="round-end"><p class="big-num stamp">${out.score}<small> / ${out.max}</small></p><p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p><button class="btn primary" id="rn">${i + 1 < rounds.length ? '다음 라운드' : '결정의 순간으로'}</button></div>`;
-      app.querySelector('#rn').onclick = () => round(i + 1); app.querySelector('#rn').focus();
-    });
-  };
-  const scenario = () => {
-    app.innerHTML = head(rounds.length + 1, h.scenario.title) + `<section class="game" style="--c:${h.color};--cs:${h.cs}"><div id="g"></div></section>`;
-    window.scrollTo(0, 0);
-    const sc = JSON.parse(JSON.stringify(h.scenario), (k, v) => typeof v === 'string' ? sub(v) : v);
-    runScenario(sc, app.querySelector('#g'), out => { res.scenario = out; reflect(); });
+      const g = app.querySelector('#g');
+      g.innerHTML = `<div class="round-end"><p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<button class="btn primary" id="rn">${i + 1 < stages.length ? '다음: ' + esc(stages[i + 1].label) : '생각 정리로'}</button></div>`;
+      g.querySelector('#rn').onclick = () => stage(i + 1); g.querySelector('#rn').focus();
+    }, ctx);
   };
   const reflect = () => {
     const min = LEVELS[S.level].min, q = h.reflect[S.level] || h.reflect.m;
-    app.innerHTML = head(rounds.length + 2, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
+    app.innerHTML = head(stages.length, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
       <textarea id="rf" rows="5" maxlength="600" placeholder="${min}자 이상 써요"></textarea>
       <p class="count" id="cc">0자 / ${min}자 이상</p><div id="care"></div>
       <div class="row-end"><button class="btn primary" id="sv" disabled>배지 받기</button></div></section>`;
@@ -134,19 +121,21 @@ function hallRun(h) {
       const n = ta.value.trim().length; app.querySelector('#cc').textContent = `${n}자 / ${min}자 이상`; sv.disabled = n < min;
       app.querySelector('#care').innerHTML = DANGER.some(w => ta.value.includes(w)) ? `<div class="care"><b>혹시 지금 많이 힘들어요?</b> 혼자 견디지 않아도 돼요. 청소년상담 1388(24시간, 문자 1388)이나 Wee클래스 선생님께 지금 이야기할 수 있어요. 위험할 땐 112예요.</div>` : '';
     };
-    sv.onclick = () => { res.reflect = ta.value.trim(); finish(); };
+    sv.onclick = () => { ctx.reflect = ta.value.trim(); finish(); };
   };
   const finish = () => {
-    const sc = res.rounds.reduce((a, r) => a + r.score, 0), mx = res.rounds.reduce((a, r) => a + r.max, 0);
-    const pct = mx ? sc / mx : 1, bonus = { S: .1, A: .05 }[res.scenario.grade] || 0;
-    const stars = pct + bonus >= .9 ? 3 : pct + bonus >= .7 ? 2 : 1;
-    S.done[h.id] = { at: new Date().toLocaleDateString('ko-KR'), level: S.level, score: sc, max: mx, stars, ending: res.scenario.grade, wrong: res.rounds.flatMap(r => r.wrong.map(w => `${h.id}-${r.id}-${w}`)), reflect: res.reflect };
+    const R = ctx.results;
+    const sc = R.reduce((a, r) => a + r.score, 0), mx = R.reduce((a, r) => a + r.max, 0);
+    const pct = mx ? sc / mx : 1;
+    const end = [...R].reverse().find(r => r.grade) || { grade: pct >= .9 ? 'S' : pct >= .7 ? 'A' : pct >= .5 ? 'B' : 'C', title: '체험 완료' };
+    const stars = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
+    S.done[h.id] = { at: new Date().toLocaleDateString('ko-KR'), level: S.level, score: sc, max: mx, stars, ending: end.grade, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
     save();
     const left = halls().filter(x => !S.done[x.id]);
-    app.innerHTML = head(total - 1, '배지 획득') + `<section class="badge-wrap" style="--c:${h.color};--cs:${h.cs}">
+    app.innerHTML = head(total - 1, '') + `<section class="badge-wrap" style="${sty}">
       ${ART.confetti()}${ART.medal(h.id)}<p class="got">배지 획득</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
-      <dl class="facts"><div><dt>라운드 점수</dt><dd>${sc} / ${mx}</dd></div><div><dt>결정의 순간</dt><dd>${esc(res.scenario.grade)} · ${esc(res.scenario.title)}</dd></div></dl>
+      <dl class="facts"><div><dt>체험 점수</dt><dd>${sc} / ${mx}</dd></div><div><dt>결말</dt><dd>${esc(end.grade)} · ${esc(end.title)}</dd></div></dl>
       <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>`;
     window.scrollTo(0, 0);
   };
