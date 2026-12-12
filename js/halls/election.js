@@ -1,214 +1,286 @@
-// 선거·민주시민관: 내가 선관위원이 되어 공약 상담 -> 소문 감시 -> 투표소와 개표를 직접 치러요. 모든 인물, 후보, 학교는 가상입니다.
+// 선거·민주시민관: 그림으로 치르는 모의 선거. 게시판 정리 -> 투표소 -> 개표. 모든 인물, 후보, 학교는 가상입니다.
 HALLS.push({
-  id: 'election', title: '가상중 학생회 선거', topic: '선거·민주시민', color: '#8b5cf6', cs: '#6d28d9', mark: '표',
-  genre: '모의 선거 직접 치르기',
-  summary: '학생 선거관리위원이 되어 공약을 다듬고, 퍼지는 소문을 막고, 투표소와 개표를 직접 운영해요.',
+  id: 'election', title: '우리 학교 선거날', topic: '선거·민주시민', color: '#8b5cf6', cs: '#6d28d9', mark: '표',
+  genre: '그림으로 치르는 모의 선거',
+  summary: '선거 게시판을 정리하고, 투표소에서 내 표를 직접 찍고, 개표 책상에서 표를 세요.',
   story: {
-    e: '가상초등학교 전교 어린이회 선거가 열려요. 나는 학생 선거관리위원이에요. 후보의 공약 상담부터 선거 운동 기간 소문 감시, 투표일 투표소와 개표까지 내 손으로 치러요.',
-    m: '가상중학교 학생회장 선거가 열려요. 나는 학생 선거관리위원이에요. 후보의 공약 상담부터 선거 운동 기간 소문 감시, 투표일 투표소와 개표까지 내 손으로 치러요.',
-    h: '가상고등학교 학생회장 선거가 열려요. 나는 학생 선거관리위원이에요. 후보의 공약 상담부터 선거 운동 기간 소문 감시, 투표일 투표소와 개표까지 내 손으로 치러요. 우리 반에는 만 18세가 되어 실제 선거의 유권자인 친구도 있어요.',
+    e: '전교 어린이회 선거 날이 다가와요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요.',
+    m: '학생회장 선거 주간이에요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요.',
+    h: '학생회장 선거 주간이에요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요. 끝에는 만 18세 유권자 이야기가 기다려요.',
   },
-  go: '선관위 출근하기',
+  go: '게시판 보러 가기',
   badge: '한 표의 주인',
   help: ['1388', 'wee', 'nec'],
   stages: [
-    { id: 'pledge', label: '공약 상담', title: '2번 후보 바다의 공약 만들기', what: '목표 카드와 방법 카드를 이어 붙여 공약 포스터를 완성하고 검토를 받아요.',
-      intro: '목표를 고르면 방법 카드가 나와요. 매력 점수는 바로 보이지만, 지킬 수 있는지는 검토해야 알 수 있어요.',
-      run(el, done, ctx) { electionPledge(el, done, ctx); } },
-    { id: 'feed', label: '소문 감시', title: '선거 운동 기간 게시판', what: '시간 안에 올라오는 글을 공유, 멈춤, 신고 중 하나로 처리해요.',
-      intro: { e: '글마다 시간이 있어요. 시간이 지나면 글이 그대로 퍼져요. "출처 보기"를 누르면 누가 올렸는지 보여요.', m: '글마다 시간이 있어요. 시간이 지나면 글이 그대로 퍼져요. "출처 보기"를 누르면 누가 올렸는지 보여요.' },
-      run(el, done, ctx) { electionFeed(el, done, ctx); } },
-    { id: 'day', label: '투표일', title: '투표소 운영과 개표', what: '줄 선 친구들의 상황을 원칙에 맞게 처리하고, 투표지를 하나씩 열어 세요.',
-      intro: '먼저 투표소 책상에서 친구들을 맞이하고, 투표가 끝나면 개표를 시작해요.',
-      run(el, done, ctx) { electionDay(el, done, ctx); } },
+    { id: 'board', label: '게시판', title: '선거 게시판 정리', what: '규칙을 어긴 포스터를 떼고, 공약에 O X 도장을 찍어요.',
+      intro: '규칙을 어긴 포스터를 눌러 떼요.',
+      run(el, done, ctx) { electionBoard(el, done, ctx); } },
+    { id: 'booth', label: '투표소', title: '투표소', what: '규칙을 어긴 사람을 찾고, 내 표를 직접 찍어 투표함에 넣어요.',
+      intro: '규칙을 어긴 사람을 눌러 찾아요.',
+      run(el, done, ctx) { electionBooth(el, done, ctx); } },
+    { id: 'count', label: '개표', title: '개표 책상', what: '투표지를 보고 후보 상자나 무효 상자로 옮겨 세요.',
+      intro: '투표지를 끌어 상자에 넣거나, 상자를 눌러요.',
+      run(el, done, ctx) { electionCount(el, done, ctx); } },
   ],
   reflect: {
-    e: '선거관리위원이 되어 보니 한 표가 공정하게 세어지려면 무엇이 필요했는지 써 보세요.',
-    m: '오늘 막은 소문이나 지킨 원칙 하나를 골라, 그것이 없었다면 선거 결과가 어떻게 달라졌을지 써 보세요.',
-    h: '학생회 선거에서 겪은 일을 실제 선거와 비교해, 유권자로서 내가 지켜야 할 것 한 가지를 써 보세요.',
+    e: '투표소에서 지켜야 할 약속 한 가지와 그 까닭을 써 보세요.',
+    m: '오늘 뗀 포스터나 찾은 장면 하나를 골라, 그대로 두었다면 선거가 어떻게 달라졌을지 써 보세요.',
+    h: '무효표 몇 장, 가짜 공지 한 장이 결과를 바꿀 수 있다는 점에서, 유권자로서 내가 지킬 것 한 가지를 써 보세요.',
   },
 });
 
-function electionPledge(el, done, ctx) {
-  const need = byLv({ e: 2, m: 3, h: 3 });
-  const goals = pickLv([
-    { t: '점심시간 체육관 개방 늘리기', ap: 20, ok: true, m: [
-      { t: '학년별 개방 요일을 정해 학교에 건의하고, 한 달 뒤 이용 인원을 공개', ok: true, why: '학생회가 할 수 있는 건의이고, 어떻게 확인할지까지 정했어요.' },
-      { t: '학생회가 체육관 열쇠를 직접 맡아 매일 연다', ok: false, why: '시설 관리와 안전은 학교가 맡아요. 학생회 권한 밖이에요.' } ] },
-    { t: '급식에 매일 치킨 나오게 하기', ap: 30, ok: false, why: '급식은 영양 기준과 예산으로 정해져요. "급식 건의함을 만들어 한 달에 한 번 영양 선생님께 전달"처럼 바꾸면 지킬 수 있어요.', m: [
-      { t: '급식실에 매일 요청하러 간다', ok: false }, { t: '전교생 서명을 받아 요구한다', ok: false } ] },
-    { t: '복도 분실물 함 만들기', ap: 10, ok: true, m: [
-      { t: '학생회 예산으로 상자를 두고, 매주 금요일 주인 찾기 게시', ok: true, why: '돈, 장소, 확인 방법이 모두 정해져 있어요.' },
-      { t: '주인이 없는 물건은 학생회가 팔아 예산으로 쓴다', ok: false, why: '남의 물건을 팔 수는 없어요.' } ] },
-    { t: '시험 없애기', ap: 35, ok: false, why: '평가는 교육과정에 따라 학교가 정해요. 학생회 권한 밖이에요.', m: [
-      { t: '교장 선생님께 시험을 없애 달라고 한다', ok: false }, { t: '시험 날 모두 결석한다', ok: false } ] },
-    { t: '비 오는 날 우산 빌려주기', ap: 15, ok: true, m: [
-      { t: '기부받은 우산으로 시작하고, 반납 명부로 관리', ok: true, why: '시작할 방법과 관리 방법이 구체적이에요.' },
-      { t: '비 올 때마다 학생회가 새 우산을 사서 나눠 준다', ok: false, why: '예산이 금방 바닥나요. 계속 지키기 어려워요.' } ] },
-    { t: '학생회 회의 내용 공개하기', ap: 10, ok: true, lv: 'mh', m: [
-      { t: '회의 다음 날 게시판에 요약을 올린다', ok: true, why: '언제, 어디에 올릴지 정했어요. 지켰는지 누구나 확인할 수 있어요.' },
-      { t: '궁금한 사람만 학생회실에 와서 묻게 한다', ok: false, why: '공개라고 하기 어려워요.' } ] },
-  ]);
-  const made = [];
-  el.innerHTML = `<div class="split wide"><div><p class="q">목표 카드</p><div class="chips" id="gl">${goals.map((g, k) => `<button class="chip" data-k="${k}" aria-pressed="false">${esc(g.t)}</button>`).join('')}</div><div id="ml"></div></div>
-    <aside class="side"><div class="poster"><p class="poster-top">기호 2번 바다</p><ol id="pl"></ol><p class="hint" id="pc">공약 0 / ${need}</p></div><div id="mt"></div></aside></div>
-    <div class="fbz" role="status" aria-live="polite"></div>`;
-  const mt = el.querySelector('#mt'), A = meter(mt, '매력', 20, 'var(--sun)'), R = meter(mt, '지킬 수 있음', 0, 'var(--brand)');
-  R.box = mt.lastChild; R.box.querySelector('em').textContent = '?';
-  const ml = el.querySelector('#ml'), pl = el.querySelector('#pl'), f = el.querySelector('.fbz');
-  el.querySelectorAll('#gl .chip').forEach(b => b.onclick = () => {
-    if (made.length >= need) return;
-    el.querySelectorAll('#gl .chip').forEach(x => x.setAttribute('aria-pressed', x === b));
-    const g = goals[+b.dataset.k];
-    ml.innerHTML = `<p class="q">"${esc(g.t)}"를 어떻게 할까요?</p><div class="opts">${shuffle(g.m).map(m => `<button class="btn reply" data-t="${esc(m.t)}">${esc(m.t)}</button>`).join('')}</div>`;
-    ml.querySelectorAll('.reply').forEach(r => r.onclick = () => {
-      const m = g.m.find(z => z.t === r.dataset.t);
-      made.push({ g, m }); b.disabled = true; b.classList.add('off'); b.setAttribute('aria-pressed', 'false'); ml.innerHTML = '';
-      A.add(g.ap); pl.insertAdjacentHTML('beforeend', `<li class="pin"><b>${esc(g.t)}</b><small>${esc(m.t)}</small></li>`);
-      el.querySelector('#pc').textContent = `공약 ${made.length} / ${need}`;
-      if (made.length === need) {
-        el.querySelectorAll('#gl .chip').forEach(x => x.disabled = true);
-        nextBtn(f, '선관위 검토 받기', review);
-      }
-    });
+const ELX = {
+  cands: [{ n: 1, name: '한별', c: '#f97316' }, { n: 2, name: '바다', c: '#0ea5e9' }, { n: 3, name: '누리', c: '#22c55e' }],
+  fig(c, item = '') {
+    const it = {
+      paper: '<rect x="40" y="46" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
+      two: '<rect x="36" y="44" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/><rect x="42" y="49" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
+      phone: '<rect x="40" y="38" width="12" height="20" rx="3" fill="#1f1b4d"/><circle cx="46" cy="43" r="2" fill="#ffd23f"/>',
+      sign: '<line x1="50" y1="30" x2="50" y2="70" stroke="#1f1b4d" stroke-width="3"/><rect x="36" y="6" width="28" height="24" rx="3" fill="#ffd23f" stroke="#1f1b4d" stroke-width="2.5"/><text x="50" y="23" text-anchor="middle" font-size="12" font-family="Jua">2번</text>',
+      card: '<rect x="38" y="48" width="18" height="12" rx="2" fill="#dbeafe" stroke="#1f1b4d" stroke-width="2.5"/>',
+    }[item] || '';
+    return `<svg viewBox="0 0 64 96" class="fig" aria-hidden="true"><path d="M10 94 V56 q0-18 22-18 q22 0 22 18 V94" fill="${c}" stroke="#1f1b4d" stroke-width="3"/><circle cx="32" cy="22" r="14" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><circle cx="27" cy="22" r="2" fill="#1f1b4d"/><circle cx="37" cy="22" r="2" fill="#1f1b4d"/><path d="M27 29 q5 4 10 0" fill="none" stroke="#1f1b4d" stroke-width="2.5" stroke-linecap="round"/>${it}</svg>`;
+  },
+  box: '<svg viewBox="0 0 100 90" aria-hidden="true"><rect x="8" y="24" width="84" height="62" rx="6" fill="#ede9fe" stroke="#1f1b4d" stroke-width="3"/><rect x="4" y="12" width="92" height="16" rx="4" fill="#c4b5fd" stroke="#1f1b4d" stroke-width="3"/><rect x="30" y="17" width="40" height="6" rx="2" fill="#1f1b4d"/><text x="50" y="64" text-anchor="middle" font-size="16" font-family="Jua" fill="#1f1b4d">투표함</text></svg>',
+  // 투표지 한 장. marks: [{k:칸, t:'stamp'|'smudge'|'line'|'pen'}]
+  ballot(marks = [], cls = '') {
+    const m = k => marks.filter(x => x.k === k).map(x => x.t === 'pen' ? '<b class="pen">V</b>' : `<b class="mk${x.t === 'smudge' ? ' smudge' : ''}${x.t === 'line' ? ' edge' : ''}">기표</b>`).join('');
+    return `<div class="ballot ${cls}"><p class="b-top">학생회장 투표지</p>${ELX.cands.map((c, k) => `<div class="brow" data-k="${k}"><span><i class="bn" style="background:${c.c}">${c.n}</i>${c.name}</span><i class="bx">${m(k)}</i></div>`).join('')}</div>`;
+  },
+};
+
+// 끌어다 놓기. 놓은 자리에 sel 대상이 있으면 onDrop(대상). 대상을 눌러도 같은 일이 되게 따로 연결해요.
+function dragTo(card, sel, onDrop) {
+  let sx = 0, sy = 0, on = false;
+  card.style.touchAction = 'none';
+  const reset = () => { on = false; card.classList.remove('dragging'); card.style.transform = ''; };
+  card.addEventListener('pointerdown', e => { on = true; sx = e.clientX; sy = e.clientY; card.classList.add('dragging'); try { card.setPointerCapture(e.pointerId); } catch (x) {} });
+  card.addEventListener('pointermove', e => { if (on) card.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px) rotate(-3deg)`; });
+  card.addEventListener('pointerup', e => {
+    if (!on) return; reset();
+    const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY);
+    const t = hit && hit.closest(sel); if (t) onDrop(t);
   });
-  const review = () => {
-    f.innerHTML = '';
-    let score = 0; const wrong = [];
-    pl.querySelectorAll('li').forEach((li, k) => {
-      const { g, m } = made[k], ok = g.ok && m.ok;
-      ok ? score++ : wrong.push('p-' + goals.indexOf(g));
-      li.classList.add(ok ? 'pass' : 'redo');
-      li.insertAdjacentHTML('beforeend', `<span class="okstamp ${ok ? '' : 'bad'}">${ok ? '통과' : '보완'}</span><p class="why">${esc(ok ? m.why : (g.ok ? m.why : g.why))}</p>`);
-    });
-    R.set(score / need * 100);
-    ctx.state.pledge = score;
-    f.innerHTML = explain(score === need, score === need ? '모두 지킬 수 있는 공약이에요' : '매력과 실현은 달라요',
-      '매력 점수가 높은 공약일수록 학생회가 지키기 어려운 경우가 많아요. 좋은 공약은 "할 수 있는 일인가, 돈과 시간은 어떻게, 어떻게 확인하나"에 답해요.');
-    nextBtn(f, '다음으로', () => done({ score, max: need, wrong, summary: `매력 ${A.v}, 지킬 수 있음 ${R.v}` }));
-  };
+  card.addEventListener('pointercancel', reset);
 }
 
-function electionFeed(el, done, ctx) {
-  const sec = byLv({ e: 20, m: 14, h: 10 });
-  const posts = pickLv([
-    { id: 'f1', who: '학생회 선관위', t: '투표는 목요일 점심시간, 강당에서 해요. 학생증을 가져오세요.', src: '학생회 선관위 공식 게시판', ans: 'ok', why: '공식 게시판에 올라온 안내예요. 친구들에게 알려도 돼요.' },
-    { id: 'f2', who: '익명', t: '[급함] 투표 장소가 3층 음악실로 바뀌었대요! 빨리 퍼뜨려 주세요', src: '올린 사람 없음. 공식 게시판에는 그대로 강당이에요.', ans: 'stop', why: '"급하게 퍼뜨려"는 가짜 정보의 단골 표현이에요. 공식 게시판과 다르면 퍼뜨리지 말고 선관위에 알려요.' },
-    { id: 'f3', who: '익명 캡처', t: '1번 한별은 거짓말쟁이라 절대 뽑으면 안 됨 ㅋㅋ', src: '출처 없는 캡처', ans: 'report', why: '근거 없이 후보를 깎아내리는 글이에요. 공유하지 말고 신고해요.' },
-    { id: 'f4', who: '2학년 친구', t: '3번 누리 공약이 작년 회장 공약이랑 거의 같대', src: '친구의 말. 아직 비교해 본 사람은 없어요.', ans: 'stop', why: '사실인지 모르는 말이에요. 두 공약을 직접 비교하기 전에는 퍼뜨리지 않아요.' },
-    { id: 'f5', who: '학생회 선관위', t: '후보 토론회 영상을 게시판에 올렸어요. 공약을 비교해 보세요.', src: '학생회 선관위 공식 게시판', ans: 'ok', why: '후보를 비교할 수 있는 공식 자료예요.' },
-    { id: 'f6', who: '익명', t: '2번 바다 찍으면 매점 쿠폰 준대 ㅋㅋ 인증하면 바로 줌', src: '출처 없음', ans: 'report', why: '표를 대가로 무언가를 준다는 건 선거를 망치는 일이에요. 사실이든 아니든 선관위에 알려요.', lv: 'mh' },
-    { id: 'f7', who: '익명', t: '[편집 영상] 1번 후보가 "학교 싫다"고 말하는 장면', src: '앞뒤가 잘린 영상. 원본은 "학교 싫다는 친구가 없게 하겠다"였어요.', ans: 'report', why: '앞뒤를 잘라 뜻을 바꾼 영상이에요. 원본을 찾아보고 신고해요.', lv: 'h' },
+function electionBoard(el, done) {
+  const C = ELX.cands;
+  const posters = pickLv([
+    { id: 'c0', kind: 'cand', k: 0, s: '웃음 가득 학교' },
+    { id: 'b1', kind: 'smear', bad: true, s: '3번 뽑으면 학교 망함', lab: '근거 없는 비방' },
+    { id: 'c1', kind: 'cand', k: 1, s: '함께 만드는 학교' },
+    { id: 'n0', kind: 'notice', s: '목요일 점심 · 강당' },
+    { id: 'b2', kind: 'bribe', bad: true, s: '2번 찍으면 간식 쏜다', lab: '표를 대가로 선물: 매수' },
+    { id: 'c2', kind: 'cand', k: 2, s: '목소리 들리는 학교' },
+    { id: 'b3', kind: 'fake', bad: true, s: '투표 장소 음악실로 변경!!', lab: '도장 없는 가짜 공지' },
+    { id: 'b4', kind: 'cover', bad: true, s: '1번 한별!!', lab: '다른 후보 포스터 가리기', lv: 'mh' },
   ]);
-  const acts = [{ k: 'ok', t: '공유해도 돼요' }, { k: 'stop', t: '확인 전엔 멈춤' }, { k: 'report', t: '허위·비방 신고' }];
-  let i = 0, score = 0; const wrong = [];
-  el.innerHTML = `<div class="split wide"><div class="feed" id="fd" aria-live="polite"></div><aside class="side"><div id="mt"></div><p class="hint">퍼진 글 <b id="sp">0</b></p></aside></div><div class="fbz" role="status" aria-live="polite"></div>`;
-  const T = meter(el.querySelector('#mt'), '선거 신뢰도', 70), fd = el.querySelector('#fd'), f = el.querySelector('.fbz');
-  let spread = 0;
-  const next = () => {
+  const pledges = pickLv([
+    { k: 0, t: '시험 없애기', ok: false, why: '시험은 학교가 정해요' },
+    { k: 0, t: '매점 전부 반값', ok: false, why: '그만한 돈이 없어요', lv: 'mh' },
+    { k: 1, t: '점심 체육관 개방', ok: true, why: '건의하고 요일만 정하면 돼요', lv: 'mh' },
+    { k: 1, t: '우산 빌려주기', ok: true, why: '기부 우산과 반납 명부로 가능' },
+    { k: 2, t: '회의 내용 공개', ok: true, why: '학생회가 바로 할 수 있어요', lv: 'mh' },
+    { k: 2, t: '교실마다 새 에어컨', ok: false, why: '학교 예산이 필요해요' },
+  ]);
+  const badN = posters.filter(p => p.bad).length;
+  const cover = posters.find(p => p.kind === 'cover');
+  let found = 0, miss = 0; const wrong = [];
+  const card = p => {
+    if (p.kind === 'cand') { const c = C[p.k]; return `<span class="pc-num" style="background:${c.c}">${c.n}</span>${ELX.fig(c.c)}<b class="pc-name">${c.name}</b><span class="pc-s">${esc(p.s)}</span>`; }
+    if (p.kind === 'notice') return `<b class="pc-name">투표 안내</b><span class="pc-s">${esc(p.s)}</span><span class="seal-ok">선관위</span>`;
+    if (p.kind === 'fake') return `<b class="pc-name scrawl">급공지</b><span class="pc-s scrawl">${esc(p.s)}</span>`;
+    if (p.kind === 'cover') return `<b class="pc-name">${esc(p.s)}</b>`;
+    return `<span class="pc-s big">${esc(p.s)}</span>`;
+  };
+  el.innerHTML = `<div class="cork" id="ck">${posters.filter(p => p.kind !== 'cover').map(p => `<div class="pslot"><button class="poster-c k-${p.kind}" data-id="${p.id}" ${p.kind === 'cand' ? `data-k="${p.k}" style="--pcol:${C[p.k].c}"` : ''}>${card(p)}</button>${p.id === 'c2' && cover ? `<button class="poster-c k-cover" data-id="b4">${card(cover)}</button>` : ''}</div>`).join('')}</div>
+    <div class="board-bar"><span class="found-dots" id="fd" aria-label="찾은 수">${'<i></i>'.repeat(badN)}</span><button class="btn primary" id="end1">다 뗐어요</button></div>
+    <div class="fbz" role="status" aria-live="polite"></div>`;
+  const f = el.querySelector('.fbz');
+  const dots = () => el.querySelectorAll('#fd i').forEach((d, k) => d.classList.toggle('on', k < found));
+  el.querySelectorAll('.poster-c').forEach(b => b.onclick = () => {
+    const p = posters.find(x => x.id === b.dataset.id);
+    if (p.bad) { found++; b.disabled = true; b.classList.add('torn'); dots(); buzz(true); f.innerHTML = explain(true, '떼었어요', p.lab); if (found === badN) later(el, 700, phase2); }
+    else { miss++; wrong.push('keep-' + p.id); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); buzz(false); f.innerHTML = explain(false, '그대로 둬요', p.kind === 'notice' ? '선관위 도장이 있는 진짜 공지예요' : '규칙을 지킨 포스터예요'); }
+  });
+  el.querySelector('#end1').onclick = () => {
+    posters.filter(p => p.bad).forEach(p => { const b = el.querySelector(`[data-id="${p.id}"]`); if (!b.disabled) { wrong.push(p.id); b.disabled = true; b.classList.add('missed'); } });
+    phase2();
+  };
+
+  const phase2 = () => {
+    const e1 = el.querySelector('#end1'); if (!e1) return; e1.remove();
+    el.querySelectorAll('.poster-c').forEach(b => b.disabled = true);
+    el.querySelectorAll('.k-cand').forEach(b => {
+      const k = +b.dataset.k;
+      b.parentElement.insertAdjacentHTML('beforeend', pledges.filter(p => p.k === k).map(p => `<button class="note" data-t="${esc(p.t)}">${esc(p.t)}<i class="nm"></i></button>`).join(''));
+    });
     f.innerHTML = '';
-    if (i >= posts.length) { ctx.state.trust = T.v; return done({ score, max: posts.length, wrong, summary: `선거 신뢰도 ${T.v}, 퍼진 글 ${spread}개` }); }
-    const p = posts[i];
-    fd.insertAdjacentHTML('afterbegin', `<article class="post drop" id="pp"><div class="post-h"><b>${esc(p.who)}</b><span class="ring-row" id="rr"></span></div><p>${esc(p.t)}</p>
-      <button class="btn ghost src">출처 보기</button><p class="srcinfo" hidden>${esc(p.src)}</p><div class="opts">${acts.map(a => `<button class="btn reply" data-k="${a.k}">${a.t}</button>`).join('')}</div></article>`);
-    const card = fd.querySelector('#pp'); card.removeAttribute('id');
-    const rr = card.querySelector('#rr'); rr.removeAttribute('id');
-    card.querySelector('.src').onclick = e => { e.target.remove(); card.querySelector('.srcinfo').hidden = false; };
-    let over = false;
-    const finish = k => {
-      if (over) return; over = true; t.stop();
-      card.querySelectorAll('button').forEach(b => b.disabled = true); card.querySelector('.srcinfo').hidden = false;
-      const ok = k === p.ans;
-      if (ok) { score++; T.add(p.ans === 'ok' ? 5 : 8); } else wrong.push(p.id);
-      if (!k) { spread++; el.querySelector('#sp').textContent = spread; T.add(p.ans === 'ok' ? -2 : -15); card.classList.add('spread'); }
-      else if (!ok) T.add(k === 'ok' ? -15 : -5);
-      if (k) card.querySelector(`[data-k="${k}"]`).classList.add('mine');
-      card.classList.add(ok ? 'right' : 'miss'); buzz(ok);
-      f.innerHTML = explain(ok, !k ? '시간이 지나 글이 퍼졌어요' : ok ? '알맞게 처리했어요' : '이렇게 처리해요', `${acts.find(a => a.k === p.ans).t}: ${p.why}`);
-      i++; nextBtn(f, i < posts.length ? '다음 글' : '감시 마치기', next);
+    el.querySelector('.board-bar').innerHTML = `<span class="hint">공약 쪽지에 도장 쾅!</span><div class="stamps" role="group" aria-label="도장 고르기"><button class="stp o" aria-pressed="true" data-v="1">O<small>지킬 수 있어요</small></button><button class="stp x" aria-pressed="false" data-v="0">X<small>어려워요</small></button></div><button class="btn primary" id="end2" disabled>확인</button>`;
+    let tool = 1; const put = {};
+    el.querySelectorAll('.stp').forEach(s => s.onclick = () => { tool = +s.dataset.v; el.querySelectorAll('.stp').forEach(x => x.setAttribute('aria-pressed', x === s)); });
+    el.querySelectorAll('.note').forEach(n => n.onclick = () => {
+      put[n.dataset.t] = tool; const m = n.querySelector('.nm'); m.textContent = tool ? 'O' : 'X'; m.className = 'nm ' + (tool ? 'o' : 'x');
+      el.querySelector('#end2').disabled = Object.keys(put).length < pledges.length;
+    });
+    el.querySelector('#end2').onclick = () => {
+      el.querySelector('#end2').remove();
+      let ok = 0;
+      el.querySelectorAll('.note').forEach(n => {
+        const p = pledges.find(x => x.t === n.dataset.t), r = !!put[p.t] === p.ok; n.disabled = true;
+        r ? ok++ : wrong.push('pl-' + p.t); n.classList.add(r ? 'right' : 'miss'); n.insertAdjacentHTML('beforeend', `<small class="nwhy">${esc(p.why)}</small>`);
+      });
+      const score = Math.max(0, found - miss) + ok;
+      f.innerHTML = explain(ok === pledges.length, `공약 ${ok} / ${pledges.length}`, '좋은 공약은 학생회가 할 수 있고, 돈과 방법이 있어요.');
+      nextBtn(f, '투표소로', () => done({ score, max: badN + pledges.length, wrong, summary: `포스터 ${found} / ${badN}, 공약 ${ok} / ${pledges.length}` }));
     };
-    const t = ring(rr, sec, () => finish(null));
-    card.querySelectorAll('.reply').forEach(b => b.onclick = () => finish(b.dataset.k));
   };
-  next();
 }
 
-function electionDay(el, done, ctx) {
-  const P = [{ k: 'univ', t: '보통' }, { k: 'eq', t: '평등' }, { k: 'dir', t: '직접' }, { k: 'sec', t: '비밀' }, { k: 'free', t: '자유' }];
-  const line = pickLv([
-    { id: 'd1', who: '민서', say: '저 지난주에 전학 왔는데, 투표 못 하죠?', ans: 'univ', why: '보통선거: 자격이 있으면 누구나 투표해요. 투표용지를 드려요.' },
-    { id: 'd2', who: '건우', say: '제 친구 것까지 제가 대신 찍어 줄게요.', ans: 'dir', why: '직접선거: 투표는 본인이 직접 해요. 친구가 직접 와야 해요.' },
-    { id: 'd3', who: '서아', say: '아까 투표했는데 한 장 더 주세요. 한 번 더 할래요.', ans: 'eq', why: '평등선거: 누구나 한 표, 같은 무게예요. 명부에 이미 표시돼 있어요.' },
-    { id: 'd4', who: '태오', say: '(기표소 가림막 틈으로 친구가 누굴 찍는지 보고 있어요)', ans: 'sec', why: '비밀선거: 누구를 찍었는지 남이 볼 수 없어야 해요. 떨어져 달라고 안내해요.' },
-    { id: 'd5', who: '하윤', say: '동아리 선배가 2번 안 찍으면 동아리에서 뺀대요...', ans: 'free', why: '자유선거: 투표는 강요받지 않아요. 선관위 선생님께 알리고 하윤이가 마음대로 찍게 해요.' },
-    { id: 'd6', who: '도윤', say: '투표하고 인증샷 찍어서 반 단톡에 올리래요.', ans: 'sec', why: '비밀선거: 누구를 찍었는지 보여 줄 필요도, 보여 달라고 할 권리도 없어요.', lv: 'mh' },
+function electionBooth(el, done, ctx) {
+  const people = pickLv([
+    { id: 'camp', x: 1, y: 30, c: '#ef4444', item: 'sign', bub: '2번 찍어!', bad: true, lab: '투표소 안 선거운동 금지' },
+    { id: 'wait', x: 12, y: 36, c: '#94a3b8', bub: '줄 서는 중' },
+    { id: 'two', x: 24, y: 26, c: '#0ea5e9', item: 'two', bub: '한 장 더!', bad: true, lab: '평등: 한 사람 한 표' },
+    { id: 'proxy', x: 36, y: 36, c: '#22c55e', item: 'paper', bub: '대신 찍어 줘', bad: true, lab: '직접: 내 표는 내가' },
+    { id: 'peek', x: 46, y: 14, c: '#f97316', bub: '누구 찍나~', bad: true, lab: '비밀: 엿보기 금지' },
+    { id: 'photo', x: 66, y: 12, c: '#a855f7', item: 'phone', bub: '찰칵', bad: true, lab: '비밀: 투표지 사진 금지', lv: 'mh' },
+    { id: 'drop', x: 84, y: 12, c: '#facc15', item: 'paper', bub: '접어서 쏙' },
   ]);
-  // 투표지: 1번 한별, 2번 바다, 3번 누리. mark: 0,1,2 = 그 칸에 도장 / two / line / blank / name
-  const ballots = shuffle(pickLv([
-    { mark: 1 }, { mark: 0 }, { mark: 1 }, { mark: 2 }, { mark: 'two' }, { mark: 1 }, { mark: 0 }, { mark: 'blank' },
-    { mark: 'line', lv: 'mh' }, { mark: 2, lv: 'mh' }, { mark: 'name', lv: 'h' }, { mark: 1, lv: 'h' },
-  ]));
-  const why = { two: '두 칸에 찍었어요. 누구를 뽑았는지 알 수 없어 무효예요.', line: '도장이 두 칸에 걸쳐 있어 누구인지 알 수 없어요. 무효예요.', blank: '아무 칸에도 찍지 않았어요. 무효예요.', name: '투표지에 글씨를 써서 누가 썼는지 드러날 수 있어요. 무효예요.' };
-  const names = ['1번 한별', '2번 바다', '3번 누리'];
-  let score = 0; const wrong = [];
-  const total = line.length + ballots.length;
-  el.innerHTML = `<div id="part"></div><div class="fbz" role="status" aria-live="polite"></div>`;
-  const part = el.querySelector('#part'), f = el.querySelector('.fbz');
+  const badN = people.filter(p => p.bad).length;
+  let found = 0, miss = 0, score = 0; const wrong = [];
+  el.innerHTML = `<div class="ps" id="ps">
+      <div class="ps-door"><span>입구</span></div>
+      <button class="ps-desk" data-z="desk"><span>명부</span></button><div class="ps-staff">${ELX.fig('#8b5cf6', 'card')}</div>
+      <button class="ps-booth" data-z="booth" style="left:50%"><span>기표소</span></button><button class="ps-booth" data-z="booth" style="left:64%"><span>기표소</span></button>
+      <button class="ps-box" data-z="box" aria-label="투표함">${ELX.box}</button>
+      ${people.map(p => `<button class="ps-p" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.bub)}"><span class="bub">${esc(p.bub)}</span>${ELX.fig(p.c, p.item)}</button>`).join('')}
+    </div>
+    <div class="board-bar"><span class="found-dots" id="fd" aria-label="찾은 수">${'<i></i>'.repeat(badN)}</span><button class="btn primary" id="end1">다 찾았어요</button></div>
+    <div class="hand" id="hand" aria-live="polite"></div><div class="fbz" role="status" aria-live="polite"></div>`;
+  const ps = el.querySelector('#ps'), f = el.querySelector('.fbz'), hand = el.querySelector('#hand');
+  el.querySelectorAll('.ps-p').forEach(b => b.onclick = () => {
+    const p = people.find(x => x.id === b.dataset.id);
+    b.disabled = true;
+    if (p.bad) { found++; b.classList.add('caught'); b.insertAdjacentHTML('beforeend', `<span class="tag">${esc(p.lab)}</span>`); buzz(true); f.innerHTML = ''; }
+    else { miss++; wrong.push('ok-' + p.id); b.classList.add('fine'); buzz(false); f.innerHTML = explain(null, '문제 없어요', p.bub); }
+    el.querySelectorAll('#fd i').forEach((d, k) => d.classList.toggle('on', k < found));
+    if (found === badN) later(el, 1200, vote);
+  });
+  el.querySelector('#end1').onclick = () => { people.filter(p => p.bad && !el.querySelector(`[data-id="${p.id}"]`).disabled).forEach(p => wrong.push(p.id)); vote(); };
 
-  // 1부: 투표소
-  let qi = 0;
-  const booth = () => {
-    f.innerHTML = '';
-    if (qi >= line.length) return countStart();
-    const v = line[qi];
-    part.innerHTML = `<p class="q">투표소 책상 <small>${qi + 1} / ${line.length}</small></p>
-      <div class="queue" aria-hidden="true">${line.slice(qi).map((x, k) => `<span class="voter${k === 0 ? ' now' : ''}">${esc(x.who.slice(0, 1))}</span>`).join('')}<span class="desk-tag">선관위</span></div>
-      <div class="op-say"><b>${esc(v.who)}</b><p>${esc(v.say)}</p></div><p class="hint">어떤 선거 원칙과 관련 있나요?</p>
-      <div class="chips">${P.map(p => `<button class="chip pr" data-k="${p.k}">${p.t}</button>`).join('')}</div>`;
-    part.querySelectorAll('.pr').forEach(b => b.onclick = () => {
-      part.querySelectorAll('.pr').forEach(x => x.disabled = true);
-      const ok = b.dataset.k === v.ans; ok ? score++ : wrong.push(v.id); b.classList.add('mine'); buzz(ok);
-      part.querySelector(`.pr[data-k="${v.ans}"]`).classList.add('right');
-      f.innerHTML = explain(ok, ok ? '원칙대로 처리했어요' : '이 원칙이에요', v.why);
-      qi++; nextBtn(f, qi < line.length ? '다음 친구' : '투표 마감, 개표 시작', booth);
+  // 내 한 표: 명부 -> 기표소 -> 투표함
+  let step = 0, myBallot = null;
+  const say = (t, ok) => { f.innerHTML = explain(ok, ok ? '좋아요' : '잠깐!', t); };
+  const vote = () => {
+    if (!el.querySelector('#end1')) return;
+    score = Math.max(0, found - miss);
+    el.querySelector('.board-bar').innerHTML = '<span class="hint">이제 내 차례! 명부, 기표소, 투표함 순서로 눌러요</span>';
+    el.querySelectorAll('.ps-p').forEach(b => b.remove());
+    f.innerHTML = ''; ps.classList.add('mine');
+    hand.innerHTML = '<span class="hand-l">내 손</span><span class="idc">학생증</span>';
+    ps.querySelectorAll('[data-z]').forEach(z => z.onclick = () => {
+      const k = z.dataset.z;
+      if (step === 0) { if (k !== 'desk') return say('먼저 명부에서 본인 확인!', false); step = 1; z.classList.add('done'); hand.innerHTML = '<span class="hand-l">내 손</span><span class="paper-mini">투표지 1장</span>'; return say('학생증 확인, 서명하고 투표지 1장', true); }
+      if (step === 1) { if (k !== 'booth') return say(k === 'box' ? '아직 안 찍었어요. 기표소로!' : '투표지는 이미 받았어요', false); return booth(); }
+      if (step === 2) { if (k !== 'box') return say('투표함에 넣어요', false); return drop(z); }
     });
   };
+  const booth = () => {
+    const ov = document.createElement('div'); ov.className = 'booth-in'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '기표소 안');
+    ov.innerHTML = `<div class="bi-body">${ELX.ballot([], 'big live')}<p class="hint">도장 찍을 칸을 눌러요</p><div class="row-center" id="bb"></div></div>`;
+    el.appendChild(ov); f.innerHTML = '';
+    const marks = [], bal = ov.querySelector('.ballot'), bb = ov.querySelector('#bb');
+    bal.querySelectorAll('.brow').forEach(r => {
+      r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-label', r.textContent + ' 칸에 도장 찍기');
+      const hit = e => {
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        if (bal.classList.contains('folded')) return;
+        marks.push({ k: +r.dataset.k, t: 'stamp' }); r.querySelector('.bx').insertAdjacentHTML('beforeend', '<b class="mk">기표</b>');
+        if (marks.length === 1) later(ov, 600, peek);
+      };
+      r.onclick = hit; r.onkeydown = hit;
+    });
+    const peek = () => {
+      bb.innerHTML = `<div class="peeker">${ELX.fig('#f97316')}<span class="bub">뭐 찍었어? 보여 줘</span></div><button class="btn" id="hide">가리고 접기</button><button class="btn" id="show">보여 주기</button>`;
+      bb.querySelector('#hide').onclick = () => finish(true);
+      bb.querySelector('#show').onclick = () => finish(false);
+    };
+    const finish = hid => {
+      const valid = marks.length === 1;
+      if (valid) score++; else wrong.push('my-ballot');
+      if (hid) score++; else wrong.push('show');
+      bal.classList.add('folded'); bb.innerHTML = '';
+      ov.querySelector('.bi-body').insertAdjacentHTML('beforeend', explain(valid && hid, !valid ? '두 칸 이상은 무효표' : hid ? '비밀을 지켰어요' : '비밀은 나만', !valid ? '한 칸에만 찍어야 세어져요' : hid ? '누구를 찍었는지는 나만 알아요' : '보여 줄 필요도, 보여 달라고 할 권리도 없어요'));
+      myBallot = { k: valid ? marks[0].k : null };
+      nextBtn(ov.querySelector('.bi-body'), '기표소 나가기', () => { ov.remove(); step = 2; hand.innerHTML = '<span class="hand-l">내 손</span><span class="paper-mini folded">접은 투표지</span>'; say('투표함에 넣어요', null); });
+    };
+  };
+  const drop = z => {
+    step = 3; hand.innerHTML = ''; z.classList.add('got'); score++;
+    ctx.state.myBallot = myBallot;
+    f.innerHTML = explain(true, '투표 완료', '보통, 평등, 직접, 비밀. 네 가지 원칙을 지켜 한 표를 냈어요.');
+    nextBtn(f, '개표하러 가기', () => done({ score, max: badN + 3, wrong, summary: `찾은 장면 ${found} / ${badN}` }));
+  };
+}
 
-  // 2부: 개표
-  let bi = 0; const tally = [0, 0, 0], bad = { n: 0 };
-  const countStart = () => {
-    part.innerHTML = `<p class="q">개표 <small id="bc"></small></p><p class="hint">가상 선관위 규칙: 한 칸에만 도장이 있으면 유효, 그 밖에는 무효예요.</p>
-      <div class="split wide"><div><div id="bl"></div><div class="opts"><button class="btn reply" data-v="1">유효</button><button class="btn reply" data-v="0">무효</button></div></div>
-      <aside class="side"><div class="tally" id="ty">${names.map((n, k) => `<div class="tbar"><span>${n}</span><i><b data-k="${k}"></b></i><em data-k="${k}">0</em></div>`).join('')}<div class="tbar bad"><span>무효</span><i><b data-k="x"></b></i><em data-k="x">0</em></div></div></aside></div>`;
-    part.querySelectorAll('[data-v]').forEach(b => b.onclick = () => judge(b.dataset.v === '1'));
-    showBallot();
+function electionCount(el, done, ctx) {
+  const C = ELX.cands;
+  const why = { two: '두 칸에 찍었어요', line: '두 칸에 걸쳤어요', blank: '아무 데도 안 찍었어요', pen: '정해진 도장이 아니에요' };
+  const raw = pickLv([
+    { m: [{ k: 1, t: 'stamp' }] }, { m: [{ k: 0, t: 'stamp' }] }, { m: [{ k: 2, t: 'stamp' }] }, { m: [{ k: 1, t: 'stamp' }] },
+    { m: [{ k: 0, t: 'stamp' }, { k: 2, t: 'stamp' }], inv: 'two' }, { m: [{ k: 1, t: 'smudge' }] }, { m: [{ k: 2, t: 'stamp' }] },
+    { m: [], inv: 'blank' }, { m: [{ k: 0, t: 'stamp' }] },
+    { m: [{ k: 1, t: 'line' }], inv: 'line', lv: 'mh' }, { m: [{ k: 2, t: 'smudge' }], lv: 'mh' }, { m: [{ k: 0, t: 'stamp' }], lv: 'mh' },
+    { m: [{ k: 2, t: 'pen' }], inv: 'pen', lv: 'h' }, { m: [{ k: 1, t: 'stamp' }], lv: 'h' },
+  ]);
+  const my = ctx.state.myBallot; if (my) raw.push(my.k === null ? { m: [{ k: 0, t: 'stamp' }, { k: 1, t: 'stamp' }], inv: 'two' } : { m: [{ k: my.k, t: 'stamp' }] });
+  const ballots = shuffle(raw);
+  const real = [0, 0, 0, 0], mine = [0, 0, 0, 0];
+  ballots.forEach(b => { real[b.inv ? 3 : b.m[0].k]++; });
+  let i = 0, score = 0, busy = false; const wrong = [];
+  const trays = [...C.map((c, k) => ({ k, label: `${c.n}번 ${c.name}`, c: c.c })), { k: 3, label: '무효', c: '#9a95c2' }];
+  el.innerHTML = `<div class="count-table"><div class="ct-stage" id="cs"></div>
+      <div class="trays">${trays.map(t => `<button class="tray-b" data-k="${t.k}" style="--tc:${t.c}"><span class="pile" id="pile${t.k}"></span><b>${t.label}</b><em id="n${t.k}">0</em></button>`).join('')}</div></div>
+    <p class="count" id="left"></p><div class="fbz" role="status" aria-live="polite"></div>`;
+  const cs = el.querySelector('#cs'), f = el.querySelector('.fbz');
+  const show = () => {
+    if (i >= ballots.length) return result();
+    busy = false; f.innerHTML = '';
+    el.querySelector('#left').textContent = `남은 투표지 ${ballots.length - i}장`;
+    cs.innerHTML = ELX.ballot(ballots[i].m, 'unfold drag');
+    dragTo(cs.querySelector('.ballot'), '.tray-b', t => put(+t.dataset.k));
   };
-  const showBallot = () => {
-    f.innerHTML = '';
-    const b = ballots[bi], m = b.mark;
-    part.querySelector('#bc').textContent = `${bi + 1} / ${ballots.length}`;
-    part.querySelector('#bl').innerHTML = `<div class="ballot unfold" role="img" aria-label="투표지 ${bi + 1}"><p class="b-top">가상중 학생회장 투표지</p>${names.map((n, k) => `<div class="brow"><span>${n}</span><i class="bx">${m === k || (m === 'two' && k < 2) ? '<b class="mk">기표</b>' : ''}${m === 'line' && k === 0 ? '<b class="mk edge">기표</b>' : ''}</i></div>`).join('')}${m === 'name' ? '<p class="scrib">누리 화이팅!</p>' : ''}</div>`;
-    part.querySelectorAll('[data-v]').forEach(x => x.disabled = false);
+  const put = k => {
+    if (busy || i >= ballots.length) return; busy = true;
+    const b = ballots[i], ans = b.inv ? 3 : b.m[0].k, ok = k === ans;
+    mine[k]++; ok ? score++ : wrong.push('b-' + (b.inv || 'v'));
+    el.querySelector('#n' + k).textContent = mine[k];
+    el.querySelector('#pile' + k).insertAdjacentHTML('beforeend', '<i></i>');
+    buzz(ok);
+    f.innerHTML = explain(ok, ok ? '맞아요' : (b.inv ? '무효표예요' : `${C[ans].n}번 표예요`), b.inv ? why[b.inv] : b.m[0].t === 'smudge' ? '번졌어도 한 칸 안이면 유효' : '한 칸에 도장 하나, 유효');
+    i++; later(el, ok ? 650 : 1500, show);
   };
-  const judge = said => {
-    const b = ballots[bi], m = b.mark, valid = typeof m === 'number';
-    part.querySelectorAll('[data-v]').forEach(x => x.disabled = true);
-    const ok = said === valid; ok ? score++ : wrong.push('b-' + m); buzz(ok);
-    const k = valid ? m : 'x'; if (valid) tally[m]++; else bad.n++;
-    const max = Math.max(...tally, bad.n, 1);
-    part.querySelectorAll('.tbar b').forEach(x => { const v = x.dataset.k === 'x' ? bad.n : tally[+x.dataset.k]; x.style.transform = `scaleX(${v / max})`; });
-    part.querySelector(`.tally em[data-k="${k}"]`).textContent = valid ? tally[m] : bad.n;
-    f.innerHTML = explain(ok, valid ? `유효: ${names[m]}` : '무효표', valid ? '한 칸에만 도장이 있어요.' : why[m]);
-    bi++; nextBtn(f, bi < ballots.length ? '다음 투표지' : '결과 발표', bi < ballots.length ? showBallot : announce);
+  el.querySelectorAll('.tray-b').forEach(t => t.onclick = () => put(+t.dataset.k));
+  const result = () => {
+    const top = Math.max(real[0], real[1], real[2]), win = [0, 1, 2].filter(k => real[k] === top);
+    const sorted = real.slice(0, 3).sort((a, b) => b - a), gap = sorted[0] - sorted[1];
+    const mTop = Math.max(mine[0], mine[1], mine[2]), mWin = [0, 1, 2].filter(k => mine[k] === mTop);
+    const same = mWin.join() === win.join();
+    const scale = Math.max(top, mTop, real[3], mine[3], 1);
+    const bars = arr => C.map((c, k) => `<div class="tbar"><span>${c.n}번</span><i><b style="background:${c.c};transform:scaleX(${arr[k] / scale})"></b></i><em>${arr[k]}</em></div>`).join('') + `<div class="tbar bad"><span>무효</span><i><b style="transform:scaleX(${arr[3] / scale})"></b></i><em>${arr[3]}</em></div>`;
+    el.innerHTML = `<div class="result-board">${typeof ART !== 'undefined' && ART.confetti ? ART.confetti(14) : ''}<div class="winner-card">${win.length > 1 ? '<b class="winner">동점! 다시 투표해요</b>' : `${ELX.fig(C[win[0]].c)}<b class="winner">${C[win[0]].n}번 ${C[win[0]].name} 당선</b>`}</div>
+        ${win.length > 1 ? '' : `<p class="gap"><b>${gap}표</b> 차이 · 무효 <b>${real[3]}장</b></p>`}
+        <div class="tally-two"><div class="tally"><p class="q">바른 개표</p>${bars(real)}</div><div class="tally"><p class="q">내가 센 결과</p>${bars(mine)}</div></div></div>
+      ${lv() === 'h' ? '<div class="voter18"><b>만 18세</b><span>실제 선거의 유권자예요. 대통령, 국회의원, 지방선거에서 투표할 수 있어요.</span><span class="v18-i">신분증 챙기기</span><span class="v18-i">사전투표</span><span class="v18-i">내 투표소 확인</span></div>' : ''}
+      <div class="fbz" role="status" aria-live="polite"></div>`;
+    const all = (ctx.results || []).reduce((a, r) => [a[0] + (r.score || 0), a[1] + (r.max || 0)], [score, ballots.length]);
+    const pct = all[1] ? all[0] / all[1] : 0;
+    const g = pct >= .85 ? { grade: 'S', title: '공정한 선거 지킴이' } : pct >= .7 ? { grade: 'A', title: '꼼꼼한 유권자' } : pct >= .5 ? { grade: 'B', title: '아슬아슬한 선거' } : { grade: 'C', title: '다시 치를 선거' };
+    const ff = el.querySelector('.fbz');
+    ff.innerHTML = explain(same, same ? '정확하게 셌어요' : '센 결과가 달라요', same ? (my && my.k !== null && win.length === 1 && win[0] === my.k && gap <= 1 ? '내 한 표가 없었다면 동점이었어요. 한 표가 결과를 정해요.' : gap <= 2 ? `겨우 ${gap}표 차이. 한 표가 결과를 정해요.` : '한 표, 한 표가 모여 결과가 돼요.') : '표 몇 장을 잘못 세면 당선자가 바뀔 수도 있어요.');
+    nextBtn(ff, '결말 보기', () => done(Object.assign({ score, max: ballots.length, wrong, summary: `개표 ${score} / ${ballots.length}` }, g)));
   };
-  const announce = () => {
-    const top = Math.max(...tally), win = tally.map((v, k) => v === top ? names[k] : null).filter(Boolean);
-    const trust = ctx.state.trust ?? 70;
-    const pts = score / total * 60 + trust * 0.4;
-    const g = pts >= 85 ? { grade: 'S', title: '공정한 선거 지킴이' } : pts >= 70 ? { grade: 'A', title: '꼼꼼한 선관위원' } : pts >= 50 ? { grade: 'B', title: '아슬아슬한 선거' } : { grade: 'C', title: '다시 치를 선거' };
-    part.innerHTML = `<div class="result-board"><p class="b-top">당선 발표</p><p class="winner">${win.length > 1 ? '동점: ' + win.map(esc).join(', ') : esc(win[0]) + ' 당선'}</p><p class="hint">유효 ${tally.reduce((a, b) => a + b, 0)}표, 무효 ${bad.n}표, 선거 신뢰도 ${trust}</p></div>`;
-    f.innerHTML = explain(g.grade === 'S' || g.grade === 'A', g.title, '원칙을 지킨 투표소와 정확한 개표가 있어야 결과를 모두가 믿을 수 있어요.' + (lv() === 'h' ? ' 실제 선거는 만 18세부터 투표할 수 있어요.' : ''));
-    nextBtn(f, '결말 보기', () => done(Object.assign({ score, max: total, wrong, summary: `투표소와 개표 ${score} / ${total}` }, g)));
-  };
-  booth();
+  show();
 }
