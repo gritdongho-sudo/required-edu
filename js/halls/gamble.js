@@ -98,11 +98,12 @@ function gbMachine(el, done, ctx) {
     }
     const end = run[run.length - 1], hi = Math.max(1100, ...run), lo = Math.min(...run) - 40;
     pk.hidden = false;
-    pk.innerHTML = `<p>100번 더 돌린 결과</p><div class="gb-big"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${gbLine(run, lo, hi, 1000)}</svg>
+    pk.classList.add('gb-paper');
+    pk.innerHTML = `<div class="pp-mast"><span>${propDate()}</span><b>가상일보</b><span>과학 실험면</span></div><h4 class="gb-hl">코인 기계 100번 더 돌려 보니, 1000코인이 ${end}코인으로</h4><div class="gb-big"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${gbLine(run, lo, hi, 1000)}</svg>
       <span class="gb-lb s">시작 1000</span><span class="gb-lb e">끝 ${end}</span></div>
-      <p class="gb-sub">중간에 오르내려도, 돌릴수록 선은 아래로 내려가요.</p><button class="btn primary" id="wy">왜 그럴까?</button>`;
+      <p class="gb-sub">중간에 오르내려도, 돌릴수록 선은 아래로 내려가요. <small>(가상일보 체험 기자단 · 학습용 가상 기사)</small></p><button class="btn primary" id="wy">왜 그럴까?</button>`;
     F.say(`1000코인이 ${end}코인이 됐어요`, false);
-    pk.querySelector('#wy').onclick = () => { pk.hidden = true; quiz1(); };
+    pk.querySelector('#wy').onclick = () => { pk.hidden = true; pk.classList.remove('gb-paper'); quiz1(); };
   };
   const quiz1 = () => pickAsk(F, pk, '기계 주인은 왜 결국 돈을 벌까요?', [
     { t: '처음부터 기계가 이기도록 확률과 상금이 짜여 있어서', ok: true, why: '맞아요. 오래 할수록 기계 쪽이 이기게 짜여 있어요' },

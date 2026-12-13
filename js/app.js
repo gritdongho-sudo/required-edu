@@ -89,7 +89,7 @@ function hallRun(h) {
     const story = sub(byLv(h.story));
     app.innerHTML = head(-1, '') + `<section class="panel opening p-${h.id}" style="${sty}">
       <div class="op-art">${ART.icon(h.id, 'emb big')}</div>
-      <div class="op-copy"><p class="op-tag">${esc(h.genre)}</p><p class="lead">${esc(story)}</p>
+      <div class="op-copy${propOf(h.id) === 'plain' ? '' : ' pp'} prop-${propOf(h.id)}">${propOf(h.id) === 'plain' ? '' : propHead(propOf(h.id))}<p class="op-tag">${esc(h.genre)}</p><p class="lead">${esc(story)}</p>
       <ol class="plan">${stages.map(st => `<li><b>${esc(st.label)}</b> ${esc(st.what)}</li>`).join('')}<li><b>생각</b> 오늘 체험을 한두 문장으로 정리해요</li></ol>
       <p class="hint">이야기 속 사람, 학교, 가게는 모두 가상이에요. 40분 안팎이 걸려요.</p>
       <div class="row-end"><button class="btn primary big" id="go">${esc(h.go || '시작하기')}</button></div></div></section>`;

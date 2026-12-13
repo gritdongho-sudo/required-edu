@@ -1305,3 +1305,190 @@ html{-webkit-tap-highlight-color:transparent}
   .dr-bub{top:22%;max-width:70%}.dr-bub.at-sr,.dr-bub.at-fr{left:12%}
   .dr-tent{top:44%;width:26%}.dr-fire{top:78%}
 }
+
+/* ===== 관별 실제 물건 모양 (핵심 정리 카드) ===== */
+:root{--serif:'Nanum Myeongjo','Noto Serif KR','Batang','AppleMyungjo',serif;--mono:ui-monospace,'D2Coding','Consolas','Menlo',monospace}
+.pp{--pp-paper:#fff;--pp-ink:#222;--pp-acc:var(--cs);--pp-line:#c9c9c9;--pp-font:inherit;position:relative;background:var(--pp-paper);color:var(--pp-ink);font-family:var(--pp-font);border:0;border-radius:4px;box-shadow:0 12px 26px rgba(0,0,0,.38),0 2px 0 rgba(0,0,0,.18)}
+.pp h3{color:var(--pp-ink);font-family:var(--pp-font);line-height:1.3}
+.pp .pp-tag{background:var(--pp-acc);color:#fff;border:0;border-radius:3px;font-size:13px;padding:1px 8px}
+.pp .kc-pts b{background:none;color:var(--pp-acc);border:0;border-right:2px solid var(--pp-acc);border-radius:0;padding:2px 8px 2px 0;text-align:left;font-family:var(--pp-font);font-weight:800;font-size:16px}
+.pp .kc-pts li.miss b{color:var(--no);border-color:var(--no);background:none}
+.pp .kc-pts.four li{background:transparent;border:2px dashed var(--pp-line);border-radius:6px}
+.pp .kc-pts.four b{border-right:0;border-bottom:3px solid var(--pp-acc);padding:0 8px;text-align:center;font-size:22px}
+.pp .kc-score{color:inherit;opacity:.7;font-family:var(--pp-font)}
+.kc-in.wide>[class^="pp-"],.kc-in.wide>dl{grid-column:1/-1}
+.pp-by{margin:0;padding-top:5px;border-top:1px solid var(--pp-line);font-size:12px;opacity:.75}
+
+/* 신문 지면 */
+.pp.prop-news{--pp-paper:#f3eedf;--pp-ink:#1b1b1b;--pp-acc:#1b1b1b;--pp-line:#9a9483;--pp-font:var(--serif);background:#f3eedf linear-gradient(90deg,rgba(0,0,0,.035),transparent 12%,transparent 88%,rgba(0,0,0,.035));border-radius:1px;padding:12px 18px}
+.pp-mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;padding-bottom:5px;border-bottom:4px double #1b1b1b;font-size:11.5px}
+.pp-mast b{font-size:31px;font-weight:900;letter-spacing:.12em;line-height:1}
+.pp-mast span:last-child{text-align:right}
+.prop-news .pp-tag{border-radius:0!important;font-family:var(--serif)}
+.prop-news h3{font-size:25px;font-weight:900;padding-bottom:6px;border-bottom:1px solid #1b1b1b}
+.prop-news .kc-pts,.prop-news .kc-pts.four{display:block;columns:2;column-gap:18px;column-rule:1px solid #9a9483}
+.prop-news .kc-pts li,.prop-news .kc-pts.four li{display:block;break-inside:avoid;margin:0 0 8px;padding:0;border:0;text-align:left}
+.prop-news .kc-pts b,.prop-news .kc-pts.four b{display:block;border:0;padding:0;font-size:16px;font-weight:900;text-align:left;color:#1b1b1b}
+.prop-news .kc-pts span{font-weight:400;font-size:15px;line-height:1.5}
+.prop-news .kc-pts li.miss span::after{font-family:inherit}
+
+/* 약봉투 */
+.pp.prop-pill{--pp-paper:#fbfbf4;--pp-ink:#16402c;--pp-acc:#1f7a4d;--pp-line:#9fc9b0;padding-top:22px;-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;box-shadow:none;outline:0}
+.pp-pilltop{display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:3px solid #1f7a4d}
+.pp-pilltop i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1f7a4d;color:#fff;font-style:normal;font-family:Jua;font-size:18px}
+.pp-pilltop b{font-family:Jua;font-weight:400;font-size:20px}
+.pp-pilltop span{margin-left:auto;padding:1px 8px;border:2px solid #1f7a4d;border-radius:4px;font-weight:800;font-size:13px}
+.pp-fields{display:grid;grid-template-columns:1fr 1fr;margin:0;border:1px solid #9fc9b0;font-size:13px}
+.pp-fields div{display:flex;gap:6px;padding:3px 8px}.pp-fields div+div{border-left:1px solid #9fc9b0}
+.pp-fields dt{font-weight:800;color:#1f7a4d}.pp-fields dd{margin:0}
+.prop-pill .kc-pts li{padding:4px 0;border-bottom:1px dotted #9fc9b0}
+
+/* SNS 게시물 */
+.pp.prop-sns{--pp-paper:#fff;--pp-ink:#111;--pp-acc:#3b5bdb;--pp-line:#dde1ea;border:1px solid #d5d9e2;border-radius:16px;padding:12px 16px}
+.pp-snshead{display:flex;align-items:center;gap:10px}
+.pp-snshead i{width:38px;height:38px;border-radius:50%;background:conic-gradient(#f59f00,#e64980,#7048e8,#f59f00);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #e64980}
+.pp-snshead b{display:block;font-size:15px}.pp-snshead small{color:#777;font-size:12px}
+.pp-snshead>span{margin-left:auto;font-weight:900;color:#999}
+.prop-sns .pp-tag{border-radius:99px!important}
+.prop-sns .kc-pts li{padding:6px 10px;background:#f4f6fb;border-radius:12px}
+.prop-sns .kc-pts b{border-right-color:#c5cde8}
+.pp-snsbar{display:flex;gap:18px;margin:0;padding-top:8px;border-top:1px solid #dde1ea;font-size:13px;font-weight:800;color:#555}
+.pp-snsbar span::before{content:"♡ ";color:#e64980}.pp-snsbar span+span::before{content:"□ ";color:#3b5bdb}.pp-snsbar span+span+span::before{content:"↗ ";color:#3b5bdb;font-size:13px}
+
+/* 투표 안내문 */
+.pp.prop-notice{--pp-paper:#fffdf4;--pp-ink:#1c2a55;--pp-acc:#1f3f8f;--pp-line:#b8c2dd;border:6px double #1f3f8f;border-radius:2px;padding:14px 20px}
+.pp-noticehead{text-align:center;padding-bottom:6px;border-bottom:2px solid #1f3f8f}
+.pp-noticehead b{display:block;font-family:var(--serif);font-weight:900;font-size:26px;letter-spacing:.3em}
+.pp-noticehead span{font-size:13px;font-weight:700}
+.prop-notice h3{text-align:center}
+.prop-notice .pp-tag{justify-self:center}
+.pp-stamp{justify-self:end;display:grid;place-items:center;width:62px;height:62px;margin:-6px 6px -4px 0;border:3px solid #d6303f;border-radius:50%;color:#d6303f;font-family:Jua;font-size:12px;line-height:1.15;text-align:center;transform:rotate(-14deg);opacity:.85}
+
+/* 근로계약서·확인서 */
+.pp.prop-contract{--pp-paper:#fff;--pp-ink:#222;--pp-acc:#334;--pp-line:#555;border:1px solid #999;border-radius:0;padding:16px 20px}
+.pp-formhead{text-align:center}
+.pp-formhead b{display:inline-block;font-family:var(--serif);font-weight:900;font-size:24px;letter-spacing:.2em;border-bottom:4px double #222}
+.pp-formhead span{display:block;text-align:right;font-size:12px;margin-top:4px}
+.prop-contract .kc-pts{gap:0;border:1.5px solid #333}
+.prop-contract .kc-pts li{gap:0;align-items:stretch}.prop-contract .kc-pts li+li{border-top:1px solid #777}
+.prop-contract .kc-pts b{display:grid;place-items:center;padding:6px;text-align:center;background:#eef1f6;border-right:1px solid #777;color:#222}
+.prop-contract .kc-pts span{padding:6px 10px}
+.prop-contract .kc-pts.four{grid-template-columns:1fr 1fr;border:0;gap:8px}
+.prop-contract .kc-pts.four li{border:1.5px solid #333;border-radius:0}
+.prop-contract .kc-pts.four b{border-right:0;border-bottom:1px solid #777;width:100%}
+.pp-sign{margin:0;text-align:right;font-weight:700}
+.pp-sign::after{content:"확인";display:inline-grid;place-items:center;width:34px;height:34px;margin-left:8px;border:2px solid #d6303f;border-radius:50%;color:#d6303f;font-family:Jua;font-size:12px;vertical-align:middle;transform:rotate(-8deg)}
+
+/* 접수증 */
+.pp.prop-receipt{--pp-paper:#fff;--pp-ink:#222;--pp-acc:#333;--pp-line:#999;--pp-font:var(--mono);padding:16px 18px 24px;border-radius:0;box-shadow:none;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.kc-in.prop-receipt.wide{width:min(560px,100%);grid-template-columns:1fr}
+.pp-rchead{display:grid;justify-items:center;gap:2px;padding-bottom:8px;border-bottom:2px dashed #888;text-align:center}
+.pp-rchead b{font-size:17px}.pp-rchead span{font-size:15px;font-weight:700}.pp-rchead small{font-size:11px;color:#666}
+.prop-receipt h3{font-size:19px;text-align:center}
+.prop-receipt .pp-tag{justify-self:center;border-radius:0!important}
+.prop-receipt .kc-pts{gap:0;border-bottom:2px dashed #888}
+.prop-receipt .kc-pts li{padding:5px 0;border-top:1px dashed #bbb}
+.prop-receipt .kc-pts b{border-right:0;font-size:14px}
+.prop-receipt .kc-pts span{font-size:14px;font-weight:600}
+.prop-receipt .kc-pts.four li{border:1px dashed #999;padding:8px 4px}
+.prop-receipt .pp-by{border:0;text-align:center}
+
+/* 점자 안내판 */
+.pp.prop-sign{--pp-paper:#123a6b;--pp-ink:#fff;--pp-acc:#ffd23f;--pp-line:#6c8fbd;border-radius:14px;box-shadow:inset 0 0 0 4px #123a6b,inset 0 0 0 6px #8fb0dc,0 12px 26px rgba(0,0,0,.4);padding:18px 20px}
+.pp-signhead{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid #6c8fbd}
+.pp-signhead i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#123a6b;font-style:normal;font-weight:900;font-family:var(--serif);font-size:22px}
+.pp-signhead i::before{content:"i"}
+.pp-signhead b{font-size:20px;letter-spacing:.2em}
+.pp-braille{margin-left:auto;width:96px;height:22px;background:radial-gradient(circle,#dfe8f6 2.2px,transparent 2.6px) 0 0/8px 8px;opacity:.85;-webkit-mask:linear-gradient(90deg,#000 0 20%,#0000 0 27%,#000 0 50%,#0000 0 57%,#000 0 80%,#0000 0 87%,#000 0);mask:linear-gradient(90deg,#000 0 20%,#0000 0 27%,#000 0 50%,#0000 0 57%,#000 0 80%,#0000 0 87%,#000 0)}
+.prop-sign .pp-tag{color:#123a6b!important}
+.prop-sign .kc-pts.four li{border-color:#6c8fbd}
+
+/* 쪽지 메모 */
+.pp.prop-memo{--pp-paper:#fff3a6;--pp-ink:#3a3000;--pp-acc:#b25a00;--pp-line:#e2cf63;background:#fff3a6 repeating-linear-gradient(transparent 0 29px,#e9d877 29px 30px);border-radius:2px;transform:rotate(-1deg);padding:24px 20px 16px}
+.pp-tape{position:absolute;top:-4px;left:50%;width:110px;height:26px;margin-left:-55px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06);transform:rotate(3deg)}
+.prop-memo h3{font-family:Jua;font-weight:400}
+.prop-memo .kc-pts b{font-family:Jua;font-weight:400}
+
+/* 손편지 */
+.pp.prop-letter{--pp-paper:#fff5f3;--pp-ink:#4a2630;--pp-acc:#c2456a;--pp-line:#efc4cf;background:#fff5f3 repeating-linear-gradient(transparent 0 29px,#f2d2da 29px 30px);border-radius:6px;box-shadow:inset 34px 0 0 -32px #e8a0b4,0 12px 26px rgba(0,0,0,.35);padding:16px 20px 16px 30px}
+.pp-lettertop{font-family:Jua;font-size:19px;color:#c2456a}
+.prop-letter h3{font-family:Jua;font-weight:400}
+.prop-letter .pp-by{font-family:Jua;font-size:15px;text-align:right;border:0;opacity:1;color:#c2456a}
+
+/* 대피 안내도 */
+.pp.prop-evac{--pp-paper:#fff;--pp-ink:#123;--pp-acc:#0a8a4a;--pp-line:#9cd2b4;background:#fff linear-gradient(rgba(10,138,74,.07) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(10,138,74,.07) 1px,transparent 1px) 0 0/18px 18px;border:3px solid #0a8a4a;border-radius:6px;padding:0 18px 14px}
+.pp-evachead{display:flex;align-items:center;gap:8px;margin:0 -18px;padding:6px 14px;background:#0a8a4a;color:#fff}
+.pp-evachead svg{width:30px;height:30px}
+.pp-evachead b{font-size:19px;letter-spacing:.1em}.pp-evachead span{margin-left:auto;font-size:12px;font-weight:700}
+.prop-evac .kc-pts b::before{content:"▶ ";font-size:10px;vertical-align:2px}
+
+/* 응급처치 포스터 */
+.pp.prop-poster{--pp-paper:#fff;--pp-ink:#222;--pp-acc:#d62839;--pp-line:#f1b3ba;border-radius:4px;padding:0 18px 14px;counter-reset:pp}
+.pp-posthead{display:flex;align-items:baseline;gap:10px;margin:0 -18px;padding:10px 16px;background:#d62839;color:#fff}
+.pp-posthead b{font-size:22px;font-weight:900}.pp-posthead span{margin-left:auto;font-size:12px;font-weight:700}
+.prop-poster h3{font-size:24px;font-weight:900}
+.prop-poster .kc-pts li{counter-increment:pp;grid-template-columns:30px 5em minmax(0,1fr)}
+.prop-poster .kc-pts li::before{content:counter(pp);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#d62839;color:#fff;font-weight:900}
+.prop-poster .kc-pts.four li{grid-template-columns:1fr}
+
+@media (max-width:640px){
+  .pp-mast b{font-size:23px}.pp-mast{font-size:10px}
+  .prop-news .kc-pts,.prop-news .kc-pts.four{columns:1}
+  .prop-news h3,.prop-poster h3{font-size:21px}
+  .pp-noticehead b{font-size:21px}
+  .prop-poster .kc-pts li{grid-template-columns:26px 4.6em minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){.pp.prop-memo{animation:none}}
+.kc-in.prop-receipt{width:min(430px,100%)}
+/* 관 소개 종이 */
+.op-copy.pp{display:grid;gap:8px;align-content:start}
+.op-copy.pp .op-tag{justify-self:start;margin:0;border:0;border-radius:3px;background:var(--pp-acc);color:#fff;font-size:14px;padding:1px 10px}
+.op-copy.pp .lead{margin:0;font-size:17px;line-height:1.6}
+.op-copy.pp .plan{margin:2px 0}
+.op-copy.pp .plan b{color:var(--pp-acc)}
+.op-copy.pp .hint{margin:0;font-size:13px;opacity:.75}
+.op-copy.prop-news .lead::first-letter{float:left;margin:4px 6px 0 0;font-size:2.6em;font-weight:900;line-height:.9}
+.op-copy.prop-news .lead{text-align:justify}
+.op-copy.prop-notice .op-tag,.op-copy.prop-receipt .op-tag{justify-self:center}
+.op-copy.prop-notice .lead,.op-copy.prop-receipt .lead{text-align:center}
+.op-copy.prop-receipt{padding-bottom:26px}
+.op-copy.prop-sign .btn{border-color:#fff}
+.op-copy.prop-memo .lead,.op-copy.prop-letter .lead{line-height:30px}
+.op-copy.prop-memo .plan li,.op-copy.prop-letter .plan li{line-height:30px;margin:0}
+.op-copy.prop-memo .plan,.op-copy.prop-letter .plan{display:block}
+.op-copy.prop-evac .op-tag,.op-copy.prop-poster .op-tag{margin-top:10px}
+/* 생각 정리: 줄 노트 */
+#rf{line-height:28px;padding:6px 14px 6px 48px;border-radius:6px;background:linear-gradient(90deg,transparent 36px,#f0a3b1 36px 38px,transparent 38px),repeating-linear-gradient(transparent 0 27px,#c9d8ef 27px 28px) 0 6px,#fffef8;background-attachment:local}
+/* 첫 화면 체험관: 입장권 */
+.hall-tile::before{content:"";position:absolute;inset:-3px;z-index:1;pointer-events:none;background:radial-gradient(circle at 0 54%,var(--bg) 10px,var(--ink) 10.5px 13px,transparent 13.5px),radial-gradient(circle at 100% 54%,var(--bg) 10px,var(--ink) 10.5px 13px,transparent 13.5px),linear-gradient(90deg,rgba(255,255,255,.9) 55%,transparent 0) 0 54%/14px 3px repeat-x;border-radius:24px}
+.hall-tile .topic::before{content:"입장권 · " / "";opacity:.6}
+/* 장면 속 물건: 도박 신문 기사와 독자 퀴즈 */
+.play-gamble .cp-pick{border:2px solid #1b1b1b;border-radius:2px;background:#f3eedf;box-shadow:0 10px 22px rgba(0,0,0,.4);font-family:var(--serif)}
+.play-gamble .cp-pick::before{content:"가상일보 · 독자 퀴즈" / "";justify-self:stretch;padding-bottom:.6cqi;border-bottom:3px double #1b1b1b;font-weight:900;font-size:clamp(11px,1.6cqi,16px);text-align:center;letter-spacing:.1em}
+.play-gamble .cp-pick>p{font-weight:900}
+.play-gamble .cp-role{border:1.5px solid #1b1b1b;border-radius:3px;background:#fffdf6;box-shadow:none;font-family:var(--serif)}
+.play-gamble .cp-pick.gb-paper::before{display:none}
+.gb-paper{gap:.9cqi}
+.gb-paper .pp-mast{font-size:clamp(8px,1.2cqi,12px);border-bottom-width:3px}
+.gb-paper .pp-mast b{font-size:clamp(16px,3.2cqi,30px)}
+.gb-hl{margin:0;font-weight:900;font-size:clamp(14px,2.5cqi,24px);line-height:1.25;word-break:keep-all}
+.gb-paper .gb-big{border:1px solid #1b1b1b;border-radius:0;background:#fffdf6}
+.gb-paper .gb-big svg{height:clamp(70px,13cqi,140px)}
+.gb-paper .gb-sub{text-align:left!important;color:#333}
+.gb-paper .gb-sub small{display:block;font-size:.8em;color:#777}
+/* 약물: 약 라벨, 광고 전단 */
+.dr-bath .cp-pick{overflow:hidden;padding-top:0;border:3px solid #1f7a4d;border-radius:10px;background:#fbfbf4;box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.dr-bath .cp-pick::before{content:"약  가상약국 · 복약 안내" / "";margin:0 -2.4cqi;padding:.7cqi 2.4cqi;background:#1f7a4d;color:#fff;font-family:Jua;font-size:clamp(12px,1.8cqi,18px);white-space:pre}
+.dr-bath .cp-pick>p{padding-bottom:.8cqi;border-bottom:1px dashed #1f7a4d;font-family:Jua;font-size:clamp(16px,2.8cqi,28px);color:#16402c}
+.dr-bath .cp-role{border:2px solid #1f7a4d;border-radius:8px;background:#fff;box-shadow:none}
+.dr-card{border-width:2px;border-radius:2px;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.dr-card::before{content:"";position:absolute;top:-8px;left:50%;width:34%;height:16px;translate:-50% 0;rotate:-3deg;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.08)}
+.dr-claim::before{content:"광고";display:inline-block;margin-right:5px;padding:0 5px;border-radius:3px;background:#dc2626;color:#fff;font-size:.7em;vertical-align:2px}
+/* 정보통신윤리: SNS 게시물, 파일 */
+.cy-post{border:1px solid #c9ced9;border-radius:16px;box-shadow:0 10px 22px rgba(0,0,0,.22)}
+.cy-post::after{content:"♡ 좋아요   □ 댓글   ↗ 공유" / "";order:3;padding-top:.8cqi;border-top:1px solid #dde1ea;color:#64748b;font-weight:800;font-size:clamp(10px,1.4cqi,14px);white-space:pre}
+.cy-up{order:4}
+.cy-mat{border-radius:4px;background:linear-gradient(225deg,#e2e8f0 0 11px,#94a3b8 11px 12px,#fff 12px)}
+.play-cyber .cp-pick{border:1px solid #c9ced9;border-radius:18px;box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.play-cyber .cp-pick::before{content:"디지털시민_가상계정 · 질문" / "";font-weight:800;font-size:clamp(11px,1.5cqi,15px);color:#64748b}
+.play-cyber .cp-role{border:1.5px solid #c9ced9;border-radius:12px;background:#f4f6fb;box-shadow:none}

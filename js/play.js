@@ -110,12 +110,47 @@ function elFrame(el, scene, left) {
 const elDots = n => `<span class="found-dots" aria-label="찾은 수">${'<i></i>'.repeat(n)}</span>`;
 const elFill = (F, n) => F.left.querySelectorAll('.found-dots i').forEach((d, k) => d.classList.toggle('on', k < n));
 
-// 단계마다 나오는 핵심 카드. 무대 위에 덮여요.
+// 관마다 어울리는 실제 물건 모양. 핵심 카드와 관 소개 종이에 써요. 모두 가상 기관·가상 매체 이름이에요.
+const PROPS = { violence: 'receipt', rights: 'contract', disability: 'sign', election: 'notice', family: 'memo', life: 'letter', safety: 'evac', cpr: 'poster', gamble: 'news', cyber: 'sns', drug: 'pill' };
+const propOf = id => PROPS[id] || 'plain';
+const propDate = () => { const d = new Date(); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
+// 종이 윗부분(머리)과 아랫부분(꼬리). kind 는 PROPS 값, tag 는 문서 이름
+function propHead(kind, tag) {
+  const D = propDate();
+  return ({
+    news: `<div class="pp-mast"><span>${D}</span><b>가상일보</b><span>학생 체험 특별판</span></div>`,
+    pill: `<div class="pp-pilltop"><i aria-hidden="true">약</i><b>가상약국</b><span>복약 안내</span></div><dl class="pp-fields"><div><dt>이름</dt><dd>체험 학생</dd></div><div><dt>조제일</dt><dd>${D}</dd></div></dl>`,
+    sns: `<div class="pp-snshead"><i aria-hidden="true"></i><div><b>디지털시민_가상계정</b><small>방금 · 전체 공개</small></div><span aria-hidden="true">···</span></div>`,
+    notice: `<div class="pp-noticehead"><b>안 내 문</b><span>가상학교 학생선거관리위원회</span></div>`,
+    contract: `<div class="pp-formhead"><b>권리 확인서</b><span>작성일 ${D}</span></div>`,
+    receipt: `<div class="pp-rchead"><b>가상학교 상담실</b><span>도움 요청 접수증</span><small>접수번호 ${String(Date.now()).slice(-6)} · ${D}</small></div>`,
+    sign: `<div class="pp-signhead"><i aria-hidden="true"></i><b>안내</b><span aria-hidden="true" class="pp-braille"></span></div>`,
+    memo: `<div class="pp-tape" aria-hidden="true"></div>`,
+    letter: `<div class="pp-lettertop">To. 오늘의 나에게</div>`,
+    evac: `<div class="pp-evachead"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="24" cy="7" r="4.5" fill="#fff"/><path d="M22 13l-8 6 2 3 6-4 1 7-7 9 3 2 7-8 3 9h4l-4-12 4 2 3-4-7-6z" fill="#fff"/></svg><b>대피 안내도</b><span>가상학교</span></div>`,
+    poster: `<div class="pp-posthead"><b>응급처치 안내</b><span>가상학교 보건실</span></div>`,
+  }[kind] || `<p class="kc-tag">${esc(tag || '핵심 정리')}</p>`);
+}
+function propFoot(kind) {
+  return ({
+    news: '<p class="pp-by">가상일보 체험 기자단 · 이 신문은 학습용 가상 신문이에요</p>',
+    pill: '<p class="pp-by">이 봉투는 학습용 가상 자료예요. 약은 의사, 약사의 안내대로.</p>',
+    sns: '<p class="pp-snsbar"><span>좋아요 128</span><span>댓글 12</span><span>공유</span></p>',
+    notice: '<span class="pp-stamp" aria-hidden="true">가상학교<br>선관위</span>',
+    contract: '<p class="pp-sign">확인한 사람: 체험 학생</p>',
+    receipt: '<p class="pp-by">혼자 고민하지 말고 언제든 다시 와요</p>',
+    letter: '<p class="pp-by">From. 마음 신호 잇기</p>',
+    poster: '<p class="pp-by">실제 상황에서는 119 상담 요원의 안내를 따라요</p>',
+  }[kind] || '');
+}
+
+// 단계마다 나오는 핵심 카드. 무대 위에 덮여요. 관마다 신문, 약봉투, 접수증처럼 그 내용에 맞는 종이 모양이에요.
 function keyCard(F, o, onNext) {
+  const g = F.st.closest('.game'), id = g && (g.className.match(/play-(\w+)/) || [])[1], kind = o.prop || propOf(id);
   const k = document.createElement('div'); k.className = 'keycard'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', '핵심 정리');
-  k.innerHTML = `<div class="kc-in${o.wide ? ' wide' : ''}"><p class="kc-tag">핵심 정리</p><h3>${esc(o.title)}</h3>${o.extra || ''}
-    <ul class="kc-pts${o.four ? ' four' : ''}">${o.points.map(p => `<li class="${p.miss ? 'miss' : ''}"><b>${esc(p.i)}</b><span>${esc(p.t)}</span></li>`).join('')}</ul>
-    <div class="kc-foot"><p class="kc-score">${esc(o.note || '')}</p></div></div>`;
+  k.innerHTML = `<div class="kc-in${kind === 'plain' ? '' : ' pp'} prop-${kind}${o.wide ? ' wide' : ''}">${propHead(kind)}${kind === 'plain' ? '' : '<p class="kc-tag pp-tag">핵심 정리</p>'}<h3>${esc(o.title)}</h3>${o.extra || ''}
+    <ul class="kc-pts${o.four ? ' four' : ''}">${o.points.map((p, n) => `<li class="${p.miss ? 'miss' : ''}"><b>${esc(p.i)}</b><span>${esc(p.t)}</span></li>`).join('')}</ul>
+    ${propFoot(kind)}<div class="kc-foot"><p class="kc-score">${esc(o.note || '')}</p></div></div>`;
   F.st.appendChild(k);
   nextBtn(k.querySelector('.kc-foot'), o.next, onNext);
 }
