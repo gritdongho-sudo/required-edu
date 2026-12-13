@@ -189,6 +189,7 @@ function decide(el, done, ctx, D) {
         <div class="dc-res" id="rs" hidden></div>
       </div>
     </div>`, `<span class="gb-count" id="ct">결정 1 / ${N}</span>`);
+  const T = D.timer ? arcadeTimerOnly(F) : null;
   const paint = (fx) => {
     D.meters.forEach(m => {
       const box = el.querySelector(`.dc-m[data-m="${m.id}"]`), d = fx ? (fx[m.id] || 0) : 0;
@@ -211,19 +212,23 @@ function decide(el, done, ctx, D) {
     F.say(step === 0 ? '정답 맞히기가 아니에요. 나라면 어떻게 할지 골라요' : '이번엔 어떻게 할까요?');
     cs.innerHTML = shuffle(n.choices).map((c, i) => `<button class="dc-ch" data-k="${n.choices.indexOf(c)}"><i aria-hidden="true">${'ABC'[i]}</i>${esc(byLv(c.t))}</button>`).join('');
     const bub = el.querySelector('.dc-bub'); bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
-    cs.querySelectorAll('.dc-ch').forEach(b => b.onclick = () => pick(n.choices[+b.dataset.k]));
+    cs.querySelectorAll('.dc-ch').forEach(b => b.onclick = () => { if (T) T.stop(); pick(n.choices[+b.dataset.k]); });
     const f = cs.querySelector('.dc-ch'); if (f) f.focus({ preventScroll: true });
+    if (T) T.timer(byLv(D.timer), () => {
+      const c = n.choices.find(x => x.tag === 'mid') || n.choices.find(x => x.tag === 'bad');
+      SFX.bad(); pick(c, true);
+    });
   };
-  const pick = c => {
+  const pick = (c, late) => {
     const cs = el.querySelector('#cs'), rs = el.querySelector('#rs');
     cs.querySelectorAll('button').forEach(b => b.disabled = true);
-    buzz(c.tag === 'good', c.tag === 'mid');
+    if (!late) buzz(c.tag === 'good', c.tag === 'mid');
     Object.keys(c.fx || {}).forEach(k => { val[k] = Math.max(0, Math.min(100, val[k] + c.fx[k])); });
     paint(c.fx);
     if (c.tag === 'good') score += 2; else { if (c.tag === 'mid') score += 1; wrong.push(id); }
     const lab = { good: '좋은 선택', mid: '한 걸음 더', bad: '아쉬운 선택' }[c.tag];
     cs.hidden = true; rs.hidden = false; rs.className = 'dc-res ' + c.tag;
-    rs.innerHTML = `<p class="dc-me">나의 선택: ${esc(byLv(c.t))}</p><b>${lab}</b><p>${esc(byLv(c.res))}</p><p class="dc-why">${esc(byLv(c.why))}</p>`;
+    rs.innerHTML = `<p class="dc-me">${late ? '시간 안에 정하지 못했어요. 망설이는 사이: ' : '나의 선택: '}${esc(byLv(c.t))}</p><b>${lab}</b><p>${esc(byLv(c.res))}</p><p class="dc-why">${esc(byLv(c.why))}</p>`;
     F.say(byLv(c.res), c.tag === 'good' ? true : c.tag === 'bad' ? false : undefined);
     step++;
     const nx = c.next || D.nodes[id].next;
@@ -242,4 +247,66 @@ function decide(el, done, ctx, D) {
     }, () => done({ score, max: N * 2, wrong, grade: e.grade, title: byLv(e.title), skipEnd: true }));
   };
   paint(); show();
+}
+
+// 게임 머리띠: 하트, 콤보, 시간 막대. 하트는 아래 막대 왼쪽에, 시간 막대는 무대 위쪽에 붙어요.
+function arcade(F, o = {}) {
+  const max = o.lives || 3; let lives = max, combo = 0, best = 0, tok = 0;
+  F.left.innerHTML = `<span class="ar-hearts" role="img" aria-label="남은 하트 ${max}개">${'<i></i>'.repeat(max)}</span><span class="ar-combo" aria-live="polite"></span>`;
+  const fit = F.scene.querySelector('.el-fit') || F.scene;
+  const bar = document.createElement('div'); bar.className = 'ar-time'; bar.hidden = true; bar.innerHTML = '<i></i>'; fit.appendChild(bar);
+  const hs = F.left.querySelector('.ar-hearts'), cb = F.left.querySelector('.ar-combo'), bi = bar.querySelector('i');
+  const api = {
+    get lives() { return lives; }, get best() { return best; },
+    hit() {
+      combo++; best = Math.max(best, combo);
+      cb.textContent = combo >= 3 ? `${combo} 콤보!` : '';
+      if (combo >= 3) { cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); }
+      return combo;
+    },
+    soft() { combo = 0; cb.textContent = ''; },
+    miss() {
+      api.soft(); lives = Math.max(0, lives - 1);
+      hs.querySelectorAll('i').forEach((h, k) => h.classList.toggle('lost', k >= lives));
+      hs.setAttribute('aria-label', `남은 하트 ${lives}개`);
+      fit.classList.remove('fx-shake'); void fit.offsetWidth; fit.classList.add('fx-shake');
+      return lives;
+    },
+    // sec 초 동안 시간 막대가 줄어요. 다 줄면 onEnd. 새 timer나 stop을 부르면 앞의 것은 멈춰요.
+    timer(sec, onEnd) {
+      const me = ++tok, N = Math.max(1, Math.round(sec * 10)); let k = 0;
+      bar.hidden = false; bar.classList.remove('low'); bi.style.transform = 'scaleX(1)';
+      const tick = () => {
+        if (me !== tok) return;
+        k++; const r = Math.max(0, 1 - k / N); bi.style.transform = `scaleX(${r})`; bar.classList.toggle('low', r < .3);
+        if (k >= N) { tok++; onEnd(); } else later(bar, 100, tick);
+      };
+      later(bar, 100, tick);
+    },
+    stop() { tok++; },
+  };
+  return api;
+}
+
+// 게임 시작 판. 버튼을 누르면 3, 2, 1 뒤에 시작해요.
+function startPad(F, title, sub, go) {
+  const fit = F.scene.querySelector('.el-fit') || F.scene;
+  const p = document.createElement('div'); p.className = 'ar-start';
+  p.innerHTML = `<div><b>${esc(title)}</b><p>${esc(sub)}</p><button class="btn primary big">시작!</button></div>`;
+  fit.appendChild(p);
+  const b = p.querySelector('button'); b.focus({ preventScroll: true });
+  b.onclick = () => {
+    let n = 3; p.innerHTML = '<span class="ar-count" aria-live="assertive">3</span>'; SFX.mid();
+    const t = () => {
+      n--; const c = p.querySelector('.ar-count');
+      if (n > 0) { c.textContent = n; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); SFX.mid(); later(p, 550, t); }
+      else { c.textContent = '시작!'; SFX.good(); later(p, 400, () => { p.remove(); go(); }); }
+    };
+    later(p, 550, t);
+  };
+}
+
+// 결정의 순간처럼 하트 없이 시간 막대만 쓰는 곳
+function arcadeTimerOnly(F) {
+  const keep = F.left.innerHTML, a = arcade(F, { lives: 1 }); F.left.innerHTML = keep; return a;
 }

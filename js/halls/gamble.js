@@ -2,7 +2,7 @@
 // 근거: 문화체육관광부 청소년 도박 예방 안내(1336, 찾아가는 예방교육), 국민콜 110 「도박문제 상담 1336」 안내(한국도박문제예방치유원). 모든 인물과 장소는 가상입니다.
 HALLS.push({
   id: 'gamble', title: '확률 실험실', topic: '도박 예방', color: '#ca8a04', cs: '#854d0e', mark: '확',
-  genre: '확률 실험과 휴대폰 알림 시뮬레이션',
+  genre: '예상 막대, 미끼 잡기, 알림 방어전, 빚 눈덩이 게임',
   summary: '실험용 코인으로 기계를 돌려 결과를 그래프로 보고, 휴대폰에 오는 불법 도박 광고를 걸러 내고, 불어나는 빚을 멈춰요.',
   story: {
     e: '가상초등학교 과학실에 "돌리면 코인이 두 배!"라는 기계가 들어왔어요. 진짜 돈 대신 실험용 코인으로, 이 기계가 누구 편인지 밝혀 봐요.',
@@ -13,13 +13,13 @@ HALLS.push({
   badge: '확률 탐정',
   help: ['1336', '1388', '112'],
   stages: [
-    { id: 'machine', label: '코인 기계', title: '기계를 10번 돌려 봐요', what: '실험용 코인으로 기계를 돌리고, 더 오래 돌리면 어떻게 되는지 그래프로 확인해요.',
+    { id: 'machine', label: '코인 기계', title: '기계를 10번 돌려 봐요', what: '기계를 돌리고, 100번 뒤 코인을 막대로 예상한 다음, 화면에 번쩍이는 미끼를 잡아요.',
       run(el, done, ctx) { gbMachine(el, done, ctx); } },
-    { id: 'ads', label: '광고 걸러내기', title: '밤마다 오는 알림', what: '휴대폰에 오는 알림 가운데 불법 도박 광고를 골라 차단하고 신고해요.',
+    { id: 'ads', label: '알림 방어전', title: '밤마다 오는 알림 방어전', what: '시간 안에 불법 도박 광고는 왼쪽으로 차단, 괜찮은 알림은 오른쪽으로 보내요.',
       run(el, done, ctx) { gbAds(el, done, ctx); } },
-    { id: 'debt', label: '빚 멈추기', title: '불어나는 빚 눈덩이', what: '도박 빚과 협박 앞에서 누구에게 어떻게 도움을 청할지 골라요.',
+    { id: 'debt', label: '빚 멈추기', title: '불어나는 빚 눈덩이', what: '굴러오는 빚 눈덩이가 커지기 전에 사람을 누르거나 번호를 눌러 도움을 청해요.',
       run(el, done, ctx) { gbDebt(el, done, ctx); } },
-    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 친구가 보낸 링크', what: '정답 맞히기가 아니라 내가 고르는 이야기예요. 선택마다 계기판과 결말이 달라져요.',
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 친구가 보낸 링크', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, GAMBLE_DC); } },
   ],
   reflect: {
@@ -46,13 +46,14 @@ function gbLine(vals, lo, hi, base) {
 function gbMachine(el, done, ctx) {
   const SEQ = [['h', 'h', 'h'], ['s', 'd', 'h'], ['s', 's', 'h'], ['d', 'h', 's'], ['h', 'd', 'd'], ['s', 's', 'd'], ['d', 's', 'h'], ['h', 'h', 's'], ['d', 'd', 's'], ['s', 's', 'h']];
   const PAY = { s: 90, h: 60, d: 60 }, BET = 10, N = SEQ.length;
-  let coins = 100, n = 0, score = 0, busy = false; const hist = [100], wrong = [];
+  let coins = 100, n = 0, score = 0, busy = false, guess = 1000; const hist = [100], wrong = [];
   const F = elFrame(el, `<div class="el-fit gb-lab">
       <div class="gb-mach">
         <div class="gb-sign">돌리면 두 배!<small>실험용 코인 기계 · 진짜 돈이 아니에요</small></div>
         <div class="gb-reels">${[0, 1, 2].map(i => `<div class="gb-reel" id="r${i}">${gbSym('s')}</div>`).join('')}</div>
         <p class="gb-pay">별 셋: 90코인 · 같은 그림 셋: 60코인 · 한 번에 10코인</p>
         <button class="gb-spin" id="sp">돌리기</button>
+        <div class="gb-flashes" id="fl" aria-live="polite"></div>
       </div>
       <div class="gb-side">
         <div class="gb-coin"><span aria-hidden="true"></span><b id="cn">100</b><small>코인</small></div>
@@ -67,13 +68,13 @@ function gbMachine(el, done, ctx) {
   F.say('돌리기를 눌러요. 코인이 어떻게 바뀌는지 오른쪽 그래프를 봐요');
   el.querySelector('#sp').onclick = () => {
     if (busy || n >= N) return; busy = true;
-    const r = SEQ[n]; coins -= BET;
+    const r = SEQ[n]; coins -= BET; SFX.mid();
     const reels = [0, 1, 2].map(i => el.querySelector('#r' + i));
     reels.forEach(x => x.classList.add('roll'));
     reels.forEach((x, i) => later(el, 260 + i * 200, () => { x.classList.remove('roll'); x.innerHTML = gbSym(r[i]); }));
     later(el, 760, () => {
       const win = r[0] === r[1] && r[1] === r[2], near = !win && r.filter(x => x === 's').length === 2;
-      if (win) coins += PAY[r[0]];
+      if (win) { coins += PAY[r[0]]; SFX.win(); }
       n++; hist.push(coins); draw(); busy = false;
       el.querySelector('#ct').textContent = `${n} / ${N}번`;
       nt.textContent = win ? `당첨! +${PAY[r[0]]}코인` : near ? '아깝다! 별이 하나 모자라요' : '꽝';
@@ -82,13 +83,18 @@ function gbMachine(el, done, ctx) {
       if (n >= N) { el.querySelector('#sp').disabled = true; later(el, 900, predict); }
     });
   };
+  // 예상하기: 막대를 밀어 100번 뒤 코인을 예상해요
   const predict = () => {
-    F.say(`처음 100코인이 ${coins}코인이 됐어요. 한때는 150코인이었는데요`);
-    pickAsk(F, pk, '1000코인을 들고 이 기계를 100번 더 돌리면 어떻게 될까요?', [
-      { t: '코인이 늘어난다', ok: false, why: '그래프로 직접 확인해 봐요' },
-      { t: '거의 그대로다', ok: false, why: '그래프로 직접 확인해 봐요' },
-      { t: '코인이 줄어든다', ok: true, why: '맞아요. 그래프로 확인해 봐요' },
-    ], first => { if (first) score++; else wrong.push('predict'); later(el, 500, chart); });
+    F.say(`처음 100코인이 ${coins}코인이 됐어요. 이제 1000코인으로 100번 더 돌리면?`);
+    pk.hidden = false; pk.classList.add('gb-guess');
+    pk.innerHTML = `<p>1000코인으로 100번 더 돌리면 몇 코인이 남을까요? 막대를 밀어 예상해요</p>
+      <div class="gb-gv"><b id="gv">1000</b><small>코인</small></div>
+      <input type="range" id="gr" min="0" max="2000" step="50" value="1000" aria-label="예상 코인">
+      <div class="gb-gl"><span>0</span><span>1000 (그대로)</span><span>2000</span></div>
+      <button class="btn primary" id="gk">예상 확정</button>`;
+    const gr = pk.querySelector('#gr'), gv = pk.querySelector('#gv');
+    gr.oninput = () => { guess = +gr.value; gv.textContent = guess; gv.className = guess < 1000 ? 'down' : guess > 1000 ? 'up' : ''; };
+    pk.querySelector('#gk').onclick = () => { pk.classList.remove('gb-guess'); pk.hidden = true; chart(); };
   };
   const chart = () => {
     let seed = 7, run;
@@ -98,36 +104,67 @@ function gbMachine(el, done, ctx) {
       for (let i = 0; i < 100; i++) { const a = K[Math.floor(R() * 3)], b = K[Math.floor(R() * 3)], d = K[Math.floor(R() * 3)]; c -= BET; if (a === b && b === d) c += PAY[a]; run.push(c); }
       if (c <= 850 && Math.max(...run) > 1000) break;
     }
-    const end = run[run.length - 1], hi = Math.max(1100, ...run), lo = Math.min(...run) - 40;
-    pk.hidden = false;
-    pk.classList.add('gb-paper');
-    pk.innerHTML = `<div class="pp-mast"><span>${propDate()}</span><b>가상일보</b><span>과학 실험면</span></div><h4 class="gb-hl">코인 기계 100번 더 돌려 보니, 1000코인이 ${end}코인으로</h4><div class="gb-big"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${gbLine(run, lo, hi, 1000)}</svg>
-      <span class="gb-lb s">시작 1000</span><span class="gb-lb e">끝 ${end}</span></div>
-      <p class="gb-sub">중간에 오르내려도, 돌릴수록 선은 아래로 내려가요. <small>(가상일보 체험 기자단 · 학습용 가상 기사)</small></p><button class="btn primary" id="wy">왜 그럴까?</button>`;
-    F.say(`1000코인이 ${end}코인이 됐어요`, false);
-    pk.querySelector('#wy').onclick = () => { pk.hidden = true; pk.classList.remove('gb-paper'); quiz1(); };
+    const end = run[run.length - 1], ok = guess < 1000, close = Math.abs(guess - end) <= 150;
+    if (ok) { score++; if (close) score++; } else wrong.push('predict');
+    if (!close) wrong.push('far');
+    const hi = Math.max(1100, guess + 60, ...run), lo = Math.min(guess - 60, ...run) - 40;
+    const gy = (50 - (guess - lo) / (hi - lo) * 46 - 2).toFixed(1);
+    pk.hidden = false; pk.classList.add('gb-paper');
+    pk.innerHTML = `<div class="pp-mast"><span>${propDate()}</span><b>가상일보</b><span>과학 실험면</span></div><h4 class="gb-hl">코인 기계 100번 더 돌려 보니, 1000코인이 ${end}코인으로</h4><div class="gb-big"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${gbLine(run, lo, hi, 1000)}<line x1="0" x2="100" y1="${gy}" y2="${gy}" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg>
+      <span class="gb-lb s">시작 1000</span><span class="gb-lb e">끝 ${end}</span><span class="gb-lb g">내 예상 ${guess}</span></div>
+      <p class="gb-sub">${ok ? (close ? '예상이 딱 맞았어요!' : '줄어든다는 예상은 맞았어요.') : '예상과 달리 코인이 줄었어요.'} 중간에 오르내려도, 돌릴수록 선은 아래로 내려가요. <small>(가상일보 체험 기자단 · 학습용 가상 기사)</small></p><button class="btn primary" id="wy">미끼 잡으러 가기</button>`;
+    ok ? SFX.good() : SFX.bad();
+    F.say(`내 예상 ${guess}, 실제 ${end}코인`, ok);
+    pk.querySelector('#wy').onclick = () => { pk.hidden = true; pk.classList.remove('gb-paper'); lure(); };
   };
-  const quiz1 = () => pickAsk(F, pk, '기계 주인은 왜 결국 돈을 벌까요?', [
-    { t: '처음부터 기계가 이기도록 확률과 상금이 짜여 있어서', ok: true, why: '맞아요. 오래 할수록 기계 쪽이 이기게 짜여 있어요' },
-    { t: '돌리는 사람이 운이 나빠서', ok: false, why: '운이 아니에요. 확률과 상금이 처음부터 기계 편이에요' },
-    { t: '연습이 부족해서', ok: false, why: '연습해도 확률은 바뀌지 않아요' },
-  ], first => { if (first) score++; else wrong.push('edge'); later(el, 500, quiz2); });
-  const quiz2 = () => pickAsk(F, pk, lv() === 'e' ? '첫판 당첨과 "아깝다!"는 무엇일까요?' : '첫판에 따게 해 주고 "거의 맞을 뻔"을 자주 보여 주는 까닭은?', [
-    { t: '계속 돌리게 만드는 미끼', ok: true, why: '맞아요. 이길 것 같은 기분을 만들어 멈추지 못하게 해요' },
-    { t: '실력이 늘고 있다는 신호', ok: false, why: '실력과 상관없어요. 다음 판 결과는 앞 판과 상관없이 정해져요' },
-    { t: '곧 큰 상금이 나온다는 예고', ok: false, why: '"거의 맞을 뻔"은 다음 당첨과 상관없어요' },
-  ], first => { if (first) score++; else wrong.push('bait'); later(el, 500, card); });
-  const card = () => {
-    F.say('');
-    keyCard(F, {
-      title: '도박 기계의 비밀',
-      points: [
-        { i: '확률', t: '처음부터 운영하는 쪽이 이기도록 짜여 있어요', miss: wrong.includes('edge') },
-        { i: '오래 할수록', t: '오르내려도 결국 잃어요. "본전 찾기"는 더 큰 손해로 가요', miss: wrong.includes('predict') },
-        { i: '미끼', t: '첫판 당첨, "아깝다!"는 멈추지 못하게 하는 장치예요', miss: wrong.includes('bait') },
-      ],
-      note: `점수 ${score} / 3`, next: '휴대폰 알림 보기',
-    }, () => done({ score, max: 3, wrong, skipEnd: true }));
+  // 미끼 잡기: 기계 화면에 뜨는 말 가운데 계속 돌리게 만드는 미끼만 눌러요
+  const lure = () => {
+    const L = pickLv([
+      { t: '첫판부터 당첨!', bait: true }, { t: '아깝다! 별 하나 차이', bait: true }, { t: '지금은 행운 타임!', bait: true }, { t: '곧 잭팟이 터져요', bait: true },
+      { t: '잃은 만큼 다시 딸 수 있어요', bait: true, lv: 'mh' }, { t: '오늘 운 좋은 날!', bait: true, lv: 'h' },
+      { t: '한 판에 10코인' }, { t: '결과: 꽝' }, { t: `남은 코인 ${coins}` }, { t: '돌린 횟수 10번' }, { t: '기계 점검 시간', lv: 'mh' },
+    ]);
+    const q = shuffle(L), life = { e: 2000, m: 1600, h: 1250 }[lv()];
+    let k = 0, live = 0, got = 0, fine = 0, over = false;
+    const A = arcade(F, { lives: 3 }), fl = el.querySelector('#fl');
+    el.querySelector('.gb-mach').classList.add('lure');
+    const settle = () => { live--; if (!live && k >= q.length) fin(); };
+    const pop = () => {
+      if (over || k >= q.length) return;
+      const x = q[k++], b = document.createElement('button');
+      b.className = 'gb-fl'; b.textContent = x.t; b.style.setProperty('--fx', (8 + Math.random() * 54) + '%'); b.style.setProperty('--fy', (12 + Math.random() * 56) + '%');
+      fl.appendChild(b); live++; let f = false;
+      b.onclick = () => {
+        if (f || over) return; f = true; b.disabled = true;
+        if (x.bait) { got++; A.hit(); buzz(true); b.classList.add('caught'); F.say(`미끼 잡았어요: ${x.t}`, true); }
+        else { A.miss(); buzz(false); b.classList.add('oops'); wrong.push('fact'); F.say('그건 사실 안내예요. 미끼가 아니에요', false); if (!A.lives) fin(); }
+        later(el, 450, () => b.remove()); settle();
+      };
+      later(b, life, () => {
+        if (f || over) return; f = true;
+        if (x.bait) { A.soft(); SFX.bad(); wrong.push('bait'); F.say(`놓쳤어요. "${x.t}"도 미끼예요`, false); } else fine++;
+        b.remove(); settle();
+      });
+      later(el, life * .62, pop);
+    };
+    const fin = () => {
+      if (over) return; over = true; A.stop(); fl.innerHTML = ''; el.querySelector('.gb-mach').classList.remove('lure');
+      score += got + fine;
+      const max = 2 + q.length;
+      later(el, 700, () => {
+        F.say('');
+        keyCard(F, {
+          title: '도박 기계의 비밀',
+          points: [
+            { i: '확률', t: '처음부터 운영하는 쪽이 이기도록 짜여 있어요', miss: wrong.includes('predict') },
+            { i: '오래 할수록', t: '오르내려도 결국 잃어요. "본전 찾기"는 더 큰 손해로 가요', miss: wrong.includes('far') },
+            { i: '미끼', t: '첫판 당첨, "아깝다!", "행운 타임"은 멈추지 못하게 하는 장치예요', miss: wrong.includes('bait') },
+          ],
+          note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: '휴대폰 알림 보기',
+        }, () => done({ score, max, wrong, skipEnd: true }));
+      });
+    };
+    startPad(F, '미끼 잡기', '기계 화면에 말이 번쩍 떴다 사라져요. 계속 돌리게 만드는 미끼만 눌러 잡아요. 사실 안내는 누르지 않아요.', pop);
   };
 }
 
@@ -138,43 +175,56 @@ function gbAds(el, done, ctx) {
     { from: '게임 단톡방', t: '오늘 축구 경기 맞히고 바로 현금 받기. 합법이니 걱정 마!', bad: true, why: '돈을 걸고 결과를 맞히는 것은 도박이에요. "합법"이라는 말에 속지 않아요' },
     { from: 'SNS 광고', t: '용돈 급할 때 대리입금! 수고비만 주면 바로 보내 드려요', bad: true, why: '대리입금은 큰 수고비를 붙이는 불법 사채일 수 있어요', lv: 'mh' },
     { from: '모르는 앱', t: '코인 넣고 돌리면 문화상품권 두 배! 학생 환영', bad: true, why: '돈을 넣고 돌려서 더 받는 것은 도박이에요', lv: 'e' },
+    { from: '익명 쪽지', t: '그래프 게임, 터지기 전에 빼면 10배!', bad: true, why: '돈을 걸고 운에 맡기는 게임은 도박이에요', lv: 'h' },
     { from: '담임 선생님', t: '내일 체육복 챙겨 오세요', bad: false, why: '학교 안내예요. 괜찮아요' },
     { from: '택배 알림', t: '주문한 책이 문 앞에 도착했어요', bad: false, why: '내가 주문한 택배 알림이에요' },
     { from: '스포츠 뉴스', t: '주말 축구 경기 결과: 3 대 1', bad: false, why: '경기 결과 뉴스는 괜찮아요. 돈을 걸라는 말이 없어요' },
+    { from: '엄마', t: '저녁 먹고 들어와', bad: false, why: '가족 메시지예요', lv: 'mh' },
   ]));
-  let i = 0, score = 0, first = true, lock = false, nb = 0, ng = 0; const wrong = [];
+  const SEC = { e: 7, m: 5.5, h: 4.5 }[lv()];
+  let i = 0, score = 0, lock = true, nb = 0, ng = 0, over = false; const wrong = [];
   const F = elFrame(el, `<div class="el-fit gb-night">
       <div class="gb-win" aria-hidden="true"></div>
       <div class="gb-bin bad" aria-hidden="true"><b>차단·신고함</b><span id="nb">0</span></div>
-      <div class="gb-phone"><p class="gb-time">밤 10:42</p><div class="gb-card" id="cd" aria-live="polite"></div>
-        <div class="gb-btns"><button class="gb-no" id="no">차단·신고</button><button class="gb-ok" id="ok">괜찮아요</button></div></div>
+      <div class="gb-phone"><p class="gb-time">밤 10:42 <small id="ix"></small></p><div class="gb-card" id="cd" aria-live="polite"></div>
+        <div class="gb-btns"><button class="gb-no" id="no" disabled>← 차단·신고</button><button class="gb-ok" id="ok" disabled>괜찮아요 →</button></div></div>
       <div class="gb-bin good" aria-hidden="true"><b>받은 알림</b><span id="ng">0</span></div>
-    </div>`, elDots(items.length));
+    </div>`);
+  const A = arcade(F, { lives: 3 });
   const cd = el.querySelector('#cd'), bNo = el.querySelector('#no'), bOk = el.querySelector('#ok');
   const show = () => {
-    const it = items[i]; first = true; lock = false; bNo.disabled = bOk.disabled = false;
-    cd.className = 'gb-card in'; cd.innerHTML = `<small>${esc(it.from)}</small><p>${esc(it.t)}</p>`;
-    F.say(`알림 ${i + 1} / ${items.length}. 차단할까요, 그냥 둘까요?`);
+    const it = items[i]; lock = false; bNo.disabled = bOk.disabled = false;
+    cd.className = 'gb-card in'; cd.style.transform = ''; cd.innerHTML = `<small>${esc(it.from)}</small><p>${esc(it.t)}</p>`;
+    el.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
+    SFX.mid();
+    A.timer(Math.max(2.5, SEC - i * .15), () => pick(null));
   };
   const pick = block => {
-    if (lock) return;
-    const it = items[i], ok = it.bad === block; buzz(ok);
-    if (!ok) {
-      if (first) wrong.push(it.bad ? 'missad' : 'overblock'); first = false;
-      (block ? bNo : bOk).disabled = true;
-      cd.classList.remove('shake'); void cd.offsetWidth; cd.classList.add('shake');
-      F.say(it.why, false); return;
+    if (lock || over) return; lock = true; A.stop(); bNo.disabled = bOk.disabled = true;
+    const it = items[i], ok = block !== null && it.bad === block;
+    if (ok) {
+      score++; A.hit(); buzz(true);
+      if (block) el.querySelector('#nb').textContent = ++nb; else el.querySelector('#ng').textContent = ++ng;
+      cd.className = 'gb-card ' + (block ? 'go-l' : 'go-r'); F.say(it.why, true);
+    } else {
+      wrong.push(it.bad ? 'missad' : 'overblock'); buzz(false); A.miss();
+      cd.className = 'gb-card shake'; F.say((block === null ? '시간 초과! ' : '') + it.why, false);
     }
-    lock = true; if (first) score++;
-    if (block) el.querySelector('#nb').textContent = ++nb; else el.querySelector('#ng').textContent = ++ng;
-    cd.className = 'gb-card ' + (block ? 'go-l' : 'go-r'); F.say(it.why, true);
-    i++; elFill(F, i);
-    later(el, 900, () => i < items.length ? show() : end());
+    i++;
+    later(el, ok ? 750 : 1600, () => (i < items.length && A.lives) ? show() : end());
   };
   bNo.onclick = () => pick(true); bOk.onclick = () => pick(false);
+  onKey(el, e => { if (lock || over) return; if (e.key === 'ArrowLeft') pick(true); if (e.key === 'ArrowRight') pick(false); });
+  // 손가락으로 밀기: 왼쪽은 차단, 오른쪽은 괜찮아요
+  let sx = null;
+  cd.addEventListener('pointerdown', e => { if (!lock) { sx = e.clientX; cd.setPointerCapture && cd.setPointerCapture(e.pointerId); } });
+  cd.addEventListener('pointermove', e => { if (sx !== null) cd.style.transform = `translateX(${e.clientX - sx}px) rotate(${(e.clientX - sx) / 20}deg)`; });
+  cd.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; cd.style.transform = ''; if (Math.abs(dx) > 60) pick(dx < 0); });
   const end = () => {
-    F.say(''); bNo.disabled = bOk.disabled = true; cd.className = 'gb-card'; cd.innerHTML = '<p>알림을 다 정리했어요</p>';
-    keyCard(F, {
+    if (over) return; over = true; A.stop();
+    for (let k = i; k < items.length; k++) wrong.push(items[k].bad ? 'missad' : 'overblock');
+    F.say(''); cd.className = 'gb-card'; cd.innerHTML = `<p>${A.lives ? '알림을 다 정리했어요' : '하트를 다 썼어요'}</p>`;
+    later(el, 600, () => keyCard(F, {
       title: '불법 도박 광고 알아보기',
       points: [
         { i: '미끼', t: '큰 보너스, 쉽고 빠른 돈, "학생도 OK"는 불법 광고 신호예요', miss: wrong.includes('missad') },
@@ -182,60 +232,88 @@ function gbAds(el, done, ctx) {
         { i: '할 일', t: '열지 말고 차단·신고, 어른에게 알려요' },
         ...(lv() === 'e' ? [] : [{ i: '대리입금', t: '돈을 빌려준다는 광고는 불법 사채일 수 있어요' }]),
       ],
-      note: `점수 ${score} / ${items.length}`, next: '빚 눈덩이 보기',
-    }, () => done({ score, max: items.length, wrong, skipEnd: true }));
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: '빚 눈덩이 보기',
+    }, () => done({ score, max: items.length, wrong, skipEnd: true })));
   };
-  show();
+  startPad(F, '알림 방어전', '밤마다 알림이 와요. 시간 안에 불법 도박 광고는 왼쪽(차단·신고), 괜찮은 알림은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.', show);
 }
 
 function gbDebt(el, done, ctx) {
-  const days = ['월', '화', '수', '목', '금', '토', '일'];
-  const helpers = { tell: { n: '선생님', c: '#22c55e' }, police: { n: '경찰 112', c: '#3b82f6' }, call: { n: '상담 1336', c: '#ca8a04' } };
+  const pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
   const Q = [
-    { q: '빚을 어떻게 할까요?', opts: [
-      { t: '한 번 더 해서 따면 갚는다', add: 5, why: '잃은 돈을 되찾으려 더 하면 빚이 더 커져요' },
-      { t: '다른 사람에게 또 빌려서 막는다', add: 6, why: '돌려막기는 빚을 더 키워요' },
-      { t: '부모님이나 선생님께 솔직하게 털어놓는다', ok: true, h: 'tell', why: '혼자 끌어안지 않는 것이 첫걸음이에요' }] },
-    { q: lv() === 'e' ? '돈을 빌려준 사람이 "안 갚으면 친구들한테 다 말한다"고 겁을 줘요' : '빌려준 사람이 "안 갚으면 네 사진을 학교에 뿌린다"고 메시지를 보냈어요', opts: [
-      { t: '메시지를 캡처해 두고 어른과 함께 112에 신고한다', ok: true, h: 'police', why: '겁주며 돈을 요구하는 것은 범죄예요. 증거를 남기고 신고해요' },
-      { t: '무서워서 몰래 돈을 더 보낸다', add: 5, why: '돈을 보내면 요구가 더 커질 수 있어요' },
-      { t: '메시지를 다 지우고 모른 척한다', add: 2, why: '지우면 증거가 사라져요. 캡처해 두고 알려요' }] },
-    { q: '도박이 자꾸 생각나서 끊기 힘들어요', opts: [
-      { t: '1336에 전화해 무료 상담을 받는다', ok: true, h: 'call', why: '도박 문제 상담은 국번 없이 1336, 무료예요' },
-      { t: '이번 한 번만 더 하고 끊는다', add: 4, why: '"한 번만 더"가 가장 흔한 함정이에요' },
-      { t: '아무에게도 말하지 않고 혼자 참는다', add: 2, why: '혼자 참기보다 상담을 받으면 끊기 쉬워요' }] },
+    { kind: 'who', q: byLv({ e: '빚이 생겼어요. 누구에게 털어놓을까요? 사람을 눌러요', m: '빚이 불어나요. 누구에게 털어놓을까요? 사람을 눌러요' }), key: 'tell' },
+    { kind: 'dial', num: '112', q: byLv({ e: '"안 갚으면 친구들한테 다 말한다"는 협박 메시지! 캡처해 두고 경찰에 신고해요', m: '"안 갚으면 네 사진을 뿌린다"는 협박 메시지! 캡처해 두고 경찰에 신고해요' }), key: 'police', hint: '협박은 범죄예요. 경찰 신고는 112' },
+    { kind: 'dial', num: '1336', q: '도박이 자꾸 생각나서 끊기 힘들어요. 도박 문제 상담 번호로 전화해요', key: 'call', hint: '도박 문제 상담은 국번 없이 1336, 무료예요' },
   ];
-  let k = 0, day = 0, debt = 10, score = 0; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit gb-street">
-      <ol class="gb-cal" aria-label="요일">${days.map((d, j) => `<li class="${j === 0 ? 'now' : ''}">${d}</li>`).join('')}</ol>
+  const WHO = [
+    { n: '부모님', c: '#22c55e', ok: true }, { n: '담임 선생님', c: '#3b82f6', ok: true, item: 'paper' },
+    { n: '대리입금 업자', c: '#64748b', why: '또 빌리면 빚이 더 커져요', item: 'phone' }, { n: '도박하는 선배', c: '#ef4444', why: '"한 번 더 해서 갚자"는 함정이에요', item: 'phone' },
+  ];
+  const RATE = { e: 1400, m: 1100, h: 900 }[lv()];
+  let k = 0, debt = 10, score = 0, first = true, dial = '', rolling = false, over = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit gb-street gb-roll">
+      <svg class="gb-hill" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 L100 52 L100 60 L0 60z" fill="#e2e8f0" stroke="#1f1b4d" stroke-width=".8"/></svg>
       <div class="gb-ball" id="bl" aria-hidden="true"><b id="db">10</b><small>만 원</small></div>
       <div class="gb-me"><span>${person('#ca8a04', 'phone')}</span><b>민재</b></div>
+      <div class="gb-task" id="tk"><p id="tq"></p><div class="gb-who" id="wh" hidden>${WHO.map((w, i) => `<button class="gb-pp" data-i="${i}"><span>${person(w.c, w.item || '')}</span><b>${w.n}</b></button>`).join('')}</div>
+        <div class="gb-pad" id="pd" hidden><div class="gb-scr" id="sc">번호를 눌러요</div><div class="gb-keys">${pad.map(x => `<button class="gb-key" data-k="${x}">${x}</button>`).join('')}</div><div class="gb-dbtn"><button id="del">지우기</button><button id="call" class="go">통화</button></div></div></div>
       <div class="gb-helps" id="hp" aria-label="도와줄 사람"></div>
-      <div class="cp-pick gb-pick" id="pk" hidden></div>
-    </div>`, '<span class="gb-debt">빚 눈덩이</span>');
-  const pk = el.querySelector('#pk');
+    </div>`);
+  const A = arcade(F, { lives: 3 });
   const paint = () => {
-    el.querySelectorAll('.gb-cal li').forEach((li, j) => li.className = j < day ? 'past' : j === day ? 'now' : '');
     el.querySelector('#db').textContent = debt;
-    el.querySelector('#bl').style.setProperty('--s', Math.min(1.9, .7 + (debt - 10) / 22).toFixed(2));
+    const p = Math.min(1, (debt - 10) / 30);
+    el.querySelector('#bl').style.setProperty('--s', (.7 + p * 1.1).toFixed(2));
+    const t = Math.min(1, (k + (debt % 6) / 6) / Q.length);
+    el.querySelector('#bl').style.setProperty('--px', (12 + t * 48).toFixed(1) + '%');
+    el.querySelector('#bl').style.setProperty('--py', (32 + t * 28).toFixed(1) + '%');
   };
-  F.say(byLv({ e: '민재는 코인 기계에서 잃은 돈을 메우려고 SNS에서 모르는 사람에게 10만 원을 빌렸어요. 늦으면 날마다 돈이 붙는대요',
-    m: '민재는 도박으로 잃은 돈을 메우려고 SNS 대리입금으로 10만 원을 빌렸어요. 하루 늦을 때마다 "지각비"가 붙는대요' }));
+  const roll = () => { if (!rolling || over) return; debt++; paint(); if (debt % 3 === 0) SFX.mid(); later(el, RATE, roll); };
   paint();
-  const ask = () => {
-    const c = Q[k];
-    pickAsk(F, pk, c.q, c.opts.map(o => Object.assign({}, o, { onWrong: () => { debt += o.add; day = Math.min(6, day + 1); paint(); } })), (first, o) => {
-      if (first) score++; else wrong.push(['tell', 'police', 'call'][k]);
-      const hp = el.querySelector('#hp'), h = helpers[o.h];
-      hp.insertAdjacentHTML('beforeend', `<span class="gb-help"><span>${person(h.c)}</span><b>${esc(h.n)}</b></span>`);
-      k++; day = Math.min(6, day + 1); paint();
-      later(el, 1300, () => k < Q.length ? ask() : end());
-    });
+  const helper = key => {
+    const h = { tell: { n: '어른', c: '#22c55e' }, police: { n: '경찰 112', c: '#3b82f6' }, call: { n: '상담 1336', c: '#ca8a04' } }[key];
+    el.querySelector('#hp').insertAdjacentHTML('beforeend', `<span class="gb-help"><span>${person(h.c)}</span><b>${esc(h.n)}</b></span>`);
   };
-  later(el, 1500, ask);
+  const ask = () => {
+    const c = Q[k]; first = true; dial = '';
+    el.querySelector('#tq').textContent = c.q; F.say(c.q);
+    el.querySelector('#wh').hidden = c.kind !== 'who'; el.querySelector('#pd').hidden = c.kind !== 'dial';
+    el.querySelector('#sc').textContent = '번호를 눌러요';
+    rolling = true; later(el, RATE, roll);
+    A.timer({ e: 20, m: 16, h: 13 }[lv()], () => { debt += 4; paint(); fail(c.hint || '시간이 다 됐어요. 혼자 끌어안으면 빚이 커져요', true); });
+  };
+  const fail = (why, timeout) => {
+    buzz(false); if (first) wrong.push(Q[k].key); first = false; debt += 3; paint();
+    F.say((timeout ? '시간 초과! ' : '') + why, false);
+    if (!A.miss()) return end();
+    if (timeout) next(false);
+  };
+  const next = ok => {
+    rolling = false; A.stop(); if (ok) helper(Q[k].key); k++;
+    if (k < Q.length) later(el, 1100, ask); else end();
+  };
+  const win = msg => { if (first) score++; A.hit(); buzz(true); F.say(msg, true); next(true); };
+  el.querySelectorAll('.gb-pp').forEach(b => b.onclick = () => {
+    if (over || Q[k].kind !== 'who' || !rolling) return;
+    const w = WHO[+b.dataset.i];
+    if (w.ok) { b.classList.add('right'); win(`${w.n}께 털어놓았어요. 혼자 끌어안지 않는 것이 첫걸음이에요`); }
+    else { b.classList.add('miss'); b.disabled = true; fail(w.why); }
+  });
+  const sc = el.querySelector('#sc');
+  el.querySelectorAll('.gb-key').forEach(b => b.onclick = () => { if (over || !rolling || Q[k].kind !== 'dial') return; if (dial.length < 6) dial += b.dataset.k; sc.textContent = dial; SFX.mid(); });
+  el.querySelector('#del').onclick = () => { dial = dial.slice(0, -1); sc.textContent = dial || '번호를 눌러요'; };
+  el.querySelector('#call').onclick = () => {
+    if (over || !rolling || Q[k].kind !== 'dial') return;
+    const c = Q[k];
+    if (dial === c.num) { sc.textContent = `${c.num} 연결 (연습)`; win(c.key === 'police' ? '신고했어요. 겁주며 돈을 요구하는 것은 범죄예요' : '상담을 시작했어요. 1336은 무료예요'); }
+    else { dial = ''; sc.textContent = '번호를 눌러요'; fail(c.hint); }
+  };
   const end = () => {
+    if (over) return; over = true; rolling = false; A.stop();
+    for (let j = k + 1; j < Q.length; j++) wrong.push(Q[j].key);
+    el.querySelector('#tk').hidden = true;
     el.querySelector('#bl').classList.add('melt');
-    F.say('도와줄 사람이 셋이나 생겼어요. 이제 혼자가 아니에요', true);
+    F.say(A.lives ? '도와줄 사람이 셋이나 생겼어요. 눈덩이가 멈췄어요' : '하트를 다 썼어요. 그래도 지금이라도 도움을 청하면 멈출 수 있어요', !!A.lives);
     const max = 3;
     const g = endGrade(ctx, score, max, [{ grade: 'S', title: '확률을 꿰뚫은 탐정' }, { grade: 'A', title: '함정을 알아챈 탐정' }, { grade: 'B', title: '한 번 더 살펴볼 탐정' }, { grade: 'C', title: '다시 실험할 탐정' }]);
     later(el, 1200, () => {
@@ -251,11 +329,12 @@ function gbDebt(el, done, ctx) {
       }, () => done(Object.assign({ score, max, wrong, skipEnd: true }, g)));
     });
   };
+  startPad(F, '빚 눈덩이 멈추기', '시간이 갈수록 빚 눈덩이가 굴러오며 커져요. 알맞은 사람을 누르거나 번호를 눌러 빨리 도움을 청해요.', ask);
 }
 
 // 결정의 순간: 친구가 보낸 도박 링크. 선택에 따라 다른 장면으로 가요.
 const GAMBLE_DC = {
-  bg: '#fef9c3', start: 'n1',
+  bg: '#fef9c3', start: 'n1', timer: { e: 20, m: 15, h: 12 },
   meters: [{ id: 'wallet', label: '내 용돈', color: '#ca8a04' }, { id: 'friend', label: '친구 관계', color: '#ec4899' }, { id: 'life', label: '잠과 공부', color: '#6366f1' }],
   nodes: {
     n1: { who: '도윤', c: '#f97316', item: 'phone',
