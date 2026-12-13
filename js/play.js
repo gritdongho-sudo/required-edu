@@ -92,3 +92,10 @@ function keyCard(F, o, onNext) {
   nextBtn(k.querySelector('.kc-foot'), o.next, onNext);
 }
 
+
+// 마지막 단계의 결말 등급. 지금까지의 단계 점수와 이번 단계 점수를 합한 비율로 정해요. G는 S, A, B, C 순서.
+function endGrade(ctx, score, max, G) {
+  let a = score, b = max; ctx.results.forEach(r => { a += r.score; b += r.max; });
+  const p = b ? a / b : 1;
+  return G[p >= .9 ? 0 : p >= .7 ? 1 : p >= .5 ? 2 : 3];
+}

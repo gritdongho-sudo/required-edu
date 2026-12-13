@@ -19,6 +19,20 @@ const ART = {
       <path d="M22 8h20v22H22z" fill="var(--sun)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
       <path d="M27 18l4 4 7-8" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="10" y="44" width="44" height="6" fill="var(--c)"/>`,
+    family: `<path d="M8 30L32 10l24 20" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M14 28v26h36V28" fill="#fff" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M32 48c-9-6-11-10-11-13a5 5 0 0 1 11-2 5 5 0 0 1 11 2c0 3-2 7-11 13z" fill="var(--c)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`,
+    life: `<circle cx="14" cy="32" r="9" fill="#fff" stroke="var(--ink)" stroke-width="4"/>
+      <circle cx="50" cy="32" r="9" fill="var(--c)" stroke="var(--ink)" stroke-width="4"/>
+      <path d="M23 32c6-10 12-10 18 0" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M23 32c6 10 12 10 18 0" fill="none" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 6v8M24 9l3 6M40 9l-3 6" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>`,
+    safety: `<rect x="8" y="10" width="26" height="44" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="4"/>
+      <circle cx="28" cy="33" r="2.5" fill="var(--ink)"/>
+      <path d="M38 32h18M48 22l10 10-10 10" fill="none" stroke="var(--c)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 32h18M48 22l10 10-10 10" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    cpr: `<path d="M32 56C12 42 6 32 6 22a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 10-6 20-26 34z" fill="var(--c)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M10 30h12l4-8 6 16 4-8h18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
   icon(id, cls = 'emb') {
     const p = this.emblem[id];

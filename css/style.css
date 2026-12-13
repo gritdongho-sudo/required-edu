@@ -195,6 +195,10 @@ html{-webkit-tap-highlight-color:transparent}
 .p-rights{--pat:radial-gradient(circle at 100% 0,transparent 0 22px,#ffffff2b 22px 26px,transparent 26px 44px,#ffffff2b 44px 48px,transparent 48px 66px,#ffffff2b 66px 70px,transparent 70px)}
 .p-disability{--pat:radial-gradient(#ffffff40 2.5px,transparent 3px) 0 0/16px 16px}
 .p-election{--pat:repeating-conic-gradient(#ffffff22 0 25%,transparent 0 50%) 0 0/28px 28px}
+.p-family{--pat:radial-gradient(circle at 50% 60%,#ffffff33 0 5px,transparent 6px) 0 0/24px 24px,radial-gradient(circle at 50% 60%,#ffffff22 0 5px,transparent 6px) 12px 12px/24px 24px}
+.p-life{--pat:repeating-radial-gradient(circle at 0 100%,transparent 0 14px,#ffffff2b 14px 17px)}
+.p-safety{--pat:repeating-linear-gradient(45deg,#ffffff30 0 12px,transparent 12px 24px)}
+.p-cpr{--pat:linear-gradient(#ffffff26 2px,transparent 2px) 0 0/100% 20px}
 /* 허브 타일 */
 .hall-tile{background:var(--pat,none),var(--c);transition:transform .18s ease-out}
 .mark{transition:transform .2s ease-out}
@@ -328,7 +332,8 @@ html{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){.meter b,.tbar b{transition:none}}
 
 /* ===== 선거관 (5차): 한 화면 무대 + 핵심 카드 ===== */
-.play-election,.play-violence,.play-rights,.play-disability{padding:12px 14px}
+.play-election,.play-violence,.play-rights,.play-disability,.play-family,.play-life,.play-safety,.play-cpr{padding:12px 14px}
+.el-fit [hidden]{display:none!important}
 .el-stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;height:clamp(360px,calc(100vh - 190px),640px);height:clamp(360px,calc(100dvh - 190px),640px)}
 .el-scene{min-height:0;display:grid;place-items:center;container:elscene/size}
 .el-fit{position:relative;width:100%;max-height:100%;aspect-ratio:16/10;width:min(100cqw,160cqh);container-type:inline-size}
@@ -752,4 +757,301 @@ html{-webkit-tap-highlight-color:transparent}
   .v-opt:hover,.v-line:hover:not(:disabled),.v-card:hover:not(:disabled),.r-piece:hover:not(:disabled),.r-opt:hover:not(:disabled),.r-tool:hover:not(:disabled),.d-opt:hover:not(:disabled),.d-rep:hover:not(:disabled),.d-rc:hover:not(:disabled){background-color:#fff7d1}
   .v-desk[data-n]:hover .v-fig,.d-word:hover:not(:disabled){transform:translateY(-3px)}
   .v-key:hover{background:#4b4590}
+}
+
+/* ===== 6차: 가정폭력·아동학대 / 생명존중 / 안전 / 심폐소생술 ===== */
+.pop-card{display:grid;gap:1.4cqi;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 var(--ink)}
+
+/* 가정관: 하루 장면 */
+.fm-scene{position:absolute;inset:0;overflow:hidden;border:4px solid var(--ink);border-radius:16px;box-shadow:var(--sh)}
+.fm-am{background:linear-gradient(#fdf6e3 0 64%,#d6b98c 64%)}
+.fm-lunch{background:linear-gradient(#ecfdf5 0 60%,#cbd5e1 60%)}
+.fm-pm{background:linear-gradient(#fdba74,#fde68a 55%,#a7d7a0 55%)}
+.fm-bgart{position:absolute;inset:0;pointer-events:none}
+.fm-am .fm-bgart{background:linear-gradient(#bfdbfe,#bfdbfe) 6% 10%/22% 34% no-repeat,radial-gradient(#fff 1.5px,transparent 2px) 6% 10%/10px 10px,linear-gradient(#2f5d50,#2f5d50) 50% 6%/30% 14% no-repeat}
+.fm-am .fm-bgart::after{content:"";position:absolute;left:6%;top:10%;width:22%;height:34%;border:4px solid #8a5a2b;background:radial-gradient(#fff 1.8px,transparent 2.4px) 0 0/12px 12px}
+.fm-lunch .fm-bgart{background:linear-gradient(#94a3b8,#94a3b8) 0 58%/100% 3% no-repeat,repeating-linear-gradient(90deg,#fde68a 0 18%,transparent 18% 25%) 0 70%/100% 12% no-repeat}
+.fm-pm .fm-bgart{background:radial-gradient(circle,#fb923c 0 30%,transparent 31%) 88% 18%/16% 26% no-repeat,linear-gradient(#64748b,#64748b) 14% 52%/4% 40% no-repeat,linear-gradient(#64748b,#64748b) 52% 52%/4% 40% no-repeat,linear-gradient(#94a3b8,#94a3b8) 14% 30%/42% 10% no-repeat}
+.fm-kid{position:absolute;left:3%;bottom:3%;z-index:1;display:grid;justify-items:center;width:12%}
+.fm-kid .fig{width:100%}
+.fm-kid b{padding:0 8px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-family:Jua;font-weight:400;font-size:clamp(11px,1.6cqi,16px)}
+.fm-kid.sm{position:static;width:clamp(36px,8cqi,70px)}
+.fm-spot{position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(44px,10cqi,96px);aspect-ratio:1;padding:0;border:4px solid var(--ink);border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.fm-ic{display:grid;width:70%}
+.fm-ic svg{width:100%;height:auto}
+.fm-ic.big{width:clamp(48px,10cqi,90px);justify-self:center}
+.fm-spot.sig::after,.fm-spot.calm::after{position:absolute;right:-10%;top:-10%;display:grid;place-items:center;width:42%;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;background:#fff;font-family:Jua;font-size:clamp(11px,1.8cqi,18px)}
+.fm-spot.sig::after{content:"!";color:var(--no)}
+.fm-spot.calm::after{content:"✓";color:var(--ok)}
+.fm-pop{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:3cqi;background:rgba(31,27,77,.35);border-radius:16px}
+.fm-card{width:min(520px,92%);display:grid;gap:1.4cqi;padding:2.6cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 var(--ink)}
+.fm-card p{margin:0;font-weight:800;font-size:clamp(14px,2.3cqi,22px);line-height:1.35;text-align:center}
+.fm-two{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.fm-two .btn{font-size:clamp(14px,2.1cqi,20px)}
+/* 가정관: 쪽지 */
+.fm-desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2cqi 3cqi;padding:2.4cqi;border-radius:18px;background:#8a6a4a radial-gradient(#7a5a3a 1px,transparent 1.5px) 0 0/10px 10px}
+.fm-note{display:grid;align-content:start;gap:1cqi;min-height:0;overflow:auto;padding:2.4cqi;border:3px solid var(--ink);border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.fm-note b{font-family:Jua;font-weight:400;font-size:clamp(13px,2cqi,20px);color:var(--cs)}
+.fm-note p{margin:0;font-weight:700;font-size:clamp(13px,2.1cqi,21px);line-height:1.55}
+.fm-note.in{background:#fff59d;transform:rotate(-1.5deg)}
+.fm-note.out{background:#fff repeating-linear-gradient(transparent 0 calc(1.55em - 1px),#bfdbfe calc(1.55em - 1px) 1.55em);transform:rotate(1deg)}
+.fm-blank{display:inline-block;margin:2px 0;padding:0 8px;border:3px dashed #94a3b8;border-radius:8px;color:#94a3b8;font-weight:800}
+.fm-blank.now{border-color:var(--sun);background:#fff3c4;color:var(--ink)}
+.fm-blank.right,.fm-blank.fixed{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}
+.fm-blank.miss{border-style:solid;border-color:var(--no);background:var(--nobg);color:var(--no);text-decoration:line-through}
+.fm-stickers{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqi}
+.fm-stickers:empty{display:none}
+.fm-stk{padding:1.4cqi 1.8cqi;border:3px solid var(--ink);border-radius:20px 6px 20px 6px;background:#fbcfe8;box-shadow:0 4px 0 var(--ink);font-weight:800!important;font-size:clamp(13px,2cqi,20px);line-height:1.25}
+.fm-stk:nth-child(2){background:#bfdbfe}.fm-stk:nth-child(3){background:#bbf7d0}
+.fm-stk:disabled{opacity:.5}
+/* 가정관: 도움 지도 */
+.fm-town{overflow:hidden;border:4px solid var(--ink);border-radius:16px;background:#a7d7a0 radial-gradient(#8cc785 2px,transparent 2.5px) 0 0/18px 18px;box-shadow:var(--sh)}
+.fm-roads{position:absolute;inset:0;width:100%;height:100%}
+.fm-place{position:absolute;z-index:1;display:grid;align-content:end;justify-items:center;gap:2px;width:26%;height:26%;padding:4px 4px 8px;border:3px solid var(--ink);border-radius:8px;background:var(--pc);box-shadow:0 4px 0 var(--ink);text-align:center}
+.fm-place b{font-family:Jua;font-weight:400;font-size:clamp(13px,2.2cqi,22px);line-height:1.1}
+.fm-place small{font-weight:800;font-size:clamp(10px,1.5cqi,15px);line-height:1.1}
+.fm-roof{position:absolute;left:-3px;right:-3px;top:-28%;height:30%;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.fm-place[data-p="sns"]{border-style:dashed;background:#f1f5f9}
+.fm-place[data-p="sns"] .fm-roof{display:none}
+.fm-case{position:absolute;left:2%;top:5%;bottom:5%;z-index:2;width:29%;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-content:start;gap:1cqi;padding:2cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 5px 0 var(--ink)}
+.fm-case p{margin:0;font-weight:800;font-size:clamp(13px,2cqi,20px);line-height:1.4;overflow:auto}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.fm-day{aspect-ratio:4/5;width:min(100cqw,80cqh)}
+  .fm-kid{width:20%}
+  .el-fit.fm-desk{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}
+  .fm-stickers{grid-template-columns:1fr}
+  .el-fit.fm-town{aspect-ratio:3/4;width:min(100cqw,75cqh);display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:5cqi 3cqi;padding:5cqi 3cqi 3cqi}
+  .fm-roads{display:none}
+  .fm-place{position:relative;left:auto!important;top:auto!important;width:auto;height:auto}
+  .fm-case{position:relative;left:auto;top:auto;bottom:auto;width:auto;grid-column:1/-1;grid-row:1;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto;align-items:center}
+}
+
+/* 생명관: 알림 화면 */
+.lf-lock{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:3cqi;padding:2cqi;border:4px solid var(--ink);border-radius:18px;background:#dcfce7;box-shadow:var(--sh)}
+.lf-phone{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden;padding:1.6cqi;border:5px solid var(--ink);border-radius:26px;background:linear-gradient(160deg,#1e3a8a,#4c1d95)}
+.lf-time{display:grid;justify-items:center;color:#fff;line-height:1}
+.lf-time b{font-family:Jua;font-weight:400;font-size:clamp(26px,6cqi,60px)}
+.lf-time small{font-weight:700;font-size:clamp(10px,1.4cqi,14px);opacity:.8;margin:4px 0 6px}
+.lf-list{display:flex;flex-direction:column;gap:1cqi;min-height:0;overflow-y:auto;padding:2px}
+.lf-noti{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:1.2cqi;align-items:center;padding:1cqi 1.4cqi;border:3px solid transparent;border-radius:14px;background:rgba(255,255,255,.92);text-align:left}
+.lf-av{display:grid;place-items:center;width:clamp(24px,4cqi,40px);aspect-ratio:1;border-radius:50%;background:#22c55e;color:#fff;font-family:Jua;font-size:clamp(12px,2cqi,20px)}
+.lf-ic{display:grid;width:clamp(22px,4cqi,40px)}
+.lf-ic svg,.lf-pin svg{width:100%;height:auto}
+.lf-tx{display:grid;font-weight:800;font-size:clamp(12px,1.8cqi,18px);line-height:1.25}
+.lf-tx small{font-weight:700;font-size:.75em;color:var(--sub)}
+.lf-noti[aria-pressed="true"]{border-color:var(--sun);background:#fff8d6}
+.lf-noti[aria-pressed="true"]::after{content:"📌";grid-column:3;justify-self:end;margin-top:-1.6em}
+.lf-noti.need{border:4px solid var(--no);background:#fff}
+.lf-noti.off{opacity:.55}
+.lf-board{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1cqi;padding:2cqi;border:6px solid #8a5a2b;border-radius:12px;background:#c99a63 radial-gradient(#b5834d 1.5px,transparent 2px) 0 0/14px 14px}
+.lf-board>b{justify-self:center;padding:2px 12px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-family:Jua;font-weight:400;font-size:clamp(13px,2cqi,20px)}
+.lf-pins{display:flex;flex-wrap:wrap;align-content:flex-start;gap:1.2cqi;min-height:0;overflow:auto}
+.lf-pin{position:relative;display:grid;width:clamp(36px,7cqi,66px);padding:6px;border:3px solid var(--ink);border-radius:8px;background:#fffdf5;box-shadow:0 3px 0 rgba(31,27,77,.4)}
+.lf-pin::before{content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;border:2px solid var(--ink);border-radius:50%;background:var(--no)}
+.lf-tip{margin:0;font-weight:700;font-size:clamp(10px,1.4cqi,14px);color:#fff;text-align:center}
+/* 생명관: 벤치 */
+.lf-bench{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:2cqi;padding:2.4cqi;overflow:hidden;border:4px solid var(--ink);border-radius:18px;box-shadow:var(--sh)}
+.lf-sky{position:absolute;inset:0;z-index:0;background:linear-gradient(#fde68a,#fbcfe8 50%,#86efac 50%)}
+.lf-door{position:relative;z-index:1;justify-self:start;display:grid;justify-items:center;gap:2px;width:clamp(46px,9cqi,90px);perspective:300px}
+.lf-door::before{content:"";grid-area:1/1;width:100%;aspect-ratio:3/5;border:4px solid var(--ink);border-radius:8px 8px 0 0;background:#fff7d1 radial-gradient(circle,#fde68a,#fff7d1)}
+.lf-door i{grid-area:1/1;width:100%;height:100%;border:4px solid var(--ink);border-radius:8px 8px 0 0;background:#a16207;transform-origin:left;transform:rotateY(calc(var(--open,0) * -75deg));transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
+.lf-door span{font-family:Jua;font-size:clamp(10px,1.5cqi,15px)}
+.lf-seat{position:relative;z-index:1;grid-column:1;grid-row:2;display:flex;justify-content:center;align-items:flex-end;gap:4cqi;padding-bottom:3cqi;min-height:0}
+.lf-seat::after{content:"";position:absolute;left:4%;right:4%;bottom:2cqi;height:12%;border:3px solid var(--ink);border-radius:6px;background:#b45309;z-index:-1}
+.lf-p{position:relative;display:grid;justify-items:center;width:clamp(48px,13cqi,130px)}
+.lf-p .fig{width:100%}
+.lf-p b{padding:0 8px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-family:Jua;font-weight:400;font-size:clamp(11px,1.6cqi,16px)}
+.lf-bub{position:absolute;bottom:102%;left:50%;width:max(190%,150px);translate:-50% 0;margin:0;padding:1cqi 1.4cqi;border:3px solid var(--ink);border-radius:16px;background:#fff;font-weight:800;font-size:clamp(12px,1.9cqi,19px);line-height:1.3;text-align:center}
+.lf-bub:empty{display:none}
+.lf-opts{position:relative;z-index:1;grid-column:2;grid-row:1/3;display:grid;align-content:center;gap:1.4cqi}
+.lf-opt{padding:1.4cqi 1.8cqi;border:3px solid var(--ink);border-radius:16px 16px 4px 16px;background:#eef6ff;box-shadow:0 3px 0 var(--ink);font-weight:800!important;font-size:clamp(13px,2cqi,20px);line-height:1.3;text-align:left}
+.lf-opt.off{opacity:.4}
+/* 생명관: 복도 */
+.lf-hall{display:grid;grid-template-rows:minmax(0,1fr) 26%;overflow:hidden;border:4px solid var(--ink);border-radius:18px;background:#fef3c7;box-shadow:var(--sh)}
+.lf-wall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2cqi;align-items:end;padding:2cqi 3cqi 0}
+.lf-dr{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);height:92%;padding:0;border:0;background:none}
+.lf-plate{justify-self:center;padding:1px 8px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-family:Jua;font-size:clamp(11px,1.8cqi,18px);white-space:nowrap}
+.lf-leaf{grid-row:2;position:relative;margin-top:4px;border:4px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;background:var(--dc);transform-origin:left;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}
+.lf-leaf::after{content:"";position:absolute;right:12%;top:50%;width:10%;aspect-ratio:1;border-radius:50%;background:var(--ink)}
+.lf-who{grid-row:2;position:absolute;left:8%;right:8%;bottom:20%;display:grid;place-items:center;padding:4px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:800;font-size:clamp(10px,1.5cqi,15px);line-height:1.2}
+.lf-dr.open .lf-leaf{transform:perspective(300px) rotateY(-70deg)}
+.lf-dr.right .lf-who{background:var(--okbg);border-color:var(--ok)}
+.lf-dr.miss .lf-who{background:var(--nobg);border-color:var(--no)}
+.el-fit .lf-dr.right,.el-fit .lf-dr.miss{background:none!important}
+.lf-floor{position:relative;border-top:4px solid var(--ink);background:repeating-linear-gradient(90deg,#d6b98c 0 40px,#c9a978 40px 80px)}
+.lf-pair{position:absolute;left:40%;bottom:10%;display:flex;width:16%;transition:left .8s ease-in-out}
+.lf-pair span{display:grid;width:50%}
+.lf-pair .fig{width:100%}
+.lf-ask{position:absolute;left:50%;top:50%;z-index:5;translate:-50% -50%;width:min(520px,88%);display:grid;gap:1.2cqi;padding:2.6cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 var(--ink)}
+.lf-ask p{margin:0;font-family:Jua;font-size:clamp(15px,2.4cqi,24px);text-align:center}
+.lf-ask .btn{font-size:clamp(14px,2.1cqi,20px)}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.lf-lock{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
+  .el-fit.lf-bench{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+  .lf-opts{grid-column:1;grid-row:3}.lf-seat{padding-top:18cqi}
+  .el-fit.lf-hall{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-rows:minmax(0,1fr) 18%}
+  .lf-wall{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-items:stretch}
+  .lf-pair{width:24%}
+}
+
+/* 안전관: 교실 화재 */
+.sf-class,.sf-room{overflow:hidden;border:4px solid var(--ink);border-radius:18px;background:linear-gradient(#fdf6e3 0 62%,#d6b98c 62%);box-shadow:var(--sh)}
+.sf-smoke{position:absolute;right:-10%;top:-20%;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle at 70% 30%,rgba(71,85,105,.75),rgba(148,163,184,.5) 45%,transparent 70%);pointer-events:none}
+.sf-door{position:absolute;right:3%;top:18%;width:12%;height:44%;display:grid;place-items:start center;padding-top:6px;border:4px solid var(--ink);border-bottom:0;background:#94a3b8}
+.sf-door span{padding:0 6px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-family:Jua;font-size:clamp(10px,1.5cqi,15px)}
+.sf-board{position:absolute;left:30%;top:6%;width:34%;height:18%;display:grid;place-items:center;border:5px solid #8a5a2b;background:#2f5d50;color:#fff;font-family:Jua;font-size:clamp(14px,2.4cqi,24px)}
+.sf-me{position:absolute;left:34%;top:34%;z-index:1;display:grid;justify-items:center;width:11%;transform-origin:bottom;transition:transform .5s}
+.sf-me .fig{width:100%}
+.sf-me b{padding:0 8px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-family:Jua;font-weight:400;font-size:clamp(11px,1.6cqi,16px)}
+.sf-me.low{transform:scaleY(.72) translateY(14%)}
+.sf-act{position:absolute;z-index:2;transform:translate(-50%,-50%);padding:1cqi 1.8cqi;border:3px solid var(--ink);border-radius:99px;background:#fff;box-shadow:0 4px 0 var(--ink);font-weight:800!important;font-size:clamp(12px,1.9cqi,19px);white-space:nowrap}
+.sf-act.bell{display:grid;place-items:center;width:clamp(56px,11cqi,110px);aspect-ratio:1;padding:4px;border-radius:50%;background:#ef4444;color:#fff!important;white-space:normal;line-height:1.1;box-shadow:0 4px 0 var(--ink),0 0 0 6px #fca5a5}
+.sf-act:disabled{box-shadow:none}
+.sf-pose{position:absolute;right:3%;top:8%;bottom:8%;z-index:4;width:40%;display:grid;align-content:center;gap:1.2cqi;padding:2cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 var(--ink)}
+.sf-pose>b,.sf-home>b{font-family:Jua;font-weight:400;font-size:clamp(14px,2.2cqi,22px);text-align:center}
+.sf-pt{padding:1.2cqi 1.6cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:800!important;font-size:clamp(12px,1.9cqi,19px);line-height:1.25;text-align:left}
+.sf-pt[aria-pressed="true"]{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--sun)}
+.sf-pt[aria-pressed="true"]::before{content:"✓ "}
+.sf-pt:disabled{opacity:.6}
+/* 안전관: 대피 지도 */
+.sf-plan{overflow:hidden;border:4px solid var(--ink);border-radius:16px;background:#f8fafc linear-gradient(#e2e8f0 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,#e2e8f0 1px,transparent 1px) 0 0/24px 100%;box-shadow:var(--sh)}
+.sf-lines{position:absolute;inset:0;width:100%;height:100%}
+.sf-lines line{stroke:#94a3b8;stroke-width:3.4;stroke-linecap:round}
+.sf-fire{position:absolute;width:12%;aspect-ratio:1;translate:-50% 0;border-radius:50% 50% 50% 0;background:radial-gradient(circle at 50% 70%,#fde047,#f97316 50%,#dc2626 75%);rotate:-45deg;pointer-events:none}
+.sf-node{position:absolute;z-index:1;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:16%;padding:1cqi 1.4cqi;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.sf-node b{font-family:Jua;font-weight:400;font-size:clamp(11px,1.8cqi,18px);line-height:1.15;white-space:nowrap}
+.sf-node.trap{background:#e0e7ff}
+.sf-node.hot{background:#ffedd5}
+.sf-node.goal{background:#bbf7d0}
+.sf-node.here{outline:4px solid var(--sun);outline-offset:3px}
+.sf-node.flame{background:#fecaca!important}
+.sf-node.flame::after{content:"";position:absolute;top:-60%;width:40%;aspect-ratio:1;border-radius:50% 50% 50% 0;background:radial-gradient(circle at 50% 70%,#fde047,#f97316 50%,#dc2626 75%);rotate:-45deg}
+.sf-node.shut::after{content:"✕";position:absolute;right:-10px;top:-12px;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--no);font-size:14px}
+.sf-tok{position:absolute;z-index:3;width:6%;transform:translate(-50%,-105%);transition:left .4s ease-in-out,top .4s ease-in-out;pointer-events:none}
+.sf-tok .fig{width:100%}
+.sf-smokebar{position:absolute;left:2%;bottom:3%;z-index:2;display:grid;grid-template-columns:clamp(80px,22cqi,200px) auto;gap:6px;align-items:center}
+.sf-smokebar i{display:block;height:clamp(10px,1.8cqi,16px);border:2px solid var(--ink);border-radius:99px;background:#64748b;transform-origin:left;transform:scaleX(.1);transition:transform 1s linear}
+.sf-smokebar span{font-weight:800;font-size:clamp(11px,1.5cqi,15px)}
+.sf-dlg{position:absolute;left:50%;top:50%;z-index:6;translate:-50% -50%;width:min(500px,86%);display:grid;gap:1.2cqi;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 var(--ink)}
+.sf-dlg p{margin:0;font-size:clamp(14px,2.2cqi,22px);text-align:center}
+/* 안전관: 지진 */
+.sf-quake{display:grid}
+.sf-room{position:relative}
+.sf-room.shaking{animation:quake .35s linear infinite}
+.sf-win{position:absolute;right:4%;top:8%;width:20%;height:34%;border:4px solid #8a5a2b;background:#bfdbfe linear-gradient(90deg,transparent 48%,#8a5a2b 48% 52%,transparent 52%)}
+.sf-shelf{position:absolute;right:20%;top:44%;width:16%;height:30%;border:4px solid var(--ink);background:repeating-linear-gradient(#cbd5e1 0 30%,var(--ink) 30% 33%)}
+.sf-desks{position:absolute;left:24%;right:42%;top:58%;height:22%;display:flex;justify-content:space-around;align-items:flex-end}
+.sf-desks i{width:26%;height:60%;border:3px solid var(--ink);border-top-width:8px;border-radius:4px 4px 0 0;background:transparent;border-bottom:0}
+.sf-spot{position:absolute;z-index:2;transform:translate(-50%,-50%);padding:1cqi 1.8cqi;border:3px solid var(--ink);border-radius:99px;background:#fff;box-shadow:0 4px 0 var(--ink);font-weight:800!important;font-size:clamp(12px,2cqi,20px);white-space:nowrap}
+.sf-field{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:2cqi;padding:2cqi;border:4px solid var(--ink);border-radius:18px;background:#86efac;box-shadow:var(--sh)}
+.sf-grass{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;justify-items:center;padding:2cqi;border:3px dashed #fff;border-radius:14px}
+.sf-line{display:flex;justify-content:center;align-items:flex-end;gap:1cqi;width:100%}
+.sf-kid,.sf-tea{display:grid;justify-items:center;width:clamp(30px,7cqi,66px)}
+.sf-kid .fig,.sf-tea .fig{width:100%}
+.sf-kid b,.sf-tea b{font-weight:800;font-size:clamp(10px,1.4cqi,14px);white-space:nowrap}
+.sf-tea{position:absolute;left:4%;top:6%;width:clamp(34px,8cqi,76px)}
+.sf-list{display:grid;align-content:start;gap:.8cqi;padding:2cqi;border:3px solid var(--ink);border-top:12px solid #8a5a2b;border-radius:8px;background:#fff;overflow:auto}
+.sf-list>b{font-family:Jua;font-weight:400;font-size:clamp(13px,2cqi,20px);text-align:center}
+.sf-name{padding:.6cqi 1.2cqi;border:2px solid var(--ink);border-radius:10px;background:#f8fafc;font-weight:800!important;font-size:clamp(12px,1.8cqi,18px)}
+.sf-name.here{opacity:.55}
+.sf-name.here::after{content:" 있음";font-size:.8em;color:var(--ok)}
+.sf-name.miss::after{content:" 없음!";font-size:.8em;color:var(--no)}
+.sf-field .sf-dlg{width:min(420px,80%)}
+.sf-home{grid-column:1/-1;display:grid;align-content:center;gap:1cqi;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 6px 0 var(--ink)}
+.sf-home ol{margin:0;padding-left:1.4em;font-weight:800;font-size:clamp(12px,1.8cqi,18px);color:var(--ok)}
+.sf-home ol:empty{display:none}
+.sf-pt.shake-it{animation:shake .4s ease-out}
+@keyframes quake{25%{transform:translate(-4px,2px) rotate(-.4deg)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px) rotate(.4deg)}}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.sf-class,.el-fit.sf-quake{aspect-ratio:4/5;width:min(100cqw,80cqh)}
+  .sf-me{width:18%}
+  .sf-act,.sf-spot{white-space:normal;max-width:30%;text-align:center}
+  .sf-pose{left:3%;right:3%;top:auto;width:auto}
+  .sf-field{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+}
+
+/* 심폐소생술관: 체육관 */
+.cp-gym{overflow:hidden;border:4px solid var(--ink);border-radius:18px;background:#e7c08f repeating-linear-gradient(90deg,transparent 0 46px,rgba(138,90,43,.25) 46px 48px);box-shadow:var(--sh)}
+.cp-court{position:absolute;inset:8% 6%;border:3px solid #fff;border-radius:6px;pointer-events:none}
+.cp-court::after{content:"";position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%}
+.cp-aedbox{position:absolute;left:2%;bottom:4%;z-index:1;display:grid;justify-items:center;padding:1cqi 1.6cqi;border:3px solid var(--ink);border-radius:10px;background:#16a34a;color:#fff;line-height:1.1}
+.cp-aedbox b{font-family:Jua;font-weight:400;font-size:clamp(14px,2.4cqi,24px)}
+.cp-aedbox small{font-weight:700;font-size:clamp(9px,1.2cqi,12px)}
+.cp-down{position:absolute;left:30%;top:50%;z-index:2;width:42%;padding:0;border:0;background:none}
+.cp-body{display:block;width:100%;height:auto}
+.cp-say{position:absolute;left:50%;bottom:92%;width:max(100%,160px);translate:-50% 0;padding:1cqi 1.4cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:800;font-size:clamp(11px,1.7cqi,17px);line-height:1.3}
+.cp-by{position:absolute;top:4%;z-index:1;display:grid;justify-items:center;gap:2px;width:16%;padding:0;border:0;background:none}
+.cp-by span{display:grid;width:52%}
+.cp-by .fig{width:100%}
+.cp-by b{padding:0 6px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-family:Jua;font-weight:400;font-size:clamp(10px,1.5cqi,15px);white-space:nowrap}
+.cp-by em{padding:0 6px;border-radius:99px;background:var(--ok);color:#fff;font-style:normal;font-weight:800;font-size:clamp(9px,1.3cqi,13px);white-space:nowrap}
+.el-fit .cp-by.right,.el-fit .cp-by.miss{background:none!important}
+.cp-by.given span{animation:hop .5s ease-out 2}
+.cp-pick{position:absolute;left:50%;top:50%;z-index:6;translate:-50% -50%;width:min(520px,88%);display:grid;gap:1.2cqi;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 var(--ink)}
+.cp-pick p{margin:0;font-size:clamp(14px,2.2cqi,22px);text-align:center}
+.cp-pick .btn{justify-self:center}
+.cp-role{padding:1.4cqi 1.8cqi;border:3px solid var(--ink);border-radius:14px;background:#fffbe0;box-shadow:0 3px 0 var(--ink);font-weight:800!important;font-size:clamp(13px,2cqi,20px);line-height:1.3;text-align:left}
+/* 심폐소생술관: 가슴압박 */
+.cp-mat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:3cqi;align-items:center;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:#bfdbfe;box-shadow:var(--sh)}
+.cp-top{position:relative;align-self:center;aspect-ratio:5/3;width:100%}
+.cp-top .cp-body{position:absolute;inset:0;height:100%}
+.cp-spot,.cp-pad-spot{position:absolute;z-index:1;transform:translate(-50%,-50%);width:clamp(28px,6cqi,56px);aspect-ratio:1;padding:0;border:3px dashed var(--ink);border-radius:50%;background:rgba(255,255,255,.7)}
+.cp-spot.right{border-style:solid}
+.cp-hands{position:absolute;left:0;right:0;bottom:-4%;z-index:3;display:grid;gap:1cqi;padding:1.6cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 5px 0 var(--ink)}
+.cp-hand{padding:1cqi 1.4cqi;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:800!important;font-size:clamp(12px,1.9cqi,19px)}
+.cp-rhythm{display:grid;justify-items:center;gap:2cqi}
+.cp-beat{display:flex;align-items:center;gap:8px}
+.cp-beat i{width:clamp(18px,3cqi,30px);aspect-ratio:1;border:3px solid var(--ink);border-radius:50%;background:var(--no);animation:beat .545s ease-out infinite}
+.cp-beat small{font-weight:800;font-size:clamp(11px,1.6cqi,16px)}
+.cp-push{display:grid;place-items:center;align-content:center;width:clamp(110px,22cqi,220px);aspect-ratio:1;border:5px solid var(--ink);border-radius:50%;background:radial-gradient(circle,#fecaca,#ef4444);box-shadow:0 8px 0 var(--ink);line-height:1}
+.cp-push b{font-family:Jua;font-weight:400;font-size:clamp(30px,6cqi,60px);color:#fff;text-shadow:0 2px 0 var(--ink)}
+.cp-push small{font-weight:800;color:#fff;font-size:clamp(11px,1.6cqi,16px)}
+.cp-push.down{animation:press .2s ease-out}
+.cp-rate{display:grid;justify-items:center;gap:4px;width:90%}
+.cp-scale{position:relative;width:100%;height:clamp(14px,2.4cqi,22px);border:3px solid var(--ink);border-radius:99px;background:#fff}
+.cp-scale .ok{position:absolute;left:33.3%;width:16.7%;top:0;bottom:0;background:var(--okbg);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.cp-scale i{position:absolute;left:0;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .2s}
+.cp-rate b{font-family:Jua;font-weight:400;font-size:clamp(18px,3.2cqi,32px);line-height:1}
+.cp-rate small{font-weight:700;font-size:clamp(10px,1.4cqi,14px);color:var(--sub)}
+@keyframes beat{0%{transform:scale(1.3)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes press{50%{transform:translateY(6px) scale(.96);box-shadow:0 2px 0 var(--ink)}}
+/* 심폐소생술관: 자동심장충격기 */
+.cp-aed{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:3cqi;align-items:center;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:#e7c08f;box-shadow:var(--sh)}
+.cp-aed.flash{animation:flash .5s ease-out}
+.cp-pad-spot{border-radius:6px;width:clamp(26px,5.6cqi,52px);aspect-ratio:4/3}
+.cp-pad-spot.placed{border:3px solid var(--ink);background:#dc2626!important}
+.cp-dev{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqi;padding:2cqi;border:5px solid var(--ink);border-radius:22px;background:#16a34a;box-shadow:0 6px 0 var(--ink)}
+.cp-scr{grid-column:1/-1;display:grid;place-items:center;min-height:clamp(44px,9cqi,90px);padding:1cqi;border:3px solid var(--ink);border-radius:10px;background:#ecfccb;font-weight:800;font-size:clamp(12px,1.9cqi,19px);line-height:1.3;text-align:center}
+.cp-pic{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px;border-radius:8px;background:#fff}
+.cp-pic svg{width:clamp(50px,10cqi,96px)}
+.cp-pic small{font-weight:800;font-size:clamp(10px,1.4cqi,14px)}
+.cp-pow,.cp-shock{display:grid;place-items:center;aspect-ratio:1;border:4px solid var(--ink);border-radius:50%;box-shadow:0 4px 0 var(--ink);font-family:Jua;font-size:clamp(14px,2.4cqi,24px);color:#fff!important}
+.cp-pow{background:#22c55e}
+.cp-pow.on{background:#86efac;box-shadow:inset 0 0 0 4px #fff}
+.cp-shock{background:#94a3b8}
+.cp-shock.ready{background:#f97316;animation:glow 1s ease-in-out infinite}
+@keyframes flash{30%{background:#fff}}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.cp-gym{aspect-ratio:4/5;width:min(100cqw,80cqh)}
+  .cp-down{left:10%;width:80%;top:46%}.cp-by{width:28%}
+  .el-fit.cp-mat,.el-fit.cp-aed{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;align-content:center}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .fm-spot:not(:disabled){animation:glow 1.6s ease-in-out infinite}
+  .fm-card,.lf-ask,.sf-dlg,.sf-pose,.cp-pick,.cp-hands,.cp-say,.lf-bub{animation:pop .3s ease-out}
+  .lf-noti{animation:drop .35s ease-out}
+  .lf-pin{animation:stamp .35s cubic-bezier(.3,1.6,.5,1)}
+  .fm-blank.right,.fm-blank.fixed{animation:stamp .4s cubic-bezier(.3,1.6,.5,1)}
+  .sf-smoke{animation:blink 3s ease-in-out infinite}
+  .sf-fire{animation:hop .8s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .sf-room.shaking{animation:none;outline:6px dashed var(--no);outline-offset:-10px}
+  .cp-beat i{animation:blink 1.09s steps(1) infinite}
+  .lf-door i,.lf-leaf,.lf-pair,.sf-tok,.sf-me,.sf-smokebar i,.cp-scale i{transition:none}
+}
+@media (hover:hover){
+  .fm-stk:hover:not(:disabled),.lf-opt:hover:not(:disabled),.sf-pt:hover:not(:disabled),.cp-role:hover:not(:disabled),.cp-hand:hover:not(:disabled),.sf-act:hover:not(:disabled),.sf-spot:hover:not(:disabled),.sf-name:hover{background-color:#fff7d1}
+  .fm-place:hover,.sf-node:hover,.lf-dr:hover .lf-leaf,.cp-by:hover span{filter:brightness(1.06);translate:0 -3px}
 }

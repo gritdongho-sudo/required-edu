@@ -119,7 +119,7 @@ function hallRun(h) {
     const ta = app.querySelector('#rf'), sv = app.querySelector('#sv');
     ta.oninput = () => {
       const n = ta.value.trim().length; app.querySelector('#cc').textContent = `${n}자 / ${min}자 이상`; sv.disabled = n < min;
-      app.querySelector('#care').innerHTML = DANGER.some(w => ta.value.includes(w)) ? `<div class="care"><b>혹시 지금 많이 힘들어요?</b> 혼자 견디지 않아도 돼요. 청소년상담 1388(24시간, 문자 1388)이나 Wee클래스 선생님께 지금 이야기할 수 있어요. 위험할 땐 112예요.</div>` : '';
+      app.querySelector('#care').innerHTML = DANGER.some(w => ta.value.includes(w)) ? `<div class="care"><b>혹시 지금 많이 힘들어요?</b> 혼자 견디지 않아도 돼요. 자살예방 상담전화 109(24시간, 문자 109), 청소년상담 1388(24시간, 문자 1388), Wee클래스 선생님께 지금 이야기할 수 있어요. 위험할 땐 112예요.</div>` : '';
     };
     sv.onclick = () => { ctx.reflect = ta.value.trim(); finish(); };
   };

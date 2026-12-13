@@ -10,6 +10,10 @@ const CONFIG = {
     rights: true,     // 학생인권 (근로권 포함)
     disability: true, // 장애인식개선
     election: true,   // 선거·민주시민
+    family: true,     // 가정폭력·아동학대 예방
+    life: true,       // 생명존중(자살예방)
+    safety: true,     // 안전교육·재난 대피(화재·지진)
+    cpr: true,        // 심폐소생술·응급처치
   },
   // 이수증 제목
   CERT_TITLE: '학교 필수교육 체험 이수증',
