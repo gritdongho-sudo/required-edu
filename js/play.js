@@ -151,7 +151,7 @@ function keyCard(F, o, onNext) {
   k.innerHTML = `<div class="kc-in${kind === 'plain' ? '' : ' pp'} prop-${kind}${o.wide ? ' wide' : ''}">${propHead(kind)}${kind === 'plain' ? '' : '<p class="kc-tag pp-tag">핵심 정리</p>'}<h3>${esc(o.title)}</h3>${o.extra || ''}
     <ul class="kc-pts${o.four ? ' four' : ''}">${o.points.map((p, n) => `<li class="${p.miss ? 'miss' : ''}"><b>${esc(p.i)}</b><span>${esc(p.t)}</span></li>`).join('')}</ul>
     ${propFoot(kind)}<div class="kc-foot"><p class="kc-score">${esc(o.note || '')}</p></div></div>`;
-  F.st.appendChild(k);
+  F.st.appendChild(k); SFX.card();
   nextBtn(k.querySelector('.kc-foot'), o.next, onNext);
 }
 
@@ -173,4 +173,73 @@ function pickAsk(F, pk, q, opts, cb) {
     if (!o.ok) { b.classList.add('miss'); b.disabled = true; first = false; F.say(o.why || '다시 생각해 봐요', false); if (o.onWrong) o.onWrong(); return; }
     pk.hidden = true; pk.innerHTML = ''; F.say(o.why || '맞아요', true); cb(first, o);
   });
+}
+
+// 결정의 순간: 정답 맞히기가 아니라 내가 고르는 이야기. 고를 때마다 계기판 셋이 움직이고, 다음 장면과 결말이 달라져요.
+// D = { bg, meters:[{id,label,color}], start, nodes:{ id:{ who, c, item, text, choices:[{t, tag:'good'|'mid'|'bad', fx:{id:+n}, res, why, next}] } }, endings:[{min, grade, title, text}], points:[{i,t}], steps }
+function decide(el, done, ctx, D) {
+  const N = D.steps || 4, val = {}, wrong = []; let id = D.start, step = 0, score = 0;
+  D.meters.forEach(m => { val[m.id] = 50; });
+  const F = elFrame(el, `<div class="el-fit dc-stage" style="--dbg:${D.bg || '#e0f2fe'}">
+      <div class="dc-scene"><div class="dc-who"><span class="dc-fig" id="fg"></span><b id="wh"></b></div>
+        <div class="dc-bub"><small id="sn"></small><p id="tx"></p></div></div>
+      <div class="dc-side">
+        <div class="dc-ms">${D.meters.map(m => `<div class="dc-m" data-m="${m.id}" style="--mc:${m.color}"><span>${esc(m.label)}</span><i><b></b></i><em>50</em><s aria-hidden="true"></s></div>`).join('')}</div>
+        <div class="dc-chs" id="cs" role="group" aria-label="나의 선택"></div>
+        <div class="dc-res" id="rs" hidden></div>
+      </div>
+    </div>`, `<span class="gb-count" id="ct">결정 1 / ${N}</span>`);
+  const paint = (fx) => {
+    D.meters.forEach(m => {
+      const box = el.querySelector(`.dc-m[data-m="${m.id}"]`), d = fx ? (fx[m.id] || 0) : 0;
+      box.querySelector('b').style.transform = `scaleX(${val[m.id] / 100})`;
+      box.querySelector('em').textContent = val[m.id];
+      const s = box.querySelector('s'); s.textContent = d ? (d > 0 ? '+' + d : String(d)) : '';
+      s.className = d > 0 ? 'up' : d < 0 ? 'down' : '';
+      if (d) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
+    });
+  };
+  const show = () => {
+    const n = D.nodes[id];
+    el.querySelector('#fg').innerHTML = person(n.c || '#64748b', n.item || '');
+    el.querySelector('#wh').textContent = byLv(n.who);
+    el.querySelector('#sn').textContent = `장면 ${step + 1}`;
+    el.querySelector('#tx').textContent = byLv(n.text);
+    el.querySelector('#ct').textContent = `결정 ${step + 1} / ${N}`;
+    const rs = el.querySelector('#rs'), cs = el.querySelector('#cs');
+    rs.hidden = true; cs.hidden = false; F.act.innerHTML = '';
+    F.say(step === 0 ? '정답 맞히기가 아니에요. 나라면 어떻게 할지 골라요' : '이번엔 어떻게 할까요?');
+    cs.innerHTML = shuffle(n.choices).map((c, i) => `<button class="dc-ch" data-k="${n.choices.indexOf(c)}"><i aria-hidden="true">${'ABC'[i]}</i>${esc(byLv(c.t))}</button>`).join('');
+    const bub = el.querySelector('.dc-bub'); bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
+    cs.querySelectorAll('.dc-ch').forEach(b => b.onclick = () => pick(n.choices[+b.dataset.k]));
+    const f = cs.querySelector('.dc-ch'); if (f) f.focus({ preventScroll: true });
+  };
+  const pick = c => {
+    const cs = el.querySelector('#cs'), rs = el.querySelector('#rs');
+    cs.querySelectorAll('button').forEach(b => b.disabled = true);
+    buzz(c.tag === 'good', c.tag === 'mid');
+    Object.keys(c.fx || {}).forEach(k => { val[k] = Math.max(0, Math.min(100, val[k] + c.fx[k])); });
+    paint(c.fx);
+    if (c.tag === 'good') score += 2; else { if (c.tag === 'mid') score += 1; wrong.push(id); }
+    const lab = { good: '좋은 선택', mid: '한 걸음 더', bad: '아쉬운 선택' }[c.tag];
+    cs.hidden = true; rs.hidden = false; rs.className = 'dc-res ' + c.tag;
+    rs.innerHTML = `<p class="dc-me">나의 선택: ${esc(byLv(c.t))}</p><b>${lab}</b><p>${esc(byLv(c.res))}</p><p class="dc-why">${esc(byLv(c.why))}</p>`;
+    F.say(byLv(c.res), c.tag === 'good' ? true : c.tag === 'bad' ? false : undefined);
+    step++;
+    const nx = c.next || D.nodes[id].next;
+    if (step < N && nx && D.nodes[nx]) F.button('다음 장면', () => { id = nx; show(); }).focus({ preventScroll: true });
+    else F.button('결말 보기', end).focus({ preventScroll: true });
+  };
+  const end = () => {
+    F.act.innerHTML = ''; F.say('');
+    const avg = Math.round(D.meters.reduce((a, m) => a + val[m.id], 0) / D.meters.length);
+    const e = D.endings.find(x => avg >= x.min) || D.endings[D.endings.length - 1];
+    keyCard(F, {
+      title: `${e.grade} 결말: ${byLv(e.title)}`,
+      extra: `<p class="dc-end">${esc(byLv(e.text))}</p><p class="dc-sum">${D.meters.map(m => `${esc(m.label)} ${val[m.id]}`).join(' · ')}</p>`,
+      points: D.points.map(p => ({ i: p.i, t: byLv(p.t) })),
+      note: `점수 ${score} / ${N * 2} · 다시 하면 다른 결말도 볼 수 있어요`, next: '생각 정리로',
+    }, () => done({ score, max: N * 2, wrong, grade: e.grade, title: byLv(e.title), skipEnd: true }));
+  };
+  paint(); show();
 }

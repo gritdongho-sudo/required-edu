@@ -1492,3 +1492,62 @@ html{-webkit-tap-highlight-color:transparent}
 .play-cyber .cp-pick{border:1px solid #c9ced9;border-radius:18px;box-shadow:0 10px 22px rgba(0,0,0,.35)}
 .play-cyber .cp-pick::before{content:"디지털시민_가상계정 · 질문" / "";font-weight:800;font-size:clamp(11px,1.5cqi,15px);color:#64748b}
 .play-cyber .cp-role{border:1.5px solid #c9ced9;border-radius:12px;background:#f4f6fb;box-shadow:none}
+/* 소리 단추와 손맛 효과 */
+.top-r{display:flex;align-items:center;gap:4px}
+.top-link.mute{border:2px solid var(--ink);background:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.top-link.mute[aria-pressed="true"]{background:#e5e7eb;color:var(--sub)}
+.btn,.cp-role,.dc-ch{position:relative;overflow:hidden}
+.fx-ripple{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none;animation:fxrip .5s ease-out forwards}
+@keyframes fxrip{to{transform:scale(14);opacity:0}}
+.fx-burst,.fx-miss{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+.fx-burst i{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:2px;animation:fxfly .7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fxfly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.4);opacity:0}}
+.fx-burst b{position:absolute;left:-30px;width:60px;top:-46px;text-align:center;font-family:Jua;font-weight:400;font-size:26px;color:#15803d;-webkit-text-stroke:1px #fff;animation:fxup .85s ease-out forwards}
+@keyframes fxup{from{transform:translateY(10px) scale(.6);opacity:0}30%{transform:none;opacity:1}to{transform:translateY(-22px);opacity:0}}
+.fx-miss{display:grid;place-items:center;width:0;font-family:Jua;font-size:38px;color:#dc2626;-webkit-text-stroke:1.5px #fff;animation:fxx .8s ease-out forwards}
+@keyframes fxx{from{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}to{transform:translateY(10px);opacity:0}}
+.fx-shake{animation:shake .4s}
+@media (prefers-reduced-motion:reduce){.fx-ripple,.fx-burst,.fx-miss{display:none}}
+/* 결정의 순간 */
+.dc-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.4cqi;padding:2.4cqi;border:4px solid var(--ink);border-radius:18px;background:linear-gradient(var(--dbg) 0 66%,#fde7c8 66% 67%,#f5d6a8 67%);box-shadow:var(--sh);overflow:hidden}
+.dc-scene{position:relative;display:grid;grid-template-rows:auto 1fr;gap:1.4cqi;min-height:0}
+.dc-bub{position:relative;padding:1.6cqi 2cqi;border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink)}
+.dc-bub::after{content:"";position:absolute;left:22%;bottom:-14px;width:22px;height:14px;background:#fff;border:3px solid var(--ink);border-top:0;clip-path:polygon(0 0,100% 0,30% 100%);border-left:0}
+.dc-bub.in{animation:pop .35s ease-out}
+.dc-bub small{display:inline-block;margin-bottom:.4cqi;padding:0 8px;border-radius:99px;background:var(--c);color:#fff;font-family:Jua;font-size:clamp(10px,1.4cqi,14px)}
+.dc-bub p{margin:0;font-weight:700;font-size:clamp(12px,1.9cqi,19px);line-height:1.45;word-break:keep-all}
+.dc-who{display:grid;justify-items:center;align-content:end;min-height:0}
+.dc-fig{display:block;width:min(46%,15cqi)}.dc-fig .fig{display:block;width:100%}
+.dc-who b{margin-top:-.4cqi;padding:0 10px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-family:Jua;font-weight:400;font-size:clamp(11px,1.7cqi,17px)}
+.dc-scene{grid-template-rows:auto minmax(0,1fr)}
+.dc-scene .dc-who{order:2}
+.dc-side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.4cqi;min-height:0}
+.dc-ms{display:grid;gap:.6cqi;padding:1.2cqi 1.4cqi;border:3px solid var(--ink);border-radius:14px;background:#fff}
+.dc-m{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.2em 2.6em;gap:.8cqi;align-items:center;font-weight:800;font-size:clamp(10px,1.45cqi,15px)}
+.dc-m i{height:clamp(9px,1.6cqi,15px);border:2.5px solid var(--ink);border-radius:99px;background:#f1f5f9;overflow:hidden}
+.dc-m b{display:block;height:100%;background:var(--mc);transform-origin:left;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.dc-m em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.dc-m s{text-decoration:none;font-family:Jua;font-weight:400}
+.dc-m s.up{color:#15803d}.dc-m s.down{color:#dc2626}
+.dc-m.bump s{animation:fxup .9s ease-out both}
+.dc-chs{display:grid;gap:1cqi;align-content:center;min-height:0}
+.dc-ch{display:flex;align-items:center;gap:1cqi;padding:1.1cqi 1.4cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:800!important;font-size:clamp(11px,1.6cqi,16px);line-height:1.35;text-align:left;word-break:keep-all;cursor:pointer;transition:transform .15s}
+.dc-ch i{flex:none;display:grid;place-items:center;width:clamp(20px,3cqi,30px);aspect-ratio:1;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-family:Jua}
+.dc-ch:hover:not(:disabled){background:#fff7d1;transform:translateY(-2px)}
+.dc-ch:active:not(:disabled){transform:scale(.97)}
+.dc-res{display:grid;gap:.6cqi;align-content:center;padding:1.4cqi 1.8cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;animation:pop .3s ease-out;min-height:0;overflow:auto}
+.dc-res>b{justify-self:start;padding:0 10px;border-radius:99px;color:#fff;font-family:Jua;font-weight:400;font-size:clamp(12px,1.7cqi,17px)}
+.dc-res.good>b{background:var(--ok)}.dc-res.mid>b{background:#b45309}.dc-res.bad>b{background:var(--no)}
+.dc-res.good{background:var(--okbg)}.dc-res.mid{background:var(--midbg)}.dc-res.bad{background:var(--nobg)}
+.dc-res p{margin:0;font-weight:700;font-size:clamp(11px,1.6cqi,16px);line-height:1.4;word-break:keep-all}
+.dc-res .dc-me{font-size:clamp(10px,1.35cqi,14px);color:var(--sub)}
+.dc-res .dc-why{font-weight:600;color:var(--sub)}
+.dc-end{margin:0;font-weight:700;line-height:1.5}
+.dc-sum{margin:0;font-size:13px;opacity:.75}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.dc-stage{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,.9fr) minmax(0,1.4fr)}
+  .dc-scene{grid-template-columns:28% minmax(0,1fr);grid-template-rows:1fr;align-items:end}
+  .dc-scene .dc-who{order:0}.dc-fig{width:100%}
+  .dc-bub::after{display:none}
+  .dc-bub p{font-size:3cqi}.dc-ch,.dc-res p{font-size:2.8cqi}.dc-m{font-size:2.5cqi}
+}

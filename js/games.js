@@ -6,7 +6,71 @@ function onKey(el, fn) {
   const h = e => { if (!el.isConnected) return document.removeEventListener('keydown', h); fn(e); };
   document.addEventListener('keydown', h);
 }
-function buzz(ok) { try { navigator.vibrate && navigator.vibrate(ok ? 20 : [30, 40, 30]); } catch (e) {} }
+// 소리: 정답, 오답, 완료, 카드. 위쪽 소리 단추로 끄고 켜요. 소리 파일 없이 브라우저가 만들어요.
+const SFX = (() => {
+  let ac, muted = false;
+  try { muted = localStorage.getItem('re-mute') === '1'; } catch (e) {}
+  const tone = (f, d, type = 'sine', when = 0, vol = 0.1) => {
+    if (muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  };
+  return {
+    good() { tone(660, 0.12); tone(990, 0.18, 'sine', 0.09); },
+    bad() { tone(196, 0.26, 'square', 0, 0.05); },
+    mid() { tone(523, 0.14, 'triangle', 0, 0.08); },
+    card() { tone(784, 0.12, 'triangle', 0, 0.07); tone(1175, 0.2, 'triangle', 0.08, 0.07); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.24, 'triangle', i * 0.12)); },
+    toggle() { muted = !muted; try { localStorage.setItem('re-mute', muted ? '1' : '0'); } catch (e) {} return muted; },
+    get muted() { return muted; },
+  };
+})();
+
+// 손맛 효과: 누른 자리에서 터지는 조각과 +1, 틀리면 X와 흔들림, 단추를 누르면 물결
+const FX = (() => {
+  let pt = null, tgt = null, at = 0;
+  const calm = () => { try { return reduced(); } catch (e) { return false; } };
+  document.addEventListener('pointerdown', e => {
+    pt = [e.clientX, e.clientY]; at = Date.now(); tgt = e.target.closest && e.target.closest('button, .btn');
+    if (!tgt || tgt.disabled || calm() || !tgt.matches('.btn, .cp-role, .dc-ch')) return;
+    const r = tgt.getBoundingClientRect(), w = document.createElement('span');
+    w.className = 'fx-ripple'; w.style.left = (e.clientX - r.left) + 'px'; w.style.top = (e.clientY - r.top) + 'px';
+    tgt.appendChild(w); setTimeout(() => w.remove(), 500);
+  }, { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { pt = null; tgt = document.activeElement; at = Date.now(); } });
+  const where = () => {
+    if (Date.now() - at > 900) return null;
+    if (pt) return pt;
+    if (tgt && tgt !== document.body && tgt.getBoundingClientRect) { const r = tgt.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+    return null;
+  };
+  function pop(ok, text) {
+    const p = where(); if (!p || calm()) return;
+    const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+    box.className = ok ? 'fx-burst' : 'fx-miss'; box.style.left = p[0] + 'px'; box.style.top = p[1] + 'px';
+    if (ok) {
+      let h = '';
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = 34 + Math.random() * 36; h += `<i style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px;background:${i % 3 ? '#16a34a' : '#ffd23f'}"></i>`; }
+      box.innerHTML = h + `<b>${text || '+1'}</b>`;
+    } else {
+      box.textContent = 'X';
+      if (tgt && tgt.isConnected) { tgt.classList.remove('fx-shake'); void tgt.offsetWidth; tgt.classList.add('fx-shake'); }
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 900);
+  }
+  return { pop };
+})();
+
+function buzz(ok, mid) {
+  if (!SFX.muted) { try { navigator.vibrate && navigator.vibrate(ok ? 20 : [30, 40, 30]); } catch (e) {} }
+  if (mid) { SFX.mid(); return; }
+  ok ? SFX.good() : SFX.bad(); FX.pop(ok);
+}
 function fbHTML(ok, why, extra = '') {
   return `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? '정답' : '다시 보기'}</b> ${esc(why || '')}${extra}</div>`;
 }
