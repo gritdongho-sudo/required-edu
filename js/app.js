@@ -1,5 +1,5 @@
 // 화면 흐름: 허브 -> 체험관(브리핑 -> 라운드 -> 결정의 순간 -> 생각 정리 -> 배지) -> 이수증. 교사용 페이지는 #teacher.
-const LEVELS = { e: { name: '초등', school: '가상초등학교', min: 15 }, m: { name: '중등', school: '가상중학교', min: 20 }, h: { name: '고등', school: '가상고등학교', min: 40 } };
+const LEVELS = { e: { name: '초등', school: '가상초등학교', min: 20 }, m: { name: '중등', school: '가상중학교', min: 20 }, h: { name: '고등', school: '가상고등학교', min: 40 } };
 const KEY = 'reqedu.v1';
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
@@ -112,7 +112,8 @@ function hallRun(h) {
   const reflect = () => {
     const min = LEVELS[S.level].min, q = h.reflect[S.level] || h.reflect.m;
     app.innerHTML = head(stages.length, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
-      <textarea id="rf" rows="5" maxlength="600" placeholder="${min}자 이상 써요"></textarea>
+      <p class="rf-note" id="rfn">${min}자 이상 써요. 질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요.</p>
+      <textarea id="rf" rows="5" maxlength="600" aria-describedby="rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
       <p class="count" id="cc">0자 / ${min}자 이상</p><div id="care"></div>
       <div class="row-end"><button class="btn primary" id="sv" disabled>배지 받기</button></div></section>`;
     window.scrollTo(0, 0);

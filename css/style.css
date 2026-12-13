@@ -26,6 +26,7 @@ code{background:#eef1ff;padding:1px 6px;border-radius:6px;font-size:.92em;overfl
 .btn.mine{background:var(--nobg);border-color:var(--no)}
 .hint{color:var(--sub);font-size:15px}
 .count{color:var(--sub);font-size:14px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.rf-note{margin:0 0 8px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff7d1;font-weight:700;font-size:15px;line-height:1.4}
 .row-end{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:16px}
 .row-center{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .panel,.game,.doc-page{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 7px 0 var(--ink);padding:22px;margin-bottom:24px}
