@@ -14,6 +14,9 @@ const CONFIG = {
     life: true,       // 생명존중(자살예방)
     safety: true,     // 안전교육·재난 대피(화재·지진)
     cpr: true,        // 심폐소생술·응급처치
+    gamble: true,     // 도박 예방
+    cyber: true,      // 정보통신윤리·사이버 중독 예방
+    drug: true,       // 약물 오남용·마약류, 흡연·음주 예방
   },
   // 이수증 제목
   CERT_TITLE: '학교 필수교육 체험 이수증',

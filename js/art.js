@@ -33,6 +33,17 @@ const ART = {
       <path d="M38 32h18M48 22l10 10-10 10" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
     cpr: `<path d="M32 56C12 42 6 32 6 22a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 10-6 20-26 34z" fill="var(--c)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
       <path d="M10 30h12l4-8 6 16 4-8h18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    gamble: `<rect x="6" y="14" width="30" height="30" rx="7" fill="#fff" stroke="var(--ink)" stroke-width="4"/>
+      <circle cx="14" cy="22" r="3" fill="var(--ink)"/><circle cx="28" cy="36" r="3" fill="var(--ink)"/><circle cx="21" cy="29" r="3" fill="var(--ink)"/>
+      <circle cx="40" cy="38" r="13" fill="var(--c)" fill-opacity=".35" stroke="var(--ink)" stroke-width="4"/>
+      <path d="M49 47l9 9" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>`,
+    cyber: `<rect x="16" y="6" width="32" height="52" rx="7" fill="#fff" stroke="var(--ink)" stroke-width="4"/>
+      <rect x="21" y="13" width="22" height="30" rx="2" fill="var(--c)"/>
+      <path d="M32 20l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10v-6z" fill="#fff" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="50" r="2.5" fill="var(--ink)"/>`,
+    drug: `<g transform="rotate(-35 32 32)"><rect x="8" y="22" width="48" height="20" rx="10" fill="#fff" stroke="var(--ink)" stroke-width="4"/>
+      <path d="M32 24h14a8 8 0 0 1 0 16H32z" fill="var(--c)"/><path d="M32 22v20" stroke="var(--ink)" stroke-width="4"/></g>
+      <circle cx="48" cy="48" r="11" fill="var(--sun)" stroke="var(--ink)" stroke-width="3.5"/><path d="M43 48l4 4 6-8" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
   icon(id, cls = 'emb') {
     const p = this.emblem[id];

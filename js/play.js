@@ -127,3 +127,15 @@ function endGrade(ctx, score, max, G) {
   const p = b ? a / b : 1;
   return G[p >= .9 ? 0 : p >= .7 ? 1 : p >= .5 ? 2 : 3];
 }
+
+// 무대 위 고르기 상자. 처음에 맞히면 cb(true). 틀린 답은 까닭을 보여 주고 막아요.
+function pickAsk(F, pk, q, opts, cb) {
+  const list = shuffle(opts); let first = true;
+  pk.hidden = false;
+  pk.innerHTML = `<p>${esc(q)}</p>${list.map((o, i) => `<button class="cp-role" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
+  pk.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    const o = list[+b.dataset.i]; buzz(!!o.ok);
+    if (!o.ok) { b.classList.add('miss'); b.disabled = true; first = false; F.say(o.why || '다시 생각해 봐요', false); if (o.onWrong) o.onWrong(); return; }
+    pk.hidden = true; pk.innerHTML = ''; F.say(o.why || '맞아요', true); cb(first, o);
+  });
+}
