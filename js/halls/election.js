@@ -127,22 +127,22 @@ function electionBoard(el, done) {
 
 function electionBooth(el, done, ctx) {
   const people = pickLv([
-    { id: 'camp', x: 2, y: 30, c: '#ef4444', item: 'sign', bub: '2번 찍어!', bad: true, lab: '투표소 안에서 선거운동은 안 돼요', p: '공정' },
-    { id: 'wait', x: 14, y: 36, c: '#94a3b8', bub: '전학 왔는데 나도 돼?', ok: '문제 없어요. 보통: 자격이 있으면 누구나 투표해요' },
-    { id: 'two', x: 30, y: 30, c: '#0ea5e9', item: 'two', bub: '한 장 더!', bad: true, lab: '평등: 한 사람에 한 표예요', p: '평등' },
-    { id: 'proxy', x: 40, y: 50, c: '#22c55e', item: 'paper', bub: '대신 찍어 줘', bad: true, lab: '직접: 내 표는 내가 찍어요', p: '직접' },
-    { id: 'peek', x: 46, y: 12, c: '#f97316', bub: '누구 찍나~', bad: true, lab: '비밀: 남의 표를 엿보면 안 돼요', p: '비밀' },
-    { id: 'photo', x: 72, y: 12, c: '#a855f7', item: 'phone', bub: '찰칵', bad: true, lab: '비밀: 투표지 사진도 안 돼요', p: '비밀', lv: 'mh' },
-    { id: 'drop', x: 86, y: 14, c: '#facc15', item: 'paper', bub: '접어서 쏙', ok: '문제 없어요. 접어서 넣으면 비밀이 지켜져요' },
+    { id: 'camp', x: 9, y: 8, px: 14, py: 6, cl: '', c: '#ef4444', item: 'sign', bub: '2번 찍어!', bad: true, lab: '투표소 안에서 선거운동은 안 돼요', p: '공정' },
+    { id: 'wait', x: 10, y: 50, px: 4, py: 66, cl: ' pl', c: '#94a3b8', bub: '전학 왔는데 나도 돼?', ok: '문제 없어요. 보통: 자격이 있으면 누구나 투표해요' },
+    { id: 'two', x: 34, y: 36, px: 40, py: 46, cl: '', c: '#0ea5e9', item: 'two', bub: '한 장 더!', bad: true, lab: '평등: 한 사람에 한 표예요', p: '평등' },
+    { id: 'proxy', x: 44, y: 64, px: 32, py: 70, cl: '', c: '#22c55e', item: 'paper', bub: '대신 찍어 줘', bad: true, lab: '직접: 내 표는 내가 찍어요', p: '직접' },
+    { id: 'peek', x: 45.5, y: 14, px: 36, py: 18, cl: '', c: '#f97316', bub: '누구 찍나~', bad: true, lab: '비밀: 남의 표를 엿보면 안 돼요', p: '비밀' },
+    { id: 'photo', x: 69, y: 28, px: 78.5, py: 24, cl: '', c: '#a855f7', item: 'phone', bub: '찰칵', bad: true, lab: '비밀: 투표지 사진도 안 돼요', p: '비밀', lv: 'mh' },
+    { id: 'drop', x: 86, y: 34, px: 86, py: 66, cl: ' pr', c: '#facc15', item: 'paper', bub: '접어서 쏙', ok: '문제 없어요. 접어서 넣으면 비밀이 지켜져요' },
   ]);
   const bads = people.filter(p => p.bad), badN = bads.length;
   let found = 0, miss = 0, score = 0, hid = false, voting = false; const wrong = [];
   const F = elFrame(el, `<div class="el-fit ps" id="ps">
       <div class="ps-door"><span>입구</span></div>
       <button class="ps-desk" data-z="desk"><span>명부</span></button><div class="ps-staff">${ELX.fig('#8b5cf6', 'card')}</div>
-      <button class="ps-booth" data-z="booth" style="left:52%"><span>기표소</span></button><button class="ps-booth" data-z="booth" style="left:66%"><span>기표소</span></button>
+      <button class="ps-booth b1" data-z="booth"><span>기표소</span></button><button class="ps-booth b2" data-z="booth"><span>기표소</span></button>
       <button class="ps-box" data-z="box" aria-label="투표함">${ELX.box}</button>
-      ${people.map(p => `<button class="ps-p" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.bub)}"><span class="bub">${esc(p.bub)}</span>${ELX.fig(p.c, p.item)}</button>`).join('')}
+      ${people.map(p => `<button class="ps-p${p.cl}" data-id="${p.id}" style="--x:${p.x};--y:${p.y};--px:${p.px};--py:${p.py}" aria-label="${esc(p.bub)}"><span class="bub">${esc(p.bub)}</span>${ELX.fig(p.c, p.item)}</button>`).join('')}
     </div>`, elDots(badN));
   const ps = el.querySelector('#ps');
   F.say(`규칙을 어긴 사람 ${badN}명을 눌러 찾아요`);

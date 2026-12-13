@@ -134,7 +134,7 @@ function violenceClass(el, done, ctx) {
   el.querySelectorAll('.v-desk[data-n]').forEach(b => b.onclick = () => {
     if (phase !== 1 || heard.has(b.dataset.n)) return;
     const p = people.find(x => x.n === b.dataset.n); heard.add(p.n); b.classList.add('heard');
-    const th = b.querySelector('.v-think'); th.hidden = false; th.textContent = p.thought;
+    el.querySelectorAll('.v-think').forEach(t => { t.hidden = true; }); const th = b.querySelector('.v-think'); th.hidden = false; th.textContent = p.thought;
     F.say(`${p.n}의 속마음: ${p.thought}`); elFill(F, heard.size);
     if (heard.size >= need) later(el, 1300, toJiho);
   });

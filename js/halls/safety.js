@@ -28,10 +28,10 @@ HALLS.push({
 function safetyAlarm(el, done, ctx) {
   const acts = [
     { id: 'shout', n: '"불이야!" 외치기', ok: true, x: 18, y: 70, why: '큰 소리로 다른 사람에게 알려요' },
-    { id: 'bell', n: '비상벨', ok: true, x: 84, y: 30, why: '화재경보 비상벨을 눌러 건물 전체에 알려요' },
-    { id: 'call', n: '119 전화', ok: true, x: 46, y: 78, why: '침착하게 119에 신고해요' },
-    { id: 'bag', n: '가방 챙기기', ok: false, x: 66, y: 74, why: '물건보다 몸이 먼저예요. 그대로 두고 나가요' },
-    { id: 'look', n: '복도 구경', ok: false, x: 64, y: 22, why: '연기 쪽으로 가면 위험해요' },
+    { id: 'bell', n: '비상벨', ok: true, x: 20, y: 34, why: '화재경보 비상벨을 눌러 건물 전체에 알려요' },
+    { id: 'call', n: '119 전화', ok: true, x: 42, y: 80, why: '침착하게 119에 신고해요' },
+    { id: 'bag', n: '가방 챙기기', ok: false, x: 70, y: 74, why: '물건보다 몸이 먼저예요. 그대로 두고 나가요' },
+    { id: 'look', n: '복도 구경', ok: false, x: 72, y: 28, why: '연기 쪽으로 가면 위험해요' },
   ];
   const poses = [
     { id: 'low', n: '낮은 자세로', ok: true },
@@ -104,7 +104,7 @@ function safetyRoute(el, done, ctx) {
     h2: { n: '복도 끝', x: 60, y: 20, to: ['h1', 'hot', 'west'] },
     hot: { n: '동쪽 계단 문', x: 86, y: 20, to: ['h2'], hot: true },
     west: { n: '서쪽 계단', x: 60, y: 62, to: ['h2', 'exit'] },
-    exit: { n: '1층 현관 → 운동장', x: 86, y: 80, to: ['west'], goal: true },
+    exit: { n: '1층 현관 → 운동장', x: 84, y: 80, to: ['west'], goal: true },
   };
   let at = 'cls', smoke = 10, moved = 0, elevTap = false, opened = false; const wrong = [];
   const lines = [];
@@ -170,7 +170,7 @@ function safetyQuake(el, done, ctx) {
   const spots = [
     { id: 'desk', n: '책상 아래', ok: true, x: 40, y: 64, why: '책상 아래로 들어가 책상 다리를 꼭 잡아요' },
     { id: 'win', n: '창가', ok: false, x: 82, y: 30, why: '창문 유리가 깨질 수 있어요. 창가에서 멀어져요' },
-    { id: 'door', n: '문으로 뛰기', ok: false, x: 10, y: 40, why: '흔들리는 동안 뛰어나가면 넘어지고 다쳐요. 흔들림이 멈추면 나가요' },
+    { id: 'door', n: '문으로 뛰기', ok: false, x: 14, y: 40, why: '흔들리는 동안 뛰어나가면 넘어지고 다쳐요. 흔들림이 멈추면 나가요' },
     { id: 'shelf', n: '사물함 옆', ok: false, x: 70, y: 66, why: '사물함과 물건이 넘어질 수 있어요' },
   ];
   const names = lv() === 'e' ? ['민지', '서준', '하윤', '지우', '도현'] : ['민지', '서준', '하윤', '지우', '도현', '예린'];

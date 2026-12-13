@@ -54,16 +54,44 @@ function explain(ok, title, text) {
 
 // 사람 그림. item: paper, two, phone, sign, card, headset, apron, sad(시무룩한 얼굴)
 function person(c, item = '') {
+    const K = '#1f1b4d';
+    const h = [...String(c)].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7);
+    const skin = ['#ffe0c2', '#f8d3b0', '#f1c49e'][h % 3], hair = ['#2b2140', '#4a2f1f', '#3b2a5a', '#5b3a29'][(h >> 2) % 4];
+    const pants = ['#334155', '#3b3f6b', '#475569'][(h >> 4) % 3], style = (h >> 6) % 3;
+    const hold = { paper: [46, 64], two: [49, 66], phone: [45, 57], sign: [53, 58], card: [46, 60] }[item];
     const it = {
-      paper: '<rect x="40" y="46" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
-      two: '<rect x="36" y="44" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/><rect x="42" y="49" width="15" height="19" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
-      phone: '<rect x="40" y="38" width="12" height="20" rx="3" fill="#1f1b4d"/><circle cx="46" cy="43" r="2" fill="#ffd23f"/>',
-      sign: '<line x1="50" y1="30" x2="50" y2="70" stroke="#1f1b4d" stroke-width="3"/><rect x="36" y="6" width="28" height="24" rx="3" fill="#ffd23f" stroke="#1f1b4d" stroke-width="2.5"/><text x="50" y="23" text-anchor="middle" font-size="12" font-family="Jua">2번</text>',
-      card: '<rect x="38" y="48" width="18" height="12" rx="2" fill="#dbeafe" stroke="#1f1b4d" stroke-width="2.5"/>',
-      headset: '<path d="M17 22 a15 15 0 0 1 30 0" fill="none" stroke="#1f1b4d" stroke-width="3"/><rect x="13" y="19" width="6" height="10" rx="2" fill="#1f1b4d"/><path d="M16 29 q2 8 12 8" fill="none" stroke="#1f1b4d" stroke-width="2.5"/>',
-      apron: '<path d="M20 52 h24 v40 h-24 z" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/>',
+      paper: `<rect x="40" y="46" width="15" height="19" rx="1.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M43 52h9M43 56h9M43 60h6" stroke="#94a3b8" stroke-width="1.6"/>`,
+      two: `<rect x="36" y="44" width="15" height="19" rx="1.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><rect x="42" y="49" width="15" height="19" rx="1.5" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M45 55h9M45 59h9" stroke="#94a3b8" stroke-width="1.6"/>`,
+      phone: `<rect x="40" y="38" width="12" height="20" rx="3" fill="${K}"/><rect x="42" y="41" width="8" height="12" rx="1" fill="#7dd3fc"/><circle cx="46" cy="47" r="2" fill="#ffd23f"/>`,
+      sign: `<line x1="53" y1="18" x2="53" y2="72" stroke="${K}" stroke-width="3"/><rect x="41" y="-2" width="25" height="21" rx="3" fill="#ffd23f" stroke="${K}" stroke-width="2.5"/><text x="53.5" y="13" text-anchor="middle" font-size="11" font-family="Jua" fill="${K}">2번</text>`,
+      card: `<rect x="38" y="48" width="18" height="12" rx="2" fill="#dbeafe" stroke="${K}" stroke-width="2.5"/><circle cx="43" cy="54" r="2.4" fill="#93c5fd"/><path d="M47 52h6M47 56h5" stroke="#64748b" stroke-width="1.5"/>`,
+      headset: `<path d="M17 22 a15 15 0 0 1 30 0" fill="none" stroke="${K}" stroke-width="3"/><rect x="13" y="18" width="7" height="11" rx="2.5" fill="${K}"/><rect x="44" y="18" width="7" height="11" rx="2.5" fill="${K}"/><path d="M16 29 q2 8 12 8" fill="none" stroke="${K}" stroke-width="2.5"/><circle cx="28" cy="37" r="2" fill="${K}"/>`,
     }[item] || '';
-    return `<svg viewBox="0 0 64 96" class="fig" aria-hidden="true"><path d="M10 94 V56 q0-18 22-18 q22 0 22 18 V94" fill="${c}" stroke="#1f1b4d" stroke-width="3"/><circle cx="32" cy="22" r="14" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><circle cx="27" cy="22" r="2" fill="#1f1b4d"/><circle cx="37" cy="22" r="2" fill="#1f1b4d"/><path d="${item === 'sad' ? 'M27 31 q5 -5 10 0' : 'M27 29 q5 4 10 0'}" fill="none" stroke="#1f1b4d" stroke-width="2.5" stroke-linecap="round"/>${it}</svg>`;
+    const backHair = style === 1 ? `<path d="M17.5 21 q0-16 14.5-16 q14.5 0 14.5 16 v15 q-3 3.5-6.5 0 V25 h-16 v11 q-3.5 3.5-6.5 0z" fill="${hair}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`
+      : style === 2 ? `<circle cx="32" cy="6.5" r="5.5" fill="${hair}" stroke="${K}" stroke-width="2.5"/>` : '';
+    const fringe = style === 1 ? `<path d="M19.5 20 q1-13 12.5-13 q11.5 0 12.5 13 q-5-6-12.5-6.5 q-7.5.5-12.5 6.5z" fill="${hair}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`
+      : `<path d="M19 21 q-1-15 13-15 q14 0 13 15 q-2.5-6.5-7.5-7.5 q-5.5 4-12.5 2.5 q-4.5 1-6 5z" fill="${hair}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const sad = item === 'sad';
+    const arm = (d) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`;
+    const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${skin}" stroke="${K}" stroke-width="2"/>`;
+    const rArm = hold ? `M48 49 Q55 ${hold[1] - 2} ${hold[0]} ${hold[1]}` : 'M48 49 q6 11 5 24';
+    return `<svg viewBox="0 0 64 96" class="fig" aria-hidden="true">
+<ellipse cx="32" cy="93" rx="19" ry="3" fill="${K}" opacity=".14"/>
+<rect x="21" y="72" width="9.5" height="19" rx="3" fill="${pants}" stroke="${K}" stroke-width="2.5"/><rect x="33.5" y="72" width="9.5" height="19" rx="3" fill="${pants}" stroke="${K}" stroke-width="2.5"/>
+<path d="M18 92.5 q0-4 7.5-4 q7 0 7 4z M31.5 92.5 q0-4 7-4 q7.5 0 7.5 4z" fill="${K}"/>
+${arm('M16 49 q-6 11 -5 24')}${hand(11, 74)}
+<path d="M14 76 V58 q0-18 18-18 q18 0 18 18 V76 q-18 4-36 0z" fill="${c}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M19 62 q0-12 9-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".3"/>
+${item === 'apron' ? `<path d="M21 50 h22 v26 q-11 3-22 0z" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M24 50 q8-6 16 0" fill="none" stroke="${K}" stroke-width="2"/><rect x="27" y="60" width="10" height="7" rx="1.5" fill="none" stroke="${K}" stroke-width="2"/>` : ''}
+<path d="M25.5 41 L32 48.5 L38.5 41" fill="#fff" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>
+${backHair}<rect x="28.5" y="32" width="7" height="8" fill="${skin}" stroke="${K}" stroke-width="2.2"/>
+<circle cx="18.6" cy="22" r="3.2" fill="${skin}" stroke="${K}" stroke-width="2.2"/><circle cx="45.4" cy="22" r="3.2" fill="${skin}" stroke="${K}" stroke-width="2.2"/>
+<circle cx="32" cy="21" r="13.5" fill="${skin}" stroke="${K}" stroke-width="3"/>${fringe}
+<ellipse cx="27" cy="22.5" rx="1.9" ry="2.4" fill="${K}"/><ellipse cx="37" cy="22.5" rx="1.9" ry="2.4" fill="${K}"/><circle cx="27.7" cy="21.6" r=".7" fill="#fff"/><circle cx="37.7" cy="21.6" r=".7" fill="#fff"/>
+${sad ? `<path d="M23.5 18.5 l5-2 M40.5 18.5 l-5-2" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>` : ''}
+<circle cx="23.5" cy="27" r="2.4" fill="#fb7185" opacity=".35"/><circle cx="40.5" cy="27" r="2.4" fill="#fb7185" opacity=".35"/>
+<path d="${sad ? 'M28 30.5 q4 -3.5 8 0' : 'M28 28.5 q4 3.5 8 0'}" fill="none" stroke="${K}" stroke-width="2.3" stroke-linecap="round"/>
+${arm(rArm)}${it}${hand(hold ? hold[0] : 53, hold ? hold[1] : 73)}</svg>`;
   }
 
 // 한 화면 무대. 그림 장면은 무대 크기에 맞춰 줄고, 아래 막대에 한 줄 안내와 버튼이 있어요.
