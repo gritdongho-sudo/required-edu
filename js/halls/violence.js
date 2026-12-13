@@ -233,7 +233,7 @@ function violenceCall(el, done, ctx) {
     if (phase !== 1) return;
     if (dial !== '117') { tries++; buzz(false); F.say('다른 번호예요. 학교폭력 신고는 117이에요', false); dial = ''; sc.textContent = '번호를 눌러요'; return; }
     tries === 0 ? score++ : wrong.push('dial');
-    phase = 2; buzz(true); sc.textContent = '117 연결됨 (연습)'; el.querySelector('.v-dialer').classList.add('on');
+    phase = 2; buzz(true); sc.textContent = '117 연결됨 (연습)'; el.querySelector('.v-dialer').classList.add('on'); el.querySelector('.v-call').classList.add('called');
     el.querySelector('#ob').textContent = '언제, 어디서, 무슨 일이 있었는지 말해 줄래요?';
     later(el, 900, belt);
   };

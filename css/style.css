@@ -1623,7 +1623,19 @@ html{-webkit-tap-highlight-color:transparent}
 .v-bc.gone{visibility:hidden}
 .v-say{justify-self:center;font-size:clamp(14px,2.2cqi,20px)!important}
 .v-say kbd{margin-left:6px;padding:0 5px;border:2px solid currentColor;border-radius:5px;font-size:.75em}
-@container elscene (max-aspect-ratio:1/1){.el-fit.v-call{grid-template-rows:34% minmax(0,1fr)}.v-bc{width:30%}}
+/* 다이얼 버튼이 납작해지지 않게: 줄 높이를 내용이 정하고 버튼은 최소 높이를 가짐 */
+.v-keys{grid-auto-rows:minmax(clamp(34px,7cqi,60px),1fr)}
+.v-key{min-height:clamp(34px,7cqi,60px)}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.v-call{grid-template-rows:auto minmax(0,1fr)}
+  .v-dialer{grid-template-rows:auto auto auto}
+  .v-keys{grid-auto-rows:clamp(38px,11cqi,64px)}
+  .v-key{min-height:0;font-size:clamp(18px,5.5cqi,30px)}
+  .v-del,.v-go{font-size:clamp(14px,4.4cqi,22px)}
+  .v-call.called .v-keys,.v-call.called .v-dbtn{display:none}
+  .v-bc{width:30%;font-size:clamp(11px,3.4cqi,16px)}
+  .v-slot{font-size:clamp(11px,3.4cqi,16px)}
+}
 
 /* ===== 도박: 예상 막대, 미끼 잡기 ===== */
 .gb-guess{text-align:center}
@@ -1657,10 +1669,10 @@ html{-webkit-tap-highlight-color:transparent}
 .gb-pad{display:grid;gap:.8cqi;padding:1cqi;border-radius:16px;background:#1f1b4d}
 .gb-scr{padding:.6cqi;border-radius:8px;background:#e6f2ff;font-family:Jua;font-size:clamp(14px,2.4cqi,24px);text-align:center;letter-spacing:.08em}
 .gb-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6cqi}
-.gb-key{padding:.5cqi 0;border:3px solid #fff;border-radius:99px;background:#38336b;color:#fff!important;font-family:Jua;font-size:clamp(14px,2.2cqi,22px)}
+.gb-key{min-height:clamp(32px,5.5cqi,48px);padding:.5cqi 0;border:3px solid #fff;border-radius:99px;background:#38336b;color:#fff!important;font-family:Jua;font-size:clamp(14px,2.2cqi,22px)}
 .gb-key:active{background:var(--sun);color:var(--ink)!important}
 .gb-dbtn{display:grid;grid-template-columns:1fr 1.4fr;gap:.6cqi}
-.gb-dbtn button{padding:.5cqi;border:3px solid #fff;border-radius:99px;background:#38336b;color:#fff!important;font-family:Jua;font-size:clamp(12px,1.8cqi,18px)}
+.gb-dbtn button{min-height:clamp(30px,5cqi,44px);padding:.5cqi;border:3px solid #fff;border-radius:99px;background:#38336b;color:#fff!important;font-family:Jua;font-size:clamp(12px,1.8cqi,18px)}
 .gb-dbtn .go{background:#22c55e}
 .gb-roll .gb-helps{left:3%;right:auto;bottom:3%;width:40%}
 @container elscene (max-aspect-ratio:1/1){
@@ -1669,5 +1681,8 @@ html{-webkit-tap-highlight-color:transparent}
   .gb-roll .gb-helps{top:4%;bottom:auto;left:24%;width:50%}
   .gb-roll .gb-ball{top:calc(var(--py,32%) - 14%)}
   .gb-pp span{height:16cqi}
+  .gb-key{min-height:clamp(34px,9cqi,52px);font-size:clamp(16px,5cqi,26px)}
+  .gb-dbtn button{min-height:clamp(32px,8cqi,46px);font-size:clamp(14px,4.2cqi,20px)}
+  .gb-task>p{font-size:clamp(13px,3.8cqi,18px)}
 }
 @media (prefers-reduced-motion:reduce){.v-word,.gb-roll .gb-ball{transition:none}.v-fuse,.v-stop.ready{animation:none}}
