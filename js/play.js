@@ -310,3 +310,53 @@ function startPad(F, title, sub, go) {
 function arcadeTimerOnly(F) {
   const keep = F.left.innerHTML, a = arcade(F, { lives: 1 }); F.left.innerHTML = keep; return a;
 }
+
+// 돋보기 찾기: 그림이나 종이 속에서 단서를 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄고, 시간 막대가 다 줄면 끝나요.
+// H = { scene(그림이나 종이. 안에 .hu-spot 버튼을 넣어도 돼요), spots:[{id,x,y,w,h,label}](그림 위 투명 버튼, %), targets:{id:{n,t}}, decoys:{id:'까닭'},
+//       sec:{e,m,h}, title, intro, say, next, note }
+function hunt(el, done, ctx, H) {
+  const ids = Object.keys(H.targets), found = new Set(), tried = new Set(); let over = false;
+  const F = elFrame(el, `<div class="el-fit hu${H.cls ? ' ' + H.cls : ''}">
+      <div class="hu-pic">${H.scene}${(H.spots || []).map(s => `<button class="hu-spot hu-hit" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%" aria-label="${esc(s.label)}"></button>`).join('')}</div>
+      <div class="hu-note"><p class="hu-nt"><b>${esc(H.noteTitle || '수사 노트')}</b><span><i id="hn">0</i> / ${ids.length}</span></p>
+        <ol id="hl"><li class="empty">찾으면 여기에 적혀요</li></ol><button class="hu-give" id="hg">더 못 찾겠어요</button></div>
+    </div>`);
+  const A = arcade(F, { lives: H.lives || 3 });
+  const list = el.querySelector('#hl'), cnt = el.querySelector('#hn');
+  const note = (html, cls) => { list.querySelector('.empty')?.remove(); list.insertAdjacentHTML('beforeend', `<li class="${cls}">${html}</li>`); list.scrollTop = list.scrollHeight; };
+  const finish = why => {
+    if (over) return; over = true; A.stop();
+    el.querySelectorAll('.hu-spot').forEach(b => { b.disabled = true; if (H.targets[b.dataset.id] && !found.has(b.dataset.id)) b.classList.add('missed'); });
+    el.querySelector('#hg').hidden = true;
+    const miss = ids.filter(i => !found.has(i));
+    F.say(why || (miss.length ? `${found.size}곳을 찾았어요. 놓친 곳은 빨간 점선으로 보여요` : '모두 찾았어요!'), miss.length ? undefined : true);
+    if (!miss.length) SFX.win();
+    F.button('핵심 정리 보기', () => keyCard(F, {
+      title: byLv(H.title), four: ids.length > 4, wide: ids.length > 4,
+      points: ids.map(i => ({ i: H.targets[i].n, t: byLv(H.targets[i].t), miss: !found.has(i) })),
+      note: `찾은 단서 ${found.size} / ${ids.length}`, next: H.next || '다음으로',
+    }, () => done({ score: found.size, max: ids.length, wrong: miss }))).focus({ preventScroll: true });
+  };
+  const tap = b => {
+    if (over) return;
+    const id = b.dataset.id, t = H.targets[id];
+    if (t) {
+      if (found.has(id)) return;
+      found.add(id); b.classList.add('found'); buzz(true); FX.pop(true, '단서!');
+      const c = A.hit(); cnt.textContent = found.size;
+      note(`<b>${esc(t.n)}</b> ${esc(byLv(t.t))}`, 'ok');
+      F.say(c >= 3 ? `${c}연속 발견!` : `단서 발견! ${found.size} / ${ids.length}`, true);
+      if (found.size === ids.length) finish();
+      return;
+    }
+    if (tried.has(id)) return;
+    tried.add(id); b.classList.add('nope'); buzz(false); FX.pop(false);
+    note(`<b>괜찮은 곳</b> ${esc(byLv(H.decoys[id] || '여기는 문제가 없어요'))}`, 'no');
+    F.say('여기는 괜찮은 곳이에요. 하트가 하나 줄었어요', false);
+    if (A.miss() <= 0) finish('하트를 모두 썼어요. 놓친 곳을 확인해 봐요');
+  };
+  el.querySelectorAll('.hu-spot').forEach(b => b.onclick = () => tap(b));
+  el.querySelector('#hg').onclick = () => finish('찾지 못한 곳을 함께 확인해요');
+  F.say(byLv(H.say) || '수상한 곳을 찾아 눌러요');
+  startPad(F, byLv(H.title), byLv(H.intro), () => A.timer(byLv(H.sec) || 75, () => finish('시간이 다 됐어요. 놓친 곳을 확인해 봐요')));
+}

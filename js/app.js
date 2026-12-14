@@ -77,41 +77,70 @@ function hallRun(h) {
   helpBar(h);
   const stages = h.stages.filter(fits);
   const ctx = { h, state: {}, results: [] };
-  const steps = [...stages.map(st => st.label), '생각', '배지'];
+  // cards 가 있는 관은 비법 카드, 라운드 시작 판, 라운드 별과 XP 를 써요
+  const deep = Array.isArray(h.cards) && h.cards.length > 0, off = deep ? 1 : 0;
+  ctx.xp = 0;
+  const steps = [...(deep ? ['비법 카드'] : []), ...stages.map(st => st.label), '생각', '배지'];
   const total = steps.length;
   const sty = `--c:${h.color};--cs:${h.cs}`;
   const head = (k, label) => `<div class="hall-head p-${h.id}" style="${sty}">
     <a href="#" class="btn small back">체험관 목록</a><span class="mark sm">${ART.icon(h.id)}</span><div><small>${esc(h.topic)}</small><h2>${esc(h.title)}</h2></div><span class="lvtag">${LEVELS[S.level].name}</span></div>
     <ol class="dots" style="${sty}" aria-label="진행 ${Math.max(k + 1, 0)} / ${total}">${steps.map((t, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><b>${i < k ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
-    ${label ? `<p class="stage">${esc(label)}</p>` : ''}`;
+    ${label ? `<p class="stage">${esc(label)}${deep && ctx.xp ? `<span class="xp-tot">${ctx.xp} XP</span>` : ''}</p>` : ''}`;
 
   const intro = () => {
     const story = sub(byLv(h.story));
     app.innerHTML = head(-1, '') + `<section class="panel opening p-${h.id}" style="${sty}">
       <div class="op-art">${ART.icon(h.id, 'emb big')}</div>
       <div class="op-copy${propOf(h.id) === 'plain' ? '' : ' pp'} prop-${propOf(h.id)}">${propOf(h.id) === 'plain' ? '' : propHead(propOf(h.id))}<p class="op-tag">${esc(h.genre)}</p><p class="lead">${esc(story)}</p>
-      <ol class="plan">${stages.map(st => `<li><b>${esc(st.label)}</b> ${esc(st.what)}</li>`).join('')}<li><b>생각</b> 오늘 체험을 한두 문장으로 정리해요</li></ol>
+      <ol class="plan">${deep ? `<li><b>비법 카드</b> 카드 ${h.cards.length}장을 뒤집어 꼭 알아 둘 것을 익혀요</li>` : ''}${stages.map((st, k) => `<li><b>${deep ? `라운드 ${k + 1}. ` : ''}${esc(st.label)}</b> ${esc(st.what)}</li>`).join('')}<li><b>생각</b> 오늘 체험을 한두 문장으로 정리해요</li></ol>
       <p class="hint">이야기 속 사람, 학교, 가게는 모두 가상이에요. 40분 안팎이 걸려요.</p>
       <div class="row-end"><button class="btn primary big" id="go">${esc(h.go || '시작하기')}</button></div></div></section>`;
-    app.querySelector('#go').onclick = () => stage(0);
+    app.querySelector('#go').onclick = () => (deep ? learn() : stage(0));
+  };
+  const learn = () => {
+    const C = h.cards.map(c => ({ t: sub(byLv(c.t)), b: sub(byLv(c.b)) })), seen = new Set();
+    app.innerHTML = head(0, '비법 카드') + `<section class="game play-${h.id}" style="${sty}"><div id="g" class="lc-wrap">
+      <p class="hint">카드를 눌러 뒤집어요. ${C.length}장을 모두 읽으면 첫 라운드가 열려요.</p>
+      <div class="lc-grid">${C.map((c, k) => `<button class="lc" data-k="${k}" aria-pressed="false"><span class="lc-f"><i>${k + 1}</i><b>${esc(c.t)}</b><small>눌러서 뒤집기</small></span><span class="lc-b"><b>${esc(c.t)}</b><span>${esc(c.b)}</span></span></button>`).join('')}</div>
+      <div class="row-end"><button class="btn primary big" id="lg" disabled>카드를 모두 뒤집어요 (0 / ${C.length})</button></div></div></section>`;
+    window.scrollTo(0, 0);
+    const lg = app.querySelector('#lg');
+    app.querySelectorAll('.lc').forEach(b => b.onclick = () => {
+      const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); seen.add(b.dataset.k); SFX.card();
+      if (seen.size === C.length && lg.disabled) { lg.disabled = false; lg.textContent = '라운드 1 시작'; SFX.good(); lg.focus({ preventScroll: true }); }
+      else if (lg.disabled) lg.textContent = `카드를 모두 뒤집어요 (${seen.size} / ${C.length})`;
+    });
+    lg.onclick = () => stage(0);
   };
   const stage = i => {
     if (i >= stages.length) return reflect();
     const st = stages[i];
-    app.innerHTML = head(i, sub(byLv(st.title))) + `<section class="game play-${h.id}" style="${sty}">${st.intro ? `<p class="hint">${esc(sub(byLv(st.intro)))}</p>` : ''}<div id="g"></div></section>`;
+    app.innerHTML = head(i + off, sub(byLv(st.title))) + `<section class="game play-${h.id}" style="${sty}">${st.intro ? `<p class="hint">${esc(sub(byLv(st.intro)))}</p>` : ''}<div id="g"></div></section>`;
     window.scrollTo(0, 0);
-    st.run(app.querySelector('#g'), out => {
+    const g0 = app.querySelector('#g');
+    if (deep) {
+      g0.innerHTML = `<div class="rd-splash" role="button" tabindex="0" aria-label="라운드 시작"><span>라운드 ${i + 1} / ${stages.length}</span><b>${esc(st.label)}</b><p>${esc(sub(byLv(st.what)))}</p><small>눌러서 바로 시작</small></div>`;
+      const sp = g0.querySelector('.rd-splash'); let gone = false; SFX.card();
+      const go = () => { if (gone) return; gone = true; run(); };
+      sp.onclick = go; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      later(sp, 2600, go);
+    } else run();
+    function run() { st.run(g0, out => {
       ctx.results.push(Object.assign({ id: st.id || `S${i + 1}` }, out));
-      if (out.skipEnd) return stage(i + 1);
       const pct = out.max ? out.score / out.max : 1;
+      const rs = pct >= .9 ? 3 : pct >= .6 ? 2 : 1, gain = out.score * 10 + rs * 10;
+      if (out.skipEnd) { if (deep) ctx.xp += gain; return stage(i + 1); }
       const g = app.querySelector('#g');
-      g.innerHTML = `<div class="round-end"><p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<button class="btn primary" id="rn">${i + 1 < stages.length ? '다음: ' + esc(stages[i + 1].label) : '생각 정리로'}</button></div>`;
+      if (deep) { ctx.xp += gain; const tot = app.querySelector('.xp-tot'); if (tot) tot.textContent = ctx.xp + ' XP'; else app.querySelector('.stage')?.insertAdjacentHTML('beforeend', `<span class="xp-tot">${ctx.xp} XP</span>`); }
+      g.innerHTML = `<div class="round-end">${deep ? `<p class="rd-no">라운드 ${i + 1} / ${stages.length} 결과</p><p class="rd-stars" aria-label="별 ${rs}개">${[1, 2, 3].map(k => `<i class="${k <= rs ? 'on' : ''}" style="animation-delay:${k * .18}s"></i>`).join('')}</p>` : ''}<p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${deep ? `<p class="rd-xp">+${gain} XP</p>` : ''}${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<button class="btn primary" id="rn">${i + 1 < stages.length ? '다음: ' + esc(stages[i + 1].label) : '생각 정리로'}</button></div>`;
+      if (deep && rs === 3) SFX.win();
       g.querySelector('#rn').onclick = () => stage(i + 1); g.querySelector('#rn').focus();
-    }, ctx);
+    }, ctx); }
   };
   const reflect = () => {
     const min = LEVELS[S.level].min, q = h.reflect[S.level] || h.reflect.m;
-    app.innerHTML = head(stages.length, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
+    app.innerHTML = head(stages.length + off, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
       <p class="rf-note" id="rfn">${min}자 이상 써요. 질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요.</p>
       <textarea id="rf" rows="5" maxlength="600" aria-describedby="rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
       <p class="count" id="cc">0자 / ${min}자 이상</p><div id="care"></div>
@@ -130,13 +159,13 @@ function hallRun(h) {
     const pct = mx ? sc / mx : 1;
     const end = [...R].reverse().find(r => r.grade) || { grade: pct >= .9 ? 'S' : pct >= .7 ? 'A' : pct >= .5 ? 'B' : 'C', title: '체험 완료' };
     const stars = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
-    S.done[h.id] = { at: new Date().toLocaleDateString('ko-KR'), level: S.level, score: sc, max: mx, stars, ending: end.grade, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
+    S.done[h.id] = { at: new Date().toLocaleDateString('ko-KR'), level: S.level, score: sc, max: mx, stars, ending: end.grade, xp: deep ? ctx.xp : undefined, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
     save();
     const left = halls().filter(x => !S.done[x.id]);
     app.innerHTML = head(total - 1, '') + `<section class="badge-wrap" style="${sty}">
       ${ART.confetti()}${ART.medal(h.id)}<p class="got">배지 획득</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
-      <dl class="facts"><div><dt>체험 점수</dt><dd>${sc} / ${mx}</dd></div><div><dt>결말</dt><dd>${esc(end.grade)} · ${esc(end.title)}</dd></div></dl>
+      <dl class="facts"><div><dt>체험 점수</dt><dd>${sc} / ${mx}</dd></div>${deep ? `<div><dt>모은 경험치</dt><dd>${ctx.xp} XP</dd></div>` : ''}<div><dt>결말</dt><dd>${esc(end.grade)} · ${esc(end.title)}</dd></div></dl>
       <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>`;
     window.scrollTo(0, 0); SFX.win();
   };

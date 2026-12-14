@@ -1,7 +1,7 @@
 // 학교폭력 예방관: 단톡방 -> 다음 날 교실 -> 117 신고 연습. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'violence', title: '우리 반 온도계', topic: '학교폭력 예방', color: '#ff7a59', cs: '#c2410c', mark: '온',
-  genre: '단톡방 막기, 말 방패, 신고 벨트 게임',
+  genre: '비법 카드와 5라운드: 단톡방 막기, 말 방패, 교실 돋보기, 신고 벨트, 결정의 순간',
   summary: '단톡방에서 일이 벌어져요. 멈추자고 말하고, 증거를 남기고, 다음 날 친구 곁에 서요.',
   story: {
     e: '저녁 8시, 가상초등학교 5학년 2반 단톡방. 전학 온 지호의 사진이 올라오면서 분위기가 이상해져요. 내 말과 행동에 따라 반의 갈등 온도가 오르내려요.',
@@ -10,11 +10,19 @@ HALLS.push({
   go: '단톡방 들어가기',
   badge: '온도 지킴이',
   help: ['117', '1388', 'wee', '112'],
+  cards: [
+    { t: '학교폭력이란?', b: { e: '학교 안이든 밖이든 학생에게 몸, 마음, 물건의 피해를 주는 행동이에요. 때리기뿐 아니라 놀리는 말, 따돌림, 억지 심부름도 들어가요.', m: '학교 안팎에서 학생에게 몸, 마음, 재산의 피해를 주는 행동이에요. 폭행뿐 아니라 모욕하는 말, 따돌림, 강제 심부름, 사이버폭력도 법에 적힌 학교폭력이에요.' } },
+    { t: '사이버폭력', b: '단톡방 놀림, 사진이나 짤 퍼뜨리기, 일부러 초대하고 내보내기, 저격 글도 폭력이에요. 화면 밖이라 더 빨리, 더 멀리 퍼져요.' },
+    { t: '구경꾼이 바꾼다', b: '웃음, 좋아요, 침묵은 괴롭히는 쪽에 힘이 돼요. "그만하자" 한마디, 당한 친구 곁에 있기, 어른에게 알리기가 분위기를 바꿔요.' },
+    { t: '증거와 신고', b: '날짜와 이름이 보이게 캡처하고, 언제, 어디서, 누가, 무엇을 했는지 적어요. 117 전화나 문자 #0117, 담임 선생님, Wee클래스에 알려요.' },
+  ],
   stages: [
     { id: 'chat', label: '단톡방 막기', title: '단톡방 막기 게임', what: '놀리는 메시지가 퍼지기 전에 눌러 캡처해요. 세 번 잡으면 "그만하자!"를 보낼 수 있어요.',
       run(el, done, ctx) { violenceChat(el, done, ctx); } },
     { id: 'class', label: '말 방패', title: '다음 날 교실: 말 방패', what: '날아오는 말 가운데 상처 주는 말은 막고, 힘이 되는 말은 지호에게 닿게 둬요.',
       run(el, done, ctx) { violenceClass(el, done, ctx); } },
+    { id: 'hunt', label: '교실 돋보기', title: '교실 돋보기: 괴롭힘 흔적 찾기', what: '교실 그림에서 지호가 겪는 괴롭힘의 흔적을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { violenceHunt(el, done, ctx); } },
     { id: 'call', label: '신고 연습', title: '117 신고 연습 (실제 전화가 아니에요)', what: '117을 누르고, 벨트로 지나가는 카드 가운데 꼭 필요한 말을 제때 눌러 신고 메모를 채워요.',
       run(el, done, ctx) { violenceCall(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 일주일 뒤', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
@@ -196,7 +204,7 @@ function violenceClass(el, done, ctx) {
           { i: '닿게 하기', t: '"괜찮아?" "같이 가자" 혼자가 아니라고 알려요', miss: wrong.some(w => w.startsWith('kind')) },
           { i: '함께 알리기', t: '"같이 선생님께 말씀드리자"' },
         ],
-        note: `점수 ${score} / ${q.length} · 최고 ${A.best} 콤보 · 지호 마음 ${mood}`, next: '신고 연습으로',
+        note: `점수 ${score} / ${q.length} · 최고 ${A.best} 콤보 · 지호 마음 ${mood}`, next: '교실 돋보기로',
       }, () => done({ score, max: q.length, wrong, skipEnd: true, summary: `지호 마음 ${mood}` }));
     });
   };
@@ -300,7 +308,7 @@ function violenceCall(el, done, ctx) {
 
 // 결정의 순간: 신고 일주일 뒤. 선택에 따라 계기판 셋과 결말이 달라져요.
 const VIOLENCE_DC = {
-  bg: '#e0f2fe', start: 'n1', timer: { e: 20, m: 15, h: 12 },
+  bg: '#e0f2fe', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
   meters: [{ id: 'safe', label: '지호의 안전', color: '#f97316' }, { id: 'trust', label: '반의 믿음', color: '#3b82f6' }, { id: 'me', label: '내 마음 힘', color: '#22c55e' }],
   nodes: {
     n1: { who: '지호', c: '#f59e0b', item: 'sad', next: 'n2',
@@ -324,12 +332,19 @@ const VIOLENCE_DC = {
         { t: '"해 볼 테면 해 봐!" 하고 준서를 밀친다', tag: 'bad', fx: { me: -10, trust: -15, safe: -5 }, res: '싸움이 나서 둘 다 상담실에 가게 됐어요.', why: '맞받아치면 나도 다른 사람을 다치게 할 수 있어요. 피하고 알리는 것이 나를 지키는 길이에요.' },
         { t: '무서워서 아무에게도 말하지 않는다', tag: 'mid', fx: { me: -15 }, res: '며칠 동안 학교 가는 길이 무거웠어요.', why: '혼자 견디면 더 힘들어져요. 믿을 만한 어른, 1388, 117 어디든 알려요.' },
       ] },
-    n4: { who: '담임 선생님', c: '#22c55e', item: 'paper',
+    n4: { who: '담임 선생님', c: '#22c55e', item: 'paper', next: 'n5',
       text: '학급회의 시간. 선생님이 "우리 반 단톡방, 어떻게 하면 모두에게 안전할까?"라고 물어요.',
       choices: [
         { t: '"사진은 허락받고 올리기, 놀리는 말에는 그만하자고 말하기" 같은 약속을 제안한다', tag: 'good', fx: { trust: 15, safe: 10, me: 5 }, res: '반 친구들이 손을 들어 약속을 정하고 교실에 붙였어요.', why: '모두가 함께 정한 약속은 다음 괴롭힘을 막는 울타리가 돼요.' },
         { t: '"준서랑 민재만 단톡방에서 빼면 돼요"라고 말한다', tag: 'bad', fx: { trust: -10, safe: -5 }, res: '교실 분위기가 둘로 갈라졌어요.', why: '누군가를 몰아내는 것은 또 다른 따돌림이 될 수 있어요. 모두가 지킬 약속이 필요해요.' },
         { t: '별일 아니라며 가만히 있는다', tag: 'mid', fx: { trust: -5 }, res: '회의가 금방 끝났어요. 단톡방은 전과 같아요.', why: '내 한마디가 반의 약속을 만드는 시작이 될 수 있어요.' },
+      ] },
+    n5: { who: '하은', c: '#a855f7', item: 'phone',
+      text: { e: '한 달 뒤, 다른 반 서윤이를 놀리는 글이 SNS에 올라왔어요. 친구들이 웃음 표시를 누르고 있어요.', m: '한 달 뒤, 다른 반 서윤이를 겨냥한 저격 글이 SNS에 올라왔어요. 하은이가 "이거 봤어? 좋아요 벌써 50개야"라며 보여 줘요.' },
+      choices: [
+        { t: '좋아요는 누르지 않고, 화면을 캡처해 서윤이에게 괜찮은지 묻고 선생님께 알린다', tag: 'good', fx: { safe: 10, trust: 10, me: 10 }, res: '선생님이 글을 내리게 했고, 서윤이가 "고마워"라고 했어요.', why: '반이 달라도 같은 일이에요. 퍼뜨리지 않고, 곁에 서고, 알리는 순서는 똑같아요.' },
+        { t: '우리 반 일이 아니니 그냥 넘긴다', tag: 'mid', fx: { trust: -5 }, res: '글은 며칠 더 퍼졌어요.', why: '내 반 일이 아니어도 구경꾼이 될 수 있어요. 좋아요를 누르지 않은 것에서 한 걸음 더 나가요.' },
+        { t: '웃겨서 좋아요를 누르고 친구에게 보낸다', tag: 'bad', fx: { safe: -15, trust: -10, me: -5 }, res: '글이 다른 학교까지 퍼졌어요.', why: '좋아요와 공유는 괴롭힘을 키우는 행동이에요. 단톡방에서 배운 것과 같아요.' },
       ] },
   },
   endings: [
@@ -344,3 +359,55 @@ const VIOLENCE_DC = {
     { i: '알리기', t: '보복 협박은 맞서지 말고 어른과 117(문자 #0117)에 알려요' },
   ],
 };
+
+// 교실 돋보기: 괴롭힘 흔적 찾기. 그림 위에 투명한 버튼을 덮어요(좌표는 %).
+function violenceHunt(el, done, ctx) {
+  const K = '#1f1b4d', fig = (c, item, x, y) => person(c, item).replace('<svg ', `<svg x="${x}" y="${y}" width="40" height="60" `);
+  const scene = `<svg viewBox="0 0 400 250" class="hu-art" role="img" aria-label="쉬는 시간 교실 그림">
+    <rect width="400" height="150" fill="#fdf6e3"/><rect y="150" width="400" height="100" fill="#d6b98c"/>
+    <path d="M0 150h400" stroke="#a77b4b" stroke-width="3"/>
+    <g><rect x="14" y="18" width="76" height="70" rx="4" fill="#bae6fd" stroke="${K}" stroke-width="3"/><path d="M52 18v70M14 53h76" stroke="${K}" stroke-width="2.5"/>
+      <rect x="16" y="66" width="72" height="20" fill="#86efac"/><circle cx="34" cy="58" r="9" fill="#4ade80" stroke="${K}" stroke-width="2"/><rect x="32" y="64" width="4" height="10" fill="#92400e"/></g>
+    <g><rect x="110" y="14" width="170" height="66" rx="4" fill="#2f5d50" stroke="#8a5a2b" stroke-width="5"/>
+      <text x="124" y="38" font-family="Jua" font-size="13" fill="#fff">오늘의 당번: 하은</text><text x="124" y="60" font-family="Jua" font-size="11" fill="#d1fae5">5교시 체육 · 운동장</text></g>
+    <g><rect x="300" y="62" width="90" height="60" rx="3" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="309" y="78" font-family="Jua" font-size="10" fill="${K}">2모둠 자리표</text>
+      <text x="309" y="93" font-family="Jua" font-size="9" fill="#334155">하은 · 준서 · 민재</text><text x="309" y="110" font-family="Jua" font-size="10" fill="#94a3b8">지호</text><path d="M306 107h26" stroke="#dc2626" stroke-width="2.5"/><circle cx="380" cy="66" r="3" fill="#ef4444"/></g>
+    <g><rect x="290" y="6" width="104" height="48" rx="9" fill="#fff" stroke="${K}" stroke-width="2.5"/><rect x="298" y="13" width="14" height="14" rx="3" fill="#fee500" stroke="${K}" stroke-width="1.5"/>
+      <text x="317" y="24" font-family="Jua" font-size="9" fill="#64748b">지호의 휴대폰 알림</text><text x="298" y="39" font-family="Jua" font-size="8.5" fill="${K}">준서 님이 지호 님을</text><text x="298" y="49" font-family="Jua" font-size="8.5" fill="#dc2626">단톡방에서 내보냈습니다</text></g>
+    <g><path d="M22 140h24l-4 24h-16z" fill="#c2410c" stroke="${K}" stroke-width="2.5"/><path d="M34 140c-10-14-14-24-6-30 4 8 6 14 6 30zM34 140c8-16 14-22 10-30-6 6-9 14-10 30z" fill="#22c55e" stroke="${K}" stroke-width="2"/></g>
+    ${fig('#ef4444', '', 78, 104)}${fig('#0ea5e9', 'phone', 140, 104)}
+    <g fill="#e2b984" stroke="${K}" stroke-width="2.5"><rect x="60" y="158" width="64" height="26" rx="2"/><rect x="128" y="158" width="64" height="26" rx="2"/><rect x="60" y="186" width="64" height="26" rx="2"/><rect x="128" y="186" width="64" height="26" rx="2"/></g>
+    <path d="M66 212v20M118 212v20M134 212v20M186 212v20" stroke="${K}" stroke-width="3"/>
+    <g><path d="M206 190h30l-4 42h-22z" fill="#94a3b8" stroke="${K}" stroke-width="2.5"/><path d="M204 190h34" stroke="${K}" stroke-width="3"/>
+      <rect x="210" y="166" width="26" height="26" rx="5" fill="#f97316" stroke="${K}" stroke-width="2.5" transform="rotate(-14 223 179)"/><rect x="216" y="160" width="14" height="8" rx="3" fill="none" stroke="${K}" stroke-width="2.5" transform="rotate(-14 223 179)"/>
+      <rect x="226" y="176" width="16" height="9" rx="2" fill="#fff" stroke="${K}" stroke-width="1.5"/><text x="228" y="183" font-family="Jua" font-size="6.5" fill="${K}">지호</text></g>
+    <g><rect x="258" y="160" width="112" height="34" rx="2" fill="#e2b984" stroke="${K}" stroke-width="2.5"/><path d="M266 194v36M362 194v36" stroke="${K}" stroke-width="3"/>
+      <rect x="296" y="196" width="40" height="28" rx="3" fill="#c08a54" stroke="${K}" stroke-width="2.5"/>
+      <text x="266" y="184" font-family="Jua" font-size="15" fill="#dc2626" transform="rotate(-6 290 180)">흘림이 ㅋㅋ</text>
+      <g transform="rotate(5 348 172)"><rect x="330" y="152" width="36" height="34" fill="#fde047" stroke="${K}" stroke-width="2"/><text x="334" y="166" font-family="Jua" font-size="8" fill="${K}">빵 사 와</text><text x="334" y="179" font-family="Jua" font-size="6.5" fill="#b91c1c">안 오면 알지?</text></g></g>
+  </svg>`;
+  const T = {
+    scribble: { n: '모욕하는 말', t: '책상에 놀리는 별명을 써 두는 것도 모욕을 주는 학교폭력이에요.' },
+    errand: { n: '강제 심부름', t: '"안 사 오면 알지?"처럼 겁을 주며 시키는 심부름은 법에 적힌 학교폭력이에요.' },
+    bag: { n: '물건 괴롭힘', t: '가방을 숨기거나 버리는 것은 마음과 물건에 피해를 주는 괴롭힘이에요.' },
+    kick: { n: '사이버 따돌림', t: '단톡방에서 일부러 내보내거나 혼자 빼놓는 것도 사이버 따돌림이에요.' },
+    alone: { n: '따돌림', t: '모둠에서 한 사람만 이름을 지우고 빼는 것은 따돌림이에요.' },
+  };
+  hunt(el, done, ctx, {
+    scene, targets: T, noteTitle: '흔적 노트',
+    spots: [
+      { id: 'scribble', x: 64, y: 63, w: 17, h: 12, label: '지호 책상 위 글씨' },
+      { id: 'errand', x: 81.5, y: 59, w: 11.5, h: 18, label: '지호 책상 위 노란 쪽지' },
+      { id: 'bag', x: 50, y: 62, w: 12, h: 32, label: '쓰레기통 옆 가방' },
+      { id: 'kick', x: 72, y: 2, w: 27, h: 21, label: '지호의 휴대폰 알림' },
+      { id: 'alone', x: 74.5, y: 24, w: 23.5, h: 26, label: '벽에 붙은 모둠 자리표' },
+      { id: 'window', x: 3, y: 6.5, w: 20, h: 29, label: '창문' },
+      { id: 'board', x: 27, y: 5, w: 43.5, h: 27, label: '칠판' },
+      { id: 'plant', x: 3, y: 42, w: 10.5, h: 25, label: '교실 화분' },
+    ],
+    decoys: { window: '창밖 운동장 풍경은 평범해요.', board: '당번과 시간표를 적은 칠판은 평범한 교실 모습이에요.', plant: '교실 화분은 문제가 없어요.' },
+    title: '교실 돋보기: 괴롭힘 흔적 찾기',
+    intro: { e: '다음 날 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.', m: '다음 날 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 하트가 줄어요.' },
+    say: '괴롭힘의 흔적을 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '신고 연습으로',
+  });
+}
