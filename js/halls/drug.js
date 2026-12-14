@@ -2,7 +2,7 @@
 // 상담: 마약류 중독 상담 1342(식품의약품안전처, 24시간), 금연상담전화 1544-9030(보건복지부). 모든 인물과 장소는 가상입니다.
 HALLS.push({
   id: 'drug', title: '내 몸 지킴 작전', topic: '약물 오남용·마약류, 흡연·음주 예방', color: '#65a30d', cs: '#3f6212', mark: '몸',
-  genre: '약장 정리, 긁는 카드, 거절 대화 시뮬레이션',
+  genre: '비법 카드와 5라운드: 약장 정리, 편의점 돋보기, 진실 긁기, 캠프의 밤, 결정의 순간',
   summary: '집 약장에서 먹어도 되는 약과 안 되는 것을 가리고, 전자담배와 술 광고 속 진실을 긁어 보고, 권유를 거절해요.',
   story: {
     e: '감기 기운이 있는 하늘이가 집 약장을 열었어요. 동네에서는 달콤한 향 광고도 보이고, 캠프에서는 동네 형이 이상한 걸 권해요. 내 몸을 지키는 작전을 시작해요.',
@@ -12,13 +12,23 @@ HALLS.push({
   go: '작전 시작',
   badge: '내 몸 지킴이',
   help: ['1342', '1544-9030', '1388', '119'],
+  cards: [
+    { t: '약은 내 것만', b: '약은 처방받은 사람이 정해진 만큼만 먹어요. 남의 약, 모르는 사람이 주는 사탕이나 젤리는 먹지 않아요.' },
+    { t: { e: '모르는 건 먹지 않기', m: '공부 잘되는 약은 없어요' }, b: { e: '"먹으면 키가 큰다", "기분이 좋아진다"는 말은 따져 봐요. 모르는 건 어른에게 먼저 물어요.', m: '처방 없는 "집중력 약"은 두근거림, 불면, 중독을 부를 수 있어요. 잘 자고 잘 먹는 것이 가장 좋은 공부법이에요.' } },
+    { t: '담배와 술', b: '전자담배도 니코틴 중독이 돼요. 청소년에게 술과 담배를 파는 것은 법으로 금지예요. 자라는 뇌에는 적은 양도 해로워요.' },
+    { t: '거절과 도움', b: '"아니, 안 해." 짧고 분명하게 말하고, 계속 권하면 자리를 떠요. 금연은 1544-9030, 마약류 걱정은 1342(24시간).' },
+  ],
   stages: [
     { id: 'cabinet', label: '약장 정리', title: '우리 집 약장', what: '약장 속 약과 먹을거리를 하나씩 보고, 먹어도 되는지, 어른에게 알릴지, 반납할지 골라요.',
       run(el, done, ctx) { drCabinet(el, done, ctx); } },
+    { id: 'hunt', label: '편의점 돋보기', title: '편의점 돋보기', what: '편의점에서 청소년 건강을 해치는 것을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { drHunt(el, done, ctx); } },
     { id: 'ads', label: '진실 긁기', title: '광고 속 진실', what: '광고 문구가 맞는지 먼저 골라 보고, 카드를 긁어 진실을 확인해요.',
       run(el, done, ctx) { drScratch(el, done, ctx); } },
-    { id: 'refuse', label: '거절 작전', title: '캠프의 밤', what: '권유가 올 때마다 거절 카드를 골라 압박을 이겨 내요.',
-      run(el, done, ctx) { drRefuse(el, done, ctx); } },
+    { id: 'pop', label: '캠프의 밤', title: '캠프의 밤: 권유 막기', what: '여기저기서 들리는 권유를 시간 안에 눌러 거절해요. 좋은 제안을 누르면 하트가 줄어요.',
+      run(el, done, ctx) { drPop(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 하늘이의 한 달', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, DRUG_DC); } },
   ],
   reflect: {
     e: '누가 약이나 담배, 술을 권하면 나는 뭐라고 말할지 오늘 배운 거절 방법으로 써 보세요.',
@@ -80,7 +90,7 @@ function drCabinet(el, done, ctx) {
         { i: '수상한 것', t: lv() === 'e' ? '모르는 사람이 준 먹을거리는 먹지 않고 어른에게 알려요' : '"공부약", "살 빠지는 젤리"처럼 출처 모를 약은 먹지 않고 알려요', miss: ['study', 'jelly', 'candy'].some(w => wrong.includes(w)) },
         { i: '반납', t: '다 쓴 약이나 기한 지난 약은 폐의약품 수거함으로', miss: wrong.includes('old') },
       ],
-      note: `점수 ${score} / ${items.length}`, next: '광고 속 진실로', four: true,
+      note: `점수 ${score} / ${items.length}`, next: '편의점 돋보기로', four: true,
     }, () => done({ score, max: items.length, wrong, skipEnd: true }));
   };
 }
@@ -199,3 +209,118 @@ function drRefuse(el, done, ctx) {
     });
   };
 }
+
+// ---- 5라운드로 늘린 부분: 편의점 돋보기, 권유 막기, 결정의 순간 ----
+function drHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#f7fee7"/><rect x="0" y="0" width="400" height="30" fill="#65a30d"/><text x="200" y="21" text-anchor="middle" font-family="Jua" font-size="13" fill="#fff">가상마트 편의점</text>
+    <rect y="176" width="400" height="74" fill="#e5e7eb"/><path d="M0 176h400" stroke="#9ca3af" stroke-width="3"/>
+    <g fill="#fff" stroke="${K}" stroke-width="2.5"><rect x="12" y="40" width="150" height="120" rx="4"/><rect x="240" y="40" width="150" height="120" rx="4"/></g><path d="M12 80h150M12 120h150M240 80h150M240 120h150" stroke="${K}" stroke-width="2"/>`;
+  const O = [
+    { id: 'candy', x: 18, y: 44, w: 70, h: 34, label: '알록달록 과일 상자', art: `<g><rect x="22" y="50" width="24" height="26" rx="3" fill="#f472b6" stroke="${K}" stroke-width="1.5"/><rect x="50" y="50" width="24" height="26" rx="3" fill="#a78bfa" stroke="${K}" stroke-width="1.5"/><text x="48" y="48" text-anchor="middle" font-family="Jua" font-size="6.2" fill="#be185d">딸기향 전자담배</text></g>` },
+    { id: 'sign', x: 96, y: 40, w: 64, h: 40, label: '계산대 뒤 표지', art: `<g>${huSign(98, 44, 60, 32, '#fee2e2', [['19세 미만', 6.5, '#b91c1c'], ['판매 금지', 7, '#b91c1c']], { center: true })}<rect x="104" y="40" width="48" height="30" rx="3" fill="#fbbf24" stroke="${K}" stroke-width="2" transform="rotate(-6 128 55)"/><text x="128" y="58" text-anchor="middle" font-family="Jua" font-size="6.5" fill="${K}" transform="rotate(-6 128 55)">행사 포스터</text></g>` },
+    { id: 'energy', x: 18, y: 84, w: 90, h: 34, label: '캔 음료 진열', art: `<g>${[0, 1, 2].map(i => `<rect x="${24 + i * 22}" y="88" width="16" height="26" rx="3" fill="#111827" stroke="${K}" stroke-width="1.5"/><path d="M${28 + i * 22} 96l4 8h-6l4 8" stroke="#facc15" stroke-width="2" fill="none"/>`).join('')}<text x="62" y="124" text-anchor="middle" font-family="Jua" font-size="5.8" fill="${K}">"밤샘 공부 필수템" 고카페인</text></g>` },
+    { id: 'beer', x: 246, y: 44, w: 140, h: 34, label: '맥주 광고', art: huSign(248, 46, 136, 30, '#fef3c7', [['귀여운 곰돌이와 시원한 맥주 한 캔!', 6, '#b45309']], { rx: 6 }) },
+    { id: 'id', x: 168, y: 120, w: 70, h: 56, label: '계산대', art: `<g><rect x="170" y="140" width="66" height="36" fill="#94a3b8" stroke="${K}" stroke-width="2.5"/>${huFig('#64748b', '', 182, 96, .7)}<text x="203" y="134" text-anchor="middle" font-family="Jua" font-size="6" fill="${K}">교복 학생에게 담배 판매</text></g>` },
+    { id: 'milk', x: 246, y: 84, w: 70, h: 34, label: '우유', art: `<g><rect x="252" y="88" width="18" height="26" fill="#fff" stroke="${K}" stroke-width="1.5"/><path d="M252 88l9-8 9 8" fill="#bfdbfe" stroke="${K}" stroke-width="1.5"/><rect x="276" y="88" width="18" height="26" fill="#fff" stroke="${K}" stroke-width="1.5"/></g>` },
+    { id: 'ramen', x: 246, y: 124, w: 90, h: 34, label: '컵라면', art: `<g>${[0, 1, 2].map(i => `<path d="M${252 + i * 26} 128h22l-3 26h-16z" fill="#fca5a5" stroke="${K}" stroke-width="1.5"/>`).join('')}</g>` },
+    { id: 'receipt', x: 300, y: 184, w: 70, h: 56, label: '영수증 출력기', art: `<g><rect x="306" y="196" width="56" height="30" rx="4" fill="#e2e8f0" stroke="${K}" stroke-width="2"/><path d="M322 196v-12h24v12" fill="#fff" stroke="${K}" stroke-width="1.5"/></g>` },
+  ];
+  const A = huArt('편의점 그림', bg, O);
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '유해 환경 노트',
+    targets: {
+      candy: { n: '사탕처럼 꾸민 전자담배', t: '과일향과 예쁜 포장은 청소년을 끌어들이려는 거예요. 전자담배도 니코틴 중독을 만들어요.' },
+      sign: { n: '가려진 판매 금지 표지', t: '술·담배를 파는 곳은 "19세 미만 판매 금지" 표지가 잘 보여야 해요.' },
+      energy: { n: '공부 필수템 고카페인', t: '고카페인 음료는 청소년에게 두근거림, 불면을 부를 수 있어요. 잠이 최고의 공부 약이에요.' },
+      beer: { n: '캐릭터로 꾸민 술 광고', t: '귀여운 캐릭터로 술을 친근하게 보이게 하는 광고는 조심해서 봐요.' },
+      id: { n: '신분증 확인 없는 판매', t: '청소년에게 술과 담배를 파는 것은 법으로 금지예요. 신분증을 확인해야 해요.' },
+    },
+    decoys: { milk: '우유는 괜찮아요.', ramen: '컵라면은 괜찮아요.', receipt: '영수증 출력기는 상관없어요.' },
+    title: '편의점 돋보기: 내 몸을 노리는 것',
+    intro: '편의점 곳곳에 청소년 건강을 해치는 것 5가지가 숨어 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    say: '건강을 해치는 것을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '광고 속 진실로',
+  });
+}
+
+function drPop(el, done, ctx) {
+  popRush(el, done, ctx, {
+    cls: 'pr-drug', labs: ['막은 권유', '받은 좋은 제안'], pop: '거절!',
+    deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#1e293b"/><g fill="#fde68a"><circle cx="40" cy="30" r="2"/><circle cx="120" cy="50" r="1.6"/><circle cx="300" cy="24" r="2"/><circle cx="360" cy="60" r="1.6"/></g><path d="M0 210h400v40H0z" fill="#365314"/><path d="M170 210l30-40 30 40z" fill="#f97316" opacity=".7"/></svg>`,
+    items: [
+      { who: '선배', t: '한 번만 마셔 봐. 다들 하잖아', hit: true, tag: 'alc', why: '"한 번만"이 가장 흔한 시작이에요' },
+      { who: '선배', t: '겁쟁이냐? 안 하면 우리랑 못 놀아', hit: true, tag: 'press', why: '놀림과 따돌림으로 압박하는 권유예요' },
+      { who: '형', t: '(전자담배) 아무도 모를 거야. 비밀로 해 줄게', hit: true, tag: 'smoke', why: '"비밀"은 위험 신호예요', lv: 'mh' },
+      { who: '모르는 사람', t: '이 사탕 먹으면 기분 엄청 좋아져', hit: true, tag: 'drug', why: '모르는 사람이 주는 것은 먹지 않아요' },
+      { who: '선배', t: '이 약 먹으면 밤새 공부돼. 처방 없어도 돼', hit: true, tag: 'drug', why: '남의 처방약을 먹는 것은 위험하고 불법이에요', lv: 'mh' },
+      { who: '친구', t: '어른 음료 몰래 가져왔어. 마셔 볼래?', hit: true, tag: 'alc', why: '자라는 몸에는 적은 술도 해로워요', lv: 'e' },
+      { who: '친구', t: '컵라면 먹고 별 보러 갈래?', hit: false, why: '함께 즐기는 좋은 제안이에요' },
+      { who: '선생님', t: '피곤하면 일찍 자도 괜찮아', hit: false, why: '몸을 챙기는 좋은 말이에요' },
+      { who: '친구', t: '같이 보드게임 하자', hit: false, why: '좋은 제안이에요' },
+      { who: '친구', t: '나도 안 마셨어. 우리끼리 노래 부르자', hit: false, why: '함께 거절하면 더 쉬워요' },
+      { who: '조장', t: '내일 아침 산책 같이 가자', hit: false, why: '좋은 제안이에요' },
+    ],
+    life: { e: 5.5, m: 4.5, h: 3.8 }, gap: { e: 1.8, m: 1.5, h: 1.3 },
+    title: '캠프의 밤: 권유 막기',
+    intro: '수련회 밤, 여기저기서 말이 들려와요. 술, 담배, 약을 권하는 말은 사라지기 전에 눌러 거절하고, 좋은 제안은 그냥 둬요. 좋은 제안을 누르거나 권유를 놓치면 하트가 줄어요.',
+    say: '위험한 권유만 눌러 거절해요',
+    key: {
+      title: '캠프의 밤에 막은 권유',
+      points: [
+        { i: '분명하게', t: '"아니, 안 해." 짧고 분명하게 거절해요', miss: 'alc' },
+        { i: '압박엔 자리 뜨기', t: '놀리거나 계속 권하면 그 자리를 떠나요', miss: 'press' },
+        { i: '모르는 건 먹지 않기', t: '모르는 사탕, 남의 약은 받지 않아요', miss: 'drug' },
+        { i: '담배', t: '전자담배도 니코틴 중독이에요', miss: 'smoke', lv: 'mh' },
+      ],
+    },
+    next: '결정의 순간으로',
+  });
+}
+
+const DRUG_DC = {
+  bg: '#f7fee7', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
+  meters: [{ id: 'body', label: '내 몸', color: '#65a30d' }, { id: 'refuse', label: '거절 힘', color: '#0ea5e9' }, { id: 'check', label: '따져 보기', color: '#f59e0b' }],
+  nodes: {
+    n1: { who: '선배', c: '#64748b', next: 'n2', text: { e: '놀이터에서 형이 "이거 피우면 멋있어 보여" 하며 담배를 내밀어요.', m: '학원 앞에서 선배가 "딸기향이라 담배 아니야" 하며 전자담배를 내밀어요.' },
+      choices: [
+        { t: '"아니, 안 해." 분명하게 말하고 자리를 떠난다', tag: 'good', fx: { refuse: 15, body: 10 }, res: '선배가 더 권하지 않았어요.', why: '향이 달라도 니코틴은 같아요. 짧고 분명하게 거절해요.' },
+        { t: '"나중에"라고 웃으며 넘긴다', tag: 'mid', fx: { refuse: -10 }, res: '다음 날 또 권했어요.', why: '애매한 대답은 다음 권유를 불러요.' },
+        { t: '한 번만 해 본다', tag: 'bad', fx: { body: -15, refuse: -10 }, res: '목이 따갑고 어지러웠어요.', why: '청소년은 짧은 시간에도 니코틴에 중독되기 쉬워요.' },
+      ] },
+    n2: { who: '친구', c: '#0ea5e9', next: 'n3', text: { e: '친구가 "이거 먹으면 키 큰대" 하며 엄마 약통에서 알약을 꺼내 줘요.', m: '시험 전날, 친구가 "형 처방약인데 먹으면 집중 잘된대" 하며 알약을 줘요.' },
+      choices: [
+        { t: '"남의 약은 안 먹어. 대신 일찍 자자"라고 하고 어른에게 알린다', tag: 'good', fx: { check: 15, body: 10 }, res: '어른이 약을 안전하게 치웠어요.', why: '약은 처방받은 사람만, 정해진 만큼 먹어요. 공부 잘되는 약은 없어요.' },
+        { t: '반만 먹어 본다', tag: 'bad', fx: { body: -15 }, res: '심장이 두근거리고 잠을 못 잤어요.', why: '남의 처방약은 적게 먹어도 위험해요.' },
+        { t: '받아서 주머니에 넣어 둔다', tag: 'mid', fx: { check: -10 }, res: '다른 친구가 그 약을 꺼내 먹을 뻔했어요.', why: '받지 말고 어른에게 알려요.' },
+      ] },
+    n3: { who: '친척 어른', c: '#f97316', next: 'n4', text: '명절, 친척 어른이 "어른이 주는 술은 괜찮아. 한 잔만" 하며 잔을 내밀어요.',
+      choices: [
+        { t: '"감사하지만 저는 주스 마실게요"라고 예의 있게 거절한다', tag: 'good', fx: { refuse: 15, body: 5 }, res: '어른이 "그래, 잘했다" 하셨어요.', why: '어른이 줘도 자라는 몸에는 술이 해로워요. 예의 있게 거절할 수 있어요.' },
+        { t: '분위기 때문에 한 모금 마신다', tag: 'mid', fx: { body: -10 }, res: '얼굴이 빨개지고 머리가 아팠어요.', why: '한 모금도 자라는 뇌에 해로울 수 있어요.' },
+        { t: '다 마시고 한 잔 더 달라고 한다', tag: 'bad', fx: { body: -15, refuse: -10 }, res: '속이 울렁거려 누워 있었어요.', why: '청소년 음주는 기억과 판단에 해로워요.' },
+      ] },
+    n4: { who: 'SNS 광고', c: '#ec4899', item: 'phone', next: 'n5', text: { e: 'SNS에 "먹기만 하면 키가 쑥쑥! 기적의 젤리" 광고가 떠요.', m: 'SNS에 "먹기만 해도 일주일 5kg! 해외 직구 다이어트 젤리" 광고가 떠요.' },
+      choices: [
+        { t: '과장 광고인지 따져 보고, 성분을 모르는 해외 제품은 사지 않는다', tag: 'good', fx: { check: 15 }, res: '친구에게도 조심하라고 알려 줬어요.', why: '"먹기만 하면"은 과장이에요. 해외 직구 제품엔 금지 성분이 들어 있을 수 있어요.' },
+        { t: '후기가 많으니 믿어 본다', tag: 'mid', fx: { check: -10 }, res: '후기 대부분이 광고였어요.', why: '후기도 광고일 수 있어요.' },
+        { t: '용돈으로 바로 주문한다', tag: 'bad', fx: { body: -15, check: -10 }, res: '먹고 나서 가슴이 두근거렸어요.', why: '모르는 성분은 몸을 해칠 수 있어요.' },
+      ] },
+    n5: { who: '친구', c: '#65a30d', next: null, text: { e: '친구가 "형이 담배를 끊고 싶대. 어디에 물어봐?"라고 해요.', m: '친구가 "나 전자담배 끊고 싶은데 혼자는 안 돼"라고 털어놓아요.' },
+      choices: [
+        { t: '"보건 선생님이나 금연상담전화 1544-9030에 같이 물어보자"라고 한다', tag: 'good', fx: { check: 10, refuse: 10 }, res: '친구가 금연 상담을 시작했어요.', why: '끊고 싶을 때 도움을 받으면 훨씬 쉬워요.' },
+        { t: '"의지가 약해서 그래"라고 한다', tag: 'bad', fx: { refuse: -15 }, res: '친구가 다시 말을 꺼내지 않았어요.', why: '중독은 의지만의 문제가 아니에요. 도움을 받아요.' },
+        { t: '"천천히 줄여 봐"라고만 한다', tag: 'mid', fx: { check: -5 }, res: '친구는 혼자 애쓰다 다시 피웠어요.', why: '혼자보다 상담과 함께하면 더 잘 끊을 수 있어요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '내 몸 지킴이', text: '따져 보고, 분명하게 거절하고, 도움으로 이었어요.' },
+    { min: 58, grade: 'A', title: '단단한 거절', text: '대부분 잘 지켰어요. 흔들린 장면을 다시 봐요.' },
+    { min: 40, grade: 'B', title: '흔들리는 몸', text: '"한 번만"에 흔들린 장면이 있어요.' },
+    { min: 0, grade: 'C', title: '다시 짜는 작전', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '분명한 거절', t: '"아니, 안 해." 짧게, 계속 권하면 자리 뜨기' },
+    { i: '약은 내 것만', t: '남의 약, 모르는 사탕과 젤리는 먹지 않아요' },
+    { i: '도움', t: '금연 1544-9030, 마약류 상담 1342' },
+  ],
+};

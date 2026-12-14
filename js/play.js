@@ -360,3 +360,134 @@ function hunt(el, done, ctx, H) {
   F.say(byLv(H.say) || '수상한 곳을 찾아 눌러요');
   startPad(F, byLv(H.title), byLv(H.intro), () => A.timer(byLv(H.sec) || 75, () => finish('시간이 다 됐어요. 놓친 곳을 확인해 봐요')));
 }
+
+// 돋보기 그림 만들기: 400x250 그림 위에 물건을 놓으면 같은 자리에 투명 버튼 좌표(%)도 만들어요.
+// objs = [{id, x, y, w, h, art, label}] (id가 없으면 그림만)
+function huArt(label, bg, objs) {
+  return {
+    scene: `<svg viewBox="0 0 400 250" class="hu-art" role="img" aria-label="${esc(label)}">${bg}${objs.map(o => o.art).join('')}</svg>`,
+    spots: objs.filter(o => o.id).map(o => ({ id: o.id, x: +(o.x / 4).toFixed(2), y: +(o.y / 2.5).toFixed(2), w: +(o.w / 4).toFixed(2), h: +(o.h / 2.5).toFixed(2), label: o.label })),
+  };
+}
+// 글씨가 든 판. lines 는 글자줄이나 [글자, 크기, 색]. 글씨는 판 너비에 맞춰 줄어요.
+function huSign(x, y, w, h, fill, lines, o = {}) {
+  const K = '#1f1b4d', L = lines.map(l => (Array.isArray(l) ? l : [l]));
+  const fit = (t, s) => Math.min(s, (w - 8) / Math.max(1, [...t].length * .98));
+  let yy = y + (o.pad || 6);
+  const tx = L.map(([t, s = 11, c = K]) => { const f = fit(t, s); yy += f + 2; return `<text x="${o.center ? x + w / 2 : x + 5}" y="${yy.toFixed(1)}" font-family="Jua" font-size="${f.toFixed(1)}" fill="${c}"${o.center ? ' text-anchor="middle"' : ''}>${esc(t)}</text>`; }).join('');
+  return `<g${o.rot ? ` transform="rotate(${o.rot} ${x + w / 2} ${y + h / 2})"` : ''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 4}" fill="${fill}" stroke="${K}" stroke-width="${o.sw || 2.5}"/>${o.pin ? `<circle cx="${x + w / 2}" cy="${y + 4}" r="3" fill="${o.pin}" stroke="${K}" stroke-width="1.2"/>` : ''}${tx}</g>`;
+}
+const huFig = (c, item, x, y, s = 1) => person(c, item).replace('<svg ', `<svg x="${x}" y="${y}" width="${40 * s}" height="${60 * s}" `);
+
+// 밀어 나누기 게임: 카드가 한 장씩 오면 시간 안에 왼쪽이나 오른쪽 통으로 보내요. 손가락으로 밀거나 버튼, 화살표 키.
+// G = { cls, deco, bins:[왼쪽 이름, 오른쪽 이름], btns:[왼쪽 버튼, 오른쪽 버튼], head, items:[{from, t, left, why, tag, lv}],
+//       sec:{e,m,h}, title, intro, say, key:{title, points:[{i,t,miss:tag}]}, next }
+function sortRush(el, done, ctx, G) {
+  const items = shuffle(pickLv(G.items)), SEC = byLv(G.sec) || 6;
+  let i = 0, score = 0, lock = true, nl = 0, nr = 0, over = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit sr ${G.cls || ''}">${G.deco || ''}
+      <div class="sr-bin l" aria-hidden="true"><b>${esc(G.bins[0])}</b><span id="nl">0</span></div>
+      <div class="sr-desk"><p class="sr-head">${esc(byLv(G.head) || '')} <small id="ix"></small></p><div class="sr-card" id="cd" aria-live="polite"></div>
+        <div class="sr-btns"><button class="sr-b l" id="bl" disabled>← ${esc(G.btns[0])}</button><button class="sr-b r" id="br" disabled>${esc(G.btns[1])} →</button></div></div>
+      <div class="sr-bin r" aria-hidden="true"><b>${esc(G.bins[1])}</b><span id="nr">0</span></div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const cd = el.querySelector('#cd'), bL = el.querySelector('#bl'), bR = el.querySelector('#br');
+  const show = () => {
+    const it = items[i]; lock = false; bL.disabled = bR.disabled = false;
+    cd.className = 'sr-card in'; cd.style.transform = ''; cd.innerHTML = `${it.from ? `<small>${esc(byLv(it.from))}</small>` : ''}<p>${esc(byLv(it.t))}</p>`;
+    el.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
+    SFX.mid(); F.say(byLv(G.say) || '시간 안에 골라요');
+    A.timer(Math.max(2.5, SEC - i * .15), () => pick(null));
+  };
+  const pick = left => {
+    if (lock || over) return; lock = true; A.stop(); bL.disabled = bR.disabled = true;
+    const it = items[i], ok = left !== null && !!it.left === left;
+    if (ok) {
+      score++; A.hit(); buzz(true);
+      if (left) el.querySelector('#nl').textContent = ++nl; else el.querySelector('#nr').textContent = ++nr;
+      cd.className = 'sr-card ' + (left ? 'go-l' : 'go-r'); F.say(byLv(it.why), true);
+    } else {
+      wrong.push(it.tag || (it.left ? 'L' : 'R')); buzz(false); A.miss();
+      cd.className = 'sr-card shake'; F.say((left === null ? '시간 초과! ' : '') + byLv(it.why), false);
+    }
+    i++;
+    later(el, ok ? 800 : 1800, () => (i < items.length && A.lives) ? show() : end());
+  };
+  bL.onclick = () => pick(true); bR.onclick = () => pick(false);
+  onKey(el, e => { if (lock || over) return; if (e.key === 'ArrowLeft') pick(true); if (e.key === 'ArrowRight') pick(false); });
+  let sx = null;
+  cd.addEventListener('pointerdown', e => { if (!lock) { sx = e.clientX; cd.setPointerCapture && cd.setPointerCapture(e.pointerId); } });
+  cd.addEventListener('pointermove', e => { if (sx !== null) cd.style.transform = `translateX(${e.clientX - sx}px) rotate(${(e.clientX - sx) / 20}deg)`; });
+  cd.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; cd.style.transform = ''; if (Math.abs(dx) > 60) pick(dx < 0); });
+  const end = () => {
+    if (over) return; over = true; A.stop();
+    for (let k = i; k < items.length; k++) wrong.push(items[k].tag || (items[k].left ? 'L' : 'R'));
+    F.say(''); cd.className = 'sr-card'; cd.innerHTML = `<p>${A.lives ? '모두 정리했어요' : '하트를 다 썼어요'}</p>`;
+    later(el, 600, () => keyCard(F, {
+      title: byLv(G.key.title),
+      points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+    }, () => done({ score, max: items.length, wrong, skipEnd: true })));
+  };
+  startPad(F, byLv(G.title), byLv(G.intro), show);
+}
+
+// 톡톡 잡기 게임: 무대 여기저기 말풍선이 떠요. 잡아야 할 것은 사라지기 전에 누르고, 아닌 것은 그냥 둬요.
+// 잘못 누르거나 놓치면 하트가 줄어요. 시간은 100ms 단위로 세서 움직임 줄이기 설정에서도 똑같이 흘러요.
+// G = { cls, deco, items:[{who, t, hit, why, tag, lv}], life:{e,m,h}, gap:{e,m,h}, labs:[누른 수 이름, 지나간 수 이름], pop, title, intro, say, key, next }
+function popRush(el, done, ctx, G) {
+  const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5;
+  const used = new Array(6).fill(null);
+  let t = 0, k = 0, fin = 0, score = 0, over = false, n1 = 0, n2 = 0; const wrong = [], live = [];
+  const F = elFrame(el, `<div class="el-fit pr ${G.cls || ''}">${G.deco || ''}<div class="pr-field" id="pf"></div>
+      <p class="pr-tally"><span><b id="p1">0</b> ${esc(G.labs[0])}</span><span><b id="p2">0</b> ${esc(G.labs[1])}</span><span id="pk">0 / ${N}</span></p></div>`);
+  const A = arcade(F, { lives: 3 }), pf = el.querySelector('#pf'), fit = el.querySelector('.pr');
+  const bar = fit.querySelector('.ar-time i'), barBox = fit.querySelector('.ar-time');
+  const TOTAL = (N - 1) * GAP + LIFE + .5;
+  const settle = (L, how) => {
+    if (L.done) return; L.done = true; used[L.slot] = null; fin++;
+    el.querySelector('#pk').textContent = `${fin} / ${N}`;
+    const it = L.it, b = L.b;
+    if (how === 'tap' && it.hit) { score++; A.hit(); buzz(true); FX.pop(true, byLv(G.pop) || '잡았다!'); el.querySelector('#p1').textContent = ++n1; b.className = 'pr-it got'; F.say(byLv(it.why), true); }
+    else if (how === 'tap') { wrong.push(it.tag || 'x'); buzz(false); A.miss(); b.className = 'pr-it oops'; F.say(byLv(it.why), false); }
+    else if (it.hit) { wrong.push(it.tag || 'slip'); buzz(false); A.miss(); b.className = 'pr-it slip'; F.say('놓쳤어요. ' + byLv(it.why), false); }
+    else { score++; el.querySelector('#p2').textContent = ++n2; b.className = 'pr-it pass'; }
+    b.disabled = true;
+    later(b, 700, () => b.remove());
+    if (!A.lives || fin >= N) end();
+  };
+  const spawn = () => {
+    const free = used.map((u, s) => (u ? -1 : s)).filter(s => s >= 0);
+    if (!free.length) return false;
+    const slot = free[Math.floor(Math.random() * free.length)], it = items[k++];
+    const b = document.createElement('button'); b.className = 'pr-it in'; b.dataset.s = slot;
+    b.innerHTML = `${it.who ? `<small>${esc(byLv(it.who))}</small>` : ''}<span>${esc(byLv(it.t))}</span><i class="pr-life"><b></b></i>`;
+    const L = { it, b, slot, born: t, done: false }; used[slot] = L; live.push(L);
+    b.onclick = () => { if (!over) settle(L, 'tap'); };
+    pf.appendChild(b); SFX.mid();
+    return true;
+  };
+  let next = 0;
+  const tick = () => {
+    if (over || !fit.isConnected) return;
+    t = +(t + .1).toFixed(1);
+    if (k < N && t >= next) { if (spawn()) next = t + GAP; }
+    live.forEach(L => { if (L.done) return; const r = Math.max(0, 1 - (t - L.born) / LIFE); const lb = L.b.querySelector('.pr-life b'); if (lb) lb.style.transform = `scaleX(${r})`; if (r <= 0) settle(L, 'gone'); });
+    if (bar) { const r = Math.max(0, 1 - t / TOTAL); bar.style.transform = `scaleX(${r})`; barBox.classList.toggle('low', r < .3); }
+    if (!over) later(fit, 100, tick);
+  };
+  const end = () => {
+    if (over) return; over = true;
+    live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
+    for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
+    F.say(A.lives ? '끝까지 해냈어요!' : '하트를 다 썼어요');
+    later(el, 700, () => keyCard(F, {
+      title: byLv(G.key.title),
+      points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
+      note: `점수 ${score} / ${N} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+    }, () => done({ score, max: N, wrong, skipEnd: true })));
+  };
+  F.say(byLv(G.say) || '');
+  startPad(F, byLv(G.title), byLv(G.intro), () => { barBox.hidden = false; tick(); });
+}

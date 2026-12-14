@@ -2,22 +2,32 @@
 // 기준: 질병관리청·대한심폐소생협회 「2025년 한국 심폐소생술 가이드라인」 브리핑(2026.1.29). 모든 인물과 장소는 가상입니다.
 HALLS.push({
   id: 'cpr', title: '두 손 생명 리듬', topic: '심폐소생술·응급처치', color: '#dc2626', cs: '#991b1b', mark: '생',
-  genre: '체육관 응급 상황 시뮬레이션',
+  genre: '비법 카드와 5라운드: 체육관 돋보기, 도움 요청, 가슴압박, 자동심장충격기, 결정의 순간',
   summary: '체육관에서 어른이 쓰러졌어요. 반응을 확인하고, 119와 자동심장충격기를 부탁하고, 리듬에 맞춰 가슴을 눌러요.',
   story: {
     e: '방과 후 가상초등학교 체육관, 배드민턴을 치던 동네 어른이 갑자기 쓰러졌어요. 연습용 마네킹으로 배운 대로 생명을 잇는 순서를 해 봐요.',
     m: '토요일 가상중학교 체육관, 농구를 하던 동네 어른이 갑자기 쓰러졌어요. 구급차가 오기 전까지, 배운 순서대로 생명을 이어요.',
   },
-  go: '체육관으로',
+  go: '체육관 둘러보기',
   badge: '생명 리듬 지킴이',
   help: ['119'],
+  cards: [
+    { t: '확인하고 콕 집기', b: '어깨를 두드리며 "괜찮으세요?" 물어요. 반응이 없으면 한 사람씩 콕 집어 119와 자동심장충격기를 부탁해요.' },
+    { t: '헐떡임도 압박', b: '반응이 없고 숨을 안 쉬거나 헐떡이면 바로 가슴압박을 시작해요. 물은 절대 먹이지 않아요.' },
+    { t: { e: '세게, 빠르게', m: '세게, 빠르게, 끊김 없이' }, b: { e: '가슴 정중앙을 두 손으로 분당 100~120회 빠르기로 세게 눌러요. 지치면 친구와 바꿔요.', m: '가슴 정중앙을 약 5cm 깊이로, 분당 100~120회 눌러요. 2분쯤마다 교대하고 압박이 끊기지 않게 해요.' } },
+    { t: '자동심장충격기', b: '켜고, 그림대로 패드를 붙이고, 분석과 충격 때는 모두 물러나요. 충격 뒤에는 바로 다시 가슴압박이에요.' },
+  ],
   stages: [
+    { id: 'hunt', label: '체육관 돋보기', title: '체육관 돋보기', what: '운동 전에 체육관에서 응급 상황에 필요한 것을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { cprHunt(el, done, ctx); } },
     { id: 'call', label: '도움 요청', title: '사람이 쓰러졌어요', what: '쓰러진 분의 반응을 확인하고, 주변 사람을 콕 집어 119와 자동심장충격기를 부탁해요.',
       run(el, done, ctx) { cprCall(el, done, ctx); } },
     { id: 'press', label: '가슴압박', title: '두 손으로 리듬 맞추기', what: '누를 곳과 손 모양을 고르고, 박자에 맞춰 가슴을 눌러요.',
       run(el, done, ctx) { cprPress(el, done, ctx); } },
     { id: 'aed', label: '자동심장충격기', title: '자동심장충격기가 도착했어요', what: '전원, 패드, 분석, 충격, 다시 가슴압박. 기계 안내를 따라 순서대로 눌러요.',
       run(el, done, ctx) { cprAed(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 공원에서 생긴 일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, CPR_DC); } },
   ],
   reflect: {
     e: '사람이 쓰러진 것을 보면 내가 가장 먼저 할 일 두 가지를 순서대로 써 보세요.',
@@ -253,7 +263,87 @@ function cprAed(el, done, ctx) {
         { i: '떨어지기', t: '분석과 충격 때는 아무도 몸에 닿지 않아요', miss: miss.has('clear') },
         { i: '다시 압박', t: '충격 뒤 바로 가슴압박. 구급대가 올 때까지 이어요', miss: miss.has('resume') },
       ],
-      note: `점수 ${score} / ${max} · 1세 이상 어린이에게도 쓸 수 있어요`, next: '결말 보기',
+      note: `점수 ${score} / ${max} · 1세 이상 어린이에게도 쓸 수 있어요`, next: '결정의 순간으로',
     }, () => done(Object.assign({ score, max, wrong, skipEnd: true }, g)));
   };
 }
+
+// ---- 5라운드로 늘린 부분: 체육관 돋보기, 결정의 순간 ----
+function cprHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#fef2f2"/><rect y="150" width="400" height="100" fill="#e9c38f"/><path d="M0 150h400" stroke="#92400e" stroke-width="3"/><ellipse cx="200" cy="205" rx="60" ry="24" fill="none" stroke="#fff" stroke-width="3"/><path d="M200 150v100" stroke="#fff" stroke-width="3"/>
+    <text x="200" y="20" text-anchor="middle" font-family="Jua" font-size="11" fill="#991b1b">운동 전에 체육관을 둘러봐요</text>`;
+  const O = [
+    { id: 'aed', x: 14, y: 40, w: 70, h: 92, label: '벽에 달린 초록 상자', art: `<g><rect x="20" y="50" width="58" height="72" rx="6" fill="#16a34a" stroke="${K}" stroke-width="3"/><path d="M49 66l-8 16h10l-6 16 16-20H51l6-12z" fill="#fef08a" stroke="${K}" stroke-width="1.5"/><text x="49" y="114" text-anchor="middle" font-family="Jua" font-size="8.5" fill="#fff">AED</text></g>` },
+    { id: 'addr', x: 92, y: 30, w: 96, h: 56, label: '체육관 위치 표지', art: huSign(94, 32, 92, 52, '#dbeafe', [['가상중학교 체육관', 7.5, '#1e3a8a'], ['가상시 하늘로 12', 7], ['(신고할 때 말할 위치)', 5.5, '#64748b']], { pin: '#2563eb' }) },
+    { id: 'kit', x: 196, y: 36, w: 64, h: 54, label: '흰 상자', art: `<g><rect x="202" y="44" width="52" height="40" rx="5" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M228 52v24M216 64h24" stroke="#dc2626" stroke-width="6"/></g>` },
+    { id: 'exit', x: 326, y: 30, w: 68, h: 118, label: '체육관 문', art: `<g><rect x="332" y="44" width="56" height="104" fill="#cbd5e1" stroke="${K}" stroke-width="3"/><rect x="338" y="30" width="44" height="12" rx="2" fill="#16a34a" stroke="${K}" stroke-width="2"/><text x="360" y="40" text-anchor="middle" font-family="Jua" font-size="7" fill="#fff">비상구</text><text x="360" y="100" text-anchor="middle" font-family="Jua" font-size="6.5" fill="${K}">구급대 들어올 길</text></g>` },
+    { id: 'phone', x: 268, y: 40, w: 52, h: 70, label: '벽 전화와 안내문', art: `<g><rect x="276" y="44" width="34" height="46" rx="4" fill="#fde68a" stroke="${K}" stroke-width="2.5"/><rect x="283" y="52" width="20" height="10" rx="2" fill="#fff" stroke="${K}" stroke-width="1.5"/><text x="293" y="102" text-anchor="middle" font-family="Jua" font-size="6.5" fill="${K}">비상 연락: 119</text></g>` },
+    { id: 'ball', x: 120, y: 176, w: 50, h: 50, label: '농구공', art: `<g><circle cx="145" cy="200" r="18" fill="#fb923c" stroke="${K}" stroke-width="2.5"/><path d="M127 200h36M145 182v36" stroke="${K}" stroke-width="1.5"/></g>` },
+    { id: 'score', x: 140, y: 96, w: 120, h: 48, label: '점수판', art: `<g><rect x="146" y="100" width="108" height="40" rx="4" fill="#1e293b" stroke="${K}" stroke-width="2.5"/><text x="200" y="127" text-anchor="middle" font-family="Jua" font-size="15" fill="#facc15">12 : 10</text></g>` },
+    { id: 'water', x: 280, y: 180, w: 48, h: 56, label: '물병', art: `<g><rect x="294" y="190" width="20" height="40" rx="5" fill="#bae6fd" stroke="${K}" stroke-width="2.5"/><rect x="298" y="182" width="12" height="9" fill="#0ea5e9" stroke="${K}" stroke-width="2"/></g>` },
+  ];
+  const A = huArt('체육관 그림', bg, O);
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '응급 준비 노트',
+    targets: {
+      aed: { n: '자동심장충격기 위치', t: '어디 있는지 미리 알아 두면 쓰러진 사람에게 몇 분 더 빨리 가져올 수 있어요.' },
+      addr: { n: '내가 있는 곳 주소', t: '119에 신고할 때 가장 먼저 묻는 것이 위치예요.' },
+      kit: { n: '구급함', t: '다쳤을 때 쓸 붕대와 소독약이 들어 있어요.' },
+      exit: { n: '구급대가 들어올 문', t: '구급대원이 들어올 문을 미리 알고 열어 두거나 안내해요.' },
+      phone: { n: '비상 연락 방법', t: '휴대폰이 없을 때 쓸 전화와 연락처를 알아 둬요.' },
+    },
+    decoys: { ball: '농구공은 응급 준비와 상관없어요.', score: '점수판은 응급 준비와 상관없어요.', water: '쓰러져 반응이 없는 사람에게 물을 먹이면 안 돼요.' },
+    title: '체육관 돋보기: 응급 상황에 필요한 것',
+    intro: '운동 전에 체육관을 둘러봐요. 사람이 쓰러지면 꼭 필요한 것 5가지를 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    say: '응급 상황에 필요한 것을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '경기 시작',
+  });
+}
+
+const CPR_DC = {
+  bg: '#fef2f2', start: 'n1', steps: 5, timer: { e: 18, m: 13, h: 10 },
+  meters: [{ id: 'fast', label: '빠르기', color: '#dc2626' }, { id: 'right', label: '정확', color: '#0ea5e9' }, { id: 'team', label: '함께', color: '#16a34a' }],
+  nodes: {
+    n1: { who: '주변 사람들', c: '#64748b', next: 'n2', text: '공원에서 어른이 쓰러졌어요. 사람들이 모여 서서 웅성거리기만 해요.',
+      choices: [
+        { t: '"빨간 모자 쓰신 분, 119에 신고해 주세요! 파란 옷 학생은 자동심장충격기 가져와 줘!"라고 콕 집어 부탁한다', tag: 'good', fx: { team: 15, fast: 10 }, res: '두 사람이 바로 움직였어요.', why: '여러 명에게 말하면 서로 미뤄요. 한 사람씩 콕 집어 부탁해요.' },
+        { t: '"누가 119 좀 불러 주세요!"라고 외친다', tag: 'mid', fx: { team: -5, fast: -5 }, res: '다들 서로 쳐다보기만 했어요.', why: '누군가 하겠지 하는 마음이 생겨요. 콕 집어요.' },
+        { t: '누군가 하겠지 하고 지켜본다', tag: 'bad', fx: { fast: -15, team: -10 }, res: '몇 분이 그냥 지나갔어요.', why: '심장이 멈추면 1분 1초가 중요해요.' },
+      ] },
+    n2: { who: '쓰러진 어른', c: '#93c5fd', next: 'n3', text: { e: '불러도 대답이 없고, 숨을 이상하게 헐떡여요. 옆 사람이 "물 좀 먹여 봐" 해요.', m: '어깨를 두드려도 반응이 없고, 숨을 끊어지듯 헐떡여요. 옆 사람이 "물 좀 먹여 봐" 해요.' },
+      choices: [
+        { t: '물은 주지 않고, 바로 가슴 정중앙을 세게 빠르게 누르기 시작한다', tag: 'good', fx: { right: 15, fast: 10 }, res: '가슴압박이 바로 시작됐어요.', why: '반응이 없고 숨이 이상하면 심장이 멈춘 거예요. 헐떡임도 정상 호흡이 아니에요.' },
+        { t: '물을 조금 먹인다', tag: 'bad', fx: { right: -15 }, res: '물이 기도로 넘어갔어요.', why: '반응이 없는 사람에게 물을 먹이면 숨이 막힐 수 있어요.' },
+        { t: '숨을 쉬니까 괜찮다며 기다린다', tag: 'mid', fx: { fast: -10, right: -5 }, res: '얼굴색이 점점 나빠졌어요.', why: '헐떡이는 숨은 정상 호흡이 아니에요. 바로 눌러요.' },
+      ] },
+    n3: { who: '친구', c: '#16a34a', next: 'n4', text: '2분쯤 누르니 팔이 너무 아파 깊이가 얕아져요. 옆에 친구가 있어요.',
+      choices: [
+        { t: '"하나, 둘, 셋 하면 바꾸자" 하고 친구와 재빨리 교대한다', tag: 'good', fx: { team: 15, right: 10 }, res: '압박이 멈추지 않고 이어졌어요.', why: '2분쯤마다 교대하면 끊기지 않고 깊게 누를 수 있어요.' },
+        { t: '힘들어도 혼자 계속 누른다', tag: 'mid', fx: { right: -10 }, res: '누르는 깊이가 점점 얕아졌어요.', why: '지치면 효과가 떨어져요. 교대해요.' },
+        { t: '잠깐 쉬었다가 다시 누른다', tag: 'bad', fx: { fast: -15 }, res: '1분 넘게 압박이 멈췄어요.', why: '압박이 멈추면 뇌로 가는 피도 멈춰요.' },
+      ] },
+    n4: { who: '자동심장충격기', c: '#16a34a', next: 'n5', text: '"심장 리듬을 분석 중입니다. 환자에게서 떨어지세요." 친구가 계속 누르려고 해요.',
+      choices: [
+        { t: '"모두 물러나세요!" 외치고 아무도 닿지 않게 한다', tag: 'good', fx: { right: 15, team: 5 }, res: '분석이 정확하게 끝났어요.', why: '분석과 충격 중에는 누구도 몸에 닿으면 안 돼요.' },
+        { t: '친구가 계속 누르게 둔다', tag: 'bad', fx: { right: -15 }, res: '"분석 중 움직임"이라며 다시 분석해요.', why: '누르면 기계가 리듬을 잘못 읽어요.' },
+        { t: '패드를 떼고 다시 붙인다', tag: 'mid', fx: { fast: -10 }, res: '시간이 더 걸렸어요.', why: '패드는 붙인 채로, 몸에서 손만 떼요.' },
+      ] },
+    n5: { who: '구급대원', c: '#dc2626', next: null, text: '구급대원이 도착했어요. "지금까지 상황 알려 주세요."',
+      choices: [
+        { t: '구급대원이 이어받을 때까지 누르며, 쓰러진 시각과 충격 횟수를 알린다', tag: 'good', fx: { team: 15, right: 10 }, res: '구급대원이 끊김 없이 이어받았어요.', why: '구급대원이 손을 넣을 때까지 멈추지 않고, 본 것을 그대로 알려요.' },
+        { t: '구급대원을 보자마자 손을 떼고 물러난다', tag: 'mid', fx: { fast: -10 }, res: '압박이 잠깐 끊겼어요.', why: '이어받을 때까지 계속 눌러요.' },
+        { t: '아무 말 없이 자리를 뜬다', tag: 'bad', fx: { team: -15 }, res: '구급대원이 상황을 다시 알아내야 했어요.', why: '내가 본 시간과 상황이 다음 치료에 쓰여요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '생명 리듬 지킴이', text: '부탁하고, 누르고, 이어 줬어요.' },
+    { min: 58, grade: 'A', title: '든든한 첫 대응자', text: '대부분 정확했어요. 헷갈린 장면을 다시 봐요.' },
+    { min: 40, grade: 'B', title: '망설인 손', text: '시간을 놓친 장면이 있어요.' },
+    { min: 0, grade: 'C', title: '다시 하는 연습', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '콕 집기', t: '한 사람씩 119와 자동심장충격기를 부탁해요' },
+    { i: '헐떡임도 압박', t: '반응 없고 숨이 이상하면 바로 눌러요' },
+    { i: '끊지 않기', t: '2분 교대, 분석 땐 물러나기, 구급대원에게 넘길 때까지' },
+  ],
+};

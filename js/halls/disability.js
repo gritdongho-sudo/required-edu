@@ -1,7 +1,7 @@
 // 장애인식개선관: 학교 지도 걷기(장벽 고치기) -> 말 고치기 -> 이어달리기 작전판. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'disability', title: '함께 걷는 길', topic: '장애인식개선', color: '#14b8a6', cs: '#0f766e', mark: '길',
-  genre: '지도 걷기와 작전판 만들기',
+  genre: '비법 카드와 5라운드: 지도 걷기, 응원석 말 잡기, 작전판, 축제장 돋보기, 결정의 순간',
   summary: '친구의 자리에서 학교 지도를 걸으며 막힌 곳을 고치고, 모두가 뛸 수 있는 이어달리기 규칙을 만들어요.',
   story: {
     e: '가상초등학교에 새 친구 서윤이가 왔어요. 서윤이는 휠체어를 타요. 교문에서 과학실까지 서윤이 자리에서 걸어 보고, 막힌 곳을 고쳐 길을 열어요.',
@@ -11,13 +11,23 @@ HALLS.push({
   go: '교문에서 출발하기',
   badge: '길 여는 사람',
   help: ['naapd', '1388', 'wee'],
+  cards: [
+    { t: '장애는 환경에서 커져요', b: '계단뿐인 입구, 자막 없는 방송처럼 막힌 환경이 장애를 더 크게 만들어요. 환경을 바꾸면 모두가 함께할 수 있어요.' },
+    { t: '먼저 묻고 도와요', b: '도움이 필요해 보여도 "도와줄까?" 하고 먼저 물어요. 원하는 방법으로 돕고, 괜찮다고 하면 존중해요.' },
+    { t: '바른 말 쓰기', b: { e: '"장애우" 말고 "장애인", "정상인" 말고 "비장애인"이라고 해요. 다르게 걷는 것은 이상한 것이 아니에요.', m: '"장애우" 말고 "장애인", "정상인" 말고 "비장애인"이라고 해요. "벙어리 냉가슴", "눈먼 돈"처럼 장애를 빗댄 말도 쓰지 않아요.' } },
+    { t: '함께 만드는 규칙', b: '빼 주는 것은 배려가 아니라 배제예요. 규칙과 방법을 바꿔 모두가 선수로 뛰게 해요.' },
+  ],
   stages: [
     { id: 'map', label: '지도 걷기', title: '교문에서 과학실까지', what: '친구의 자리에서 지도를 걷고, 막힌 곳마다 알맞은 방법으로 고쳐요.',
       run(el, done, ctx) { disabilityMap(el, done, ctx); } },
-    { id: 'words', label: '말 고치기', title: '말풍선 속 낱말 고치기', what: '문장에서 상처가 되는 낱말을 찾아 바꿔요.',
-      run(el, done, ctx) { disabilityWords(el, done, ctx); } },
+    { id: 'pop', label: '응원석', title: '응원석 말 잡기', what: '떠오르는 말풍선 가운데 편견이 담긴 말만 시간 안에 눌러 막아요. 좋은 응원을 누르면 하트가 줄어요.',
+      run(el, done, ctx) { disabilityPop(el, done, ctx); } },
     { id: 'relay', label: '작전판', title: '반 대항 이어달리기 작전판', what: '규칙 카드 3장을 골라 모두가 뛰는 경기를 만들어요.',
       run(el, done, ctx) { disabilityRelay(el, done, ctx); } },
+    { id: 'hunt', label: '축제장 돋보기', title: '축제장 돋보기', what: '학교 축제장에서 함께 즐기지 못하게 막는 곳을 시간 안에 찾아 눌러요.',
+      run(el, done, ctx) { disabilityHunt(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 축제 주간', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, DISABILITY_DC); } },
   ],
   reflect: {
     e: '서윤이 자리에서 학교를 걸어 보니 어땠는지, 우리 학교에서 고치고 싶은 곳 한 군데를 써 보세요.',
@@ -117,7 +127,7 @@ function disabilityMap(el, done, ctx) {
           { i: '모두에게 좋은 길', t: '경사로, 자동문, 자막은 모두가 편해요 (유니버설 디자인)', miss: wrong.length > 0 },
           { i: '혼자 움직일 수 있게', t: '매번 들어 주기보다 길 자체를 고쳐요', miss: wrong.length > 0 },
         ],
-        note: `처음에 고친 곳 ${score} / ${max} · 남은 코인 ${coins}${budget ? ' · 예산 추가 요청' : ''}`, next: '말 고치기로',
+        note: `처음에 고친 곳 ${score} / ${max} · 남은 코인 ${coins}${budget ? ' · 예산 추가 요청' : ''}`, next: '응원석으로',
       }, () => done({ score, max, wrong, skipEnd: true, summary: `장벽 ${fixed.size}곳을 고쳤어요.` }));
     });
   };
@@ -220,9 +230,129 @@ function disabilityRelay(el, done) {
         { i: '결과는 공정하게', t: '1등을 정해 주지 않고 실력으로 겨뤄요', miss: on.has('win') },
       ];
       if (lv() !== 'e') pts.push({ i: '유니버설 디자인', t: '처음부터 모두를 생각해 규칙을 만들어요' });
-      keyCard(F, { title: `${g.title}`, points: pts, four: pts.length === 4, note: `참여 ${P} · 공정 ${Fa} · 재미 ${J}`, next: '결말 보기' },
+      keyCard(F, { title: `${g.title}`, points: pts, four: pts.length === 4, note: `참여 ${P} · 공정 ${Fa} · 재미 ${J}`, next: '축제장 돋보기로' },
         () => done(Object.assign({ score: good, max: pick, wrong: bad.map(c => 'card-' + c.id), skipEnd: true, summary: `참여 ${P}, 공정 ${Fa}, 재미 ${J}` }, g)));
     });
   };
   calc();
 }
+
+// ---- 5라운드로 늘린 부분: 응원석 말 잡기, 축제장 돋보기, 결정의 순간 ----
+function disabilityPop(el, done, ctx) {
+  popRush(el, done, ctx, {
+    cls: 'pr-dis', labs: ['막은 말', '지나간 좋은 말'], pop: '막았다!',
+    deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#ccfbf1"/><path d="M0 170h400v80H0z" fill="#86efac"/><path d="M0 170h400" stroke="#15803d" stroke-width="3"/><path d="M20 210h360" stroke="#fff" stroke-width="4" stroke-dasharray="14 10"/><g fill="#99f6e4" stroke="#1f1b4d" stroke-width="2"><rect x="0" y="20" width="400" height="22"/><rect x="0" y="60" width="400" height="22"/><rect x="0" y="100" width="400" height="22"/></g></svg>`,
+    items: [
+      { who: '관중석', t: '장애우들도 이어달리기 나왔네', hit: true, tag: 'name', why: '"장애우" 대신 "장애인"이라고 말해요' },
+      { who: '관중석', t: '정상인 팀이 당연히 이기겠지', hit: true, tag: 'name', why: '"정상인" 대신 "비장애인"이라고 말해요' },
+      { who: '관중석', t: '휠체어 타는데 무슨 달리기야', hit: true, tag: 'bias', why: '할 수 없을 거라 단정하는 것은 편견이에요' },
+      { who: '관중석', t: '앞이 안 보이는데 불쌍하다', hit: true, tag: 'bias', why: '불쌍하게 보는 것도 편견이에요. 함께 응원해요' },
+      { who: '관중석', t: '쟤네 반은 벙어리 냉가슴이네', hit: true, tag: 'meta', why: '장애를 빗댄 말은 쓰지 않아요', lv: 'mh' },
+      { who: '관중석', t: '눈먼 돈 생긴 것처럼 신났네', hit: true, tag: 'meta', why: '장애를 빗댄 말은 쓰지 않아요', lv: 'mh' },
+      { who: '관중석', t: '쟤는 왜 저렇게 걸어? 이상해', hit: true, tag: 'bias', why: '다르게 걷는 것은 이상한 것이 아니에요', lv: 'e' },
+      { who: '친구', t: '서윤아 파이팅! 바퀴 소리 멋지다', hit: false, why: '함께 응원하는 좋은 말이에요' },
+      { who: '친구', t: '도와줄까? 먼저 물어보자', hit: false, why: '도움은 먼저 묻는 것이 좋아요' },
+      { who: '친구', t: '수어로 응원하는 법 배워 왔어', hit: false, why: '모두에게 닿는 응원이에요' },
+      { who: '친구', t: '같이 뛸 수 있게 규칙 바꾸자', hit: false, why: '모두가 참여하는 방법을 찾는 말이에요' },
+      { who: '친구', t: '전광판에 자막도 켜 주세요', hit: false, why: '소리를 듣기 어려운 친구도 함께 볼 수 있어요', lv: 'mh' },
+    ],
+    life: { e: 5.5, m: 4.5, h: 3.8 }, gap: { e: 1.8, m: 1.5, h: 1.3 },
+    title: '응원석 말 잡기',
+    intro: '체육대회 응원석에서 말풍선이 떠올라요. 편견이나 차별이 담긴 말은 사라지기 전에 눌러 막고, 좋은 응원은 그냥 둬요. 좋은 말을 누르거나 나쁜 말을 놓치면 하트가 줄어요.',
+    say: '편견이 담긴 말만 눌러 막아요',
+    key: {
+      title: '응원석에서 막은 말',
+      points: [
+        { i: '바른 이름', t: '"장애우", "정상인" 대신 "장애인", "비장애인"', miss: 'name' },
+        { i: '편견', t: '할 수 없다고 단정하거나 불쌍하게 보는 것도 편견이에요', miss: 'bias' },
+        { i: '빗댄 말', t: '"벙어리 냉가슴", "눈먼 돈"처럼 장애를 빗댄 말은 쓰지 않아요', miss: 'meta', lv: 'mh' },
+        { i: '좋은 응원', t: '먼저 묻고, 모두에게 닿는 방법으로 함께 응원해요' },
+      ],
+    },
+    next: '작전판으로',
+  });
+}
+
+function disabilityHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#e0f2fe"/><rect y="168" width="400" height="82" fill="#d6d3d1"/><path d="M0 168h400" stroke="#78716c" stroke-width="3"/>
+    <path d="M0 6l40 14 40-14 40 14 40-14 40 14 40-14 40 14 40-14 40 14 40-14" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+    <g fill="#facc15" stroke="${K}" stroke-width="1.5"><path d="M20 10l8 10h-16z"/><path d="M100 10l8 10h-16z"/><path d="M180 10l8 10h-16z"/><path d="M260 10l8 10h-16z"/><path d="M340 10l8 10h-16z"/></g>
+    <rect x="132" y="232" width="168" height="10" fill="#fde047" stroke="${K}" stroke-width="2"/>`;
+  const O = [
+    { id: 'stair', x: 14, y: 70, w: 128, h: 100, label: '공연 무대와 계단', art: `<g><rect x="30" y="74" width="110" height="64" rx="4" fill="#a78bfa" stroke="${K}" stroke-width="3"/><text x="85" y="104" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">축제 무대</text>
+      <path d="M14 168h16v-10h-8v-10h8v-10" fill="#e7e5e4" stroke="${K}" stroke-width="2.5"/><path d="M30 138h-16v30" fill="none" stroke="${K}" stroke-width="2.5"/><text x="20" y="128" font-family="Jua" font-size="8" fill="${K}">계단뿐</text></g>` },
+    { id: 'block', x: 150, y: 186, w: 104, h: 60, label: '점자블록 위 자전거', art: `<g><rect x="150" y="216" width="104" height="14" fill="#fde047" stroke="${K}" stroke-width="2"/><path d="M158 223h88" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="176" cy="222" r="14" fill="none" stroke="${K}" stroke-width="3"/><circle cx="224" cy="222" r="14" fill="none" stroke="${K}" stroke-width="3"/><path d="M176 222l18-22h22l8 22M194 200l-4-8h-8M212 200l4-8" fill="none" stroke="#ef4444" stroke-width="3"/></g>` },
+    { id: 'small', x: 262, y: 28, w: 64, h: 62, label: '작은 글씨 안내판', art: huSign(262, 28, 64, 62, '#fff', [['공연 순서', 7], ['1. 밴드 2. 댄스 3. 합창', 4.5], ['4. 마술 5. 연극', 4.5], ['※ 글씨만 있음', 5, '#94a3b8']]) },
+    { id: 'sound', x: 334, y: 26, w: 60, h: 70, label: '안내 방송 스피커와 화면', art: `<g><rect x="338" y="30" width="52" height="34" rx="4" fill="#1e293b" stroke="${K}" stroke-width="2.5"/><text x="364" y="51" text-anchor="middle" font-family="Jua" font-size="8" fill="#94a3b8">자막 없음</text>
+      <path d="M350 70h12l10-8v28l-10-8h-12z" fill="#64748b" stroke="${K}" stroke-width="2"/><path d="M378 70q6 6 0 12M383 66q10 10 0 20" fill="none" stroke="${K}" stroke-width="2"/></g>` },
+    { id: 'seat', x: 150, y: 100, w: 106, h: 66, label: '관람석 의자', art: `<g>${[0, 1, 2].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${156 + c * 19}" y="${106 + r * 19}" width="15" height="15" rx="3" fill="#fb923c" stroke="${K}" stroke-width="1.8"/>`).join('')).join('')}<text x="203" y="100" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">관람석 (빈틈 없음)</text></g>` },
+    { id: 'food', x: 264, y: 112, w: 72, h: 56, label: '먹거리 부스', art: huSign(264, 112, 72, 56, '#fef3c7', [['먹거리', 11], ['떡꼬치 · 주스', 8.5]], { center: true }) },
+    { id: 'balloon', x: 344, y: 104, w: 48, h: 64, label: '풍선', art: `<g><path d="M360 136v32M376 134v34" stroke="${K}" stroke-width="1.5"/><ellipse cx="360" cy="122" rx="11" ry="14" fill="#f472b6" stroke="${K}" stroke-width="2"/><ellipse cx="378" cy="118" rx="11" ry="14" fill="#60a5fa" stroke="${K}" stroke-width="2"/></g>` },
+    { id: 'tree', x: 40, y: 176, w: 66, h: 66, label: '나무', art: `<g><rect x="68" y="210" width="10" height="30" fill="#92400e" stroke="${K}" stroke-width="2"/><circle cx="73" cy="198" r="22" fill="#4ade80" stroke="${K}" stroke-width="2.5"/></g>` },
+  ];
+  const A = huArt('학교 축제장 그림', bg, O);
+  const T = {
+    stair: { n: '계단뿐인 무대', t: '경사로가 없으면 휠체어를 타는 친구는 무대에 오를 수 없어요.' },
+    block: { n: '막힌 점자블록', t: '점자블록 위에 물건을 두면 흰지팡이로 걷는 친구의 길이 끊겨요.' },
+    small: { n: '글씨만 작은 안내', t: '큰 글씨, 그림, 점자를 함께 쓰면 더 많은 사람이 읽어요.' },
+    sound: { n: '소리로만 하는 안내', t: '자막이나 수어가 없으면 소리를 듣기 어려운 친구는 안내를 놓쳐요.' },
+    seat: { n: '휠체어 자리 없음', t: '관람석에 휠체어가 들어갈 빈자리를 남겨 둬요.' },
+  };
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, targets: T, noteTitle: '장벽 노트',
+    decoys: { food: '먹거리 부스는 문제가 없어요.', balloon: '풍선 장식은 괜찮아요.', tree: '나무 그늘은 쉬어 가기 좋아요.' },
+    title: '축제장 돋보기: 함께 즐기지 못하게 막는 곳',
+    intro: '학교 축제장에 누군가는 함께 즐기지 못하는 장벽 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    say: '함께 즐기지 못하게 막는 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '결정의 순간으로',
+  });
+}
+
+const DISABILITY_DC = {
+  bg: '#ccfbf1', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
+  meters: [{ id: 'join', label: '함께하기', color: '#14b8a6' }, { id: 'respect', label: '존중', color: '#8b5cf6' }, { id: 'change', label: '환경 바꾸기', color: '#f59e0b' }],
+  nodes: {
+    n1: { who: '서윤', c: '#14b8a6', next: 'n2', text: '축제 날, 휠체어를 타는 서윤이가 무대에서 노래하고 싶어 해요. 그런데 무대엔 계단뿐이에요.',
+      choices: [
+        { t: '학생회에 경사로를 놓거나 무대 앞 공연 자리를 만들자고 함께 제안한다', tag: 'good', fx: { change: 15, join: 10 }, res: '학생회가 경사로를 빌려 왔어요.', why: '문제는 서윤이가 아니라 계단뿐인 무대예요. 환경을 바꾸면 함께할 수 있어요.' },
+        { t: '"다음에 하면 되지"라고 달랜다', tag: 'mid', fx: { join: -10 }, res: '서윤이는 객석에서 구경만 했어요.', why: '다음으로 미루기보다 지금 바꿀 방법을 찾아봐요.' },
+        { t: '"그럼 넌 보기만 해"라고 말한다', tag: 'bad', fx: { join: -15, respect: -10 }, res: '서윤이가 조용히 자리를 떴어요.', why: '함께할 권리를 빼앗는 말이에요.' },
+      ] },
+    n2: { who: '도현', c: '#f59e0b', next: 'n3', text: '앞이 보이지 않는 도현이가 급식실까지 같이 가 달라고 해요.',
+      choices: [
+        { t: '"내 팔꿈치 잡을래?" 하고 도현이가 원하는 방법을 묻고 반 걸음 앞에서 걷는다', tag: 'good', fx: { respect: 15, join: 10 }, res: '도현이가 편하게 따라왔어요.', why: '도울 때는 먼저 묻고 원하는 방식으로 도와요.' },
+        { t: '말없이 팔을 잡아끌고 간다', tag: 'mid', fx: { respect: -10 }, res: '도현이가 깜짝 놀랐어요.', why: '갑자기 몸을 끌면 놀라고 위험해요. 먼저 말을 걸어요.' },
+        { t: '장난으로 흰지팡이를 숨긴다', tag: 'bad', fx: { respect: -15, join: -10 }, res: '도현이가 그 자리에서 움직이지 못했어요.', why: '흰지팡이는 도현이의 눈과 같아요. 절대 장난치지 않아요.' },
+      ] },
+    n3: { who: '하린', c: '#ef4444', next: 'n4', text: { e: '모둠 회의에서 다들 빨리 말해서 소리를 듣기 어려운 하린이가 못 따라와요.', m: '모둠 회의에서 다들 한꺼번에 말해서 소리를 듣기 어려운 하린이가 못 따라와요.' },
+      choices: [
+        { t: '한 사람씩 얼굴을 보며 말하고, 정한 것은 종이에 적어 보여 주자고 한다', tag: 'good', fx: { join: 15, change: 10 }, res: '하린이가 좋은 의견을 냈어요.', why: '말하는 방법만 바꿔도 모두가 참여할 수 있어요.' },
+        { t: '회의가 끝나고 결과만 알려 준다', tag: 'mid', fx: { join: -5 }, res: '하린이는 의견을 낼 기회가 없었어요.', why: '결과만이 아니라 과정에도 함께해요.' },
+        { t: '"알아서 따라와"라고 한다', tag: 'bad', fx: { join: -15, respect: -10 }, res: '하린이가 모둠에서 멀어졌어요.', why: '함께할 방법을 찾는 것이 모둠의 몫이에요.' },
+      ] },
+    n4: { who: '민재', c: '#0ea5e9', item: 'phone', next: 'n5', text: '민재가 단톡방에 장애를 빗댄 별명으로 다른 친구를 놀려요.',
+      choices: [
+        { t: '"그 말은 장애를 낮추는 말이야. 쓰지 말자"라고 말한다', tag: 'good', fx: { respect: 15 }, res: '민재가 메시지를 지웠어요.', why: '장애를 놀림거리로 쓰는 말은 차별이에요.' },
+        { t: '그냥 못 본 척한다', tag: 'mid', fx: { respect: -5 }, res: '별명이 계속 쓰였어요.', why: '작은 말 한마디가 분위기를 바꿔요.' },
+        { t: '웃음 이모티콘을 보낸다', tag: 'bad', fx: { respect: -15, join: -5 }, res: '다른 친구들도 따라 썼어요.', why: '웃음도 차별에 함께하는 신호가 돼요.' },
+      ] },
+    n5: { who: '반 친구들', c: '#f97316', next: null, text: '체육대회 피구 연습에서 "서윤이는 빼자"는 말이 나와요.',
+      choices: [
+        { t: '굴려서 던지기, 구역 나누기처럼 모두가 할 수 있게 규칙을 바꾸자고 한다', tag: 'good', fx: { join: 15, change: 15 }, res: '새 규칙으로 더 신나는 경기가 됐어요.', why: '규칙을 바꾸면 모두가 함께 뛸 수 있어요.' },
+        { t: '서윤이에게 심판만 맡기자고 한다', tag: 'mid', fx: { join: -5 }, res: '서윤이는 경기에 나서지 못했어요.', why: '선수로 함께할 방법부터 찾아봐요.' },
+        { t: '"맞아, 빼자"에 동의한다', tag: 'bad', fx: { join: -15, respect: -10 }, res: '서윤이가 혼자 교실로 돌아갔어요.', why: '빼는 것은 가장 쉬운 차별이에요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '길 여는 사람', text: '환경을 바꾸고 함께하는 방법을 찾았어요.' },
+    { min: 58, grade: 'A', title: '함께 걷는 친구', text: '대부분 함께했어요. 망설인 장면을 다시 떠올려 봐요.' },
+    { min: 40, grade: 'B', title: '아직은 구경꾼', text: '마음은 있었지만 행동이 늦었어요.' },
+    { min: 0, grade: 'C', title: '다시 걷는 길', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '환경 바꾸기', t: '막힌 곳을 고치면 장애는 줄어들어요' },
+    { i: '먼저 묻기', t: '도울 땐 묻고, 원하는 방식으로' },
+    { i: '함께 규칙', t: '빼지 말고 모두가 할 수 있게 바꿔요' },
+  ],
+};

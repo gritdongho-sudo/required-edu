@@ -1769,3 +1769,66 @@ html{-webkit-tap-highlight-color:transparent}
   .hw-body{grid-template-columns:34% minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.lc>span{transition:none}.rd-splash,.rd-stars i.on{animation:none}.hw-hurry{animation:none}}
+
+/* 밀어 나누기 게임 (관마다 --sr-bg, --sr-l, --sr-r 로 색을 바꿔요) */
+.el-fit.sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:2.4cqi;align-items:center;padding:3.4cqi 3cqi 2.4cqi;border:4px solid var(--ink);border-radius:18px;background:var(--sr-bg,linear-gradient(#e0f2fe,#bae6fd 62%,#93c5fd 62%));box-shadow:var(--sh);overflow:hidden}
+.sr-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sr-bin{position:relative;z-index:1;align-self:end;display:grid;justify-items:center;gap:.6cqi;padding:1.4cqi 1cqi;border:4px solid var(--ink);border-radius:10px 10px 18px 18px;background:var(--sr-l,#fecaca);box-shadow:0 5px 0 var(--ink)}
+.sr-bin.r{background:var(--sr-r,#bbf7d0)}
+.sr-bin b{font-family:Jua;font-weight:400;font-size:clamp(12px,2cqi,20px);text-align:center;word-break:keep-all}
+.sr-bin span{font-family:Jua;font-size:clamp(20px,4cqi,40px);line-height:1}
+.sr-desk{position:relative;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.4cqi;align-self:stretch;padding:1.8cqi 1.6cqi;border:4px solid var(--ink);border-radius:18px;background:var(--sr-desk,#fffef5);box-shadow:0 6px 0 var(--ink)}
+.sr-head{margin:0;font-family:Jua;font-size:clamp(14px,2.4cqi,24px);text-align:center;color:var(--ink);word-break:keep-all}
+.sr-head small{margin-left:6px;font-size:.8em;opacity:.75}
+.sr-card{align-self:center;display:grid;gap:4px;padding:1.6cqi;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--ink);touch-action:pan-y;cursor:grab;user-select:none}
+.sr-card small{font-weight:800;font-size:clamp(11px,1.5cqi,15px);color:var(--sub)}
+.sr-card p{margin:0;font-weight:800;font-size:clamp(13px,2.1cqi,21px);line-height:1.4;word-break:keep-all}
+.sr-card.in{animation:drop .35s ease-out}
+.sr-card.shake{animation:shake .4s}
+.sr-card.go-l{transition:transform .6s ease-in,opacity .6s;transform:translate(-140%,40%) rotate(-14deg) scale(.6);opacity:0}
+.sr-card.go-r{transition:transform .6s ease-in,opacity .6s;transform:translate(140%,40%) rotate(14deg) scale(.6);opacity:0}
+.sr-btns{display:grid;grid-template-columns:1fr 1fr;gap:1cqi}
+.sr-b{min-height:44px;padding:1cqi .6cqi;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);font-family:Jua;font-size:clamp(13px,2cqi,20px);line-height:1.2;word-break:keep-all;background:var(--sr-l,#fca5a5)}
+.sr-b.r{background:var(--sr-r,#86efac)}
+.sr-b:disabled{opacity:.45}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.sr{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;padding:5cqi 3cqi 3cqi}
+  .sr-desk{grid-column:1/-1;grid-row:1}
+  .sr-bin{grid-row:2;padding:2cqi 1cqi}
+  .sr-bin b{font-size:clamp(12px,3.6cqi,20px)}.sr-bin span{font-size:clamp(18px,6cqi,36px)}
+  .sr-head{font-size:clamp(14px,4.4cqi,22px)}
+  .sr-card p{font-size:clamp(14px,4.6cqi,22px)}.sr-card small{font-size:clamp(11px,3.4cqi,15px)}
+  .sr-b{min-height:48px;font-size:clamp(13px,4cqi,19px)}
+}
+
+/* 톡톡 잡기 게임 */
+.el-fit.pr{border:4px solid var(--ink);border-radius:18px;background:var(--pr-bg,linear-gradient(#fef3c7,#fde68a));box-shadow:var(--sh);overflow:hidden}
+.pr-field{position:absolute;inset:5cqi 0 9cqi;z-index:1}
+.pr-it{position:absolute;display:grid;gap:3px;width:28%;min-height:24%;padding:1.2cqi 1.4cqi 2.2cqi;border:3px solid var(--ink);border-radius:16px 16px 16px 4px;background:#fff;box-shadow:0 4px 0 var(--ink);text-align:left;font:inherit;cursor:pointer;touch-action:manipulation}
+.pr-it small{font-weight:800;font-size:clamp(10px,1.4cqi,14px);color:var(--sub)}
+.pr-it span{font-weight:800;font-size:clamp(12px,1.9cqi,19px);line-height:1.35;word-break:keep-all}
+.pr-it.in{animation:pop .3s ease-out}
+.pr-it[data-s="0"]{left:3%;top:10%}.pr-it[data-s="1"]{left:36%;top:4%}.pr-it[data-s="2"]{left:69%;top:10%}
+.pr-it[data-s="3"]{left:3%;top:54%}.pr-it[data-s="4"]{left:36%;top:48%}.pr-it[data-s="5"]{left:69%;top:54%}
+.pr-life{position:absolute;left:10%;right:10%;bottom:.8cqi;height:.8cqi;min-height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.pr-life b{position:absolute;inset:0;background:var(--pr-life,#f97316);transform-origin:left}
+.pr-it.got{background:#bbf7d0;transform:scale(.9);opacity:.85}
+.pr-it.got::after,.pr-it.oops::after,.pr-it.slip::after{position:absolute;right:-8px;top:-12px;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;color:#fff;font-weight:900;font-size:14px}
+.pr-it.got::after{content:"✓";background:var(--ok)}
+.pr-it.oops{background:#fecaca;animation:shake .4s}.pr-it.oops::after{content:"!";background:var(--no)}
+.pr-it.slip{background:#fee2e2;opacity:.75}.pr-it.slip::after{content:"!";background:var(--no)}
+.pr-it.pass{opacity:0;transform:scale(.8);transition:opacity .5s,transform .5s}
+.pr-it:disabled{cursor:default}
+.pr-tally{position:absolute;left:2%;right:2%;bottom:1.4cqi;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:1.4cqi;margin:0}
+.pr-tally span{padding:.3cqi 1.4cqi;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:800;font-size:clamp(11px,1.6cqi,16px)}
+.pr-tally b{font-family:Jua;font-weight:400}
+.pr-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.pr{aspect-ratio:3/4;width:min(100cqw,75cqh)}
+  .pr-field{inset:7cqi 0 11cqi}
+  .pr-it{width:45%;min-height:14%;padding:2cqi 2cqi 3.2cqi}
+  .pr-it[data-s="0"]{left:3%;top:2%}.pr-it[data-s="1"]{left:52%;top:6%}.pr-it[data-s="2"]{left:3%;top:35%}
+  .pr-it[data-s="3"]{left:52%;top:39%}.pr-it[data-s="4"]{left:3%;top:68%}.pr-it[data-s="5"]{left:52%;top:72%}
+  .pr-it small{font-size:clamp(10px,3cqi,14px)}.pr-it span{font-size:clamp(12px,3.8cqi,18px)}
+  .pr-tally span{font-size:clamp(11px,3.2cqi,15px)}
+}

@@ -1,7 +1,7 @@
 // 가정폭력·아동학대 예방관: 하루 장면에서 신호 찾기 -> 쪽지 답장 -> 도움 지도. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'family', title: '안전한 집 신호', topic: '가정폭력·아동학대 예방', color: '#ec4899', cs: '#be185d', mark: '집',
-  genre: '숨은 신호 찾기와 도움 지도',
+  genre: '비법 카드와 5라운드: 교실 돋보기, 비밀 가르기, 쪽지 답장, 도움 지도, 결정의 순간',
   summary: '친구의 하루에서 걱정 신호를 찾고, 쪽지에 답장하고, 상황에 맞는 도움 창구로 이어요.',
   story: {
     e: '가상초등학교 4학년 1반 하린이가 요즘 조금 달라 보여요. 하린이의 하루를 살펴 걱정 신호를 찾고, 하린이가 건넨 쪽지에 답장하고, 도와줄 어른에게 이어 줘요.',
@@ -10,13 +10,23 @@ HALLS.push({
   go: '아침 교실로',
   badge: '안전 신호 지킴이',
   help: ['112', '1388', '1366', 'wee'],
+  cards: [
+    { t: '아동학대란', b: '때리는 것만이 아니에요. 겁주고 무시하는 말, 밥과 보살핌을 주지 않는 것, 집안 폭력을 보게 하는 것도 아이를 해치는 일이에요.' },
+    { t: '내 탓이 아니에요', b: '맞을 만한 잘못은 없어요. 어른이 아이를 해치는 것은 어른의 잘못이에요.' },
+    { t: '지킬 비밀, 알릴 비밀', b: '기쁜 비밀은 지켜 줘요. 누군가 다치거나 위험한 비밀은 "비밀로 해 줘"라고 해도 믿을 어른에게 알려요.' },
+    { t: '도움 창구', b: { e: '지금 위험하면 112, 마음이 힘들면 1388, 학교에서는 담임·상담 선생님이 도와줘요.', m: '지금 위험하면 112, 이야기할 곳은 1388, 가족 안의 폭력 상담은 1366(24시간). 학교에서는 담임·상담 선생님이 도와줘요.' } },
+  ],
   stages: [
-    { id: 'spot', label: '신호 찾기', title: '하린이의 하루', what: '아침, 점심, 방과 후 장면에서 반짝이는 곳을 눌러 걱정 신호인지 판단해요.',
-      run(el, done, ctx) { familySpot(el, done, ctx); } },
+    { id: 'hunt', label: '교실 돋보기', title: '하린이 자리 돋보기', what: '하린이 자리에서 걱정 신호를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { familyHunt(el, done, ctx); } },
+    { id: 'sort', label: '비밀 가르기', title: '비밀 가르기 게임', what: '친구의 비밀이 한 장씩 와요. 시간 안에 알릴 비밀은 왼쪽, 지켜도 되는 비밀은 오른쪽으로 보내요.',
+      run(el, done, ctx) { familySort(el, done, ctx); } },
     { id: 'note', label: '쪽지 답장', title: '하린이가 건넨 쪽지', what: '쪽지의 빈칸마다 알맞은 말을 붙여 답장을 완성해요.',
       run(el, done, ctx) { familyNote(el, done, ctx); } },
     { id: 'map', label: '도움 지도', title: '누구에게 알릴까요?', what: '상황 카드를 보고 동네 지도에서 알맞은 곳을 눌러요.',
       run(el, done, ctx) { familyMap(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 하린이와 일주일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, FAMILY_DC); } },
   ],
   reflect: {
     e: '친구가 "집에 가기 무서워"라고 말하면 나는 어떻게 할지 한 가지 써 보세요.',
@@ -201,8 +211,126 @@ function familyMap(el, done, ctx) {
         { i: '1388', t: '청소년상담, 24시간 전화와 문자', miss: miss.some(c => c.ok[0] === '1388') },
         { i: '1366', t: '여성긴급전화, 가정폭력 상담 365일 24시간', miss: miss.some(c => c.ok[0] === '1366'), lv: 'mh' },
       ]),
-      note: `점수 ${score} / ${cases.length} · 단톡방이나 SNS에 퍼뜨리지 않아요`, next: '결말 보기',
+      note: `점수 ${score} / ${cases.length} · 단톡방이나 SNS에 퍼뜨리지 않아요`, next: '결정의 순간으로',
     }, () => done(Object.assign({ score, max: cases.length, wrong, skipEnd: true }, g)));
   };
   show();
 }
+
+// ---- 5라운드로 늘린 부분: 교실 돋보기, 비밀 가르기, 결정의 순간 ----
+function familyHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#fdf2f8"/><rect y="0" width="400" height="150" fill="#fef3c7"/><rect x="250" y="18" width="120" height="76" rx="4" fill="#bae6fd" stroke="${K}" stroke-width="3"/><path d="M310 18v76M250 56h120" stroke="${K}" stroke-width="2.5"/>
+    <g fill="#e0f2fe" stroke="${K}" stroke-width="1.5"><path d="M262 34l6 8M276 30l5 9M330 32l6 8"/></g><text x="310" y="110" text-anchor="middle" font-family="Jua" font-size="9" fill="#64748b">창밖엔 눈이 와요</text>
+    <rect y="150" width="400" height="100" fill="#d6b48a"/><path d="M0 150h400" stroke="#92400e" stroke-width="3"/>
+    <rect x="18" y="20" width="96" height="60" rx="4" fill="#166534" stroke="${K}" stroke-width="3"/><text x="66" y="54" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">오늘의 날씨: 영하 5도</text>`;
+  const O = [
+    { x: 120, y: 120, w: 160, h: 60, art: `<rect x="120" y="140" width="160" height="16" rx="3" fill="#a16207" stroke="${K}" stroke-width="3"/><path d="M134 156v40M266 156v40" stroke="${K}" stroke-width="5"/>` },
+    { id: 'coat', x: 150, y: 54, w: 90, h: 96, label: '하린이 옷차림', art: `<g>${huFig('#ec4899', 'sad', 160, 54, 1.4)}<text x="214" y="70" font-family="Jua" font-size="8" fill="${K}">반팔 차림</text></g>` },
+    { id: 'bruise', x: 220, y: 88, w: 46, h: 44, label: '팔에 가린 자국', art: `<g><path d="M214 104l-6 6" stroke="${K}" stroke-width="1.5"/><ellipse cx="236" cy="104" rx="10" ry="7" fill="#7c3aed" opacity=".55" stroke="${K}" stroke-width="1.5"/><text x="242" y="124" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">소매로 가림</text></g>` },
+    { id: 'hungry', x: 124, y: 112, w: 40, h: 30, label: '가방 속 급식 빵', art: `<g><rect x="128" y="118" width="30" height="20" rx="4" fill="#fbbf24" stroke="${K}" stroke-width="2"/><text x="143" y="114" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">남은 빵 챙김</text></g>` },
+    { id: 'late', x: 18, y: 92, w: 100, h: 54, label: '출석부', art: huSign(20, 94, 96, 50, '#fff', [['출석부', 8], ['하린: 지각 지각 결석', 6.5, '#dc2626'], ['지각 지각', 6.5, '#dc2626']], { pin: '#64748b' }) },
+    { id: 'scared', x: 290, y: 160, w: 92, h: 70, label: '책상 위 쪽지', art: huSign(292, 162, 88, 66, '#fef9c3', [['집에 가기 싫다', 8.5], ['오늘도 무서워', 8.5], ['…', 8]], { rot: 4 }) },
+    { id: 'pencil', x: 30, y: 168, w: 70, h: 52, label: '필통', art: `<rect x="34" y="186" width="62" height="20" rx="8" fill="#a5b4fc" stroke="${K}" stroke-width="2.5"/>` },
+    { id: 'book', x: 150, y: 196, w: 90, h: 46, label: '교과서', art: huSign(152, 198, 86, 40, '#bbf7d0', [['국어 교과서', 8]], { center: true }) },
+    { id: 'clock', x: 340, y: 100, w: 46, h: 46, label: '시계', art: `<g><circle cx="362" cy="122" r="18" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M362 110v12l8 6" stroke="${K}" stroke-width="2.5" fill="none"/></g>` },
+  ];
+  const A = huArt('하린이 자리 그림', bg, O);
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '걱정 신호 노트',
+    targets: {
+      coat: { n: '날씨에 맞지 않는 옷', t: '추운 날 반팔처럼 계절에 맞지 않는 옷이 계속되면 돌봄을 못 받는 신호일 수 있어요.' },
+      bruise: { n: '가린 멍', t: '설명하기 어려운 멍을 자꾸 가리면 걱정 신호예요. 혼자 캐묻지 말고 어른에게 알려요.' },
+      hungry: { n: '늘 배고픔', t: '급식을 몰래 챙기거나 늘 배고파하면 집에서 밥을 못 먹을 수 있어요.' },
+      late: { n: '잦은 지각과 결석', t: '이유 없이 자주 빠지면 집에 어려운 일이 있을 수 있어요.' },
+      scared: { n: '집이 무섭다는 말', t: '"집에 가기 무서워"는 꼭 어른에게 전해야 할 신호예요.' },
+    },
+    decoys: { pencil: '필통은 걱정 신호가 아니에요.', book: '교과서는 걱정 신호가 아니에요.', clock: '시계는 걱정 신호가 아니에요.' },
+    title: '교실 돋보기: 하린이의 걱정 신호',
+    intro: '하린이 자리에 걱정 신호 5가지가 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요. 신호는 혼자 판단하지 말고 어른에게 이어 주는 거예요.',
+    say: '걱정 신호를 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '비밀 가르기로',
+  });
+}
+
+function familySort(el, done, ctx) {
+  sortRush(el, done, ctx, {
+    cls: 'sr-family', bins: ['어른에게 알려요', '지켜도 돼요'], btns: ['알려요', '지켜요'],
+    head: '친구가 "비밀이야" 하고 말한 것',
+    items: [
+      { from: '하린', t: '아빠가 때려서 생긴 멍이야. 아무한테도 말하지 마', left: true, tag: 'hurt', why: '몸을 다치게 하는 일은 꼭 어른에게 알려야 하는 비밀이에요' },
+      { from: '친구', t: '엄마 생일에 깜짝 파티 준비하고 있어', left: false, why: '모두를 기쁘게 하는 비밀은 지켜도 돼요' },
+      { from: '친구', t: '며칠째 집에 어른이 없고 밥을 못 먹었어', left: true, tag: 'neglect', why: '돌봄을 받지 못하는 것도 학대예요. 어른에게 알려요' },
+      { from: '친구', t: '나 사실 아이돌 ○○ 좋아해', left: false, why: '좋아하는 것은 지켜 줘도 되는 비밀이에요' },
+      { from: '친구', t: '집에서 "너는 태어나지 말았어야 해"라는 말을 매일 들어', left: true, tag: 'word', why: '마음을 다치게 하는 말을 계속 듣는 것도 학대예요' },
+      { from: '친구', t: '시험 끝나면 머리 염색해 볼까 해', left: false, why: '나쁜 일이 아닌 비밀은 지켜 줘도 돼요' },
+      { from: '친구', t: '밤마다 부모님이 싸우며 물건을 던져서 무서워', left: true, tag: 'witness', why: '가정폭력을 보는 것도 아이에게 큰 상처예요. 어른에게 알려요' },
+      { from: '친구', t: '선물 사려고 용돈 모으는 중이야', left: false, why: '지켜 줘도 되는 비밀이에요' },
+      { from: '친구', t: '말 안 들으면 밖에서 밤새 벌서야 해', left: true, tag: 'hurt', why: '아이를 위험하게 내모는 벌은 학대예요', lv: 'mh' },
+      { from: '친구', t: '내가 맞는 건 내가 잘못해서야. 그러니까 비밀로 해 줘', left: true, tag: 'blame', why: '맞을 만한 잘못은 없어요. 아이 탓이 아니에요', lv: 'mh' },
+      { from: '친구', t: '엄마가 아빠한테 맞는 걸 봤어. 엄마가 말하지 말래', left: true, tag: 'witness', why: '가족이 다치는 일도 알려야 해요. 1366, 112가 도와줘요', lv: 'mh' },
+    ],
+    sec: { e: 8, m: 6.5, h: 5.5 },
+    title: '비밀 가르기',
+    intro: '친구가 비밀이라며 한 말이 한 장씩 와요. 누군가 다치거나 위험한 비밀은 왼쪽 "어른에게 알려요", 지켜도 되는 비밀은 오른쪽으로 보내요.',
+    say: '시간 안에 왼쪽이나 오른쪽으로 보내요',
+    key: {
+      title: '지킬 비밀과 알릴 비밀',
+      points: [
+        { i: '몸의 상처', t: '때리거나 위험하게 벌주는 일은 알려야 해요', miss: 'hurt' },
+        { i: '돌봄 없음', t: '밥, 옷, 보살핌을 못 받는 것도 학대예요', miss: 'neglect' },
+        { i: '마음의 상처', t: '계속 무시하고 겁주는 말도 학대예요', miss: 'word' },
+        { i: '내 탓 아님', t: '맞을 만한 잘못은 없어요', miss: 'blame', lv: 'mh' },
+        { i: '보는 것도 상처', t: '집안 폭력을 보는 것도 알려야 해요', miss: 'witness' },
+      ],
+    },
+    next: '쪽지 열어 보기',
+  });
+}
+
+const FAMILY_DC = {
+  bg: '#fdf2f8', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
+  meters: [{ id: 'safe', label: '안전', color: '#ec4899' }, { id: 'trust', label: '믿음', color: '#8b5cf6' }, { id: 'link', label: '도움 연결', color: '#0ea5e9' }],
+  nodes: {
+    n1: { who: '하린', c: '#ec4899', item: 'sad', next: 'n2', text: '하린이가 "아빠가 화나면 때려. 근데 아무한테도 말하지 마"라고 해요.',
+      choices: [
+        { t: '"말해 줘서 고마워. 네 잘못 아니야. 혼자 두지 않을게"라고 말하고, 믿을 어른에게 알리자고 한다', tag: 'good', fx: { trust: 15, safe: 10 }, res: '하린이가 고개를 끄덕였어요.', why: '먼저 들어 주고, 위험한 비밀은 어른에게 이어 줘요.' },
+        { t: '"알았어, 비밀 지킬게"라고 약속한다', tag: 'mid', fx: { safe: -10 }, res: '하린이는 계속 혼자 버텼어요.', why: '다치는 일은 지켜서는 안 되는 비밀이에요.' },
+        { t: '"진짜? 왜 맞았는데?"라고 캐묻는다', tag: 'bad', fx: { trust: -15 }, res: '하린이가 입을 닫았어요.', why: '이유를 캐물으면 아이 탓처럼 들려요.' },
+      ] },
+    n2: { who: '담임 선생님', c: '#f59e0b', next: 'n3', text: '쉬는 시간, 담임 선생님이 교무실에 혼자 계세요.',
+      choices: [
+        { t: '하린이와 함께 가거나, 들은 그대로 선생님께 전한다', tag: 'good', fx: { link: 15, safe: 10 }, res: '선생님이 하린이를 지킬 방법을 찾기 시작했어요.', why: '선생님은 아동학대를 알게 되면 신고하고 아이를 지키는 어른이에요.' },
+        { t: '하린이 부모님께 직접 따지러 간다', tag: 'mid', fx: { safe: -10 }, res: '하린이가 집에서 더 곤란해졌어요.', why: '혼자 해결하려 하면 위험해질 수 있어요. 어른에게 맡겨요.' },
+        { t: '좀 더 지켜보기로 하고 아무에게도 말하지 않는다', tag: 'bad', fx: { link: -15, safe: -10 }, res: '하린이의 멍이 또 생겼어요.', why: '기다리는 동안 친구가 더 다칠 수 있어요.' },
+      ] },
+    n3: { who: '하린', c: '#ec4899', item: 'phone', next: 'n4', text: { e: '밤에 하린이에게 문자가 와요. "지금 집에서 소리 지르고 물건이 깨져. 무서워"', m: '밤에 하린이에게 문자가 와요. "지금 집에서 소리 지르고 물건이 깨져. 무서워"' },
+      choices: [
+        { t: '"지금 위험하면 112에 전화해. 나도 우리 부모님께 바로 알릴게"라고 답한다', tag: 'good', fx: { safe: 15, link: 10 }, res: '경찰이 출동해 하린이가 안전해졌어요.', why: '지금 위험하면 바로 112예요.' },
+        { t: '"내일 학교에서 얘기하자"라고 답한다', tag: 'mid', fx: { safe: -10 }, res: '하린이는 밤새 무서웠어요.', why: '지금 위험한 일은 내일로 미루지 않아요.' },
+        { t: '답장 없이 잠든다', tag: 'bad', fx: { safe: -15, trust: -10 }, res: '하린이가 더 혼자라고 느꼈어요.', why: '짧은 답과 112 안내가 큰 힘이 돼요.' },
+      ] },
+    n4: { who: '반 친구', c: '#0ea5e9', item: 'phone', next: 'n5', text: '반 친구가 "하린이네 집에 경찰 왔대. 뭔 일이야?" 하고 단톡방에 물어요.',
+      choices: [
+        { t: '"하린이 일은 하린이 거야. 묻지 말자"라고 막는다', tag: 'good', fx: { trust: 15 }, res: '소문이 멈췄어요.', why: '친구의 아픈 일은 퍼뜨리지 않고 지켜 줘요.' },
+        { t: '모른 척 넘어간다', tag: 'mid', fx: { trust: -5 }, res: '추측하는 말이 계속 올라왔어요.', why: '한마디가 친구를 지킬 수 있어요.' },
+        { t: '아는 것을 단톡방에 다 말한다', tag: 'bad', fx: { trust: -15, safe: -5 }, res: '하린이가 학교에 오기 싫어졌어요.', why: '친구의 일을 퍼뜨리면 두 번 상처 줘요.' },
+      ] },
+    n5: { who: '하린', c: '#ec4899', next: null, text: '며칠 뒤 하린이가 "내가 말해서 집이 시끄러워졌어. 다 내 탓이야"라고 해요.',
+      choices: [
+        { t: '"네 탓 아니야. 말한 건 용기 있는 일이야. 상담 선생님도 함께 만나 보자"라고 말한다', tag: 'good', fx: { trust: 15, link: 10 }, res: '하린이가 상담실에 다니기 시작했어요.', why: '아이 탓이 아니라는 말과 꾸준한 도움이 필요해요.' },
+        { t: '"그러게, 말하지 말걸 그랬나" 하고 맞장구친다', tag: 'bad', fx: { trust: -15 }, res: '하린이가 다시는 말하지 않겠다고 했어요.', why: '알린 것은 잘한 일이에요. 후회하게 만들지 않아요.' },
+        { t: '"힘내" 한마디만 하고 지나간다', tag: 'mid', fx: { trust: -5 }, res: '하린이는 여전히 자기 탓이라고 생각했어요.', why: '"네 탓 아니야"를 분명히 말해 줘요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '안전 신호 지킴이', text: '들어 주고, 알리고, 끝까지 곁에 있었어요.' },
+    { min: 58, grade: 'A', title: '믿음직한 친구', text: '대부분 잘 이어 줬어요. 망설인 장면을 다시 봐요.' },
+    { min: 40, grade: 'B', title: '마음만 앞선 친구', text: '알려야 할 때를 놓쳤어요.' },
+    { min: 0, grade: 'C', title: '다시 듣기', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '내 탓 아님', t: '맞을 만한 잘못은 없어요' },
+    { i: '어른에게', t: '위험한 비밀은 선생님께, 지금 위험하면 112' },
+    { i: '퍼뜨리지 않기', t: '친구의 일은 지켜 줘요' },
+  ],
+};

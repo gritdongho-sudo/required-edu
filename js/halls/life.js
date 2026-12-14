@@ -2,22 +2,32 @@
 // 방법이나 장소는 다루지 않고, 신호 알아채기와 들어 주기, 어른과 상담 창구로 잇기만 다룹니다. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'life', title: '마음 신호 잇기', topic: '생명존중 (자살예방)', color: '#22c55e', cs: '#15803d', mark: '잇',
-  genre: '보고, 듣고, 잇기',
+  genre: '비법 카드와 5라운드: 자리 돋보기, 듣기, 힘이 되는 말 보내기, 잇기, 결정의 순간',
   summary: '친구의 알림 속 마음 신호를 알아채고, 끝까지 들어 주고, 믿을 수 있는 어른에게 함께 가요.',
   story: {
     e: '가상초등학교 5학년 도윤이가 요즘 말이 줄었어요. 도윤이 마음이 보내는 신호를 알아채고, 이야기를 들어 주고, 믿을 수 있는 어른에게 함께 가요.',
     m: '가상중학교 2학년 도윤이의 SNS 알림이 요즘 마음에 걸려요. 마음이 보내는 신호를 알아채고, 끝까지 들어 주고, 믿을 수 있는 어른과 상담 창구로 이어 줘요.',
   },
-  go: '알림 확인하기',
+  go: '도윤이 자리 보러 가기',
   badge: '마음 잇는 사람',
   help: ['109', '1388', 'wee', '112'],
+  cards: [
+    { t: '마음 신호', b: '"사라지고 싶다"는 말, 물건 나눠 주기, 작별 같은 인사, 잠과 식사의 변화, 혼자 지내기는 마음이 보내는 신호예요.' },
+    { t: '끝까지 듣기', b: '판단하거나 말을 막지 말고 끝까지 들어요. 걱정되면 솔직하게 "많이 힘들어?" 하고 물어봐도 돼요.' },
+    { t: '혼자 지키지 않는 비밀', b: '목숨과 관련된 비밀은 "비밀로 해 줘"라고 해도 믿을 어른에게 알려요. 친구들에게 퍼뜨리지는 않아요.' },
+    { t: '도움 창구', b: { e: '지금 위험하면 112, 119. 이야기할 곳은 1388, 학교에서는 담임·상담 선생님이에요.', m: '지금 위험하면 112, 119. 자살예방상담 109(24시간), 청소년상담 1388, 학교 Wee클래스가 있어요.' } },
+  ],
   stages: [
-    { id: 'see', label: '보기', title: '도윤이의 알림', what: '휴대전화에 뜨는 알림 가운데 마음에 걸리는 신호를 눌러 핀을 꽂아요.',
-      run(el, done, ctx) { lifeSee(el, done, ctx); } },
+    { id: 'hunt', label: '자리 돋보기', title: '도윤이 자리 돋보기', what: '도윤이 자리에서 마음 신호를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { lifeHunt(el, done, ctx); } },
     { id: 'listen', label: '듣기', title: '운동장 벤치에서', what: '도윤이 말을 듣고 내 대답을 골라요. 마음의 문이 얼마나 열리는지 봐요.',
       run(el, done, ctx) { lifeListen(el, done, ctx); } },
+    { id: 'pop', label: '힘 되는 말', title: '힘이 되는 말 보내기', what: '떠오르는 말 가운데 힘이 되는 말만 시간 안에 눌러 보내요. 상처 주는 말을 누르면 하트가 줄어요.',
+      run(el, done, ctx) { lifePop(el, done, ctx); } },
     { id: 'link', label: '잇기', title: '함께 가는 복도', what: '도윤이와 함께 복도를 걸으며 도움을 줄 어른이 있는 문을 골라요.',
       run(el, done, ctx) { lifeLink(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 도윤이와 일주일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, LIFE_DC); } },
   ],
   reflect: {
     e: '친구가 힘들어 보일 때 내가 건넬 수 있는 말 한마디와, 함께 찾아갈 어른을 써 보세요.',
@@ -146,7 +156,7 @@ function lifeListen(el, done, ctx) {
         { i: '들어 주기', t: '다그치거나 비교하지 않고, 장난으로 넘기지 않아요', miss: !picks[1] },
         { i: '비밀 대신', t: '안전이 걸린 비밀은 약속하지 않고 함께 어른에게 가요', miss: !picks[2] },
       ],
-      note: `점수 ${score} / ${turns.length} · 마음의 문 ${Math.round(door / turns.length * 100)}%`, next: '함께 걸어가기',
+      note: `점수 ${score} / ${turns.length} · 마음의 문 ${Math.round(door / turns.length * 100)}%`, next: '힘이 되는 말로',
     }, () => done({ score, max: turns.length, wrong, skipEnd: true }));
   };
   turn();
@@ -200,7 +210,121 @@ function lifeLink(el, done, ctx) {
         { i: '109', t: '자살예방 상담전화, 24시간. 문자도 109로 보낼 수 있어요' },
         { i: '나도 돌보기', t: '들어 준 나도 마음이 무거울 수 있어요. 나도 상담받아도 돼요' },
       ],
-      note: `점수 ${score} / ${max} · 지금 위험하면 112`, next: '결말 보기',
+      note: `점수 ${score} / ${max} · 지금 위험하면 112`, next: '결정의 순간으로',
     }, () => done(Object.assign({ score, max, wrong, skipEnd: true }, g)));
   };
 }
+
+// ---- 5라운드로 늘린 부분: 자리 돋보기, 힘이 되는 말 보내기, 결정의 순간 (방법·장소는 다루지 않아요) ----
+function lifeHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#f0fdf4"/><rect y="0" width="400" height="148" fill="#ecfccb"/><rect y="148" width="400" height="102" fill="#d6b48a"/><path d="M0 148h400" stroke="#92400e" stroke-width="3"/>
+    <rect x="130" y="128" width="150" height="16" rx="3" fill="#a16207" stroke="${K}" stroke-width="3"/><path d="M144 144v44M266 144v44" stroke="${K}" stroke-width="5"/>`;
+  const O = [
+    { id: 'fig', x: 168, y: 62, w: 64, h: 66, label: '엎드린 도윤이', art: `<g>${huFig('#22c55e', 'sad', 172, 58, 1.1)}<text x="200" y="56" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">수업 내내 엎드려 있음, "요즘 잠을 못 자"</text></g>` },
+    { id: 'give', x: 236, y: 88, w: 60, h: 40, label: '친구들에게 나눠 주는 물건', art: `<g><rect x="242" y="102" width="22" height="22" rx="3" fill="#a5b4fc" stroke="${K}" stroke-width="2"/><rect x="266" y="106" width="24" height="18" rx="3" fill="#f9a8d4" stroke="${K}" stroke-width="2"/><text x="266" y="98" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">"이거 다 가져"</text></g>` },
+    { id: 'sns', x: 12, y: 16, w: 120, h: 84, label: '도윤이 SNS 글', art: huSign(14, 18, 116, 80, '#fff', [['도윤 · 새벽 3:12', 6.5, '#64748b'], ['그냥 다 사라지고', 9], ['싶다', 9], ['♡ 0  댓글 0', 6, '#94a3b8']], { pin: '#22c55e', rx: 8 }) },
+    { id: 'alone', x: 300, y: 150, w: 90, h: 70, label: '혼자 남긴 식판', art: `<g><rect x="306" y="170" width="78" height="40" rx="6" fill="#cbd5e1" stroke="${K}" stroke-width="2.5"/><circle cx="326" cy="190" r="10" fill="#fff" stroke="${K}" stroke-width="2"/><rect x="342" y="180" width="32" height="20" rx="3" fill="#fecaca" stroke="${K}" stroke-width="2"/><text x="345" y="164" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">점심 거의 안 먹고 혼자</text></g>` },
+    { id: 'goodbye', x: 140, y: 190, w: 110, h: 54, label: '책상 속 메모', art: huSign(142, 192, 106, 50, '#fef9c3', [['그동안 고마웠어', 8.5], ['다들 잘 지내', 8.5]], { rot: -3 }) },
+    { id: 'poster', x: 290, y: 16, w: 96, h: 72, label: '반 시간표', art: huSign(292, 18, 92, 68, '#e0f2fe', [['2학년 시간표', 8], ['월 국어 수학', 6.5], ['화 체육 과학', 6.5]], { pin: '#0ea5e9' }) },
+    { id: 'plant', x: 20, y: 150, w: 60, h: 80, label: '화분', art: `<g><path d="M34 200h32l-4 26H38z" fill="#fb923c" stroke="${K}" stroke-width="2.5"/><path d="M50 200v-24M50 186q-12-6-14-16M50 180q12-6 16-16" stroke="#16a34a" stroke-width="3" fill="none"/></g>` },
+    { id: 'bag', x: 90, y: 166, w: 44, h: 60, label: '가방', art: `<rect x="94" y="180" width="36" height="42" rx="8" fill="#60a5fa" stroke="${K}" stroke-width="2.5"/>` },
+  ];
+  const A = huArt('도윤이 자리 그림', bg, O);
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '마음 신호 노트',
+    targets: {
+      fig: { n: '잠과 기운의 변화', t: '잠을 못 자거나 늘 지쳐 있는 것도 마음이 힘들다는 신호예요.' },
+      give: { n: '물건 나눠 주기', t: '아끼던 물건을 갑자기 나눠 주면 꼭 마음을 물어봐요.' },
+      sns: { n: '사라지고 싶다는 글', t: '"사라지고 싶다" 같은 말은 장난으로 넘기지 말고 어른에게 알려요.' },
+      alone: { n: '혼자 있고 안 먹기', t: '어울리던 친구가 혼자 지내고 잘 안 먹으면 마음을 살펴요.' },
+      goodbye: { n: '작별 같은 메모', t: '작별 인사 같은 말은 바로 믿을 어른에게 알려야 하는 신호예요.' },
+    },
+    decoys: { poster: '시간표는 신호가 아니에요.', plant: '화분은 신호가 아니에요.', bag: '가방은 신호가 아니에요.' },
+    title: '자리 돋보기: 도윤이의 마음 신호',
+    intro: '도윤이 자리 곳곳에 마음 신호 5가지가 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요. 신호를 찾으면 혼자 판단하지 않고 어른에게 이어 줘요.',
+    say: '마음 신호를 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '도윤이 만나러 가기',
+  });
+}
+
+function lifePop(el, done, ctx) {
+  popRush(el, done, ctx, {
+    cls: 'pr-life', labs: ['보낸 힘 되는 말', '흘려보낸 말'], pop: '전했다!',
+    deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#dcfce7"/><circle cx="340" cy="44" r="24" fill="#fde68a"/><path d="M0 200q100-30 200 0t200 0v50H0z" fill="#86efac"/></svg>`,
+    items: [
+      { who: '나', t: '요즘 힘들어 보여서 걱정돼', hit: true, why: '걱정을 솔직하게 전하는 말이에요' },
+      { who: '나', t: '네 얘기 끝까지 들을게', hit: true, why: '들어 주겠다는 말이 마음의 문을 열어요' },
+      { who: '나', t: '혼자 버티지 않아도 돼. 같이 선생님께 가자', hit: true, why: '함께 어른에게 가자는 말이에요' },
+      { who: '나', t: '말해 줘서 고마워', hit: true, why: '털어놓은 용기를 알아주는 말이에요' },
+      { who: '나', t: '네가 있어서 다행이야', hit: true, why: '소중한 사람이라는 걸 알려 주는 말이에요' },
+      { who: '나', t: '혹시 사라지고 싶다는 생각까지 들어?', hit: true, why: '솔직하게 물어보는 것은 위험을 키우지 않고 도울 길을 열어요', lv: 'mh' },
+      { who: '친구', t: '다들 힘들어. 유난 떨지 마', hit: false, tag: 'judge', why: '힘듦을 깎아내리면 마음을 닫게 돼요' },
+      { who: '친구', t: '관심받고 싶어서 그러는 거지?', hit: false, tag: 'judge', why: '신호를 관심 끌기로 넘기면 안 돼요' },
+      { who: '친구', t: '그런 말 하지 마. 듣기 싫어', hit: false, tag: 'cut', why: '말을 막으면 다시 꺼내기 어려워요' },
+      { who: '친구', t: '맛있는 거 먹으면 다 괜찮아져', hit: false, tag: 'cut', why: '가볍게 넘기기보다 먼저 들어 줘요' },
+      { who: '친구', t: '이거 다른 애들한테 말해도 돼?', hit: false, tag: 'gossip', why: '친구들에게 퍼뜨리지 않고 믿을 어른에게 알려요' },
+    ],
+    life: { e: 5.5, m: 4.5, h: 3.8 }, gap: { e: 1.8, m: 1.5, h: 1.3 },
+    title: '힘이 되는 말 보내기',
+    intro: '도윤이에게 건넬 말들이 떠올라요. 힘이 되는 말만 사라지기 전에 눌러 보내요. 상처가 되는 말을 누르거나 좋은 말을 놓치면 하트가 줄어요.',
+    say: '힘이 되는 말만 눌러 보내요',
+    key: {
+      title: '도윤이에게 닿은 말',
+      points: [
+        { i: '걱정 전하기', t: '"걱정돼", "끝까지 들을게"처럼 솔직하게 말해요' },
+        { i: '깎아내리지 않기', t: '유난, 관심 끌기라고 넘기지 않아요', miss: 'judge' },
+        { i: '말 막지 않기', t: '가볍게 넘기거나 말을 막지 않고 들어 줘요', miss: 'cut' },
+        { i: '퍼뜨리지 않기', t: '친구들 말고 믿을 어른에게 알려요', miss: 'gossip' },
+      ],
+    },
+    next: '함께 걸어가기',
+  });
+}
+
+const LIFE_DC = {
+  bg: '#f0fdf4', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
+  meters: [{ id: 'open', label: '마음의 문', color: '#22c55e' }, { id: 'link', label: '어른과 잇기', color: '#0ea5e9' }, { id: 'me', label: '나 돌보기', color: '#f59e0b' }],
+  nodes: {
+    n1: { who: '도윤', c: '#22c55e', item: 'sad', next: 'n2', text: '쉬는 시간, 도윤이가 "그냥 다 귀찮아. 아무것도 하기 싫어"라고 해요.',
+      choices: [
+        { t: '옆에 앉아 "무슨 일 있었어? 천천히 말해도 돼" 하고 끝까지 듣는다', tag: 'good', fx: { open: 15 }, res: '도윤이가 조금씩 이야기를 꺼냈어요.', why: '해결보다 먼저 끝까지 들어 주는 것이 마음의 문을 열어요.' },
+        { t: '"힘내! 다 잘될 거야"라고 하고 놀러 간다', tag: 'mid', fx: { open: -5 }, res: '도윤이가 "응" 하고 말을 멈췄어요.', why: '응원도 좋지만 먼저 들어 줘요.' },
+        { t: '"너만 힘든 거 아니야"라고 한다', tag: 'bad', fx: { open: -15 }, res: '도윤이가 고개를 돌렸어요.', why: '힘듦을 비교하면 마음을 닫게 돼요.' },
+      ] },
+    n2: { who: '도윤', c: '#22c55e', item: 'sad', next: 'n3', text: { e: '도윤이가 "사라지고 싶은 생각이 들어. 이건 비밀이야"라고 해요.', m: '도윤이가 "요즘 사라지고 싶다는 생각이 자꾸 들어. 아무한테도 말하지 마"라고 해요.' },
+      choices: [
+        { t: '"말해 줘서 고마워. 이건 혼자 지킬 수 없는 비밀이야. 같이 선생님께 가자"라고 한다', tag: 'good', fx: { link: 15, open: 10 }, res: '도윤이가 망설이다 고개를 끄덕였어요.', why: '목숨과 관련된 비밀은 지키지 않고 믿을 어른에게 알려요.' },
+        { t: '"알았어, 비밀 지킬게"라고 약속한다', tag: 'bad', fx: { link: -15 }, res: '나 혼자 무거운 비밀을 안게 됐어요.', why: '혼자 지키는 비밀은 도윤이도 나도 지키지 못해요.' },
+        { t: '"그런 생각 하지 마!"라고 소리친다', tag: 'mid', fx: { open: -10 }, res: '도윤이가 "농담이었어"라며 말을 거뒀어요.', why: '놀라도 차분하게, 들어 주는 것이 먼저예요.' },
+      ] },
+    n3: { who: '상담 선생님', c: '#0ea5e9', next: 'n4', text: 'Wee클래스 앞에서 도윤이가 "그냥 갈래"라며 멈춰요.',
+      choices: [
+        { t: '"내가 같이 들어갈게. 처음엔 내가 먼저 말해도 돼"라고 한다', tag: 'good', fx: { link: 15, open: 5 }, res: '상담 선생님이 따뜻하게 맞아 주셨어요.', why: '함께 가 주는 것이 첫걸음을 쉽게 해요.' },
+        { t: '"그럼 다음에 가자"라고 돌아선다', tag: 'mid', fx: { link: -10 }, res: '도윤이는 다시 혼자가 됐어요.', why: '망설일 때 곁에 있어 주면 들어갈 수 있어요.' },
+        { t: '도윤이를 두고 혼자 들어가 다 말한다', tag: 'mid', fx: { open: -5, link: 5 }, res: '선생님은 알게 됐지만 도윤이는 서운했어요.', why: '알리는 것은 맞아요. 가능하면 함께 가요.' },
+      ] },
+    n4: { who: '도윤', c: '#22c55e', item: 'phone', next: 'n5', text: { e: '밤에 도윤이 문자가 와요. "오늘 너무 힘들어. 다들 안녕"', m: '밤 11시, 도윤이 메시지가 와요. "오늘 정말 끝내고 싶어. 다들 안녕"' },
+      choices: [
+        { t: { e: '바로 엄마 아빠를 깨워 알리고, 위험하면 112나 119에 전화한다', m: '바로 보호자를 깨워 알리고, 위험하면 112나 119, 이야기할 곳은 109를 알려 준다' }, tag: 'good', fx: { link: 15, me: 5 }, res: '어른들이 도윤이에게 바로 닿았어요.', why: '지금 위험하면 혼자 고민하지 말고 바로 어른과 112, 119에 알려요.' },
+        { t: '"내일 얘기하자, 잘 자"라고 답한다', tag: 'bad', fx: { link: -15 }, res: '밤새 마음이 불안했어요.', why: '작별 같은 메시지는 내일로 미루지 않아요.' },
+        { t: '혼자서 밤새 메시지로 달랜다', tag: 'mid', fx: { me: -10, link: -5 }, res: '나도 지치고, 어른은 아무도 몰랐어요.', why: '내가 혼자 감당할 일이 아니에요. 어른이 함께해야 해요.' },
+      ] },
+    n5: { who: '나', c: '#f59e0b', next: null, text: '며칠 뒤, 나도 자꾸 도윤이 생각에 잠을 못 자요.',
+      choices: [
+        { t: '상담 선생님께 내 마음도 이야기하고, 잘 자고 잘 먹으며 나를 돌본다', tag: 'good', fx: { me: 15 }, res: '마음이 한결 가벼워졌어요.', why: '돕는 사람도 도움을 받아야 오래 곁에 있을 수 있어요.' },
+        { t: '도윤이 일은 이제 다 내 책임이라고 생각한다', tag: 'mid', fx: { me: -10 }, res: '마음이 점점 무거워졌어요.', why: '도윤이를 지키는 일은 어른들과 함께 나눠요.' },
+        { t: '아무에게도 말하지 않고 참는다', tag: 'bad', fx: { me: -15 }, res: '나까지 지쳐 버렸어요.', why: '내 마음도 소중해요. 1388이나 상담 선생님께 이야기해요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '마음 잇는 사람', text: '듣고, 어른에게 잇고, 나도 돌봤어요.' },
+    { min: 58, grade: 'A', title: '든든한 친구', text: '대부분 잘 이어 줬어요. 망설인 장면을 다시 봐요.' },
+    { min: 40, grade: 'B', title: '혼자 애쓴 친구', text: '혼자 감당하려 했던 장면이 있어요.' },
+    { min: 0, grade: 'C', title: '다시 듣기', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '끝까지 듣기', t: '해결보다 먼저 들어 줘요' },
+    { i: '어른과 함께', t: '목숨과 관련된 비밀은 알리고, 지금 위험하면 112·119' },
+    { i: '나 돌보기', t: '돕는 나도 이야기할 곳이 필요해요' },
+  ],
+};

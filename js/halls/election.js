@@ -1,7 +1,7 @@
 // 선거·민주시민관: 그림으로 치르는 모의 선거. 게시판 정리 -> 투표소 -> 개표. 모든 인물, 후보, 학교는 가상입니다.
 HALLS.push({
   id: 'election', title: '우리 학교 선거날', topic: '선거·민주시민', color: '#8b5cf6', cs: '#6d28d9', mark: '표',
-  genre: '그림으로 치르는 모의 선거',
+  genre: '비법 카드와 5라운드: 게시판 돋보기, 선거운동 가르기, 투표소, 개표, 결정의 순간',
   summary: '선거 게시판을 정리하고, 투표소에서 내 표를 직접 찍고, 개표 책상에서 표를 세요.',
   story: {
     e: '전교 어린이회 선거 날이 다가와요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요.',
@@ -11,13 +11,23 @@ HALLS.push({
   go: '게시판 보러 가기',
   badge: '한 표의 주인',
   help: ['1388', 'wee', 'nec'],
+  cards: [
+    { t: '선거 4원칙', b: '보통(누구나), 평등(한 사람 한 표), 직접(내가 직접), 비밀(누구를 뽑았는지 비밀). 학생회 선거도 같은 원칙을 지켜요.' },
+    { t: '공약 따져 보기', b: '좋은 공약은 할 수 있는 일이고, 방법과 예산이 있어요. 듣기 좋은 말보다 지킬 수 있는지 물어봐요.' },
+    { t: '공정한 선거운동', b: '물건으로 표를 사거나, 거짓 소문을 퍼뜨리거나, 포스터를 훼손하면 안 돼요. 이상한 일은 선거관리위원회에 알려요.' },
+    { t: { e: '한 표의 힘', m: '한 표의 힘', h: '만 18세 유권자' }, b: { e: '내 한 표가 학교를 바꿔요. 결과가 나오면 받아들이고, 공약을 지키는지 함께 지켜봐요.', m: '내 한 표가 학교를 바꿔요. 결과가 나오면 받아들이고, 공약을 지키는지 함께 지켜봐요.', h: '만 18세부터 대통령, 국회의원, 지방선거에 투표할 수 있어요. 고3도 생일이 지나면 유권자예요.' } },
+  ],
   stages: [
-    { id: 'board', label: '게시판', title: '선거 게시판 정리', what: '규칙을 어긴 포스터를 떼고, 공약에 O X를 골라요.',
-      run(el, done, ctx) { electionBoard(el, done, ctx); } },
+    { id: 'hunt', label: '게시판 돋보기', title: '선거 게시판 돋보기', what: '게시판에서 규칙을 어긴 것을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { electionHunt(el, done, ctx); } },
+    { id: 'sort', label: '선거운동 가르기', title: '선거운동 가르기 게임', what: '들은 말이 한 장씩 와요. 시간 안에 규칙 위반은 왼쪽, 공정한 말은 오른쪽으로 보내요.',
+      run(el, done, ctx) { electionSort(el, done, ctx); } },
     { id: 'booth', label: '투표소', title: '투표소', what: '규칙을 어긴 사람을 찾고, 내 표를 직접 찍어 투표함에 넣어요.',
       run(el, done, ctx) { electionBooth(el, done, ctx); } },
     { id: 'count', label: '개표', title: '개표 책상', what: '투표지를 보고 후보 상자나 무효 상자로 옮겨 세요.',
       run(el, done, ctx) { electionCount(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 선거 주간', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, ELECTION_DC); } },
   ],
   reflect: {
     e: '투표소에서 지켜야 할 약속 한 가지와 그 까닭을 써 보세요.',
@@ -287,8 +297,125 @@ function electionCount(el, done, ctx) {
     keyCard(F, {
       title: win.length > 1 ? '결과: 동점!' : `결과: ${C[win[0]].n}번 ${C[win[0]].name} 당선`, wide: true,
       extra: `<div class="kc-res">${win.length > 1 ? '' : `<div class="kc-win">${ELX.fig(C[win[0]].c)}<p class="gap"><b>${gap}표</b> 차이 · 무효 <b>${real[3]}장</b></p></div>`}<div class="tally">${bars}</div><p class="kc-mine ${same ? 'good' : 'bad'}">${same ? '내가 센 결과도 똑같아요' : '내가 센 결과와 달라요. 몇 장만 틀려도 당선자가 바뀔 수 있어요'}</p></div>`,
-      points, note: `개표 ${score} / ${ballots.length}`, next: '결말 보기',
+      points, note: `개표 ${score} / ${ballots.length}`, next: '결정의 순간으로',
     }, () => done(Object.assign({ score, max: ballots.length, wrong, skipEnd: true, summary: `개표 ${score} / ${ballots.length}` }, g)));
   };
   show();
 }
+
+// ---- 5라운드로 늘린 부분: 게시판 돋보기, 선거운동 가르기, 결정의 순간 ----
+function electionHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#ede9fe"/><rect x="10" y="12" width="380" height="226" rx="8" fill="#c08457" stroke="${K}" stroke-width="3"/><rect x="20" y="22" width="360" height="206" rx="4" fill="#e7c9a0"/>
+    <text x="200" y="40" text-anchor="middle" font-family="Jua" font-size="13" fill="#7c2d12">${lv() === 'e' ? '전교 어린이회 선거 게시판' : '학생회장 선거 게시판'}</text>`;
+  const poster = (x, y, w, h, c, n, name, line, o = {}) => huSign(x, y, w, h, '#fff', [[`기호 ${n}번`, 8, c], [name, 13, c], [line, 6.5, '#334155']], Object.assign({ pin: c, center: true }, o));
+  const O = [
+    { id: 'torn', x: 28, y: 50, w: 78, h: 86, label: '찢어진 포스터', art: `<g>${poster(30, 52, 74, 82, '#0ea5e9', 2, '바다', '급식 의견함 만들기')}<path d="M62 52l10 22-8 14 12 18-6 28h40V52z" fill="#e7c9a0" stroke="${K}" stroke-width="1.5"/><path d="M62 52l10 22-8 14 12 18-6 28" fill="none" stroke="#94a3b8" stroke-width="2"/></g>` },
+    { id: 'fake', x: 116, y: 48, w: 84, h: 70, label: '사퇴 공지 종이', art: huSign(118, 50, 80, 66, '#fef9c3', [['[긴급 공지]', 8, '#dc2626'], ['기호 3번 누리', 7.5], ['후보 사퇴함', 7.5], ['※ 누가 붙였는지 적혀 있지 않음', 4.6, '#94a3b8']], { pin: '#dc2626', rot: -3 }) },
+    { id: 'gift', x: 210, y: 48, w: 82, h: 78, label: '쿠폰 약속 포스터', art: huSign(212, 50, 78, 74, '#ffedd5', [['기호 1번 한별', 7.5, '#f97316'], ['나 뽑으면', 8], ['매점 쿠폰', 11, '#ea580c'], ['한 장씩 줄게!', 7.5]], { pin: '#f97316', rot: 2 }) },
+    { id: 'slur', x: 300, y: 50, w: 74, h: 84, label: '낙서가 있는 포스터', art: `<g>${poster(302, 52, 70, 80, '#22c55e', 3, '누리', '체육대회 종목 투표')}<path d="M308 98l56 24M310 120q20-14 50 2" stroke="#dc2626" stroke-width="3" fill="none"/><text x="337" y="94" text-anchor="middle" font-family="Jua" font-size="9" fill="#dc2626">거짓말쟁이</text></g>` },
+    { id: 'impossible', x: 28, y: 146, w: 92, h: 76, label: '시험 공약 포스터', art: huSign(30, 148, 88, 72, '#fff', [['기호 2번 바다', 7.5, '#0ea5e9'], ['당선되면', 7.5], ['시험 없애기!', 11, '#0369a1'], ['숙제도 없애기', 7]], { pin: '#0ea5e9' }) },
+    { id: 'nec', x: 132, y: 140, w: 86, h: 82, label: '선거관리위원회 안내', art: huSign(134, 142, 82, 78, '#f1f5f9', [['선거관리위원회', 7.5, '#6d28d9'], ['투표일: 금요일', 6.5], ['장소: 각 교실', 6.5], ['신분 확인 후 투표', 6.5]], { pin: '#6d28d9' }) },
+    { id: 'good', x: 228, y: 140, w: 74, h: 82, label: '도서실 공약 포스터', art: poster(230, 142, 70, 78, '#f97316', 1, '한별', '도서실 점심 개방') },
+    { id: 'event', x: 310, y: 144, w: 64, h: 76, label: '축제 포스터', art: huSign(312, 146, 60, 72, '#fce7f3', [['가을 축제', 10, '#be185d'], ['동아리 공연', 6.5], ['다음 달', 6.5]], { pin: '#ec4899', rot: -2, center: true }) },
+  ];
+  const A = huArt('선거 게시판 그림', bg, O);
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '선거 규칙 노트',
+    targets: {
+      torn: { n: '찢어진 포스터', t: '다른 후보의 포스터를 찢거나 떼는 것은 선거를 방해하는 행동이에요.' },
+      fake: { n: '가짜 사퇴 공지', t: '누가 붙였는지 모르는 공지는 선거관리위원회에 확인해요. 거짓 정보는 표를 흔들어요.' },
+      gift: { n: '쿠폰으로 표 얻기', t: '물건이나 돈을 주고 표를 얻으려 하면 안 돼요. 표는 공약을 보고 줘요.' },
+      slur: { n: '후보 비방 낙서', t: '근거 없이 후보를 욕하는 낙서는 공정한 선거를 해쳐요.' },
+      impossible: { n: '지킬 수 없는 공약', t: '시험은 학생회가 없앨 수 없어요. 할 수 있는 일인지 따져 봐요.' },
+    },
+    decoys: { nec: '선거관리위원회의 안내는 꼭 봐야 할 정보예요.', good: '실천할 수 있는 좋은 공약이에요.', event: '선거와 상관없는 행사 포스터예요.' },
+    title: '게시판 돋보기: 선거 규칙을 어긴 것',
+    intro: '선거 게시판에 규칙을 어기거나 유권자를 속이는 것 5가지가 숨어 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    say: '규칙을 어긴 것을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '선거운동 가르기로',
+  });
+}
+
+function electionSort(el, done, ctx) {
+  sortRush(el, done, ctx, {
+    cls: 'sr-elect', bins: ['규칙 위반', '공정해요'], btns: ['규칙 위반', '공정해요'],
+    head: '선거 주간에 들은 말',
+    items: [
+      { from: '후보', t: '제 공약은 도서실 점심 개방이에요. 예산은 학생회비로 해요', left: false, why: '할 수 있는 방법까지 밝힌 좋은 공약이에요' },
+      { from: '선배', t: '1번 찍으면 내가 떡볶이 쏠게', left: true, tag: 'buy', why: '먹을 것이나 물건으로 표를 얻으면 안 돼요' },
+      { from: '단톡방', t: '3번 후보가 전학 간대. 출처는 모름', left: true, tag: 'fake', why: '출처 없는 소문은 퍼뜨리지 말고 확인해요' },
+      { from: '친구', t: '누구 뽑았는지 투표지 사진 찍어서 보여 줘', left: true, tag: 'secret', why: '누구를 뽑았는지는 비밀이에요. 보여 달라고 하면 안 돼요' },
+      { from: '후보', t: '토론회에서 질문 받겠습니다. 날카롭게 물어 주세요', left: false, why: '질문에 답하며 공약을 검증받는 공정한 모습이에요' },
+      { from: '반장', t: '우리 반은 다 같이 2번 찍기로 하자. 안 찍으면 알지?', left: true, tag: 'force', why: '누구를 뽑을지 강요하면 안 돼요. 내 표는 내가 정해요' },
+      { from: '선관위', t: '투표 시간은 점심시간까지예요. 꼭 투표해요', left: false, why: '투표를 알리는 안내예요' },
+      { from: '친구', t: '네가 대신 내 표도 찍어 줘', left: true, tag: 'direct', why: '표는 본인이 직접 찍어야 해요' },
+      { from: '후보', t: '상대 후보 공약은 이런 점이 아쉬워요', left: false, why: '근거를 들어 공약을 비교하는 것은 괜찮아요' },
+      { from: '친구', t: '쟤는 성적 낮으니까 표 두 장 안 줘도 돼', left: true, tag: 'equal', why: '누구나 한 표씩 똑같이 가져요', lv: 'e' },
+      { from: '선배', t: '1학년은 잘 모르니까 투표 안 해도 돼', left: true, tag: 'equal', why: '학년과 상관없이 모두 한 표를 가져요', lv: 'mh' },
+      { from: 'SNS', t: '2번 후보가 욕하는 영상 (AI로 만든 가짜 영상)', left: true, tag: 'fake', why: '딥페이크로 후보를 속이는 것은 공직선거에서 처벌받아요', lv: 'h' },
+      { from: '선배', t: '만 18세가 됐으니 국회의원 선거에 처음 투표해', left: false, why: '만 18세부터 선거권이 있어요', lv: 'h' },
+    ],
+    sec: { e: 8, m: 6.5, h: 5.5 },
+    title: '선거운동 가르기',
+    intro: '선거 주간에 들은 말이 한 장씩 와요. 선거 규칙을 어긴 말은 왼쪽, 공정한 말은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.',
+    say: '시간 안에 왼쪽이나 오른쪽으로 보내요',
+    key: {
+      title: '선거 4원칙과 공정한 선거운동',
+      points: [
+        { i: '보통·평등', t: '누구나 한 표씩 똑같이 가져요', miss: 'equal' },
+        { i: '직접·비밀', t: '내 표는 내가 찍고, 누구를 뽑았는지는 비밀이에요', miss: 'secret' },
+        { i: '매수 금지', t: '물건이나 먹을 것으로 표를 얻지 않아요', miss: 'buy' },
+        { i: '거짓 정보', t: '출처 없는 소문과 가짜 영상은 퍼뜨리지 않아요', miss: 'fake' },
+      ],
+    },
+    next: '투표소로',
+  });
+}
+
+const ELECTION_DC = {
+  bg: '#ede9fe', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
+  meters: [{ id: 'fair', label: '공정', color: '#8b5cf6' }, { id: 'think', label: '따져 보기', color: '#0ea5e9' }, { id: 'trust', label: '믿음', color: '#22c55e' }],
+  nodes: {
+    n1: { who: '선배', c: '#f97316', next: 'n2', text: '선배가 "1번 한별이 뽑으면 매점 쿠폰 줄게" 하며 쿠폰을 내밀어요.',
+      choices: [
+        { t: '"표는 공약 보고 정할게요" 하고 받지 않고, 선거관리위원회에 알린다', tag: 'good', fx: { fair: 15, trust: 10 }, res: '선관위가 모든 후보에게 규칙을 다시 알렸어요.', why: '물건으로 표를 사려는 것은 공정한 선거를 무너뜨려요.' },
+        { t: '쿠폰만 받고 투표는 마음대로 한다', tag: 'mid', fx: { fair: -10 }, res: '쿠폰이 반 전체에 돌기 시작했어요.', why: '받는 순간 매수에 함께하게 돼요.' },
+        { t: '쿠폰을 받고 1번을 찍기로 한다', tag: 'bad', fx: { fair: -15, think: -10 }, res: '공약을 보지 않고 표가 정해졌어요.', why: '내 표를 쿠폰과 바꾼 거예요.' },
+      ] },
+    n2: { who: '단톡방', c: '#64748b', item: 'phone', next: 'n3', text: '"3번 누리가 사퇴했대!"라는 메시지가 단톡방에 올라왔어요. 출처는 없어요.',
+      choices: [
+        { t: '퍼뜨리지 않고 선관위 공지나 누리에게 직접 확인한다', tag: 'good', fx: { think: 15, fair: 10 }, res: '가짜 소문이었어요. 정정 공지가 올라왔어요.', why: '출처 없는 소문은 확인하기 전에 퍼뜨리지 않아요.' },
+        { t: '읽고 그냥 넘어간다', tag: 'mid', fx: { think: -5 }, res: '소문이 다른 반까지 퍼졌어요.', why: '아는 사람이 바로잡을 수 있어요.' },
+        { t: '"헐 진짜?" 하며 다른 방에 옮긴다', tag: 'bad', fx: { fair: -15, trust: -10 }, res: '누리를 뽑으려던 친구들이 표를 바꿨어요.', why: '거짓 정보가 선거 결과를 바꿀 수 있어요.' },
+      ] },
+    n3: { who: '토론회 사회자', c: '#8b5cf6', next: 'n4', text: { e: '후보 토론회에서 질문할 기회가 생겼어요.', m: '후보 토론회에서 질문할 기회가 생겼어요. 2번 바다의 공약은 "시험 없애기"예요.' },
+      choices: [
+        { t: { e: '"그 공약은 어떻게 지킬 건가요?"라고 방법을 묻는다', m: '"학생회가 시험을 없앨 수 있나요? 어떤 방법인가요?"라고 묻는다' }, tag: 'good', fx: { think: 15, trust: 5 }, res: '후보가 공약을 고쳐 말했어요.', why: '실천할 수 있는지 묻는 것이 공약을 따지는 방법이에요.' },
+        { t: '"재밌는 공약이네요" 하고 박수를 친다', tag: 'mid', fx: { think: -5 }, res: '지킬 수 없는 공약이 그대로 남았어요.', why: '박수보다 질문이 공약을 단단하게 해요.' },
+        { t: '"너 공부 못하지?"라고 놀린다', tag: 'bad', fx: { fair: -10, trust: -10 }, res: '토론회 분위기가 험해졌어요.', why: '공약이 아니라 사람을 공격하는 것은 토론이 아니에요.' },
+      ] },
+    n4: { who: '친구', c: '#0ea5e9', item: 'phone', next: 'n5', text: '투표 날, 친구가 "누구 찍었는지 투표지 사진 찍어 와"라고 해요.',
+      choices: [
+        { t: '"누구 뽑았는지는 비밀이야"라고 말하고 혼자 기표소에 들어간다', tag: 'good', fx: { fair: 15, trust: 5 }, res: '내 표를 지켰어요.', why: '비밀선거는 누구도 내 선택을 강요하지 못하게 지켜 줘요.' },
+        { t: '말로만 알려 준다', tag: 'mid', fx: { fair: -5 }, res: '친구가 다른 친구들에게도 물어보기 시작했어요.', why: '비밀은 말로도 지켜요.' },
+        { t: '투표지 사진을 찍어 보낸다', tag: 'bad', fx: { fair: -15 }, res: '"인증 안 하면 안 끼워 줘"라는 말이 돌았어요.', why: '인증을 요구하면 표를 강요하게 돼요.' },
+      ] },
+    n5: { who: '개표 결과', c: '#22c55e', next: null, text: '내가 뽑은 후보가 떨어졌어요. 친구들이 "다시 하자, 부정선거야"라고 해요.',
+      choices: [
+        { t: '결과를 받아들이고, 당선된 후보가 공약을 지키는지 함께 지켜보자고 한다', tag: 'good', fx: { trust: 15, think: 10 }, res: '학생회 공약 점검표가 만들어졌어요.', why: '결과를 존중하고 감시하는 것도 민주시민의 몫이에요.' },
+        { t: '아무 말 없이 관심을 끊는다', tag: 'mid', fx: { trust: -5 }, res: '공약이 잊혀 갔어요.', why: '선거 뒤에도 관심이 이어져야 해요.' },
+        { t: '근거 없이 "부정선거"라는 글을 올린다', tag: 'bad', fx: { trust: -15, fair: -10 }, res: '학교가 시끄러워지고 믿음이 무너졌어요.', why: '문제가 있다면 근거를 갖고 선관위에 이의를 내요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '한 표의 주인', text: '공정하게 따지고, 결과도 지켜보는 유권자예요.' },
+    { min: 58, grade: 'A', title: '믿음직한 유권자', text: '대부분 잘 지켰어요. 흔들린 장면을 다시 봐요.' },
+    { min: 40, grade: 'B', title: '흔들리는 한 표', text: '쿠폰, 소문, 인증 요구에 흔들렸어요.' },
+    { min: 0, grade: 'C', title: '다시 치르는 선거', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '매수 거절', t: '내 표는 공약을 보고 정해요' },
+    { i: '확인 먼저', t: '출처 없는 소문은 퍼뜨리지 않아요' },
+    { i: '결과 존중', t: '받아들이고 공약을 지켜봐요' },
+  ],
+};

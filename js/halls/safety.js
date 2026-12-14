@@ -1,22 +1,32 @@
 // 안전·재난 대피관: 교실 화재 알리기 -> 대피 길 찾기 -> 지진과 운동장 집결. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'safety', title: '대피 작전 지도', topic: '안전교육·재난 대피 (화재·지진)', color: '#f59e0b', cs: '#b45309', mark: '대',
-  genre: '불이야! 흔들흔들! 실전 대피',
+  genre: '비법 카드와 5라운드: 교실 돋보기, 불이야, 대피 길, 지진, 결정의 순간',
   summary: '교실에 불이 나고 땅이 흔들려요. 알리고, 길을 찾고, 몸을 지키고, 운동장에 모여요.',
   story: {
     e: '가상초등학교 3층 4학년 1반, 수학 시간에 복도에서 연기가 들어와요. 친구들을 지키며 밖으로 나가고, 다음 날 지진 훈련도 해요.',
     m: '가상중학교 3층 2학년 3반, 과학 시간에 복도에서 연기가 들어와요. 알리고, 몸을 낮추고, 안전한 길로 나가요. 다음 날엔 진짜 같은 지진 훈련이 기다려요.',
   },
-  go: '수업 시작',
+  go: '교실 점검하기',
   badge: '대피 작전 대장',
   help: ['119', '112'],
+  cards: [
+    { t: '불이야! 알리기', b: '불이나 연기를 보면 "불이야!" 크게 외치고 비상벨을 눌러요. 그다음 119에 알려요.' },
+    { t: '낮게, 입 막고', b: '연기는 위로 올라가요. 젖은 천이나 옷으로 코와 입을 막고 몸을 낮춰 벽을 짚으며 나가요.' },
+    { t: '엘리베이터와 뜨거운 문', b: '불이 나면 엘리베이터는 타지 않고 계단으로 가요. 손잡이가 뜨거우면 열지 말고 다른 길로 가요.' },
+    { t: '지진엔 몸 보호', b: '흔들릴 때는 책상 아래에서 머리를 보호해요. 흔들림이 멈추면 계단으로 운동장 같은 넓은 곳에 가요.' },
+  ],
   stages: [
+    { id: 'hunt', label: '교실 점검', title: '수업 전 교실 돋보기', what: '교실에서 불이 나면 위험해지는 곳을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+      run(el, done, ctx) { safetyHunt(el, done, ctx); } },
     { id: 'alarm', label: '불이야', title: '교실로 연기가 들어와요', what: '불을 알리는 행동 세 가지를 누르고, 몸을 지키는 자세를 골라요.',
       run(el, done, ctx) { safetyAlarm(el, done, ctx); } },
     { id: 'route', label: '대피 길', title: '3층에서 운동장까지', what: '지도에서 한 칸씩 움직여요. 엘리베이터와 뜨거운 문을 조심해요.',
       run(el, done, ctx) { safetyRoute(el, done, ctx); } },
     { id: 'quake', label: '지진', title: '흔들흔들, 지진 훈련', what: '흔들릴 때 몸을 지키고, 멈추면 운동장으로 나가 인원을 확인해요.',
       run(el, done, ctx) { safetyQuake(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 불과 흔들림', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+      run(el, done, ctx) { decide(el, done, ctx, SAFETY_DC); } },
   ],
   reflect: {
     e: '우리 교실에서 불이 나면 어느 계단으로 나갈지, 그리고 지진이 나면 어디에 몸을 숨길지 써 보세요.',
@@ -267,7 +277,88 @@ function safetyQuake(el, done, ctx) {
         { i: '모이면', t: '인원을 확인하고 없는 친구는 선생님께 바로 알려요', miss: miss.has('tell') || wrong.includes('count') },
         { i: '집에서', t: '탁자 아래 → 멈추면 전기·가스 차단 → 문 열어 출구 확보', miss: miss.has('home'), lv: 'h' },
       ]),
-      note: `점수 ${score} / ${max}`, next: '결말 보기',
+      note: `점수 ${score} / ${max}`, next: '결정의 순간으로',
     }, () => done(Object.assign({ score, max, wrong, skipEnd: true }, g)));
   };
 }
+
+// ---- 5라운드로 늘린 부분: 교실 점검 돋보기, 결정의 순간 ----
+function safetyHunt(el, done, ctx) {
+  const K = '#1f1b4d';
+  const bg = `<rect width="400" height="250" fill="#fffbeb"/><rect y="160" width="400" height="90" fill="#d6b48a"/><path d="M0 160h400" stroke="#92400e" stroke-width="3"/>
+    <rect x="120" y="22" width="150" height="72" rx="4" fill="#166534" stroke="${K}" stroke-width="3"/><text x="195" y="56" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">수업 전 안전 점검</text><text x="195" y="74" text-anchor="middle" font-family="Jua" font-size="8" fill="#bbf7d0">위험한 곳 5곳을 찾아요</text>`;
+  const O = [
+    { id: 'exit', x: 8, y: 30, w: 96, h: 132, label: '뒷문 비상구', art: `<g><rect x="16" y="40" width="70" height="120" fill="#e2e8f0" stroke="${K}" stroke-width="3"/><rect x="26" y="26" width="50" height="14" rx="2" fill="#16a34a" stroke="${K}" stroke-width="2"/><text x="51" y="37" text-anchor="middle" font-family="Jua" font-size="8" fill="#fff">비상구</text>
+      <rect x="12" y="104" width="44" height="34" fill="#c08457" stroke="${K}" stroke-width="2"/><rect x="40" y="120" width="44" height="40" fill="#d4a373" stroke="${K}" stroke-width="2"/><text x="50" y="100" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">상자로 막힘</text></g>` },
+    { id: 'door', x: 296, y: 46, w: 96, h: 116, label: '복도 방화문', art: `<g><rect x="306" y="50" width="76" height="110" fill="#94a3b8" stroke="${K}" stroke-width="3"/><path d="M344 50v110" stroke="${K}" stroke-width="2"/><text x="344" y="66" text-anchor="middle" font-family="Jua" font-size="7.5" fill="#fff">방화문</text><path d="M346 160l20-10v10z" fill="#a16207" stroke="${K}" stroke-width="2"/><text x="344" y="146" text-anchor="middle" font-family="Jua" font-size="7" fill="#fff">고임목으로 열어 둠</text></g>` },
+    { id: 'plug', x: 214, y: 186, w: 86, h: 56, label: '바닥 콘센트', art: `<g><rect x="220" y="208" width="60" height="16" rx="3" fill="#fff" stroke="${K}" stroke-width="2"/><rect x="250" y="196" width="40" height="14" rx="3" fill="#fff" stroke="${K}" stroke-width="2"/>${[0, 1, 2, 3].map(i => `<path d="M${228 + i * 14} 208q-4-14 ${4 - i * 6}-20" stroke="${K}" stroke-width="2" fill="none"/>`).join('')}<text x="258" y="238" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">문어발 콘센트</text></g>` },
+    { id: 'ext', x: 108, y: 168, w: 92, h: 74, label: '교실 앞 소화기 자리', art: `<g><rect x="126" y="178" width="16" height="40" rx="5" fill="#dc2626" stroke="${K}" stroke-width="2"/><rect x="114" y="196" width="80" height="44" rx="3" fill="#a3e635" stroke="${K}" stroke-width="2"/><text x="154" y="222" text-anchor="middle" font-family="Jua" font-size="7.5" fill="${K}">체육복 가방 더미</text></g>` },
+    { id: 'heater', x: 300, y: 172, w: 92, h: 70, label: '전열기', art: `<g><rect x="316" y="186" width="44" height="40" rx="6" fill="#fb923c" stroke="${K}" stroke-width="2.5"/><path d="M324 196h28M324 206h28M324 216h28" stroke="#fde68a" stroke-width="3"/><path d="M364 190h24l-4 30h-16z" fill="#f1f5f9" stroke="${K}" stroke-width="2"/><text x="350" y="182" text-anchor="middle" font-family="Jua" font-size="7" fill="${K}">옆에 젖은 옷 말리기</text></g>` },
+    { id: 'sign', x: 120, y: 100, w: 70, h: 50, label: '대피 안내도', art: huSign(122, 102, 66, 46, '#dcfce7', [['대피 안내도', 7.5, '#166534'], ['→ 중앙 계단', 6.5], ['→ 운동장', 6.5]], { pin: '#16a34a' }) },
+    { id: 'bell', x: 200, y: 104, w: 46, h: 46, label: '비상벨', art: `<g><rect x="206" y="110" width="34" height="34" rx="4" fill="#ef4444" stroke="${K}" stroke-width="2.5"/><circle cx="223" cy="127" r="8" fill="#fee2e2" stroke="${K}" stroke-width="2"/></g>` },
+    { id: 'clock', x: 250, y: 104, w: 44, h: 44, label: '시계', art: `<g><circle cx="272" cy="126" r="17" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M272 114v12l8 5" stroke="${K}" stroke-width="2.5" fill="none"/></g>` },
+  ];
+  const A = huArt('교실 안전 점검 그림', bg, O);
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '안전 점검 노트',
+    targets: {
+      exit: { n: '막힌 비상구', t: '비상구 앞에 물건을 두면 불이 났을 때 나갈 수 없어요.' },
+      door: { n: '열어 둔 방화문', t: '방화문은 늘 닫혀 있어야 연기와 불을 막아요. 고임목은 치워요.' },
+      plug: { n: '문어발 콘센트', t: '한 콘센트에 여러 개를 꽂으면 과열되어 불이 날 수 있어요.' },
+      ext: { n: '가려진 소화기', t: '소화기는 바로 꺼낼 수 있게 앞을 비워 둬요.' },
+      heater: { n: '전열기 옆 빨래', t: '전열기 가까이에 옷이나 종이를 두면 불이 붙을 수 있어요.' },
+    },
+    decoys: { sign: '대피 안내도는 꼭 있어야 하는 거예요.', bell: '비상벨은 제자리에 잘 있어요.', clock: '시계는 문제가 없어요.' },
+    title: '교실 돋보기: 불나기 전에 고칠 곳',
+    intro: '수업 전 교실을 점검해요. 불이 나면 위험해지는 곳 5곳을 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    say: '위험한 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '수업 시작',
+  });
+}
+
+const SAFETY_DC = {
+  bg: '#fffbeb', start: 'n1', steps: 5, timer: { e: 18, m: 13, h: 10 },
+  meters: [{ id: 'fast', label: '빠른 판단', color: '#f59e0b' }, { id: 'safe', label: '안전', color: '#16a34a' }, { id: 'team', label: '함께 대피', color: '#0ea5e9' }],
+  nodes: {
+    n1: { who: '나', c: '#f59e0b', next: 'n2', text: '화장실에 갔다가 복도 끝에서 타는 냄새와 연기를 봤어요.',
+      choices: [
+        { t: '"불이야!" 크게 외치고 비상벨을 누른 뒤, 가까운 선생님께 알린다', tag: 'good', fx: { fast: 15, team: 10 }, res: '경보가 울리고 대피가 시작됐어요.', why: '먼저 알려야 모두가 빨리 대피할 수 있어요.' },
+        { t: '어디서 나는지 확인하러 연기 쪽으로 간다', tag: 'bad', fx: { safe: -15 }, res: '연기를 마셔 콜록거렸어요.', why: '연기는 몇 번만 마셔도 위험해요. 다가가지 않아요.' },
+        { t: '교실로 돌아가 친구에게만 조용히 말한다', tag: 'mid', fx: { fast: -10 }, res: '다른 반은 한참 뒤에 알았어요.', why: '큰 소리와 비상벨로 모두에게 알려요.' },
+      ] },
+    n2: { who: '친구', c: '#0ea5e9', next: 'n3', text: '친구가 "엘리베이터 타면 금방 내려가!" 하며 버튼을 눌러요.',
+      choices: [
+        { t: '"불날 땐 엘리베이터 안 돼. 계단으로 가자"며 손을 잡고 계단으로 간다', tag: 'good', fx: { safe: 15, team: 10 }, res: '둘 다 계단으로 안전하게 내려갔어요.', why: '불이 나면 엘리베이터가 멈추거나 연기가 들어올 수 있어요.' },
+        { t: '친구는 두고 나 혼자 계단으로 간다', tag: 'mid', fx: { team: -10 }, res: '친구가 엘리베이터 앞에서 머뭇거렸어요.', why: '알면 함께 데려가요.' },
+        { t: '같이 엘리베이터를 탄다', tag: 'bad', fx: { safe: -15 }, res: '엘리베이터가 층 사이에서 멈췄어요.', why: '불이 나면 엘리베이터는 타지 않아요.' },
+      ] },
+    n3: { who: '나', c: '#f59e0b', next: 'n4', text: '계단으로 가는 문 앞이에요. 손등을 대 보니 손잡이가 뜨거워요.',
+      choices: [
+        { t: '문을 열지 않고, 낮은 자세로 다른 계단으로 간다', tag: 'good', fx: { safe: 15, fast: 5 }, res: '반대쪽 계단으로 무사히 나왔어요.', why: '손잡이가 뜨거우면 문 너머에 불이 있어요. 다른 길로 가요.' },
+        { t: '살짝 열어 확인한다', tag: 'bad', fx: { safe: -15 }, res: '뜨거운 연기가 확 밀려왔어요.', why: '뜨거운 문은 열지 않아요.' },
+        { t: '문 앞에 서서 누가 오기를 기다린다', tag: 'mid', fx: { fast: -10 }, res: '연기가 점점 짙어졌어요.', why: '다른 대피 길을 바로 찾아요.' },
+      ] },
+    n4: { who: '급식실', c: '#64748b', next: 'n5', text: '다음 날 점심시간, 급식실이 흔들리기 시작해요. 식판이 미끄러져요.',
+      choices: [
+        { t: '식탁 아래로 들어가 머리를 보호하고, 흔들림이 멈추면 계단으로 운동장에 간다', tag: 'good', fx: { safe: 15, fast: 5 }, res: '떨어진 그릇에 다치지 않았어요.', why: '흔들릴 땐 몸을 보호하고, 멈추면 넓은 곳으로 대피해요.' },
+        { t: '흔들리는 중에 출구로 뛰어간다', tag: 'bad', fx: { safe: -15 }, res: '넘어져 무릎을 다쳤어요.', why: '흔들리는 동안 뛰면 넘어지거나 물건에 맞아요.' },
+        { t: '그 자리에 서서 휴대폰으로 찍는다', tag: 'bad', fx: { safe: -10, fast: -5 }, res: '조명이 흔들리며 떨어질 뻔했어요.', why: '촬영보다 몸 보호가 먼저예요.' },
+      ] },
+    n5: { who: '담임 선생님', c: '#16a34a', next: null, text: '운동장에 모였는데 짝 민서가 안 보여요.',
+      choices: [
+        { t: '바로 선생님께 "민서가 없어요"라고 알리고 내 자리에서 기다린다', tag: 'good', fx: { team: 15, safe: 10 }, res: '선생님이 구조대에 알려 민서를 찾았어요.', why: '인원 확인은 선생님이 하고, 찾는 일은 구조대가 해요.' },
+        { t: '민서를 찾으러 건물로 다시 들어간다', tag: 'bad', fx: { safe: -15 }, res: '나까지 찾아야 하는 사람이 됐어요.', why: '대피한 뒤에는 절대 다시 들어가지 않아요.' },
+        { t: '먼저 나갔겠지 하고 기다린다', tag: 'mid', fx: { team: -10 }, res: '민서를 찾는 데 시간이 오래 걸렸어요.', why: '없는 사람은 바로 알려야 해요.' },
+      ] },
+  },
+  endings: [
+    { min: 75, grade: 'S', title: '대피 작전 대장', text: '알리고, 피하고, 함께 나왔어요.' },
+    { min: 58, grade: 'A', title: '침착한 대피자', text: '대부분 잘 판단했어요. 헷갈린 장면을 다시 봐요.' },
+    { min: 40, grade: 'B', title: '아슬아슬 대피', text: '위험한 선택이 있었어요.' },
+    { min: 0, grade: 'C', title: '다시 하는 훈련', text: '다시 해서 다른 결말을 찾아보세요.' },
+  ],
+  points: [
+    { i: '알리기', t: '"불이야!" 외치고 비상벨' },
+    { i: '길 고르기', t: '엘리베이터 말고 계단, 뜨거운 문은 열지 않기' },
+    { i: '모인 뒤', t: '없는 사람은 선생님께, 다시 들어가지 않기' },
+  ],
+};
