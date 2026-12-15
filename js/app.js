@@ -57,6 +57,7 @@ function hub() {
     <div class="steps-line">${['관마다 다른 이야기', '직접 움직이는 체험', '선택이 바꾸는 결말', '생각 정리', '배지'].map((s, k) => `<div><b>${k + 1}</b>${s}</div>`).join('')}</div>
     <div class="band-row">
       ${n === hs.length && hs.length ? '<a class="btn primary big" href="#cert">이수증 받기</a>' : `<p class="hint">모든 체험관을 마치면 이수증 버튼이 열려요.</p>`}
+      <a class="btn ghost" href="#watch">교사용 영상 시청관</a>
       <a class="btn ghost" href="#teacher">선생님용 안내와 편성 기준표</a>
       <button class="btn ghost" id="reset">처음부터 다시</button>
     </div>
@@ -182,7 +183,7 @@ function teacher() {
   app.innerHTML = `<section class="doc-page">
     <h1>선생님용 안내</h1>
     <p class="lead">체험관 하나는 한 차시(40~45분) 분량이에요. 학교는 <code>js/config.js</code>에서 필요한 관만 켜고, 기본 학교급을 정해요. 아래 인정 차시는 제안이고, 최종 편성은 학교 교육과정위원회가 정해요.</p>
-    <nav class="scroll toc"><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
+    <nav class="scroll toc"><a href="#watch">영상 시청관</a><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
 
     <h2 id="t1">체험관을 이렇게 편성할 수 있어요</h2>
     <table class="stack"><thead><tr><th>체험관</th><th>관련 교육</th><th>근거 수준</th><th>인정 차시 제안</th><th>운영 메모</th></tr></thead><tbody>
@@ -211,6 +212,65 @@ function teacher() {
   app.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); });
 }
 
+// 교사용 영상 시청관: 주제를 고르고 영상을 튼 뒤, 학생 체험관으로 넘어가요.
+const ytId = u => { const m = String(u).trim().match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || String(u).trim().match(/^([\w-]{11})$/); return m ? m[1] : null; };
+function watch(sel) {
+  document.getElementById('helpbar').hidden = true;
+  const hs = halls().filter(h => VIDEOS[h.id]);
+  S.vid = S.vid || {};
+  const pick = h => { const own = S.vid[h.id]; if (own) return { id: own, title: '선생님이 넣은 영상', own: true, ok: false }; const L = VIDEOS[h.id]; return L[Math.min(S.vk?.[h.id] || 0, L.length - 1)]; };
+  const h = hs.find(x => x.id === sel) || hs[0];
+  if (!h) { app.innerHTML = '<section class="panel"><p>켜진 체험관이 없어요.</p></section>'; return; }
+  const v = pick(h), L = VIDEOS[h.id];
+  const meta = v.ok
+    ? `<span class="ev ok">길이 확인 ${esc(v.len)}</span> <span class="ev soft">${esc(v.by)}</span> <span class="ev soft">${esc(v.year)}년</span>`
+    : `<span class="ev warn">길이·내용 확인 필요</span>`;
+  app.innerHTML = `<section class="watch">
+    <div class="watch-head"><h1>교사용 영상 시청관</h1>
+      <p class="lead">수업을 시작할 때 주제 영상을 함께 보고, 바로 학생 체험관으로 들어가요. 영상은 10~15분 길이를 기준으로 골랐어요.</p>
+      <ol class="watch-steps"><li><b>1</b>영상 함께 보기</li><li><b>2</b>체험관 입장</li><li><b>3</b>생각 정리와 배지</li></ol></div>
+    <nav class="watch-list" aria-label="주제 고르기">${hs.map((x, k) => { const pv = pick(x); return `<a href="#watch-${x.id}" class="wl p-${x.id}${x.id === h.id ? ' on' : ''}" style="--c:${x.color};--cs:${x.cs}"${x.id === h.id ? ' aria-current="page"' : ''}>
+      <span class="wl-no">${k + 1}</span><span class="wl-mark">${ART.icon(x.id)}</span><span class="wl-t"><b>${esc(x.topic)}</b><small>${pv.ok ? esc(pv.len) : '길이 확인 필요'}</small></span></a>`; }).join('')}</nav>
+    <article class="tv" style="--c:${h.color};--cs:${h.cs}">
+      <div class="tv-top"><span class="tv-topic">${esc(h.topic)}</span><strong>${esc(h.title)}</strong></div>
+      <div class="screen" id="screen">
+        <button type="button" class="poster" id="play" aria-label="영상 틀기: ${esc(v.title)}">
+          <span class="poster-mark">${ART.icon(h.id)}</span><span class="poster-t">${esc(v.title)}</span><span class="poster-btn">▶ 영상 틀기</span>
+        </button>
+      </div>
+      <div class="tv-info">
+        <p class="v-title">${esc(v.title)}</p>
+        <p class="v-meta">${meta}</p>
+        ${v.ok ? `<p class="hint">확인한 곳: ${esc(v.src)}</p>` : v.own ? `<p class="hint">이 기기에만 저장된 영상이에요.</p>` : `<p class="hint">유튜브 정보를 열어 보지 못해 길이와 내용을 확인하지 못한 후보예요. 수업 전에 먼저 보고, 맞지 않으면 아래에서 바꿔 주세요.</p>`}
+        ${v.note ? `<p class="rf-note">${esc(v.note)}</p>` : h.id === 'life' ? `<p class="rf-note">생명존중 영상은 수업 전에 선생님이 먼저 끝까지 보세요.</p>` : ''}
+        ${!v.own && L.length > 1 ? `<div class="seg" role="radiogroup" aria-label="영상 고르기">${L.map((x, k) => `<button role="radio" data-vk="${k}" aria-checked="${x === v}" class="${x === v ? 'on' : ''}">영상 ${k + 1}</button>`).join('')}</div>` : ''}
+        <div class="row-end">
+          <a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">유튜브에서 열기</a>
+          <a class="btn primary big" href="#hall-${h.id}">학생 체험관 들어가기 →</a>
+        </div>
+      </div>
+    </article>
+    <details class="panel swap"><summary>다른 영상으로 바꾸기</summary>
+      <label class="q" for="vurl">유튜브 영상 주소</label>
+      <div class="swap-row"><input id="vurl" inputmode="url" placeholder="https://youtu.be/..." value="${v.own ? 'https://youtu.be/' + esc(v.id) : ''}"><button class="btn small" id="vset">넣기</button>${v.own ? '<button class="btn small ghost" id="vreset">원래 영상으로</button>' : ''}</div>
+      <p class="hint" id="vmsg" role="status">넣은 주소는 이 기기의 브라우저에만 저장돼요.</p>
+      <a class="btn small ghost" href="https://www.youtube.com/results?search_query=${encodeURIComponent(h.topic + ' 교육 영상 중학생')}" target="_blank" rel="noopener">유튜브에서 ${esc(h.topic)} 영상 찾기</a>
+    </details>
+    <div class="row-end"><a class="btn ghost" href="#teacher">선생님용 안내</a><a class="btn ghost" href="#">체험관 목록</a></div>
+  </section>`;
+  app.querySelector('#play').onclick = () => {
+    SFX.card();
+    app.querySelector('#screen').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  };
+  app.querySelectorAll('[data-vk]').forEach(b => b.onclick = () => { S.vk = S.vk || {}; S.vk[h.id] = +b.dataset.vk; save(); watch(h.id); });
+  app.querySelector('#vset').onclick = () => {
+    const id = ytId(app.querySelector('#vurl').value);
+    if (!id) { app.querySelector('#vmsg').textContent = '유튜브 영상 주소를 알아보지 못했어요. 영상 페이지 주소를 그대로 붙여 넣어 주세요.'; return; }
+    S.vid[h.id] = id; save(); watch(h.id);
+  };
+  const r = app.querySelector('#vreset'); if (r) r.onclick = () => { delete S.vid[h.id]; save(); watch(h.id); };
+}
+
 function cert() {
   document.getElementById('helpbar').hidden = true;
   const hs = halls(), ok = hs.length && hs.every(h => S.done[h.id]);
@@ -230,7 +290,7 @@ function cert() {
 function route() {
   const h = location.hash.slice(1);
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
-  if (hall) hallRun(hall); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else hub();
+  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else hub();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
