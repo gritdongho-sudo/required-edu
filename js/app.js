@@ -218,7 +218,8 @@ function watch(sel) {
   document.getElementById('helpbar').hidden = true;
   const hs = halls().filter(h => VIDEOS[h.id]);
   S.vid = S.vid || {};
-  const pick = h => { const own = S.vid[h.id]; if (own) return { id: own, title: '선생님이 넣은 영상', own: true, ok: false }; const L = VIDEOS[h.id]; return L[Math.min(S.vk?.[h.id] || 0, L.length - 1)]; };
+  const admin = isAdmin();
+  const pick = h => { const own = S.vid[h.id]; if (own) return { id: own.id || own, title: own.title || '선생님이 고른 영상', own: true, ok: false }; const L = VIDEOS[h.id]; return L[Math.min(S.vk?.[h.id] || 0, L.length - 1)]; };
   const h = hs.find(x => x.id === sel) || hs[0];
   if (!h) { app.innerHTML = '<section class="panel"><p>켜진 체험관이 없어요.</p></section>'; return; }
   const v = pick(h), L = VIDEOS[h.id];
@@ -241,7 +242,7 @@ function watch(sel) {
       <div class="tv-info">
         <p class="v-title">${esc(v.title)}</p>
         <p class="v-meta">${meta}</p>
-        ${v.ok ? `<p class="hint">확인한 곳: ${esc(v.src)}</p>` : v.own ? `<p class="hint">이 기기에만 저장된 영상이에요.</p>` : `<p class="hint">유튜브 정보를 열어 보지 못해 길이와 내용을 확인하지 못한 후보예요. 수업 전에 먼저 보고, 맞지 않으면 아래에서 바꿔 주세요.</p>`}
+        ${v.ok ? `<p class="hint">확인한 곳: ${esc(v.src)}</p>` : v.own ? `<p class="hint">관리자가 이 기기에서 바꾼 영상이에요. 모든 학생에게 적용하려면 관리자 화면의 2단계를 해요.</p>` : `<p class="hint">유튜브 정보를 열어 보지 못해 길이와 내용을 확인하지 못한 후보예요. 수업 전에 먼저 보고, 맞지 않으면 관리자 모드에서 바꿔 주세요.</p>`}
         ${v.note ? `<p class="rf-note">${esc(v.note)}</p>` : h.id === 'life' ? `<p class="rf-note">생명존중 영상은 수업 전에 선생님이 먼저 끝까지 보세요.</p>` : ''}
         ${!v.own && L.length > 1 ? `<div class="seg" role="radiogroup" aria-label="영상 고르기">${L.map((x, k) => `<button role="radio" data-vk="${k}" aria-checked="${x === v}" class="${x === v ? 'on' : ''}">영상 ${k + 1}</button>`).join('')}</div>` : ''}
         <div class="row-end">
@@ -250,25 +251,88 @@ function watch(sel) {
         </div>
       </div>
     </article>
-    <details class="panel swap"><summary>다른 영상으로 바꾸기</summary>
-      <label class="q" for="vurl">유튜브 영상 주소</label>
-      <div class="swap-row"><input id="vurl" inputmode="url" placeholder="https://youtu.be/..." value="${v.own ? 'https://youtu.be/' + esc(v.id) : ''}"><button class="btn small" id="vset">넣기</button>${v.own ? '<button class="btn small ghost" id="vreset">원래 영상으로</button>' : ''}</div>
-      <p class="hint" id="vmsg" role="status">넣은 주소는 이 기기의 브라우저에만 저장돼요.</p>
-      <a class="btn small ghost" href="https://www.youtube.com/results?search_query=${encodeURIComponent(h.topic + ' 교육 영상 중학생')}" target="_blank" rel="noopener">유튜브에서 ${esc(h.topic)} 영상 찾기</a>
-    </details>
-    <div class="row-end"><a class="btn ghost" href="#teacher">선생님용 안내</a><a class="btn ghost" href="#">체험관 목록</a></div>
+${admin ? adminPanel(h, v) : ''}
+    <div class="row-end">${admin ? '<button class="btn ghost" id="aout">관리자 모드 끝내기</button>' : '<button class="btn ghost" id="ain">관리자</button>'}<a class="btn ghost" href="#teacher">선생님용 안내</a><a class="btn ghost" href="#">체험관 목록</a></div>
   </section>`;
   app.querySelector('#play').onclick = () => {
     SFX.card();
     app.querySelector('#screen').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   };
   app.querySelectorAll('[data-vk]').forEach(b => b.onclick = () => { S.vk = S.vk || {}; S.vk[h.id] = +b.dataset.vk; save(); watch(h.id); });
+  if (admin) bindAdmin(h);
+  else app.querySelector('#ain').onclick = () => askAdmin(() => watch(h.id));
+  const o = app.querySelector('#aout'); if (o) o.onclick = () => { adminOff(); watch(h.id); };
+}
+
+// 관리자 모드: 비밀번호 해시는 config.js 의 ADMIN_HASH. 이 탭을 닫으면 끝나요.
+const ADMIN_KEY = 'reqedu.admin';
+const isAdmin = () => { try { return sessionStorage.getItem(ADMIN_KEY) === CONFIG.ADMIN_HASH; } catch (e) { return false; } };
+const adminOff = () => { try { sessionStorage.removeItem(ADMIN_KEY); } catch (e) {} };
+async function passHash(t) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('reqedu:' + t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function askAdmin(done) {
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<form class="box" role="dialog" aria-modal="true" aria-labelledby="atl"><p id="atl"><b>관리자 모드</b><br>영상을 바꾸려면 비밀번호를 넣어요.</p>
+    <input id="apw" type="password" autocomplete="current-password" aria-label="관리자 비밀번호"><p class="hint" id="amsg" role="status"></p>
+    <div class="row-end"><button type="button" class="btn ghost" data-n>취소</button><button class="btn primary">열기</button></div></form>`;
+  document.body.appendChild(d); const f = d.querySelector('form'), pw = d.querySelector('#apw'); pw.focus();
+  d.querySelector('[data-n]').onclick = () => d.remove();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    let ok = false; try { ok = (await passHash(pw.value)) === CONFIG.ADMIN_HASH; } catch (x) { d.querySelector('#amsg').textContent = '이 브라우저에서는 관리자 모드를 열 수 없어요. 배포된 https 주소에서 열어 주세요.'; return; }
+    if (!ok) { d.querySelector('#amsg').textContent = '비밀번호가 맞지 않아요.'; pw.select(); return; }
+    try { sessionStorage.setItem(ADMIN_KEY, CONFIG.ADMIN_HASH); } catch (x) {}
+    d.remove(); done();
+  };
+}
+const REPO_EDIT = 'https://github.com/gritdongho-sudo/required-edu/edit/main/';
+function videosFile() {
+  const q = x => JSON.stringify(x);
+  const rows = Object.entries(VIDEOS).map(([k, L]) => {
+    const own = S.vid?.[k], list = own ? [{ id: own.id || own, title: own.title || '선생님이 고른 영상', ok: false }, ...L] : L;
+    return `  ${k}: [\n${list.map(v => '    { ' + Object.entries(v).map(([a, b]) => `${a}: ${q(b)}`).join(', ') + ' },').join('\n')}\n  ],`;
+  });
+  return `// 교사용 영상 시청관: 체험관마다 수업 시작에 틀 영상. 맨 위 영상이 먼저 나와요.\n// ok: true 는 길이와 제공기관을 공개 자료실에서 확인한 영상, false 는 확인하지 못한 영상이에요.\nconst VIDEOS = {\n${rows.join('\n')}\n};\n`;
+}
+function adminPanel(h, v) {
+  const changed = Object.keys(S.vid || {}).length;
+  return `<section class="panel swap admin">
+    <h2>관리자: 영상 바꾸기</h2>
+    <label class="q" for="vurl">${esc(h.topic)} 유튜브 영상 주소</label>
+    <div class="swap-row"><input id="vurl" inputmode="url" placeholder="https://youtu.be/..." value="${v.own ? 'https://youtu.be/' + esc(v.id) : ''}"></div>
+    <label class="q" for="vtit">영상 제목 (화면에 보일 이름)</label>
+    <div class="swap-row"><input id="vtit" maxlength="80" value="${v.own ? esc(v.title) : ''}"><button class="btn small" id="vset">이 기기에서 바꿔 보기</button>${v.own ? '<button class="btn small ghost" id="vreset">원래 영상으로</button>' : ''}</div>
+    <p class="hint" id="vmsg" role="status">여기서 바꾼 영상은 먼저 이 기기에서만 보여요. 모든 학생에게 적용하려면 아래 2단계를 해요.</p>
+    <h3>모든 학생에게 적용하기 ${changed ? `<span class="ev warn">바꾼 관 ${changed}개</span>` : ''}</h3>
+    <ol class="admin-steps"><li>아래 <b>영상 목록 복사</b>를 눌러요.</li><li><a href="${REPO_EDIT}js/videos.js" target="_blank" rel="noopener">깃허브의 js/videos.js 편집 화면</a>에서 내용을 모두 지우고 붙여 넣은 뒤 <b>Commit changes</b>를 눌러요.</li><li>몇 분 뒤 사이트를 새로 고치면 모든 기기에 바뀐 영상이 나와요.</li></ol>
+    <textarea id="vfile" readonly rows="6" aria-label="영상 목록 코드">${esc(videosFile())}</textarea>
+    <div class="row-end"><button class="btn small" id="vcopy">영상 목록 복사</button></div>
+    <details><summary>비밀번호 바꾸기</summary>
+      <label class="q" for="npw">새 비밀번호</label>
+      <div class="swap-row"><input id="npw" type="password" autocomplete="new-password"><button class="btn small" id="nmk">바꿀 줄 만들기</button></div>
+      <textarea id="nline" readonly rows="2" hidden aria-label="config.js 에 넣을 줄"></textarea>
+      <p class="hint" id="nmsg" role="status">나온 줄로 <a href="${REPO_EDIT}js/config.js" target="_blank" rel="noopener">깃허브의 js/config.js</a> 안 ADMIN_HASH 줄을 바꾸고 Commit 하면 새 비밀번호가 돼요.</p>
+    </details>
+  </section>`;
+}
+function bindAdmin(h) {
+  const msg = t => app.querySelector('#vmsg').textContent = t;
   app.querySelector('#vset').onclick = () => {
     const id = ytId(app.querySelector('#vurl').value);
-    if (!id) { app.querySelector('#vmsg').textContent = '유튜브 영상 주소를 알아보지 못했어요. 영상 페이지 주소를 그대로 붙여 넣어 주세요.'; return; }
-    S.vid[h.id] = id; save(); watch(h.id);
+    if (!id) { msg('유튜브 영상 주소를 알아보지 못했어요. 영상 페이지 주소를 그대로 붙여 넣어 주세요.'); return; }
+    S.vid[h.id] = { id, title: app.querySelector('#vtit').value.trim() || '선생님이 고른 영상' }; save(); watch(h.id);
   };
   const r = app.querySelector('#vreset'); if (r) r.onclick = () => { delete S.vid[h.id]; save(); watch(h.id); };
+  const copy = async (el, out, ok) => { el.hidden = false; el.select(); try { await navigator.clipboard.writeText(el.value); out.textContent = ok; } catch (e) { try { document.execCommand('copy'); out.textContent = ok; } catch (x) { out.textContent = '복사가 막혔어요. 상자 안 글을 길게 눌러 직접 복사해 주세요.'; } } };
+  app.querySelector('#vcopy').onclick = () => copy(app.querySelector('#vfile'), app.querySelector('#vmsg'), '복사했어요. 깃허브 편집 화면에 붙여 넣어 주세요.');
+  app.querySelector('#nmk').onclick = async () => {
+    const p = app.querySelector('#npw').value, out = app.querySelector('#nmsg');
+    if (p.length < 6) { out.textContent = '비밀번호는 6자 이상으로 해 주세요.'; return; }
+    const line = app.querySelector('#nline'); line.value = `  ADMIN_HASH: '${await passHash(p)}',`;
+    copy(line, out, '줄을 복사했어요. js/config.js 의 ADMIN_HASH 줄을 이 줄로 바꾸고 Commit 해 주세요.');
+  };
 }
 
 function cert() {
