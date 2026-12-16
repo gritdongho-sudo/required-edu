@@ -491,3 +491,46 @@ function popRush(el, done, ctx, G) {
   F.say(byLv(G.say) || '');
   startPad(F, byLv(G.title), byLv(G.intro), () => { barBox.hidden = false; tick(); });
 }
+
+// 상황 카드 몰아치기: 장면 위에 상황 카드가 한 장씩 나와요. 시간 막대가 줄기 전에 골라요.
+// 처음 고른 답으로 점수를 매기고, 정답과 해설을 보여 준 뒤 다음 상황으로 가요. 연속으로 맞히면 연속 표시가 올라가요.
+// o = { title, sub, say, skin:'phone'|'call'|'note'|'paper'|'chat', cases:[{ id, tag, who, q, lv, opts:[{ t, ok, why }] }], sec }
+// cb({ score, max, wrong, best })
+function caseWave(F, o, cb) {
+  const fit = F.scene.querySelector('.el-fit') || F.scene;
+  const cases = pickLv(o.cases), sec = o.sec || ({ e: 15, m: 12, h: 10 }[lv()] || 12);
+  let k = 0, score = 0, combo = 0, best = 0, tok = 0; const wrong = [];
+  const box = document.createElement('div'); box.className = 'cw cw-' + (o.skin || 'paper');
+  const show = () => {
+    const c = cases[k], opts = shuffle(c.opts); let over = false;
+    box.innerHTML = `<div class="cw-in" role="group" aria-label="${esc(o.title)}">
+      <div class="cw-top"><span>상황 ${k + 1} / ${cases.length}</span><span class="cw-combo">${combo >= 2 ? combo + '연속!' : ''}</span><span>맞힌 수 ${score}</span></div>
+      <div class="cw-time" aria-hidden="true"><i></i></div>
+      <div class="cw-card">${c.tag ? `<small>${esc(c.tag)}</small>` : ''}${c.who ? `<b>${esc(c.who)}</b>` : ''}<p>${esc(c.q)}</p></div>
+      <div class="cw-opts">${opts.map((x, i) => `<button class="cp-role" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>
+      <p class="cw-why" hidden></p><div class="cw-next"></div></div>`;
+    F.say(o.say || '시간 막대가 줄기 전에 골라요');
+    const bar = box.querySelector('.cw-time i'), me = ++tok, N = sec * 10; let t = 0;
+    const tick = () => {
+      if (me !== tok || over) return;
+      t++; bar.style.transform = `scaleX(${Math.max(0, 1 - t / N)})`; bar.parentNode.classList.toggle('low', t / N > .7);
+      if (t >= N) pick(-1); else later(box, 100, tick);
+    };
+    later(box, 100, tick);
+    const pick = i => {
+      if (over) return; over = true; tok++;
+      const x = opts[i], ok = !!(x && x.ok), right = opts.find(z => z.ok);
+      buzz(ok);
+      box.querySelectorAll('[data-i]').forEach((b, j) => { b.disabled = true; if (opts[j].ok) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
+      if (ok) { score++; combo++; best = Math.max(best, combo); } else { combo = 0; wrong.push(c.id); }
+      const w = box.querySelector('.cw-why'); w.hidden = false; w.className = 'cw-why ' + (ok ? 'good' : 'bad');
+      w.textContent = ok ? right.why : `${x ? (x.why || '그건 위험하거나 알맞지 않아요.') : '시간이 지났어요.'} 정답은 "${right.t}". ${right.why}`;
+      F.say(ok ? (combo >= 3 ? combo + '연속 정답!' : '맞아요') : '정답과 까닭을 읽어 봐요', ok);
+      const nb = document.createElement('button'); nb.className = 'btn primary'; nb.textContent = k + 1 < cases.length ? '다음 상황' : '정리하기';
+      nb.onclick = () => { k++; if (k < cases.length) show(); else { box.remove(); cb({ score, max: cases.length, wrong, best }); } };
+      box.querySelector('.cw-next').appendChild(nb); nb.focus({ preventScroll: true });
+    };
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => pick(+b.dataset.i));
+  };
+  startPad(F, o.title, o.sub || `상황 ${cases.length}개가 차례로 나와요. 시간 막대가 줄기 전에 골라요.`, () => { fit.appendChild(box); show(); });
+}
