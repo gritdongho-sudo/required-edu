@@ -74,6 +74,13 @@ function confirmBox(msg, yes) {
   d.querySelector('[data-y]').onclick = () => { d.remove(); yes(); };
 }
 
+// 관별 학습 목표 상자 (js/goals.js)
+function goalsBox(id, title) {
+  const g = typeof GOALS !== 'undefined' && GOALS[id];
+  if (!g || !g.goals) return '';
+  return `<div class="goal-box"><p class="goal-t">${esc(title || '오늘의 학습 목표')}</p><ul>${g.goals.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+
 function hallRun(h) {
   helpBar(h);
   const stages = h.stages.filter(fits);
@@ -94,6 +101,7 @@ function hallRun(h) {
     app.innerHTML = head(-1, '') + `<section class="panel opening p-${h.id}" style="${sty}">
       <div class="op-art">${ART.icon(h.id, 'emb big')}</div>
       <div class="op-copy${propOf(h.id) === 'plain' ? '' : ' pp'} prop-${propOf(h.id)}">${propOf(h.id) === 'plain' ? '' : propHead(propOf(h.id))}<p class="op-tag">${esc(h.genre)}</p><p class="lead">${esc(story)}</p>
+      ${goalsBox(h.id, '이 체험관을 마치면 이렇게 할 수 있어요')}
       <ol class="plan">${deep ? `<li><b>비법 카드</b> 카드 ${h.cards.length}장을 뒤집어 꼭 알아 둘 것을 익혀요</li>` : ''}${stages.map((st, k) => `<li><b>${deep ? `라운드 ${k + 1}. ` : ''}${esc(st.label)}</b> ${esc(st.what)}</li>`).join('')}<li><b>생각</b> 오늘 체험을 한두 문장으로 정리해요</li></ol>
       <p class="hint">이야기 속 사람, 학교, 가게는 모두 가상이에요. 40분 안팎이 걸려요.</p>
       <div class="row-end"><button class="btn primary big" id="go">${esc(h.go || '시작하기')}</button></div></div></section>`;
@@ -142,8 +150,9 @@ function hallRun(h) {
   const reflect = () => {
     const min = LEVELS[S.level].min, q = h.reflect[S.level] || h.reflect.m;
     app.innerHTML = head(stages.length + off, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
+      ${GOALS[h.id]?.guide ? `<p class="rf-guide" id="rfg"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p>` : ''}
       <p class="rf-note" id="rfn">${min}자 이상 써요. 질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요.</p>
-      <textarea id="rf" rows="5" maxlength="600" aria-describedby="rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
+      <textarea id="rf" rows="5" maxlength="600" aria-describedby="${GOALS[h.id]?.guide ? 'rfg ' : ''}rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
       <p class="count" id="cc">0자 / ${min}자 이상</p><div id="care"></div>
       <div class="row-end"><button class="btn primary" id="sv" disabled>배지 받기</button></div></section>`;
     window.scrollTo(0, 0);
@@ -160,14 +169,18 @@ function hallRun(h) {
     const pct = mx ? sc / mx : 1;
     const end = [...R].reverse().find(r => r.grade) || { grade: pct >= .9 ? 'S' : pct >= .7 ? 'A' : pct >= .5 ? 'B' : 'C', title: '체험 완료' };
     const stars = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
-    S.done[h.id] = { at: new Date().toLocaleDateString('ko-KR'), level: S.level, score: sc, max: mx, stars, ending: end.grade, xp: deep ? ctx.xp : undefined, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
+    const now = new Date(), p2 = n => String(n).padStart(2, '0');
+    S.done[h.id] = { at: now.toLocaleDateString('ko-KR'), day: `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`, level: S.level, score: sc, max: mx, stars, ending: end.grade, xp: deep ? ctx.xp : undefined, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
     save();
     const left = halls().filter(x => !S.done[x.id]);
     app.innerHTML = head(total - 1, '') + `<section class="badge-wrap" style="${sty}">
       ${ART.confetti()}${ART.medal(h.id)}<p class="got">배지 획득</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
       <dl class="facts"><div><dt>체험 점수</dt><dd>${sc} / ${mx}</dd></div>${deep ? `<div><dt>모은 경험치</dt><dd>${ctx.xp} XP</dd></div>` : ''}<div><dt>결말</dt><dd>${esc(end.grade)} · ${esc(end.title)}</dd></div></dl>
-      <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>`;
+      <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>
+      ${goalsBox(h.id, '오늘 목표, 스스로 확인해요')}
+      ${REC.panel({ one: h.id })}`;
+    REC.bindPanel(app, h.id);
     window.scrollTo(0, 0); SFX.win();
   };
   intro();
@@ -183,7 +196,12 @@ function teacher() {
   app.innerHTML = `<section class="doc-page">
     <h1>선생님용 안내</h1>
     <p class="lead">체험관 하나는 한 차시(40~45분) 분량이에요. 학교는 <code>js/config.js</code>에서 필요한 관만 켜고, 기본 학교급을 정해요. 아래 인정 차시는 제안이고, 최종 편성은 학교 교육과정위원회가 정해요.</p>
-    <nav class="scroll toc"><a href="#watch">영상 시청관</a><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
+    <a class="rec-cta" href="#records"><b>이수 기록 정리</b><span>학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.</span></a>
+    <nav class="scroll toc"><a href="#watch">영상 시청관</a><a href="#records">이수 기록 정리</a><a href="#teacher" data-go="t0">학습 목표</a><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
+
+    <h2 id="t0">체험관별 학습 목표</h2>
+    <p>체험관 시작 화면에 학생용 목표가 나오고, 배지 화면에서 스스로 다시 확인해요. 생각 정리 칸 아래에는 관마다 생각 도우미 질문이 나와요.</p>
+    <div class="goal-grid">${HALLS.map(h => GOALS[h.id] ? `<article class="goal-card p-${h.id}" style="--c:${h.color};--cs:${h.cs}"><h3>${esc(h.title)}<small>${esc(h.topic)}</small></h3><ul>${GOALS[h.id].goals.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p></article>` : '').join('')}</div>
 
     <h2 id="t1">체험관을 이렇게 편성할 수 있어요</h2>
     <table class="stack"><thead><tr><th>체험관</th><th>관련 교육</th><th>근거 수준</th><th>인정 차시 제안</th><th>운영 메모</th></tr></thead><tbody>
@@ -341,20 +359,22 @@ function cert() {
   if (!ok) { app.innerHTML = `<section class="panel"><p>아직 마치지 않은 체험관이 있어요.</p><div class="row-end"><a class="btn primary" href="#">체험관 목록</a></div></section>`; return; }
   app.innerHTML = `<section class="panel no-print"><label class="q" for="nm">이수증에 넣을 이름</label><input id="nm" maxlength="20" value="${esc(S.name)}" placeholder="이름"><p class="hint">이름은 이 기기에만 저장돼요.</p>
     <div class="row-end"><button class="btn primary" id="pr">인쇄하기</button><a class="btn ghost" href="#">체험관 목록</a></div><p class="hint" id="pm" role="status"></p></section>
+    ${REC.panel({ open: true })}
     <article class="certificate"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><p class="c-sub">${esc(CONFIG.SCHOOL_NAME || '')}</p><h1>${esc(CONFIG.CERT_TITLE)}</h1>
     <p class="c-name"><span id="cn">${esc(S.name || '이름')}</span> 학생</p>
     <p>아래 필수교육 체험관을 모두 마쳤음을 확인합니다.</p>
     <table><thead><tr><th>체험관</th><th>교육</th><th>완료일</th><th>별</th></tr></thead><tbody>${hs.map(h => { const d = S.done[h.id]; return `<tr><td>${esc(h.title)}</td><td>${esc(h.topic)}</td><td>${esc(d.at)}</td><td>${'★'.repeat(d.stars)}</td></tr>`; }).join('')}</tbody></table>
     <div class="c-foot"><p class="c-date">${new Date().toLocaleDateString('ko-KR')}</p>${ART.seal(hs)}</div></article>`;
   const nm = app.querySelector('#nm');
-  nm.oninput = () => { S.name = nm.value.trim(); save(); app.querySelector('#cn').textContent = S.name || '이름'; };
+  nm.oninput = () => { S.name = nm.value.trim(); save(); app.querySelector('#cn').textContent = S.name || '이름'; const rn = app.querySelector('#rnm'); if (rn) rn.value = S.name; };
+  REC.bindPanel(app);
   app.querySelector('#pr').onclick = () => { try { window.print(); } catch (e) {} app.querySelector('#pm').textContent = '인쇄 창이 열리지 않으면 배포된 사이트 주소에서 다시 눌러 주세요.'; };
 }
 
 function route() {
   const h = location.hash.slice(1);
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
-  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else hub();
+  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else hub();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
