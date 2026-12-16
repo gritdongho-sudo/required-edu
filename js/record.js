@@ -153,7 +153,11 @@ const REC = (() => {
           <label class="q" for="rcode">내 이수 코드</label>
           <textarea id="rcode" readonly rows="3"></textarea>
           <div class="row-end"><button type="button" class="btn small" id="rcp">코드 복사</button><button type="button" class="btn small" id="rdl">파일로 저장</button></div>
-          <p class="hint">선생님이 알려 준 곳(과제함, 학급 게시판 등)에 코드를 붙여 넣거나 저장한 파일을 내요. 코드는 한 글자라도 바뀌면 읽히지 않아요.</p>
+          <p class="hint">선생님이 알려 준, 선생님만 볼 수 있는 곳(과제 제출함 등)에 코드를 붙여 넣거나 저장한 파일을 내요. 친구들이 다 보는 게시판에는 올리지 않아요. 코드는 한 글자라도 바뀌면 읽히지 않아요.</p>
+        </div>
+        <div class="rec-wipe">
+          <p class="hint">학번, 이름, 체험 기록은 이 기기에 남아요. 여럿이 함께 쓰는 기기라면 코드를 낸 뒤 꼭 지워 주세요.</p>
+          <div class="row-end"><button type="button" class="btn small ghost" id="rwipe">이 기기에서 내 기록 지우기</button></div>
         </div>
       </div>
     </details>`;
@@ -181,6 +185,11 @@ const REC = (() => {
       root.querySelector('#rout').hidden = false;
       msg(`체험관 ${rec.h.length}개의 기록으로 코드를 만들었어요.`);
     };
+    // 함께 쓰는 기기: 다음 학생에게 학번, 이름, 기록이 보이지 않게 지워요. 선생님이 이 기기에서 바꾼 영상(S.vid)은 남겨요.
+    root.querySelector('#rwipe').onclick = () => confirmBox('이 기기에 남은 내 학번, 이름, 체험 기록을 모두 지울까요? 이수 코드를 아직 내지 않았다면 먼저 복사해 두세요.', () => {
+      S = Object.assign({ level: S.level, done: {}, name: '' }, S.vid ? { vid: S.vid } : {}); save();
+      if (location.hash && location.hash !== '#') location.hash = ''; else route();
+    });
     root.querySelector('#rcp').onclick = () => last && copyText(last.code, root.querySelector('#rcode'), root.querySelector('#rmsg'), '코드를 복사했어요. 선생님이 알려 준 곳에 붙여 넣어요.');
     root.querySelector('#rdl').onclick = () => {
       if (!last) return;
