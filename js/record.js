@@ -10,7 +10,8 @@
 // 기록 JSON: { v: 1, s: 학번, n: 이름, d: 만든 날(YYYY-MM-DD), h: [[관id, 학교급, 완료일, 점수, 만점, 별, 생각 정리], ...] }
 const REC = (() => {
   const PFX = 'EDU1:';
-  const RISK = ['죽고 싶', '죽을래', '자해', '사라지고 싶', '살기 싫', '죽어 버리', '죽어버리'];
+  // 띄어쓰기를 빼고 비교해요("죽고싶다"도 잡히게). '자살'처럼 예방을 말하는 글에도 나오는 낱말은 인용만 빼고 선생님이 직접 읽게 해요.
+  const RISK = ['죽고싶', '죽을래', '죽을까', '죽고말', '자해', '자살', '극단적선택', '사라지고싶', '없어지고싶', '살기싫', '살고싶지않', '죽어버리', '목숨을끊'];
   const b64e = s => btoa(unescape(encodeURIComponent(s)));
   const b64d = b => decodeURIComponent(escape(atob(b)));
   const check = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36).padStart(6, '0').slice(-6); };
@@ -22,7 +23,9 @@ const REC = (() => {
   const shortTopic = id => topicOf(id).replace(/\s*\([^)]*\)/g, '').trim();
   const lvName = k => (typeof LEVELS !== 'undefined' && LEVELS[k] ? LEVELS[k].name : k || '');
   const order = id => { const k = HALLS.findIndex(h => h.id === id); return k < 0 ? 99 : k; };
-  const risky = t => RISK.some(w => String(t).includes(w));
+  // 오래된 브라우저가 \p{...} 를 몰라도 파일 전체가 멈추지 않게 RegExp 로 만들어요.
+  const EMOJI = (() => { try { return new RegExp('[\\p{Extended_Pictographic}\\u{1F3FB}-\\u{1F3FF}\\u200D\\uFE0F]', 'gu'); } catch (e) { return /[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u200D\uFE0F]/g; } })();
+  const risky = t => { const x = String(t).replace(/\s+/g, ''); return RISK.some(w => x.includes(w)); };
 
   // 학생 기기의 진행 기록(S.done)에서 기록을 만들어요. ids 를 주면 그 관만 넣어요.
   function build(sid, name, ids) {
@@ -43,7 +46,7 @@ const REC = (() => {
     if (!r.s || !r.n) return { ok: false, why: '학번이나 이름이 비어 있어요' };
     const halls = {};
     for (const x of r.h) {
-      if (!Array.isArray(x) || typeof x[0] !== 'string') continue;
+      if (!Array.isArray(x) || typeof x[0] !== 'string' || !hallOf(x[0])) continue;
       halls[x[0]] = { lv: String(x[1] || ''), date: String(x[2] || ''), sc: +x[3] || 0, mx: +x[4] || 0, st: +x[5] || 0, rf: String(x[6] || '').slice(0, 2000) };
     }
     return { ok: true, rec: { sid: r.s.slice(0, 20), name: r.n.slice(0, 20), made: String(r.d || ''), halls } };
@@ -75,12 +78,13 @@ const REC = (() => {
 
   // 생각 정리에서 짧은 구절 하나를 골라요. 다짐이 담긴 문장을 먼저 고르고, 없으면 첫 문장을 써요.
   function phrase(text) {
-    const t = String(text).replace(/[‘’“”"'`]/g, '').replace(/\s+/g, ' ').trim();
+    // 이모지는 생활기록부에 넣을 수 없어 빼요. 줄바꿈은 문장 나누기에 쓰려고 남겨 둬요.
+    const raw = String(text).replace(/[‘’“”"'`]/g, '').replace(EMOJI, '').replace(/[ \t]+/g, ' ').trim(), t = raw.replace(/\s+/g, ' ');
     if (t.length < 10 || risky(t)) return '';
-    const ss = t.replace(/([.!?。])\s+/g, '$1\n').split(/\n+/).map(s => s.trim()).filter(s => s.length >= 6);
+    const ss = raw.replace(/([.!?。])\s+/g, '$1\n').split(/\n+/).map(s => s.trim()).filter(s => s.length >= 6);
     let s = ss.find(x => /겠|할 것/.test(x)) || ss.find(x => /해야|하고 싶|할 수 있/.test(x)) || ss[0] || t;
     s = s.replace(/[.!?。]+$/, '');
-    if (s.length > 48) { const cut = s.slice(0, 48), sp = cut.lastIndexOf(' '); s = (sp > 20 ? cut.slice(0, sp) : cut) + '…'; }
+    if (s.length > 48) { const cut = s.slice(0, 48).replace(/[\uD800-\uDBFF]$/, ''), sp = cut.lastIndexOf(' '); s = (sp > 20 ? cut.slice(0, sp) : cut) + '…'; }
     return s;
   }
   // 특기사항 초안: 이수한 체험관과 학생이 직접 쓴 생각 정리의 구절만으로 만들어요. 점수, 별, 이름은 넣지 않아요.
@@ -89,7 +93,7 @@ const REC = (() => {
     if (!list.length) return '';
     const on = typeof halls === 'function' ? halls().map(h => h.id) : HALLS.map(h => h.id);
     const all = on.length && on.every(id => st.halls[id]);
-    const topics = list.map(shortTopic);
+    const topics = list.map(id => shortTopic(id).replace(/\s*,\s*/g, '·')); // '약물 오남용·마약류, 흡연·음주 예방' 이 두 주제로 읽히지 않게
     const head = all
       ? `학교 필수교육 체험 프로그램에서 ${topics.join(', ')} 등 ${list.length}개 주제의 체험 활동을 모두 이수함.`
       : `학교 필수교육 체험 프로그램에서 ${topics.join(', ')} 주제의 체험 활동을 이수함.`;
@@ -99,7 +103,8 @@ const REC = (() => {
     const parts = [head];
     for (const x of picks) {
       const act = (typeof GOALS !== 'undefined' && GOALS[x.id] && GOALS[x.id].act) || `${shortTopic(x.id)} 체험 활동`;
-      const line = `${shortTopic(x.id)} 체험관의 ${act}에 참여한 뒤 ‘${x.p}’라고 자기 생각을 글로 정리함.`;
+      const last = x.p.charCodeAt(x.p.length - 1), josa = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 ? '이라고' : '라고';
+      const line = `${shortTopic(x.id).replace(/\s*,\s*/g, '·')} 체험관의 ${act}에 참여한 뒤 ‘${x.p}’${josa} 자기 생각을 글로 정리함.`;
       if ([...parts, line].join(' ').length > limit) break;
       parts.push(line);
     }
@@ -192,6 +197,7 @@ const REC = (() => {
   let fileCodes = [];
   function page(app) {
     document.getElementById('helpbar').hidden = true;
+    fileCodes = []; // 다시 들어오면 빈 화면이므로 예전에 고른 파일의 코드도 비워요
     app.innerHTML = `<section class="doc-page records">
       <p class="crumb"><a href="#teacher">선생님용 안내</a> › 이수 기록 정리</p>
       <h1>이수 기록 정리</h1>
@@ -250,7 +256,7 @@ const REC = (() => {
       <p class="rf-note">초안은 그대로 붙여 넣지 말고, 선생님이 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요. 점수는 넣지 않았어요.</p>
       <div class="rec-drafts">${list.map((st, k) => { const t = draft(st), care = careOf(st); return `<article class="rec-draft" id="dr-${k}" data-key="${esc(st.sid + '|' + st.name)}">
         <h3><span>${esc(st.sid)}</span> ${esc(st.name)}</h3>
-        ${care.length ? `<p class="rec-care">${esc(care.map(shortTopic).join(', '))} 생각 정리에 마음이 많이 힘들다는 표현이 있어요. 초안에서는 뺐어요. 학생이 쓴 글을 직접 읽고, 필요하면 상담 선생님과 이어 주세요.</p>` : ''}
+        ${care.length ? `<p class="rec-care">${esc(care.map(shortTopic).join(', '))} 생각 정리에 죽음, 자해, 자살과 관련된 표현이 있어요. 초안에서는 뺐어요. 학생이 쓴 글을 직접 읽고, 마음이 힘들다는 뜻이면 바로 상담 선생님과 이어 주세요.</p>` : ''}
         <label class="rec-sr" for="dt-${k}">${esc(st.sid)} 특기사항 초안</label>
         <textarea id="dt-${k}" rows="5">${esc(t)}</textarea>
         <div class="rec-dfoot"><span class="count" data-cnt>${t.length}자</span><span class="rec-cpm" role="status"></span><button type="button" class="btn small" data-cp="${k}">초안 복사</button></div>
