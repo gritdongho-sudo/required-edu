@@ -2,7 +2,7 @@
 // 상담: 스마트쉼센터 1599-0075(한국지능정보사회진흥원 운영). 모든 인물과 장소는 가상입니다.
 HALLS.push({
   id: 'cyber', title: '디지털 시민의 하루', topic: '정보통신윤리·사이버 중독 예방', color: '#0891b2', cs: '#155e75', mark: '넷',
-  genre: '비법 카드와 5라운드: 사진 올리기, 피드 돋보기, 영상 재료, 댓글창 지키기, 결정의 순간',
+  genre: '비법 카드와 6라운드: 사진 올리기, 피드 돋보기, 영상 재료, 댓글창 지키기, 사기 문자 격추, 결정의 순간',
   summary: '체험학습 사진을 올리기 전에 지킬 것을 찾고, 남의 저작물을 피해 영상을 만들고, 휴대폰 쓰는 하루를 설계해요.',
   story: {
     e: '가상초등학교 체험학습 날이에요. 친구들과 찍은 사진을 반 누리집에 올리고, 학교 소개 영상도 만들어요. 휴대폰과 함께 보내는 하루도 살펴봐요.',
@@ -27,6 +27,8 @@ HALLS.push({
       run(el, done, ctx) { cyCopy(el, done, ctx); } },
     { id: 'pop', label: '댓글창', title: '댓글창 지키기', what: '올린 영상에 달리는 댓글 가운데 나쁜 댓글만 시간 안에 눌러 가려요. 좋은 댓글을 누르면 하트가 줄어요.',
       run(el, done, ctx) { cyPop(el, done, ctx); } },
+    { id: 'shoot', label: '문자 격추', title: '사기 문자 격추', what: '세 줄로 떨어지는 문자 가운데 사기 문자만 발사대를 눌러 맞혀요. 괜찮은 문자는 그냥 내려보내요.',
+      run(el, done, ctx) { cyShoot(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 디지털 시민의 하루', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, CYBER_DC); } },
   ],
@@ -307,7 +309,7 @@ function cyPop(el, done, ctx) {
         { i: '저작권', t: '남의 작품은 허락과 출처 없이 퍼뜨리지 않아요', miss: 'copy', lv: 'mh' },
       ],
     },
-    next: '결정의 순간으로',
+    next: '다음 라운드로',
   });
 }
 
@@ -425,3 +427,40 @@ const CY_COPY_CASES = [
     { t: '몰래 찍어 넣어요', why: '몰래 쓰면 안 돼요.' },
   ] },
 ];
+
+// 사기 문자 격추 (슈팅). 문자와 보낸 사람은 모두 가상입니다.
+function cyShoot(el, done, ctx) {
+  shooter(el, done, ctx, {
+    cls: 'sh-cyber', labs: ['막은 사기 문자', '받은 문자'], pop: '차단!', gun: '차단',
+    deco: `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cysg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#164e63"/></linearGradient></defs><rect width="400" height="250" fill="url(#cysg)"/><g fill="#a5f3fc" opacity=".25"><rect x="20" y="30" width="60" height="10" rx="5"/><rect x="300" y="60" width="80" height="10" rx="5"/><rect x="160" y="110" width="70" height="10" rx="5"/><rect x="40" y="160" width="90" height="10" rx="5"/><rect x="280" y="180" width="60" height="10" rx="5"/></g></svg>`,
+    items: [
+      { who: '모르는 번호', t: '[택배] 주소가 잘못됐어요. 아래 링크에서 다시 입력하세요', hit: true, tag: 'link', why: '모르는 번호의 링크는 누르지 않고 지워요' },
+      { who: '모르는 번호', t: '[게임] 무료 아이템! 아이디와 비밀번호를 보내면 바로 지급', hit: true, tag: 'pw', why: '비밀번호는 누구에게도 알려 주지 않아요' },
+      { who: '새 번호', t: '엄마야. 폰이 고장 나서 새 번호야. 상품권 사서 사진 보내 줘', hit: true, tag: 'family', why: '가족이라고 해도 원래 번호로 전화해서 확인해요' },
+      { who: '이벤트', t: '당첨 축하해요! 이름, 생일, 집 주소를 답장으로 보내 주세요', hit: true, tag: 'info', why: '개인정보를 달라는 문자는 사기일 수 있어요' },
+      { who: '친구 계정', t: '방금 간 인증번호 6자리 나한테 불러 줄래?', hit: true, tag: 'code', why: '인증번호는 친구에게도 알려 주지 않아요' },
+      { who: '모르는 번호', t: '이 앱 설치하면 용돈 드려요. 설치 파일 보냄', hit: true, tag: 'link', why: '모르는 앱 설치 파일은 열지 않아요', lv: 'mh' },
+      { who: '모르는 번호', t: '고수익 알바: 통장과 체크카드만 빌려주면 하루 10만 원', hit: true, tag: 'info', why: '통장을 빌려주면 범죄에 쓰일 수 있어요', lv: 'h' },
+      { who: '담임 선생님', t: '내일 체육복 챙겨 오세요', hit: false, why: '학교에서 온 안내예요' },
+      { who: '엄마(저장된 번호)', t: '저녁 6시에 데리러 갈게', hit: false, why: '저장된 번호로 온 가족 문자예요' },
+      { who: '친구', t: '수학 숙제는 32쪽까지래', hit: false, why: '친구의 평범한 문자예요' },
+      { who: '도서관', t: '빌린 책 반납일은 금요일이에요', hit: false, why: '평범한 안내 문자예요' },
+      { who: '동아리 단톡방', t: '내일 연습은 4시에 강당', hit: false, why: '평범한 안내예요' },
+    ],
+    fall: { e: 7.5, m: 6.5, h: 5.5 }, gap: { e: 1.9, m: 1.6, h: 1.35 },
+    title: '사기 문자 격추',
+    intro: { e: '휴대폰으로 문자가 쏟아져요. 아래 차단 단추를 누르면 그 줄 맨 아래 문자를 맞혀요. 사기 문자만 맞히고, 괜찮은 문자는 그냥 내려보내요.', m: '문자가 세 줄로 떨어져요. 차단 단추(또는 숫자 1, 2, 3)를 누르면 그 줄 맨 아래 문자를 맞혀요. 사기 문자만 맞히고 괜찮은 문자는 내려보내요. 틀리면 하트가 줄어요.' },
+    say: '사기 문자만 골라 맞혀요',
+    key: {
+      title: '사기 문자를 막는 방법',
+      points: [
+        { i: '링크 멈춤', t: '모르는 번호의 링크와 설치 파일은 누르지 않아요', miss: 'link' },
+        { i: '비밀번호·인증번호', t: '누가 물어도 알려 주지 않아요. 친구 계정도 도용될 수 있어요', miss: 'code' },
+        { i: '가족 확인', t: '새 번호의 가족 문자는 원래 번호로 전화해서 확인해요', miss: 'family' },
+        { i: '개인정보', t: '이름, 생일, 주소를 달라는 문자는 어른께 보여 줘요', miss: 'info' },
+        { i: '계정 지키기', t: '아이디와 비밀번호를 달라는 곳은 사기예요', miss: 'pw' },
+      ],
+    },
+    next: '결정의 순간으로',
+  });
+}
