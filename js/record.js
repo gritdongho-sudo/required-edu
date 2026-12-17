@@ -343,6 +343,7 @@ const REC = (() => {
       ? '이 기기에 남은 내 학번, 이름, 성별, 선생님 코드, 체험 기록을 모두 지울까요? 아직 선생님께 내지 않았다면 먼저 보내 주세요.'
       : '이 기기에 남은 내 학번, 이름, 체험 기록을 모두 지울까요? 이수 코드를 아직 내지 않았다면 먼저 복사해 두세요.', () => {
       S = Object.assign({ level: S.level, done: {}, name: '' }, S.vid ? { vid: S.vid } : {}); save();
+      try { Object.keys(localStorage).filter(k => k.startsWith('req-edu-best:')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
       if (location.hash && location.hash !== '#') location.hash = ''; else route();
     });
     $('#rcp').onclick = () => last && copyText(last.code, $('#rcode'), $('#rmsg'), '코드를 복사했어요. 선생님이 알려 준 곳에 붙여 넣어요.');

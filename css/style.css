@@ -385,6 +385,11 @@ html{-webkit-tap-highlight-color:transparent}
 .kc-pts.four b{font-size:var(--fs-3xl);padding:2px 18px;border-radius:var(--r-pill)}
 .kc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .kc-score{margin:0;font-family:Jua;color:var(--sub);font-size:var(--fs-lg)}
+.kc-sc{display:grid;gap:2px;min-width:0}
+.kc-best{margin:0;font-weight:800;font-size:var(--fs-sm);color:var(--sub)}
+.kc-best b{display:inline-block;margin-left:6px;padding:0 8px;border:2px solid var(--ink);border-radius:var(--r-pill);background:var(--sun);color:var(--ink);font-family:Jua;font-weight:400;font-size:var(--fs-sm)}
+@media (prefers-reduced-motion:no-preference){.kc-best b{animation:pop .4s ease-out}}
+@media (max-width:420px){.kc-foot{flex-wrap:wrap}.kc-foot>.next{margin-left:auto}.kc-score{font-size:var(--fs-md)}}
 .kc-res{display:grid;gap:8px;justify-items:stretch}
 .kc-win{display:flex;align-items:center;justify-content:center;gap:12px}
 .kc-win .fig{width:54px}
@@ -1323,6 +1328,7 @@ html{-webkit-tap-highlight-color:transparent}
 .pp .kc-pts.four li{background:transparent;border:2px dashed var(--pp-line);border-radius:6px}
 .pp .kc-pts.four b{border-right:0;border-bottom:3px solid var(--pp-acc);padding:0 8px;text-align:center;font-size:var(--fs-2xl)}
 .pp .kc-score{color:inherit;opacity:.7;font-family:var(--pp-font)}
+.pp .kc-best{color:inherit;opacity:.9}
 .kc-in.wide>[class^="pp-"],.kc-in.wide>dl{grid-column:1/-1}
 .pp-by{margin:0;padding-top:5px;border-top:1px solid var(--pp-line);font-size:var(--fs-xs);opacity:.85}
 
@@ -1565,6 +1571,9 @@ html{-webkit-tap-highlight-color:transparent}
 .ar-hearts i.lost{background:#cbd5e1;transform:scale(.75);opacity:.6}
 .ar-combo{display:inline-block;min-width:4.5em;margin-left:8px;font-family:Jua;font-size:var(--fs-lg);color:#c2410c;vertical-align:middle}
 .ar-combo.pop{animation:pop .3s ease-out}
+.ar-combo{white-space:nowrap;transition:opacity .4s}
+.ar-combo.hot{color:#b91c1c}
+.ar-combo.fade{opacity:0}
 .ar-time{position:absolute;left:2%;right:2%;top:.6cqi;z-index:7;height:1.4cqi;min-height:8px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#fff;overflow:hidden}
 .ar-time i{position:absolute;inset:0;background:linear-gradient(90deg,#22c55e,#84cc16);transform-origin:left;transition:transform .1s linear}
 .ar-time.low i{background:linear-gradient(90deg,#dc2626,#f97316)}
@@ -2086,4 +2095,10 @@ html{-webkit-tap-highlight-color:transparent}
   .tm-track{height:44px}
   .tm-acts{grid-template-columns:1fr;gap:8px;overflow:visible}
   .tm-act{font-size:var(--fs-xs)}
+}
+/* 슈팅 휴대폰(세로): 키 작은 휴대폰(약 667px 이하)에서 떨어지는 칸이 120~160px까지 줄어 카드 글이 잘리던 문제.
+   무대를 480px 아래로 줄이지 않아 칸이 약 230px 이상 남고, 카드는 같은 줄 앞 카드와 겹치지 않는 37%까지 커져 4줄이 보여요 */
+@media (max-width:620px){
+  .el-stage:has(.el-fit.sh){height:clamp(480px,calc(100vh - 190px),640px);height:clamp(480px,calc(100dvh - 190px),640px)}
+  .sh-it{max-height:37%}
 }

@@ -150,7 +150,7 @@ function keyCard(F, o, onNext) {
   const k = document.createElement('div'); k.className = 'keycard'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', '핵심 정리');
   k.innerHTML = `<div class="kc-in${kind === 'plain' ? '' : ' pp'} prop-${kind}${o.wide ? ' wide' : ''}">${propHead(kind)}${kind === 'plain' ? '' : '<p class="kc-tag pp-tag">핵심 정리</p>'}<h3>${esc(o.title)}</h3>${o.extra || ''}
     <ul class="kc-pts${o.four ? ' four' : ''}">${o.points.map((p, n) => `<li class="${p.miss ? 'miss' : ''}"><b>${esc(p.i)}</b><span>${esc(p.t)}</span></li>`).join('')}</ul>
-    ${propFoot(kind)}<div class="kc-foot"><p class="kc-score">${esc(o.note || '')}</p></div></div>`;
+    ${propFoot(kind)}<div class="kc-foot"><div class="kc-sc"><p class="kc-score">${esc(o.note || '')}</p>${o.best ? `<p class="kc-best">내 최고 기록 ${esc(o.best.best)} / ${esc(o.best.max)}${o.best.isNew ? ' <b>새 기록!</b>' : ''}</p>` : ''}</div></div></div>`;
   F.st.appendChild(k); SFX.card();
   nextBtn(k.querySelector('.kc-foot'), o.next, onNext);
 }
@@ -251,7 +251,7 @@ function decide(el, done, ctx, D) {
 
 // 게임 머리띠: 하트, 콤보, 시간 막대. 하트는 아래 막대 왼쪽에, 시간 막대는 무대 위쪽에 붙어요.
 function arcade(F, o = {}) {
-  const max = o.lives || 3; let lives = max, combo = 0, best = 0, tok = 0;
+  const max = o.lives || 3; let lives = max, combo = 0, best = 0, tok = 0, ctok = 0;
   F.left.innerHTML = `<span class="ar-hearts" role="img" aria-label="남은 하트 ${max}개">${'<i></i>'.repeat(max)}</span><span class="ar-combo" aria-live="polite"></span>`;
   const fit = F.scene.querySelector('.el-fit') || F.scene;
   const bar = document.createElement('div'); bar.className = 'ar-time'; bar.hidden = true; bar.innerHTML = '<i></i>'; fit.appendChild(bar);
@@ -260,11 +260,13 @@ function arcade(F, o = {}) {
     get lives() { return lives; }, get best() { return best; },
     hit() {
       combo++; best = Math.max(best, combo);
-      cb.textContent = combo >= 3 ? `${combo} 콤보!` : '';
-      if (combo >= 3) { cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); }
+      const me = ++ctok;
+      cb.textContent = combo >= 2 ? `콤보 x${combo}` : '';
+      cb.classList.toggle('hot', combo >= 5);
+      if (combo >= 2) { cb.classList.remove('pop', 'fade'); void cb.offsetWidth; cb.classList.add('pop'); /* later() 는 동작 줄이기에서 120ms로 줄어 콤보가 바로 사라지므로 실제 1.6초를 써요 */ setTimeout(() => { if (me === ctok && cb.isConnected) cb.classList.add('fade'); }, FAST ? 1 : 1600); }
       return combo;
     },
-    soft() { combo = 0; cb.textContent = ''; },
+    soft() { combo = 0; ctok++; cb.textContent = ''; cb.classList.remove('pop', 'fade', 'hot'); },
     miss() {
       api.soft(); lives = Math.max(0, lives - 1);
       hs.querySelectorAll('i').forEach((h, k) => h.classList.toggle('lost', k >= lives));
@@ -296,6 +298,7 @@ function startPad(F, title, sub, go) {
   fit.appendChild(p);
   const b = p.querySelector('button'); b.focus({ preventScroll: true });
   b.onclick = () => {
+    if (ms(1000) <= 1) { p.remove(); go(); return; }
     let n = 3; p.innerHTML = '<span class="ar-count" aria-live="assertive">3</span>'; SFX.mid();
     const t = () => {
       n--; const c = p.querySelector('.ar-count');
@@ -537,6 +540,22 @@ function caseWave(F, o, cb) {
 
 // 슈팅: 세 줄로 카드가 떨어져요. 아래 발사대(또는 카드)를 눌러 그 줄의 맨 아래 카드를 맞혀요.
 // 위험한 카드(hit)는 맞히고, 괜찮은 카드는 바닥까지 내려가게 둬요. 괜찮은 카드를 맞히거나 위험한 카드를 놓치면 하트가 줄어요.
+// 오락실 판마다 내 최고 기록. 이 기기에만 점수 숫자 하나를 남겨요(이름 같은 개인 정보는 없어요).
+// 키: req-edu-best:<관 id>:<단계 id>:<학교급>. 단계 id를 모르면 판 제목으로 만든 짧은 값을 써요.
+function arcadeBest(el, ctx, G, score, max) {
+  ctx = ctx || {};
+  const g = el.closest && el.closest('.game');
+  const hall = (ctx.h && ctx.h.id) || (g && (g.className.match(/play-(\w+)/) || [])[1]) || 'hall';
+  let stg = ctx.h && Array.isArray(ctx.h.stages) && Array.isArray(ctx.results) ? (pickLv(ctx.h.stages)[ctx.results.length] || {}).id : '';
+  if (!stg) stg = G.id || 't' + [...String(byLv(G.title) || '')].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7).toString(36);
+  const key = `req-edu-best:${hall}:${stg}:${S.level}`;
+  let prev = null;
+  try { const v = localStorage.getItem(key); if (v !== null && v !== '' && !isNaN(+v)) prev = +v; } catch (e) {}
+  const isNew = prev !== null && score > prev, best = prev === null ? score : Math.max(prev, score);
+  if (prev === null || isNew) { try { localStorage.setItem(key, String(score)); } catch (e) {} }
+  return { best, max, isNew, first: prev === null };
+}
+
 // G = { cls, deco, labs:[맞힌 것, 지나간 것], pop, gun(발사대 글자), items:[{ who, t, hit, why, tag, lv }],
 //       fall:{e,m,h}(바닥까지 초), gap:{e,m,h}(새 카드 간격 초), title, intro, say, key:{ title, points }, next }
 function shooter(el, done, ctx, G) {
@@ -598,11 +617,13 @@ function shooter(el, done, ctx, G) {
     live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
     for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
     fit.querySelectorAll('.sh-gun').forEach(g => { g.disabled = true; });
-    F.say(A.lives ? '끝까지 지켜 냈어요!' : '하트를 다 썼어요');
+    const rec = arcadeBest(el, ctx, G, score, N);
+    F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 끝까지 지켜 냈어요!' : '') : A.lives ? '끝까지 지켜 냈어요!' : '하트를 다 썼어요', rec.isNew || undefined);
+    if (rec.isNew) SFX.good();
     later(el, 700, () => keyCard(F, {
       title: byLv(G.key.title),
       points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
-      note: `점수 ${score} / ${N} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+      note: `점수 ${score} / ${N} · 최고 콤보 x${A.best}`, best: rec, next: G.next || '다음으로',
     }, () => done({ score, max: N, wrong, skipEnd: true })));
   };
   F.say(byLv(G.say) || '');
@@ -678,11 +699,13 @@ function timeRush(el, done, ctx, G) {
   const end = () => {
     if (over) return; over = true; tok++;
     for (let q = ri + 1; q < rounds.length; q++) rounds[q].steps.forEach(() => wrong.push(rounds[q].tag || 'late'));
-    F.say(A.lives ? '모든 상황을 마쳤어요!' : '하트를 다 썼어요');
+    const rec = arcadeBest(el, ctx, G, score, max);
+    F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 모든 상황을 마쳤어요!' : '') : A.lives ? '모든 상황을 마쳤어요!' : '하트를 다 썼어요', rec.isNew || undefined);
+    if (rec.isNew) SFX.good();
     later(el, 700, () => keyCard(F, {
       title: byLv(G.key.title),
       points: pickLv(G.key.points).map(q => ({ i: q.i, t: byLv(q.t), miss: !!q.miss && wrong.includes(q.miss) })),
-      note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+      note: `점수 ${score} / ${max} · 최고 콤보 x${A.best}`, best: rec, next: G.next || '다음으로',
     }, () => done({ score, max, wrong, skipEnd: true })));
   };
   startPad(F, byLv(G.title), byLv(G.intro), play);
