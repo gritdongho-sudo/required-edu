@@ -238,7 +238,7 @@ function teacher() {
 
     <h2 id="t1">체험관을 이렇게 편성할 수 있어요</h2>
     <table class="stack"><thead><tr><th>체험관</th><th>관련 교육</th><th>근거 수준</th><th>인정 차시 제안</th><th>운영 메모</th></tr></thead><tbody>
-    ${HALLS.map(h => { const c = HALL_CREDIT[h.id], cr = CURRICULUM.find(r => r.hall === h.id); return `<tr><td><b>${esc(h.title)}</b>${CONFIG.HALLS[h.id] === false ? ' (꺼짐)' : ''}</td><td>${esc(c.edu)}<br><small>${esc(cr.basis)}</small></td><td>${badge(cr.ev)}</td><td>${esc(c.credit)}</td><td>${esc(c.fit)}</td></tr>`; }).join('')}
+    ${HALLS.map(h => { const c = HALL_CREDIT[h.id], cr = CURRICULUM.find(r => r.hall === h.id); return `<tr><td><b>${esc(h.title)}</b>${CONFIG.HALLS[h.id] === false ? ' (꺼짐)' : ''}<br><small>${esc(h.genre)}</small></td><td>${esc(c.edu)}<br><small>${esc(cr.basis)}</small></td><td>${badge(cr.ev)}</td><td>${esc(c.credit)}</td><td>${esc(c.fit)}</td></tr>`; }).join('')}
     </tbody></table>
 
     <h2 id="t2">전체 편성 기준표 (경기도, ${LEVELS[tlv].name} 기준)</h2>
@@ -256,7 +256,7 @@ function teacher() {
     <ul class="checks">${Object.values(HELP).filter(x => x.tel).map(x => `<li><b>${esc(x.name)} ${esc(x.tel)}</b> ${esc(x.note)}<br><small>출처: ${esc(x.verified)}</small></li>`).join('')}</ul>
 
     <h2>틀린 문항 기록</h2>
-    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-R2-f4</code>)으로 저장돼요. 문항 id는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>
+    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-shoot-wage</code>는 권리 나침반의 불공정 격추 라운드에서 놓친 임금 카드)으로 저장돼요. 라운드 id와 문항 id·태그는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>
     <div class="row-end"><a class="btn ghost" href="#">체험관 목록</a></div>
   </section>`;
   app.querySelectorAll('[data-tlv]').forEach(b => b.onclick = () => { S.tlv = b.dataset.tlv; save(); teacher(); document.getElementById('t2').scrollIntoView(); });
