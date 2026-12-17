@@ -263,7 +263,7 @@ function arcade(F, o = {}) {
       const me = ++ctok;
       cb.textContent = combo >= 2 ? `콤보 x${combo}` : '';
       cb.classList.toggle('hot', combo >= 5);
-      if (combo >= 2) { cb.classList.remove('pop', 'fade'); void cb.offsetWidth; cb.classList.add('pop'); later(cb, 1600, () => { if (me === ctok) cb.classList.add('fade'); }); }
+      if (combo >= 2) { cb.classList.remove('pop', 'fade'); void cb.offsetWidth; cb.classList.add('pop'); /* later() 는 동작 줄이기에서 120ms로 줄어 콤보가 바로 사라지므로 실제 1.6초를 써요 */ setTimeout(() => { if (me === ctok && cb.isConnected) cb.classList.add('fade'); }, FAST ? 1 : 1600); }
       return combo;
     },
     soft() { combo = 0; ctok++; cb.textContent = ''; cb.classList.remove('pop', 'fade', 'hot'); },
