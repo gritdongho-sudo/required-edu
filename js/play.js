@@ -8,6 +8,28 @@ const pickLv = arr => arr.filter(x => !x.lv || x.lv.includes(S.level));
 // 화면이 바뀌면 멈추는 지연 실행
 function later(el, n, fn) { const id = setTimeout(() => { if (el.isConnected) fn(); }, ms(n)); return id; }
 
+// 오락실 키보드: 게임이 도는 동안만 document 에서 키를 들어요. 돌려준 off() 로 떼고, 무대가 화면에서 사라지면 저절로 떼요.
+// 글자 칸에 입력 중이거나, Ctrl·Alt·Meta 를 누르고 있거나, 꾹 눌러 반복되는 키는 무시해요.
+// kbFine(): 마우스·터치패드처럼 정밀한 포인터가 있는 기기(교실 PC 등)에서만 키 안내를 보여요.
+const kbFine = () => { try { return !!(window.matchMedia && matchMedia('(pointer:fine)').matches); } catch (e) { return false; } };
+function arKeys(el, fn) {
+  let on = true, mo = null;
+  const off = () => { if (on) { on = false; document.removeEventListener('keydown', h); if (mo) mo.disconnect(); } };
+  const h = e => {
+    if (!el.isConnected) return off();
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    const a = document.activeElement, t = e.target && e.target.nodeType === 1 ? e.target : a;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+    fn(e);
+  };
+  document.addEventListener('keydown', h);
+  // 무대가 통째로 바뀌면(다음 라운드, 다른 화면) 바로 떼요. 지원하지 않는 브라우저는 다음 키 입력 때 떼요.
+  if (typeof MutationObserver === 'function' && document.body) { mo = new MutationObserver(() => { if (!el.isConnected) off(); }); mo.observe(document.body, { childList: true, subtree: true }); }
+  return off;
+}
+// 키 이름 대신 자판 위치(e.code)로도 읽어요. 한글 입력 상태에서도 1·2·3, A·S·D 가 그대로 먹어요.
+const keyNum = e => { const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ''); return m ? +m[1] : /^[1-9]$/.test(e.key) ? +e.key : 0; };
+
 // 가로 계기판. set(v)로 0~100 값을 바꿔요.
 function meter(el, label, v = 50, tone = 'var(--c)') {
   const box = document.createElement('div'); box.className = 'meter';
@@ -418,13 +440,13 @@ function sortRush(el, done, ctx, G) {
     later(el, ok ? 800 : 1800, () => (i < items.length && A.lives) ? show() : end());
   };
   bL.onclick = () => pick(true); bR.onclick = () => pick(false);
-  onKey(el, e => { if (lock || over) return; if (e.key === 'ArrowLeft') pick(true); if (e.key === 'ArrowRight') pick(false); });
+  const keysOff = arKeys(el, e => { if (lock || over) return; if (e.key === 'ArrowLeft') { e.preventDefault(); pick(true); } if (e.key === 'ArrowRight') { e.preventDefault(); pick(false); } });
   let sx = null;
   cd.addEventListener('pointerdown', e => { if (!lock) { sx = e.clientX; cd.setPointerCapture && cd.setPointerCapture(e.pointerId); } });
   cd.addEventListener('pointermove', e => { if (sx !== null) cd.style.transform = `translateX(${e.clientX - sx}px) rotate(${(e.clientX - sx) / 20}deg)`; });
   cd.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; cd.style.transform = ''; if (Math.abs(dx) > 60) pick(dx < 0); });
   const end = () => {
-    if (over) return; over = true; A.stop();
+    if (over) return; over = true; A.stop(); keysOff();
     for (let k = i; k < items.length; k++) wrong.push(items[k].tag || (items[k].left ? 'L' : 'R'));
     F.say(''); cd.className = 'sr-card'; cd.innerHTML = `<p>${A.lives ? '모두 정리했어요' : '하트를 다 썼어요'}</p>`;
     later(el, 600, () => keyCard(F, {
@@ -564,7 +586,7 @@ function shooter(el, done, ctx, G) {
   const guns = [0, 1, 2].map(l => `<button type="button" class="sh-gun" data-l="${l}" aria-label="${['왼쪽', '가운데', '오른쪽'][l]} 줄 쏘기 (${l + 1})"><i aria-hidden="true"></i><span>${esc(G.gun || '쏘기')}</span></button>`).join('');
   const F = elFrame(el, `<div class="el-fit sh ${G.cls || ''}">${G.deco || ''}<div class="sh-field" id="sf"><i class="sh-ln" style="left:33.3%"></i><i class="sh-ln" style="left:66.6%"></i></div>
       <div class="sh-guns">${guns}</div>
-      <p class="pr-tally sh-tally"><span><b id="s1">0</b> ${esc(G.labs[0])}</span><span><b id="s2">0</b> ${esc(G.labs[1])}</span><span id="sk">0 / ${N}</span></p></div>`);
+      <p class="pr-tally sh-tally"><span><b id="s1">0</b> ${esc(G.labs[0])}</span><span><b id="s2">0</b> ${esc(G.labs[1])}</span><span id="sk">0 / ${N}</span>${kbFine() ? '<span class="sh-kbd" aria-hidden="true">키보드: 1·2·3</span>' : ''}</p></div>`);
   const A = arcade(F, { lives: 3 }), sf = el.querySelector('#sf'), fit = el.querySelector('.sh');
   const bar = fit.querySelector('.ar-time i'), barBox = fit.querySelector('.ar-time');
   const TOTAL = (N - 1) * GAP + FALL + .5;
@@ -601,11 +623,13 @@ function shooter(el, done, ctx, G) {
     if (tgt) settle(tgt, 'shot'); else { A.soft(); SFX.mid(); }
   };
   fit.querySelectorAll('.sh-gun').forEach(g => g.onclick = () => fire(+g.dataset.l));
-  const KEYS = { 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2, ArrowLeft: 0, ArrowUp: 1, ArrowDown: 1, ArrowRight: 2 };
-  onKey(el, e => { if (KEYS[e.key] === undefined || over || !started) return; if (e.target && e.target.closest && e.target.closest('.sh-gun, .sh-it') && (e.key === 'Enter' || e.key === ' ')) return; e.preventDefault(); fire(KEYS[e.key]); });
+  // 1·2·3, A·S·D(한글 입력 중이면 ㅁ·ㄴ·ㅇ 자리), ←·↓(또는 ↑)·→ 가 왼쪽·가운데·오른쪽 줄이에요. Enter·Space 는 버튼 자체 동작 그대로예요.
+  const KEYS = { ArrowLeft: 0, ArrowUp: 1, ArrowDown: 1, ArrowRight: 2, KeyA: 0, KeyS: 1, KeyD: 2 };
+  const laneOf = e => { const n = keyNum(e); if (n >= 1 && n <= 3) return n - 1; if (KEYS[e.key] !== undefined) return KEYS[e.key]; if (KEYS[e.code] !== undefined) return KEYS[e.code]; const c = { a: 0, s: 1, d: 2 }[String(e.key).toLowerCase()]; return c === undefined ? -1 : c; };
+  const keysOff = arKeys(el, e => { if (over || !started) return; const l = laneOf(e); if (l < 0) return; e.preventDefault(); fire(l); });
   let started = false;
   const tick = () => {
-    if (over || !fit.isConnected) return;
+    if (over || !fit.isConnected) { if (!fit.isConnected) keysOff(); return; }
     t = +(t + .1).toFixed(1);
     if (k < N && t >= next) { if (spawn()) next = t + GAP; }
     live.forEach(L => { if (L.done) return; const p = (t - L.born) / FALL; L.b.style.top = `${Math.min(1, p) * 74}%`; if (p >= 1) settle(L, 'floor'); });
@@ -613,7 +637,7 @@ function shooter(el, done, ctx, G) {
     if (!over) later(fit, 100, tick);
   };
   const end = () => {
-    if (over) return; over = true;
+    if (over) return; over = true; keysOff();
     live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
     for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
     fit.querySelectorAll('.sh-gun').forEach(g => { g.disabled = true; });
@@ -644,7 +668,7 @@ function timeRush(el, done, ctx, G) {
       <p class="tm-now" id="tnow" aria-live="polite"></p>
       <p class="tm-steps" id="tst"></p>
       <div class="tm-acts" id="tac"></div></div></div>`);
-  const A = arcade(F, { lives: 3 }), fit = el.querySelector('.tm');
+  const A = arcade(F, { lives: 3 }), fit = el.querySelector('.tm'), KB = kbFine();
   const $ = s => el.querySelector(s);
   let R = null, p = 0, k = 0, tok = 0, lock = false;
   const segAt = x => R.segs.find(s => x >= s.a && x < s.b) || R.segs[R.segs.length - 1];
@@ -681,12 +705,12 @@ function timeRush(el, done, ctx, G) {
     $('#twho').textContent = byLv(R.who) || '';
     $('#tq').textContent = byLv(R.q);
     $('#ttr').innerHTML = R.segs.map(s => `<span class="tm-seg ${s.tone || 'calm'}" style="left:${s.a * 100}%;width:${(s.b - s.a) * 100}%"><b>${esc(byLv(s.t))}</b></span>`).join('') + '<i class="tm-mark" id="tmk"></i>';
-    $('#tac').innerHTML = shuffle(R.acts).map((a, j) => `<button type="button" class="tm-act" data-a="${esc(a.id)}"><em>${j + 1}</em>${esc(byLv(a.t))}</button>`).join('');
+    $('#tac').innerHTML = shuffle(R.acts).map((a, j) => `<button type="button" class="tm-act" data-a="${esc(a.id)}"${KB && j < 9 ? ` aria-keyshortcuts="${j + 1}"` : ''}>${KB && j < 9 ? `<em aria-hidden="true">${j + 1}</em>` : ''}${esc(byLv(a.t))}</button>`).join('');
     $('#tac').querySelectorAll('[data-a]').forEach(b => b.onclick = () => press(b.dataset.a));
     paintSteps(); F.say(byLv(G.say) || '알맞은 때에 알맞은 행동을 눌러요');
     const mk = $('#tmk'), now = $('#tnow'); now.dataset.s = ''; now.textContent = ''; now.className = 'tm-now';
     const tick = () => {
-      if (me !== tok || over || !fit.isConnected) return;
+      if (me !== tok || over || !fit.isConnected) { if (!fit.isConnected) keysOff(); return; }
       p = Math.min(1, p + .1 / SEC);
       mk.style.left = `${p * 100}%`;
       const s = segAt(p); if (now.dataset.s !== s.id) { now.dataset.s = s.id; now.textContent = `지금: ${byLv(s.t)}`; now.className = `tm-now ${s.tone || 'calm'}`; }
@@ -695,9 +719,10 @@ function timeRush(el, done, ctx, G) {
     };
     later(fit, 100, tick);
   };
-  onKey(el, e => { const n = +e.key; if (!n || over || lock || !R) return; const b = $('#tac').querySelectorAll('[data-a]')[n - 1]; if (b && !b.disabled) { e.preventDefault(); press(b.dataset.a); } });
+  // 숫자 1..N 은 N번째 행동 버튼을 누른 것과 같아요(클릭과 같은 press). 버튼에 초점이 있을 때 Enter·Space 는 그대로 그 버튼이에요.
+  const keysOff = arKeys(el, e => { const n = keyNum(e); if (!n || over || !R) return; const b = $('#tac').querySelectorAll('[data-a]')[n - 1]; if (!b) return; e.preventDefault(); if (!lock && !b.disabled) press(b.dataset.a); });
   const end = () => {
-    if (over) return; over = true; tok++;
+    if (over) return; over = true; tok++; keysOff();
     for (let q = ri + 1; q < rounds.length; q++) rounds[q].steps.forEach(() => wrong.push(rounds[q].tag || 'late'));
     const rec = arcadeBest(el, ctx, G, score, max);
     F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 모든 상황을 마쳤어요!' : '') : A.lives ? '모든 상황을 마쳤어요!' : '하트를 다 썼어요', rec.isNew || undefined);

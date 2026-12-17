@@ -2102,3 +2102,6 @@ html{-webkit-tap-highlight-color:transparent}
   .el-stage:has(.el-fit.sh){height:clamp(480px,calc(100vh - 190px),640px);height:clamp(480px,calc(100dvh - 190px),640px)}
   .sh-it{max-height:37%}
 }
+/* round3-I keyboard */
+.pr-tally .sh-kbd{border-style:dashed;color:var(--sub);font-weight:700;font-size:clamp(10px,1.3cqi,13px)}
+@media (pointer:coarse){.pr-tally .sh-kbd{display:none}}
