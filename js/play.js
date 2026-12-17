@@ -274,7 +274,7 @@ function decide(el, done, ctx, D) {
 // 게임 머리띠: 하트, 콤보, 시간 막대. 하트는 아래 막대 왼쪽에, 시간 막대는 무대 위쪽에 붙어요.
 function arcade(F, o = {}) {
   const max = o.lives || 3; let lives = max, combo = 0, best = 0, tok = 0, ctok = 0;
-  F.left.innerHTML = `<span class="ar-hearts" role="img" aria-label="남은 하트 ${max}개">${'<i></i>'.repeat(max)}</span><span class="ar-combo" aria-live="polite"></span>`;
+  F.left.innerHTML = `<span class="ar-hearts" role="img" aria-label="남은 하트 ${max}개">${'<i></i>'.repeat(max)}</span><span class="ar-combo"></span>`;
   const fit = F.scene.querySelector('.el-fit') || F.scene;
   const bar = document.createElement('div'); bar.className = 'ar-time'; bar.hidden = true; bar.innerHTML = '<i></i>'; fit.appendChild(bar);
   const hs = F.left.querySelector('.ar-hearts'), cb = F.left.querySelector('.ar-combo'), bi = bar.querySelector('i');
