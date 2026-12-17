@@ -93,7 +93,17 @@ const REC = (() => {
     if (s.length > 48) { const cut = s.slice(0, 48).replace(/[\uD800-\uDBFF]$/, ''), sp = cut.lastIndexOf(' '); s = (sp > 20 ? cut.slice(0, sp) : cut) + '…'; }
     return s;
   }
-  // 특기사항 초안: 이수한 체험관과 학생이 직접 쓴 생각 정리의 구절만으로 만들어요. 점수, 별, 이름은 넣지 않아요.
+  // 학생 생각 정리에서 생활기록부 문구 고르기. 학생 글을 그대로 옮기지 않고 TRAITS(goals.js)의 문구로 바꿔요.
+  // 맞는 문구가 없으면 기본 문구를 써요. 위험 표현이 있거나 너무 짧은 글은 문구를 만들지 않아요.
+  function traits(id, text) {
+    const raw = String(text || ''), t = raw.replace(/\s+/g, '');
+    if (raw.trim().length < 10 || risky(raw)) return [];
+    const list = (typeof TRAITS !== 'undefined' && TRAITS[id]) || [];
+    const hit = list.map((x, i) => ({ s: x.s, i, n: x.k.filter(w => t.includes(w)).length })).filter(x => x.n);
+    hit.sort((a, b) => b.n - a.n || a.i - b.i);
+    return hit.length ? hit.slice(0, 2).map(x => x.s) : ['체험 후 느낀 점과 실천 다짐'];
+  }
+  // 특기사항 초안: 이수한 체험관과 학생 생각 정리에서 고른 생활기록부 문구로 만들어요. 학생 글, 점수, 별, 이름은 넣지 않아요.
   function draft(st, limit = 500) {
     const list = ids(st).filter(id => hallOf(id));
     if (!list.length) return '';
@@ -104,13 +114,12 @@ const REC = (() => {
       ? `학교 필수교육 체험 프로그램에서 ${topics.join(', ')} 등 ${list.length}개 주제의 체험 활동을 모두 이수함.`
       : `학교 필수교육 체험 프로그램에서 ${topics.join(', ')} 주제의 체험 활동을 이수함.`;
     const seen = new Set();
-    const picks = list.map(id => ({ id, p: phrase(st.halls[id].rf), n: st.halls[id].rf.trim().length })).filter(x => x.p).sort((a, b) => b.n - a.n)
-      .filter(x => !seen.has(x.p) && seen.add(x.p)).slice(0, 3).sort((a, b) => order(a.id) - order(b.id));
+    const picks = list.map(id => ({ id, tr: traits(id, st.halls[id].rf), n: st.halls[id].rf.trim().length })).filter(x => x.tr.length).sort((a, b) => b.n - a.n)
+      .map(x => ({ ...x, tr: x.tr.filter(s => !seen.has(s) && seen.add(s)) })).filter(x => x.tr.length).slice(0, 3).sort((a, b) => order(a.id) - order(b.id));
     const parts = [head];
     for (const x of picks) {
       const act = (typeof GOALS !== 'undefined' && GOALS[x.id] && GOALS[x.id].act) || `${shortTopic(x.id)} 체험 활동`;
-      const last = x.p.charCodeAt(x.p.length - 1), josa = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 ? '이라고' : '라고';
-      const line = `${shortTopic(x.id).replace(/\s*,\s*/g, '·')} 체험관의 ${act}에 참여한 뒤 ‘${x.p}’${josa} 자기 생각을 글로 정리함.`;
+      const line = `${shortTopic(x.id).replace(/\s*,\s*/g, '·')} 체험관에서 ${act}에 참여하고, 소감문에서 ${x.tr.join('과 ')}을 밝힘.`;
       if ([...parts, line].join(' ').length > limit) break;
       parts.push(line);
     }
@@ -361,7 +370,7 @@ const REC = (() => {
         ? '<div class="rec-steps"><div><b>1</b>여기서 등록하고 받은 <em>선생님 코드</em>를 학생에게 알려 줘요</div><div><b>2</b>학생이 배지나 이수증 화면에서 코드를 넣고 바로 보내요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>'
         : '<div class="rec-steps"><div><b>1</b>학생이 배지나 이수증 화면에서 <em>이수 코드</em>를 만들어 내요</div><div><b>2</b>여기에 코드를 붙여 넣거나 파일을 골라요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>'}
       <div class="rec-warn" role="note"><b>생활기록부에 옮기기 전에 꼭 확인해 주세요</b><ul>
-        <li>특기사항 초안은 학생이 이수한 체험관과 학생이 직접 쓴 생각 정리에서 고른 구절로만 만든 <b>출발점</b>이에요. 선생님이 수업에서 직접 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요.</li>
+        <li>특기사항 초안은 학생이 이수한 체험관과 학생 생각 정리에 담긴 다짐을 생활기록부 문체로 바꾼 <b>출발점</b>이에요. 학생 글을 그대로 옮기지 않아요. 선생님이 수업에서 직접 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요.</li>
         <li>체험 점수와 별은 수업 참고용이에요. 생활기록부에는 점수나 순위를 적지 않아요.</li>
         <li>학교급별 글자 수 제한과 기재 요령에 맞는지 함께 확인해 주세요.</li>
         ${on
@@ -597,5 +606,5 @@ const REC = (() => {
     };
   }
 
-  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, csv, panel, bindPanel, page, collect, sidProblem, fromRow };
+  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, traits, csv, panel, bindPanel, page, collect, sidProblem, fromRow };
 })();
