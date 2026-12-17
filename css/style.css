@@ -2102,3 +2102,32 @@ html{-webkit-tap-highlight-color:transparent}
   .el-stage:has(.el-fit.sh){height:clamp(480px,calc(100vh - 190px),640px);height:clamp(480px,calc(100dvh - 190px),640px)}
   .sh-it{max-height:37%}
 }
+/* round3-J hub */
+/* 허브 맨 위 진행 줄: 완료 수, 막대, 모은 배지. 휴대폰에서도 한 줄(64px 아래)로 둬요 */
+.hub-strip{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-1) 0 0;padding:var(--sp-2) var(--sp-4);background:var(--paper);border:3px solid var(--ink);border-radius:var(--r-pill);box-shadow:var(--sh-sm);min-height:52px;max-height:64px;overflow:hidden}
+.hs-n{flex:none;font-family:Jua,Pretendard,sans-serif;font-size:var(--fs-lg);white-space:nowrap;line-height:1}
+.hs-n b{font-weight:400;font-size:var(--fs-2xl);color:var(--brand)}
+.hs-bar{flex:1 1 80px;min-width:48px;height:14px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#eef1ff;overflow:hidden}
+.hs-bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--sun) 0 8px,#ffc21a 8px 16px);border-right:2px solid var(--ink);transition:width .4s ease-out}
+.hs-bar i[style="width:0%"]{border-right:0}
+.hs-badges{flex:0 1 auto;display:flex;align-items:center;overflow:hidden;padding:2px 0 2px 6px}
+.hs-b{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-left:-6px;border-radius:50%;border:2px solid var(--ink);background:var(--c);box-shadow:0 2px 0 var(--ink)}
+.hs-b .emb{width:22px;height:22px}
+.hs-b:not(.on){background:#e3e6f2;box-shadow:none;border-style:dashed;border-color:#9aa0bd}
+.hs-b:not(.on) .emb{filter:grayscale(1);opacity:.3}
+/* 관 카드: 완료 도장과 별, 게임 최고 기록 */
+.hall-tile .hs-got{display:inline-flex;align-items:center;gap:6px;background:#fff;padding:2px 10px 2px 3px}
+.hs-ok{font-family:Jua,Pretendard,sans-serif;font-weight:400;background:var(--ok);color:#fff;border-radius:var(--r-pill);padding:0 9px;line-height:1.6}
+.hs-ok::before{content:"✔ " / "";}
+.hs-stars{color:#e8a500;letter-spacing:1px;text-shadow:0 1px 0 var(--ink)}
+.hall-tile .hs-best{align-self:flex-start;margin-top:4px;font-size:var(--fs-xs);font-weight:700;color:#fff;background:var(--ink);border-radius:var(--r-pill);padding:1px 10px}
+@media (max-width:560px){
+  .hub-strip{gap:var(--sp-2);padding:6px 10px 6px 14px;min-height:44px}
+  .hs-n{font-size:var(--fs-sm)}
+  .hs-n b{font-size:var(--fs-xl)}
+  .hs-w{display:none}
+  .hs-b{width:24px;height:24px;margin-left:-11px}
+  .hs-b .emb{width:17px;height:17px}
+}
+@media (max-width:380px){.hs-b:not(.on){display:none}}
+@media (prefers-reduced-motion:reduce){.hs-bar i{transition:none}}

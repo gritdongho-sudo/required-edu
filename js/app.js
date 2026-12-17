@@ -29,15 +29,48 @@ function helpBar(h) {
   document.getElementById('helpbar').hidden = !rows.length;
 }
 
+// 허브: 오락실 판 최고 기록(play.js가 이 기기에 남긴 숫자)을 관별로 모아요. 키 req-edu-best:<관>:<단계>:<학교급>
+function hubBests(lv) {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), p = k ? k.split(':') : [];
+      if (p.length !== 4 || p[0] !== 'req-edu-best' || p[3] !== lv) continue;
+      const v = Number(localStorage.getItem(k));
+      if (!Number.isFinite(v) || v < 0) continue;
+      out[p[1]] = Math.max(out[p[1]] ?? 0, Math.round(v));
+    }
+  } catch (e) {}
+  return out;
+}
+const hubStars = d => { const s = Number(d && d.stars); return Number.isFinite(s) ? Math.max(0, Math.min(3, Math.round(s))) : null; };
+// 허브 맨 위 한 줄: 완료 수, 진행 막대, 모은 배지(안 모은 칸은 흐리게)
+function hubStrip(hs, n) {
+  const pct = hs.length ? Math.round(n / hs.length * 100) : 0;
+  const got = hs.filter(h => S.done[h.id]).map(h => h.badge || h.title);
+  return `<section class="hub-strip" aria-label="진행 현황">
+    <span class="hs-n"><span class="hs-w">체험관 </span><b>${n}</b> / ${hs.length}<span class="hs-w"> 완료</span></span>
+    <span class="hs-bar" role="progressbar" aria-label="완료한 체험관" aria-valuemin="0" aria-valuemax="${hs.length}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span>
+    <span class="hs-badges" role="img" aria-label="${esc(got.length ? `모은 배지 ${got.length}개: ${got.join(', ')}` : '아직 모은 배지가 없어요')}">${hs.map(h => `<span class="hs-b${S.done[h.id] ? ' on' : ''}" style="--c:${h.color};--cs:${h.cs}">${ART.icon(h.id)}</span>`).join('')}</span>
+  </section>`;
+}
+function hubState(h, d, best) {
+  const st = hubStars(d);
+  const top = d
+    ? `<span class="state hs-got"><b class="hs-ok">완료</b>배지 획득${st === null ? '' : ` <span class="hs-stars" aria-label="별 ${st}개 / 3개">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`}</span>`
+    : `<span class="state">${esc(h.genre)}</span>`;
+  return top + (best != null ? `<span class="hs-best">게임 최고 ${best}점</span>` : '');
+}
+
 function hub() {
   document.getElementById('helpbar').hidden = true;
-  const hs = halls(), n = hs.filter(h => S.done[h.id]).length;
-  app.innerHTML = `
+  const hs = halls(), n = hs.filter(h => S.done[h.id]).length, bests = hubBests(S.level);
+  app.innerHTML = hubStrip(hs, n) + `
   <section class="hero">
     <div class="hero-copy">
       <h1>학교 필수교육 체험관</h1>
       <p>읽고 듣는 대신 직접 판정하고, 고르고, 결정해요. 체험관 하나를 마치면 배지를 받고, 모두 마치면 이수증이 나와요.</p>
-      <div class="hero-row">${levelSwitch()}<span class="prog">${n} / ${hs.length} 관 완료</span></div>
+      <div class="hero-row">${levelSwitch()}</div>
     </div>
     <div class="board">${hs.map((h, k) => {
       const d = S.done[h.id];
@@ -46,7 +79,7 @@ function hub() {
         <span class="topic">${esc(h.topic)}</span>
         <strong>${esc(h.title)}</strong>
         <span class="sum">${esc(h.summary)}</span>
-        <span class="state">${d ? `배지 획득 · ${'★'.repeat(d.stars)}${'☆'.repeat(3 - d.stars)}` : esc(h.genre)}</span>
+        ${hubState(h, d, bests[h.id])}
       </a>`; }).join('')}</div>
   </section>
   <section class="panel route">
