@@ -178,8 +178,8 @@ function hallRun(h) {
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
       <dl class="facts"><div><dt>체험 점수</dt><dd>${sc} / ${mx}</dd></div>${deep ? `<div><dt>모은 경험치</dt><dd>${ctx.xp} XP</dd></div>` : ''}<div><dt>결말</dt><dd>${esc(end.grade)} · ${esc(end.title)}</dd></div></dl>
       <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>
-      ${goalsBox(h.id, '오늘 목표, 스스로 확인해요')}
-      ${REC.panel({ one: h.id })}`;
+      ${REC.panel({ one: h.id, open: true })}
+      ${goalsBox(h.id, '오늘 목표, 스스로 확인해요')}`;
     REC.bindPanel(app, h.id);
     window.scrollTo(0, 0); SFX.win();
   };
