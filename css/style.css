@@ -2061,16 +2061,18 @@ html{-webkit-tap-highlight-color:transparent}
 .sh-guns{bottom:max(7.5cqi,30px)}
 .sh-it{max-height:34%}
 .sh-it small{font-size:clamp(11px,1.4cqi,14px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-it span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.sh-it span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
 .tm-seg{overflow:hidden}
 .tm-seg b{font-size:clamp(11px,1.5cqi,15px);overflow-wrap:anywhere}
 .tm-q small{font-size:clamp(11px,1.4cqi,14px)}
 .tm-no,.tm-q small,.tm-now,.tm-steps{line-height:1.25}
-.tm-acts{min-height:0;overflow-x:hidden;overflow-y:auto;padding-bottom:4px}
+.tm-acts{min-height:0;overflow-x:hidden;overflow-y:auto;padding:5px 5px 6px}
 @container elscene (max-aspect-ratio:1/1){
   .sh-field{bottom:max(26cqi,84px)}
   .sh-guns{bottom:max(10cqi,30px)}
   .sh-it small{font-size:clamp(11px,2.8cqi,13px)}
+  .sh-it span{-webkit-line-clamp:6;line-clamp:6}
+  .tm-q small{font-size:clamp(11px,2.8cqi,14px)}
   .tm-seg b{font-size:clamp(11px,2.8cqi,14px)}
 }
 @media (max-width:620px){
