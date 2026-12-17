@@ -541,8 +541,8 @@ function caseWave(F, o, cb) {
     box.innerHTML = `<div class="cw-in" role="group" aria-label="${esc(o.title)}">
       <div class="cw-top"><span>상황 ${k + 1} / ${cases.length}</span><span class="cw-combo">${combo >= 2 ? combo + '연속!' : ''}</span><span>맞힌 수 ${score}</span></div>
       <div class="cw-time" aria-hidden="true"><i></i></div>
-      <div class="cw-card">${c.tag ? `<small>${esc(c.tag)}</small>` : ''}${c.who ? `<b>${esc(c.who)}</b>` : ''}<p>${esc(c.q)}</p></div>
-      <div class="cw-opts">${opts.map((x, i) => `<button class="cp-role" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>
+      <div class="cw-card">${c.tag ? `<small>${esc(byLv(c.tag))}</small>` : ''}${c.who ? `<b>${esc(byLv(c.who))}</b>` : ''}<p>${esc(byLv(c.q))}</p></div>
+      <div class="cw-opts">${opts.map((x, i) => `<button class="cp-role" data-i="${i}">${esc(byLv(x.t))}</button>`).join('')}</div>
       <p class="cw-why" hidden></p><div class="cw-next"></div></div>`;
     F.say(o.say || '시간 막대가 줄기 전에 골라요');
     const bar = box.querySelector('.cw-time i'), me = ++tok, N = sec * 10; let t = 0;
@@ -559,7 +559,7 @@ function caseWave(F, o, cb) {
       box.querySelectorAll('[data-i]').forEach((b, j) => { b.disabled = true; if (opts[j].ok) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
       if (ok) { score++; combo++; best = Math.max(best, combo); } else { combo = 0; wrong.push(c.id); }
       const w = box.querySelector('.cw-why'); w.hidden = false; w.className = 'cw-why ' + (ok ? 'good' : 'bad');
-      w.textContent = ok ? right.why : `${x ? (x.why || '그건 위험하거나 알맞지 않아요.') : '시간이 지났어요.'} 정답은 "${right.t}". ${right.why}`;
+      w.textContent = ok ? byLv(right.why) : `${x ? (byLv(x.why) || '그건 위험하거나 알맞지 않아요.') : '시간이 지났어요.'} 정답은 "${byLv(right.t)}". ${byLv(right.why)}`;
       F.say(ok ? (combo >= 3 ? combo + '연속 정답!' : '맞아요') : '정답과 까닭을 읽어 봐요', ok);
       const nb = document.createElement('button'); nb.className = 'btn primary'; nb.textContent = k + 1 < cases.length ? '다음 상황' : '정리하기';
       nb.onclick = () => { k++; if (k < cases.length) show(); else { box.remove(); cb({ score, max: cases.length, wrong, best }); } };
