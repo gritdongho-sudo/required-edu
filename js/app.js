@@ -50,14 +50,14 @@ function hubStrip(hs, n) {
   const got = hs.filter(h => S.done[h.id]).map(h => h.badge || h.title);
   return `<section class="hub-strip" aria-label="진행 현황">
     <span class="hs-n"><span class="hs-w">체험관 </span><b>${n}</b> / ${hs.length}<span class="hs-w"> 완료</span></span>
-    <span class="hs-bar" role="progressbar" aria-label="완료한 체험관" aria-valuemin="0" aria-valuemax="${hs.length}" aria-valuenow="${n}"><i style="width:${pct}%"></i></span>
+    <span class="hs-bar" role="progressbar" aria-label="완료한 체험관" aria-valuemin="0" aria-valuemax="${hs.length}" aria-valuenow="${n}" aria-valuetext="${hs.length}개 중 ${n}개 완료"><i style="width:${pct}%"></i></span>
     <span class="hs-badges" role="img" aria-label="${esc(got.length ? `모은 배지 ${got.length}개: ${got.join(', ')}` : '아직 모은 배지가 없어요')}">${hs.map(h => `<span class="hs-b${S.done[h.id] ? ' on' : ''}" style="--c:${h.color};--cs:${h.cs}">${ART.icon(h.id)}</span>`).join('')}</span>
   </section>`;
 }
 function hubState(h, d, best) {
   const st = hubStars(d);
   const top = d
-    ? `<span class="state hs-got"><b class="hs-ok">완료</b>배지 획득${st === null ? '' : ` <span class="hs-stars" aria-label="별 ${st}개 / 3개">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`}</span>`
+    ? `<span class="state hs-got"><b class="hs-ok">완료</b> 배지 획득${st === null ? '' : ` <span class="hs-stars" role="img" aria-label="별 3개 중 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`}</span>`
     : `<span class="state">${esc(h.genre)}</span>`;
   return top + (best != null ? `<span class="hs-best">게임 최고 ${best}점</span>` : '');
 }
