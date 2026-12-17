@@ -256,7 +256,7 @@ function teacher() {
     <ul class="checks">${Object.values(HELP).filter(x => x.tel).map(x => `<li><b>${esc(x.name)} ${esc(x.tel)}</b> ${esc(x.note)}<br><small>출처: ${esc(x.verified)}</small></li>`).join('')}</ul>
 
     <h2>틀린 문항 기록</h2>
-    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-shoot-wage</code>는 인권관 불공정 격추 라운드에서 놓친 임금 카드)으로 저장돼요. 라운드 id와 문항 id·태그는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>
+    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-shoot-wage</code>는 권리 나침반의 불공정 격추 라운드에서 놓친 임금 카드)으로 저장돼요. 라운드 id와 문항 id·태그는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>
     <div class="row-end"><a class="btn ghost" href="#">체험관 목록</a></div>
   </section>`;
   app.querySelectorAll('[data-tlv]').forEach(b => b.onclick = () => { S.tlv = b.dataset.tlv; save(); teacher(); document.getElementById('t2').scrollIntoView(); });
