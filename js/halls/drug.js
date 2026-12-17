@@ -416,12 +416,12 @@ function drTime(el, done, ctx) {
     cls: 'tm-drug', pop: '시간 딱!',
     rounds: [
       { tag: 'time', who: '하늘이의 약봉투', q: '감기약 약봉투에 "하루 3번, 식후 30분"이라고 적혀 있어요. 하루가 흘러가요.',
-        sec: { e: 15, m: 13, h: 11 },
+        sec: { e: 16, m: 13, h: 11 },
         segs: [
-          { id: 'm0', a: 0, b: .1, t: '아침', tone: 'calm' }, { id: 'am', a: .1, b: .26, t: '아침 식후', tone: 'go' },
-          { id: 'sc', a: .26, b: .4, t: '수업', tone: 'calm' }, { id: 'lu', a: .4, b: .56, t: '점심 식후', tone: 'go' },
-          { id: 'af', a: .56, b: .72, t: '오후', tone: 'calm' }, { id: 'di', a: .72, b: .88, t: '저녁 식후', tone: 'go' },
-          { id: 'nt', a: .88, b: 1, t: '밤', tone: 'calm' },
+          { id: 'm0', a: 0, b: .12, t: '아침', tone: 'calm' }, { id: 'am', a: .12, b: .31, t: '아침 식후', tone: 'go' },
+          { id: 'sc', a: .31, b: .42, t: '수업', tone: 'calm' }, { id: 'lu', a: .42, b: .61, t: '점심 식후', tone: 'go' },
+          { id: 'af', a: .61, b: .72, t: '오후', tone: 'calm' }, { id: 'di', a: .72, b: .91, t: '저녁 식후', tone: 'go' },
+          { id: 'nt', a: .91, b: 1, t: '밤', tone: 'calm' },
         ],
         acts: [
           { id: 'take', t: '물과 함께 약 한 봉 먹기', why: '약봉투에 적힌 식후 시간에 먹어요' },
