@@ -7,7 +7,7 @@ compatibility_date = "2026-12-01"
 # 이 주소에서 온 요청만 받아요. 여러 개면 쉼표로 이어 써요.
 ALLOWED_ORIGINS = "https://gritdongho-sudo.github.io"
 # 학생 제출 기록을 며칠 동안 둘지. 0이면 자동으로 지우지 않아요(선생님이 직접 지워요).
-RETENTION_DAYS = "0"
+RETENTION_DAYS = "30"
 
 [[d1_databases]]
 binding = "DB"
