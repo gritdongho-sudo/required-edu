@@ -609,7 +609,8 @@ function shooter(el, done, ctx, G) {
     else if (it.hit) { wrong.push(it.tag || 'slip'); buzz(false); A.miss(); b.className = 'sh-it slip'; F.say('놓쳤어요. ' + byLv(it.why), false); }
     else { score++; el.querySelector('#s2').textContent = ++n2; b.className = 'sh-it pass'; SFX.mid(); }
     b.disabled = true;
-    later(b, 650, () => b.remove());
+    // 키보드로 이 카드에 초점을 둔 채 카드가 사라지면 초점이 페이지 맨 위로 가요. 같은 줄 발사대로 옮겨 줘요.
+    later(b, 650, () => { const f = b.contains(document.activeElement); b.remove(); if (f) { const g = fit.querySelector(`.sh-gun[data-l="${L.lane}"]`); if (g) g.focus({ preventScroll: true }); } });
     if (!A.lives || fin >= N) end();
   };
   const free = () => [0, 1, 2].filter(l => !live.some(L => !L.done && L.lane === l && (t - L.born) / FALL < .5));
@@ -675,16 +676,16 @@ function timeRush(el, done, ctx, G) {
   const F = elFrame(el, `<div class="el-fit tm ${G.cls || ''}">${G.deco || ''}<div class="tm-in">
       <p class="tm-no" id="tno"></p><div class="tm-q"><small id="twho"></small><p id="tq"></p></div>
       <div class="tm-track" id="ttr" aria-hidden="true"></div>
-      <p class="tm-now" id="tnow" aria-live="polite"></p>
+      <p class="tm-now" id="tnow" aria-live="polite" aria-atomic="true"></p>
       <p class="tm-steps" id="tst"></p>
       <div class="tm-acts" id="tac"></div></div></div>`);
   const A = arcade(F, { lives: 3 }), fit = el.querySelector('.tm'), KB = kbFine();
   const $ = s => el.querySelector(s);
-  let R = null, p = 0, k = 0, tok = 0, lock = false;
+  let R = null, p = 0, k = 0, tok = 0, lock = false, kbAt = false;
   const segAt = x => R.segs.find(s => x >= s.a && x < s.b) || R.segs[R.segs.length - 1];
   const paintSteps = () => { $('#tst').innerHTML = R.steps.map((s, j) => `<i class="${j < k ? 'on' : j === k ? 'now' : ''}"></i>`).join('') + `<span>할 일 ${k} / ${R.steps.length}</span>`; };
   const finishRound = msg => {
-    tok++; lock = true;
+    tok++; lock = true; kbAt = $('#tac').contains(document.activeElement);
     $('#tac').querySelectorAll('button').forEach(b => { b.disabled = true; });
     if (msg) F.say(msg.t, msg.ok);
     if (!A.lives) return later(el, 900, end);
@@ -717,7 +718,10 @@ function timeRush(el, done, ctx, G) {
     $('#ttr').innerHTML = R.segs.map(s => `<span class="tm-seg ${s.tone || 'calm'}" style="left:${s.a * 100}%;width:${(s.b - s.a) * 100}%"><b>${esc(byLv(s.t))}</b></span>`).join('') + '<i class="tm-mark" id="tmk"></i>';
     $('#tac').innerHTML = shuffle(R.acts).map((a, j) => `<button type="button" class="tm-act" data-a="${esc(a.id)}"${KB && j < 9 ? ` aria-keyshortcuts="${j + 1}"` : ''}>${KB && j < 9 ? `<em aria-hidden="true">${j + 1}</em>` : ''}${esc(byLv(a.t))}</button>`).join('');
     $('#tac').querySelectorAll('[data-a]').forEach(b => b.onclick = () => press(b.dataset.a));
+    // 앞 상황에서 행동 버튼에 초점이 있었다면(키보드 사용) 새 버튼 첫 칸으로 옮겨요. 버튼이 바뀌며 초점을 잃지 않게요.
+    if (kbAt) { kbAt = false; const f = $('#tac [data-a]'); if (f) f.focus({ preventScroll: true }); }
     paintSteps(); F.say(byLv(G.say) || '알맞은 때에 알맞은 행동을 눌러요');
+    // #tnow 는 화면 읽기 프로그램이 읽는 곳이라, 구간이 바뀔 때만 글자를 바꿔요(매 틱마다 바꾸지 않아요).
     const mk = $('#tmk'), now = $('#tnow'); now.dataset.s = ''; now.textContent = ''; now.className = 'tm-now';
     const tick = () => {
       if (me !== tok || over || !fit.isConnected) { if (!fit.isConnected) keysOff(); return; }
