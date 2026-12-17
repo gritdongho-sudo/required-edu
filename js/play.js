@@ -319,7 +319,17 @@ function startPad(F, title, sub, go) {
   p.innerHTML = `<div><b>${esc(title)}</b><p>${esc(sub)}</p><button class="btn primary big">시작!</button></div>`;
   fit.appendChild(p);
   const b = p.querySelector('button'); b.focus({ preventScroll: true });
+  // 라운드 시작 판을 스페이스로 넘기면 포커스가 이 버튼으로 와요. 일부 브라우저(Firefox 등)는 그 스페이스를 뗄 때
+  // 여기서 클릭을 일으켜 게임이 저절로 시작돼요. 이 버튼에서 눌리기 시작한 스페이스만 클릭으로 받아요.
+  let armed = false, ghost = false;
+  const isSp = e => e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space';
+  b.addEventListener('keydown', e => { if (isSp(e) && !e.repeat) armed = true; });
+  b.addEventListener('keyup', e => {
+    if (isSp(e) && !armed) { e.preventDefault(); ghost = true; setTimeout(() => { ghost = false; }, 0); }
+    if (isSp(e)) armed = false;
+  });
   b.onclick = () => {
+    if (ghost) { ghost = false; return; }
     if (ms(1000) <= 1) { p.remove(); go(); return; }
     let n = 3; p.innerHTML = '<span class="ar-count" aria-live="assertive">3</span>'; SFX.mid();
     const t = () => {
