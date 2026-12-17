@@ -2134,3 +2134,41 @@ html{-webkit-tap-highlight-color:transparent}
 }
 @media (max-width:380px){.hs-b:not(.on){display:none}}
 @media (prefers-reduced-motion:reduce){.hs-bar i{transition:none}}
+
+/* round3-K timing phone: 휴대폰(620px 이하)에서 타이밍 라운드를 짧게 정리해요.
+   무대 높이는 앞 규칙대로 내용만큼(height:auto) 두어 단추가 모두 늘 보이고, 안쪽 스크롤 칸은 만들지 않아요.
+   시작 판(제목·안내·시작 단추)이 무대 밖으로 넘치지 않게 무대는 320px보다 작아지지 않아요.
+   '지금:'과 할 일 점을 한 줄에, '상황 n / n'은 질문 상자 위 꼬리표로, 단추는 두 줄로, 하트는 말풍선 왼쪽에 둬요. 데스크톱은 그대로예요 */
+@media (max-width:620px){
+  .el-fit.tm{min-height:320px}
+  .tm-in{padding:8px 2.5% 6px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;
+    grid-template-areas:"now steps" "q q" "track track" "acts acts";gap:6px 8px;align-content:start}
+  .tm-now{grid-area:now;justify-self:start;align-self:center;max-width:100%;padding:2px 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tm-steps{grid-area:steps;justify-self:end;align-self:center;position:relative;gap:4px;font-size:12px}
+  .tm-steps i{width:12px;height:12px}
+  .tm-q{grid-area:q;margin-top:8px;padding:10px 10px 7px;font-size:14px;line-height:1.4}
+  .tm-q small{font-size:12px;line-height:inherit}
+  .tm-q small:not(:empty)::after{content:" · "}
+  .tm-q p{display:inline;font-size:14px;line-height:inherit}
+  .tm-no{grid-area:q;justify-self:end;align-self:start;position:relative;z-index:1;margin:-2px 10px 0 0;padding:0 8px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#fff;font-size:12px;line-height:1.35;color:var(--ink)}
+  .tm-track{grid-area:track;height:40px;min-height:0}
+  .tm-seg{padding:0 3px}
+  .tm-seg b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;max-width:100%;font-size:12px;line-height:1.15}
+  .tm-acts{grid-area:acts;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;padding:4px 4px 8px}
+  .tm-act{display:block;align-content:center;min-height:44px;padding:7px 8px;font-size:14px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+  .tm-act em{float:left;width:18px;height:18px;margin:0 5px 0 0;font-size:11px;line-height:1}
+  .el-stage:has(.el-fit.tm) .el-bar{grid-template-columns:auto minmax(0,1fr);gap:4px 10px;min-height:52px;padding:6px 8px}
+  .el-stage:has(.el-fit.tm) .el-left{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:visible}
+  .el-stage:has(.el-fit.tm) .el-say{grid-column:2;grid-row:1;min-height:calc(2em * 1.3);font-size:14px;line-height:1.3;align-self:center}
+  .el-stage:has(.el-fit.tm) .el-act{grid-column:1/-1;grid-row:2;justify-self:end}
+  .el-stage:has(.el-fit.tm) .ar-combo{min-width:0;min-height:1.25em;margin-left:0;font-size:13px;line-height:1.25}
+}
+/* 좁은 휴대폰: '할 일 n / n' 글자는 화면 읽기용으로만 남기고 점만 보여요. 구간 이름은 11px까지 */
+@media (max-width:400px){
+  .tm-steps span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (max-width:340px){
+  .tm-seg{padding:0 2px}
+  .tm-seg b{font-size:11px}
+  .tm-act{padding:6px 7px;font-size:13px}
+}
