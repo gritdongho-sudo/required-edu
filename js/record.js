@@ -1,5 +1,8 @@
-// 이수 기록: 학생은 기기에 남은 체험 결과로 "이수 코드"나 파일을 만들고, 선생님은 #records 에서 여러 학생 기록을 한 표로 모아요.
-// 모든 처리는 브라우저 안에서만 해요. 어떤 서버나 외부 서비스로도 보내지 않아요.
+// 이수 기록: 학생은 기기에 남은 체험 결과로 "이수 코드"나 파일을 만들고, 선생님은 #records(교사 대시보드)에서 여러 학생 기록을 한 표로 모아요.
+// config.js 의 API_BASE 가 비어 있으면 모든 처리는 브라우저 안에서만 해요. 어떤 서버나 외부 서비스로도 보내지 않아요.
+// API_BASE 에 주소가 있으면, 학생이 '선생님께 보내기'를 누를 때만 그 서버로 기록을 보내고(학번, 이름, 성별, 학교급, 체험관 기록),
+// 선생님은 등록한 선생님 코드와 비밀번호로 로그인해 받은 기록을 봐요. 로그인 표는 이 탭(sessionStorage)에만 두고 탭을 닫으면 사라져요.
+// 서버 약속(API)은 저장소 밖 api.md 와 같아요: /api/submit, /api/teacher/register, login, rows, csv, account, logout.
 //
 // 이수 코드 모양: EDU1:<본문>.<확인값>
 //   본문   = 기록 JSON 을 UTF-8 로 바꾼 뒤 base64 로 적은 것
@@ -58,13 +61,15 @@ const REC = (() => {
     return String(text).split(/\r?\n/).filter(l => l.trim());
   }
 
-  // 같은 학번+이름은 한 학생으로 합치고, 관마다 가장 최근 완료일 기록을 남겨요.
+  // 같은 학번+이름은 한 학생으로 합치고, 관마다 가장 최근 완료일 기록을 남겨요. 완료일이 같으면 뒤에 온 기록을 남기니 오래된 것부터 넣어요.
   function merge(recs) {
     const map = new Map();
     for (const r of recs) {
       const key = r.sid + '\u0000' + r.name;
-      const st = map.get(key) || { sid: r.sid, name: r.name, halls: {}, n: 0 };
+      const st = map.get(key) || { sid: r.sid, name: r.name, halls: {}, n: 0, gender: '', rids: [] };
       st.n++;
+      if (r.gender) st.gender = r.gender; // 나중에 온(더 새로운) 기록의 성별을 남겨요
+      if (r.rid != null) st.rids.push(r.rid);
       for (const [id, x] of Object.entries(r.halls)) { const old = st.halls[id]; if (!old || (x.date || '') >= (old.date || '')) st.halls[id] = x; }
       map.set(key, st);
     }
@@ -79,7 +84,8 @@ const REC = (() => {
   // 생각 정리에서 짧은 구절 하나를 골라요. 다짐이 담긴 문장을 먼저 고르고, 없으면 첫 문장을 써요.
   function phrase(text) {
     // 이모지는 생활기록부에 넣을 수 없어 빼요. 줄바꿈은 문장 나누기에 쓰려고 남겨 둬요.
-    const raw = String(text).replace(/[‘’“”"'`]/g, '').replace(EMOJI, '').replace(/[ \t]+/g, ' ').trim(), t = raw.replace(/\s+/g, ' ');
+    // HTML 태그처럼 보이는 글(<b> 같은)도 생활기록부에 맞지 않아 빼요.
+    const raw = String(text).replace(/<\/?[a-zA-Z][^>]*>/g, ' ').replace(/[‘’“”"'`]/g, '').replace(EMOJI, '').replace(/[ \t]+/g, ' ').trim(), t = raw.replace(/\s+/g, ' ');
     if (t.length < 10 || risky(t)) return '';
     const ss = raw.replace(/([.!?。])\s+/g, '$1\n').split(/\n+/).map(s => s.trim()).filter(s => s.length >= 6);
     let s = ss.find(x => /겠|할 것/.test(x)) || ss.find(x => /해야|하고 싶|할 수 있/.test(x)) || ss[0] || t;
@@ -125,6 +131,7 @@ const REC = (() => {
     try { if (el) { el.hidden = false; el.select(); } if (document.execCommand('copy')) { out.textContent = okMsg; return; } } catch (e) {}
     out.textContent = '복사가 막혔어요. 상자 안 글을 길게 눌러 직접 복사해 주세요.';
   }
+  // text 는 글자 또는 Blob(서버에서 받은 CSV) 둘 다 돼요.
   function download(name, text, type) {
     try {
       const url = URL.createObjectURL(new Blob([text], { type }));
@@ -133,11 +140,62 @@ const REC = (() => {
     } catch (e) { return false; }
   }
 
-  // ---- 학생 화면: 이수 기록 만들기 ----
+
+  // ---- 서버 (config.js 의 API_BASE) ----
+  const apiBase = () => String((typeof CONFIG !== 'undefined' && CONFIG.API_BASE) || '').trim().replace(/\/+$/, '');
+  const NET = '서버에 닿지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 해 주세요.';
+  const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // 학번 5자리: 학년(1~3) + 반(01~20) + 번호(01~50)
+  function sidProblem(sid) {
+    if (!sid) return '학번을 써 주세요.';
+    if (!/^\d{5}$/.test(sid)) return '학번은 숫자 5자리로 써요. 예: 10101 = 1학년 1반 1번';
+    const g = +sid[0], c = +sid.slice(1, 3), n = +sid.slice(3);
+    if (g < 1 || g > 3) return '학번 첫째 자리는 학년이에요. 1, 2, 3 중 하나로 써요.';
+    if (c < 1 || c > 20) return '학번 둘째·셋째 자리는 반이에요. 01부터 20까지로 써요.';
+    if (n < 1 || n > 50) return '학번 넷째·다섯째 자리는 번호예요. 01부터 50까지로 써요.';
+    return '';
+  }
+  // 응답을 받지 못하면 null 이에요(인터넷 끊김, 시간 초과, 서버 주소 오류).
+  async function request(method, path, body, token) {
+    const headers = {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = 'Bearer ' + token;
+    let ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), 20000); } catch (e) {}
+    try {
+      return await fetch(apiBase() + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl ? ctl.signal : undefined, credentials: 'omit', cache: 'no-store' });
+    } catch (e) { return null; } finally { if (timer) clearTimeout(timer); }
+  }
+  async function api(method, path, body, token) {
+    const res = await request(method, path, body, token);
+    if (!res) return { ok: false, net: true, status: 0, error: NET };
+    let d = null; try { d = await res.json(); } catch (e) {}
+    if (res.ok && d && d.ok !== false) return { ok: true, status: res.status, data: d };
+    const why = d && typeof d.error === 'string' && d.error.trim() ? d.error.trim().slice(0, 200) : `서버에서 문제가 생겼어요 (${res.status}). 잠시 뒤 다시 해 주세요.`;
+    return { ok: false, status: res.status, code: d && d.code, error: why };
+  }
+  // 서버로 보낼 체험관 기록 (api.md 의 halls 모양)
+  const sendList = only => build('', '', only).h.filter(x => hallOf(x[0])).slice(0, 20)
+    .map(x => ({ id: x[0], lv: x[1], date: x[2], score: x[3], max: x[4], stars: x[5], reflect: x[6].slice(0, 1000) }));
+
+  // ---- 학생 화면: 이수 기록 내기 ----
   // one: 방금 마친 관 id (있으면 "이번 체험관만"을 고를 수 있어요). open: 처음부터 펼쳐 둘지.
   function panel({ one, open } = {}) {
     const n = Object.keys(S.done || {}).filter(id => S.done[id]).length;
-    return `<details class="rec-panel no-print"${open ? ' open' : ''}>
+    const on = !!apiBase();
+    const scope = one ? `<div class="seg rec-scope" role="radiogroup" aria-label="넣을 기록"><button type="button" role="radio" aria-checked="false" data-rs="one">이번 체험관만</button><button type="button" role="radio" aria-checked="true" class="on" data-rs="all">마친 체험관 모두 (${n}개)</button></div>` : `<p class="hint">마친 체험관 ${n}개의 기록이 들어가요.</p>`;
+    const out = `<p class="rec-msg" id="rmsg" role="status"></p>
+        <div class="rec-out" id="rout" hidden>
+          <label class="q" for="rcode">내 이수 코드</label>
+          <textarea id="rcode" readonly rows="3"></textarea>
+          <div class="row-end"><button type="button" class="btn small" id="rcp">코드 복사</button><button type="button" class="btn small" id="rdl">파일로 저장</button></div>
+          <p class="hint">선생님이 알려 준, 선생님만 볼 수 있는 곳(과제 제출함 등)에 코드를 붙여 넣거나 저장한 파일을 내요. 친구들이 다 보는 게시판에는 올리지 않아요. 코드는 한 글자라도 바뀌면 읽히지 않아요.</p>
+        </div>`;
+    const wipe = `<div class="rec-wipe">
+          <p class="hint">${on ? '학번, 이름, 성별, 선생님 코드, 체험 기록은 이 기기에 남아요. 여럿이 함께 쓰는 기기라면 기록을 낸 뒤 꼭 지워 주세요.' : '학번, 이름, 체험 기록은 이 기기에 남아요. 여럿이 함께 쓰는 기기라면 코드를 낸 뒤 꼭 지워 주세요.'}</p>
+          <div class="row-end"><button type="button" class="btn small ghost" id="rwipe">이 기기에서 내 기록 지우기</button></div>
+        </div>`;
+    if (!on) return `<details class="rec-panel no-print"${open ? ' open' : ''}>
       <summary><span class="rec-ico" aria-hidden="true">✎</span><span><b>선생님께 낼 이수 기록 만들기</b><small>창의적 체험활동 기록에 쓰일 수 있어요</small></span></summary>
       <div class="rec-body">
         <p class="hint">학번과 이름은 내가 직접 써요. 기록은 이 기기에서만 만들어지고, 내가 선생님께 내기 전에는 어디로도 가지 않아요.</p>
@@ -145,53 +203,112 @@ const REC = (() => {
           <label>학번<input id="rsid" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="예: 30215" value="${esc(S.sid || '')}"></label>
           <label>이름<input id="rnm" maxlength="20" autocomplete="off" placeholder="내 이름" value="${esc(S.name || '')}"></label>
         </div>
-        ${one ? `<div class="seg rec-scope" role="radiogroup" aria-label="넣을 기록"><button type="button" role="radio" aria-checked="false" data-rs="one">이번 체험관만</button><button type="button" role="radio" aria-checked="true" class="on" data-rs="all">마친 체험관 모두 (${n}개)</button></div>` : `<p class="hint">마친 체험관 ${n}개의 기록이 들어가요.</p>`}
+        ${scope}
         <p class="hint">기록에는 체험관별 완료일, 학교급, 체험 점수, 내가 쓴 생각 정리가 들어가요.</p>
         <div class="row-end"><button type="button" class="btn primary" id="rmk">이수 코드 만들기</button></div>
-        <p class="rec-msg" id="rmsg" role="status"></p>
-        <div class="rec-out" id="rout" hidden>
-          <label class="q" for="rcode">내 이수 코드</label>
-          <textarea id="rcode" readonly rows="3"></textarea>
-          <div class="row-end"><button type="button" class="btn small" id="rcp">코드 복사</button><button type="button" class="btn small" id="rdl">파일로 저장</button></div>
-          <p class="hint">선생님이 알려 준, 선생님만 볼 수 있는 곳(과제 제출함 등)에 코드를 붙여 넣거나 저장한 파일을 내요. 친구들이 다 보는 게시판에는 올리지 않아요. 코드는 한 글자라도 바뀌면 읽히지 않아요.</p>
-        </div>
-        <div class="rec-wipe">
-          <p class="hint">학번, 이름, 체험 기록은 이 기기에 남아요. 여럿이 함께 쓰는 기기라면 코드를 낸 뒤 꼭 지워 주세요.</p>
-          <div class="row-end"><button type="button" class="btn small ghost" id="rwipe">이 기기에서 내 기록 지우기</button></div>
-        </div>
+        ${out}
+        ${wipe}
+      </div>
+    </details>`;
+    const g = S.gender;
+    return `<details class="rec-panel no-print"${open ? ' open' : ''}>
+      <summary><span class="rec-ico" aria-hidden="true">✎</span><span><b>선생님께 이수 기록 내기</b><small>창의적 체험활동 기록에 쓰일 수 있어요</small></span></summary>
+      <div class="rec-body">
+        <section class="rec-send" aria-labelledby="rsendh">
+          <h3 class="rec-h" id="rsendh">선생님께 바로 보내기</h3>
+          <p class="hint">학번, 이름, 성별은 내가 직접 써요. 아래 보내기를 누르기 전에는 어디로도 가지 않아요.</p>
+          <div class="rec-form rec-form3">
+            <label>선생님 코드<input id="rtc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6자리" value="${esc(S.tcode || '')}"></label>
+            <label>학번<input id="rsid" maxlength="5" autocomplete="off" inputmode="numeric" pattern="[0-9]*" placeholder="예: 10101" aria-describedby="rsidh" value="${esc(S.sid || '')}"></label>
+            <label>이름<input id="rnm" maxlength="20" autocomplete="off" placeholder="내 이름" value="${esc(S.name || '')}"></label>
+          </div>
+          <p class="hint rec-sidh" id="rsidh">예: 10101 = 1학년 1반 1번</p>
+          <fieldset class="rec-gender"><legend>성별</legend>
+            <label><input type="radio" name="rgd" value="남"${g === '남' ? ' checked' : ''}><span>남</span></label>
+            <label><input type="radio" name="rgd" value="여"${g === '여' ? ' checked' : ''}><span>여</span></label>
+          </fieldset>
+          ${scope}
+          <p class="rec-notice" id="rnote">학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리가 이 코드를 만든 선생님에게 전해져요. 선생님만 비밀번호로 볼 수 있어요.</p>
+          <div class="row-end"><button type="button" class="btn primary" id="rsend" aria-describedby="rnote">선생님께 보내기</button></div>
+          <p class="rec-msg" id="rsmsg" role="status"></p>
+        </section>
+        <details class="rec-alt" id="ralt">
+          <summary>인터넷이 안 되거나 선생님 코드가 없을 때</summary>
+          <p class="hint">위에 쓴 학번과 이름으로 이수 코드를 만들어요. 코드를 복사하거나 파일로 저장해서 선생님께 내요. 선생님 코드와 성별은 들어가지 않아요.</p>
+          <p class="hint">기록에는 체험관별 완료일, 학교급, 체험 점수, 내가 쓴 생각 정리가 들어가요.</p>
+          <div class="row-end"><button type="button" class="btn" id="rmk">이수 코드 만들기</button></div>
+          ${out}
+        </details>
+        ${wipe}
       </div>
     </details>`;
   }
   function bindPanel(root, one) {
     if (!root.querySelector('#rmk')) return;
     let scope = 'all';
+    const $ = q => root.querySelector(q);
     root.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => {
       scope = b.dataset.rs;
       root.querySelectorAll('[data-rs]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-      root.querySelector('#rout').hidden = true;
+      $('#rout').hidden = true;
     });
-    const msg = t => root.querySelector('#rmsg').textContent = t;
+    const msg = t => $('#rmsg').textContent = t;
+    const only = () => (scope === 'one' && one ? [one] : null);
     let last = null;
-    root.querySelector('#rmk').onclick = () => {
-      const sid = root.querySelector('#rsid').value.trim(), nm = root.querySelector('#rnm').value.trim();
-      if (!sid) { msg('학번을 써 주세요.'); root.querySelector('#rsid').focus(); return; }
-      if (!nm) { msg('이름을 써 주세요.'); root.querySelector('#rnm').focus(); return; }
+    $('#rmk').onclick = () => {
+      const sid = $('#rsid').value.trim(), nm = $('#rnm').value.trim();
+      if (!sid) { msg('학번을 써 주세요.'); $('#rsid').focus(); return; }
+      if (!nm) { msg('이름을 써 주세요.'); $('#rnm').focus(); return; }
       S.sid = sid; S.name = nm; save();
-      const rec = build(sid, nm, scope === 'one' && one ? [one] : null);
+      const rec = build(sid, nm, only());
       if (!rec.h.length) { msg('아직 마친 체험관이 없어요.'); return; }
       const code = encode(rec);
       last = { rec, code };
-      root.querySelector('#rcode').value = code;
-      root.querySelector('#rout').hidden = false;
+      $('#rcode').value = code;
+      $('#rout').hidden = false;
       msg(`체험관 ${rec.h.length}개의 기록으로 코드를 만들었어요.`);
     };
-    // 함께 쓰는 기기: 다음 학생에게 학번, 이름, 기록이 보이지 않게 지워요. 선생님이 이 기기에서 바꾼 영상(S.vid)은 남겨요.
-    root.querySelector('#rwipe').onclick = () => confirmBox('이 기기에 남은 내 학번, 이름, 체험 기록을 모두 지울까요? 이수 코드를 아직 내지 않았다면 먼저 복사해 두세요.', () => {
+    // 서버로 바로 보내기 (API_BASE 가 있을 때만 화면에 있어요)
+    const send = $('#rsend');
+    if (send) {
+      const smsg = (t, kind) => { const el = $('#rsmsg'); el.textContent = t; el.className = 'rec-msg' + (kind ? ' ' + kind : ''); };
+      const tc = $('#rtc');
+      tc.oninput = () => { const v = cleanCode(tc.value).slice(0, 6); if (v !== tc.value) tc.value = v; };
+      $('#rsid').oninput = e => { const v = e.target.value.replace(/\D/g, '').slice(0, 5); if (v !== e.target.value) e.target.value = v; };
+      let busy = false;
+      send.onclick = async () => {
+        if (busy) return;
+        const code = cleanCode(tc.value), sid = $('#rsid').value.replace(/\s+/g, ''), nm = $('#rnm').value.trim();
+        const gd = root.querySelector('input[name="rgd"]:checked');
+        if (code.length !== 6) { smsg('선생님 코드 6자리를 써 주세요. 선생님이 알려 준 코드예요.', 'err'); tc.focus(); return; }
+        const bad = sidProblem(sid);
+        if (bad) { smsg(bad, 'err'); $('#rsid').focus(); return; }
+        if (!nm) { smsg('이름을 써 주세요.', 'err'); $('#rnm').focus(); return; }
+        if (!gd) { smsg('성별을 골라 주세요.', 'err'); root.querySelector('input[name="rgd"]').focus(); return; }
+        S.tcode = code; S.sid = sid; S.name = nm; S.gender = gd.value; save();
+        const list = sendList(only());
+        if (!list.length) { smsg('아직 마친 체험관이 없어요.', 'err'); return; }
+        busy = true; send.disabled = true; send.textContent = '보내는 중이에요…'; smsg('');
+        const r = await api('POST', '/api/submit', { code, sid, name: nm, gender: gd.value, level: S.level, halls: list });
+        busy = false; send.disabled = false; send.textContent = '선생님께 보내기';
+        if (r.ok) {
+          const d = r.data, n = Number.isFinite(+d.count) ? +d.count : list.length;
+          smsg(`${String(d.school || '')} ${String(d.teacher || '')} 선생님께 ${n}개 체험관 기록을 보냈어요.`.trim(), 'ok');
+          return;
+        }
+        smsg(`${r.error} 계속 안 되면 아래 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 선생님께 내요.`, 'err');
+        if (r.net) $('#ralt').open = true;
+      };
+    }
+    // 함께 쓰는 기기: 다음 학생에게 학번, 이름, 성별, 선생님 코드, 기록이 보이지 않게 지워요. 선생님이 이 기기에서 바꾼 영상(S.vid)은 남겨요.
+    $('#rwipe').onclick = () => confirmBox(send
+      ? '이 기기에 남은 내 학번, 이름, 성별, 선생님 코드, 체험 기록을 모두 지울까요? 아직 선생님께 내지 않았다면 먼저 보내 주세요.'
+      : '이 기기에 남은 내 학번, 이름, 체험 기록을 모두 지울까요? 이수 코드를 아직 내지 않았다면 먼저 복사해 두세요.', () => {
       S = Object.assign({ level: S.level, done: {}, name: '' }, S.vid ? { vid: S.vid } : {}); save();
       if (location.hash && location.hash !== '#') location.hash = ''; else route();
     });
-    root.querySelector('#rcp').onclick = () => last && copyText(last.code, root.querySelector('#rcode'), root.querySelector('#rmsg'), '코드를 복사했어요. 선생님이 알려 준 곳에 붙여 넣어요.');
-    root.querySelector('#rdl').onclick = () => {
+    $('#rcp').onclick = () => last && copyText(last.code, $('#rcode'), $('#rmsg'), '코드를 복사했어요. 선생님이 알려 준 곳에 붙여 넣어요.');
+    $('#rdl').onclick = () => {
       if (!last) return;
       const r = last.rec;
       const file = { format: '필수교육 체험관 이수 기록', code: last.code, 학번: r.s, 이름: r.n, 만든날: r.d,
@@ -202,29 +319,67 @@ const REC = (() => {
     };
   }
 
-  // ---- 선생님 화면: #records ----
+  // ---- 선생님 화면: #records 교사 대시보드 ----
+  // 결과 표와 특기사항 초안은 이수 코드 정리와 서버 기록이 같은 모양을 써요.
+  // o: { pfx: id 앞말, gender: 성별 칸, del: 학생별 지우기 단추, unit: 합친 단위 }
+  function resultHtml(list, o) {
+    const all = typeof halls === 'function' ? halls().length : HALLS.length;
+    const row = (st, k) => {
+      const [sc, mx] = sums(st), care = careOf(st).length;
+      return `<tr><td>${esc(st.sid)}</td><td><b>${esc(st.name)}</b>${st.n > 1 ? `<br><small>${esc(o.unit)} ${st.n}개 합침</small>` : ''}${care ? '<br><span class="ev warn">생각 정리 직접 확인</span>' : ''}</td>${o.gender ? `<td>${esc(st.gender || '')}</td>` : ''}<td>${esc(levels(st))}</td><td><b>${ids(st).length}</b> / ${all}</td>
+        <td><ul class="rec-halls">${ids(st).map(id => { const x = st.halls[id]; return `<li><b>${esc(shortTopic(id))}</b> <span>${esc(x.date || '날짜 없음')}</span> <span>${+x.sc || 0}/${+x.mx || 0}</span> <span>${x.rf.trim().length}자</span></li>`; }).join('')}</ul></td>
+        <td>${sc} / ${mx}</td><td>${chars(st)}자</td><td><a class="btn small" href="#records" data-dr="${k}">초안</a></td>${o.del ? `<td><button type="button" class="btn small ghost rec-del" data-del="${k}" aria-label="${esc(st.sid + ' ' + st.name)} 기록 지우기">지우기</button></td>` : ''}</tr>`;
+    };
+    return `<div class="rec-table"><table class="stack"><thead><tr><th>학번</th><th>이름</th>${o.gender ? '<th>성별</th>' : ''}<th>학교급</th><th>체험관 수</th><th>체험관별 완료일 · 점수 · 생각 정리 글자 수</th><th>점수 합계 (참고)</th><th>생각 정리 글자 수</th><th>특기사항</th>${o.del ? '<th>지우기</th>' : ''}</tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>
+      <h2>특기사항 초안</h2>
+      <p class="rf-note">초안은 그대로 붙여 넣지 말고, 선생님이 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요. 점수${o.gender ? ', 이름, 성별' : ''}은 넣지 않았어요.</p>
+      <div class="rec-drafts">${list.map((st, k) => { const t = draft(st), care = careOf(st), id = `${o.pfx}dt-${k}`; return `<article class="rec-draft" id="${o.pfx}dr-${k}" data-k="${k}">
+        <h3><span>${esc(st.sid)}</span> ${esc(st.name)}${o.gender && st.gender ? ` <small class="rec-gd">${esc(st.gender)}</small>` : ''}</h3>
+        ${care.length ? `<p class="rec-care">${esc(care.map(shortTopic).join(', '))} 생각 정리에 죽음, 자해, 자살과 관련된 표현이 있어요. 초안에서는 뺐어요. 학생이 쓴 글을 직접 읽고, 마음이 힘들다는 뜻이면 바로 상담 선생님과 이어 주세요.</p>` : ''}
+        <label class="rec-sr" for="${id}">${esc(st.sid)} 특기사항 초안</label>
+        <textarea id="${id}" rows="5">${esc(t)}</textarea>
+        <div class="rec-dfoot"><span class="count" data-cnt>${t.length}자</span><span class="rec-cpm" role="status"></span><button type="button" class="btn small" data-cp="${k}">초안 복사</button></div>
+        <details><summary>학생이 쓴 생각 정리 보기</summary><ul class="rec-rf">${ids(st).map(id2 => `<li><b>${esc(shortTopic(id2))}</b> ${esc(st.halls[id2].rf)}</li>`).join('')}</ul></details>
+      </article>`; }).join('')}</div>`;
+  }
+  function bindResult(out) {
+    out.querySelectorAll('[data-dr]').forEach(a => a.onclick = e => { e.preventDefault(); const el = [...out.querySelectorAll('.rec-draft')].find(x => x.dataset.k === a.dataset.dr); if (el) { el.scrollIntoView({ block: 'center' }); el.querySelector('textarea').focus({ preventScroll: true }); } });
+    out.querySelectorAll('.rec-draft textarea').forEach(ta => ta.oninput = () => { ta.closest('.rec-draft').querySelector('[data-cnt]').textContent = ta.value.length + '자'; });
+    out.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const art = b.closest('.rec-draft'), ta = art.querySelector('textarea'); copyText(ta.value, ta, art.querySelector('.rec-cpm'), '복사했어요. NEIS에 넣기 전에 고쳐 써 주세요.'); });
+  }
+
   let fileCodes = [];
   function page(app) {
     document.getElementById('helpbar').hidden = true;
     fileCodes = []; // 다시 들어오면 빈 화면이므로 예전에 고른 파일의 코드도 비워요
+    const on = !!apiBase();
     app.innerHTML = `<section class="doc-page records">
-      <p class="crumb"><a href="#teacher">선생님용 안내</a> › 이수 기록 정리</p>
-      <h1>이수 기록 정리</h1>
-      <p class="lead">학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.</p>
-      <div class="rec-steps"><div><b>1</b>학생이 배지나 이수증 화면에서 <em>이수 코드</em>를 만들어 내요</div><div><b>2</b>여기에 코드를 붙여 넣거나 파일을 골라요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>
+      <p class="crumb"><a href="#teacher">선생님용 안내</a> › 교사 대시보드</p>
+      <h1>교사 대시보드</h1>
+      <p class="lead">${on ? '선생님 코드를 만들어 학생에게 알려 주면, 학생이 체험관을 마친 뒤 기록을 바로 보내요. 받은 기록을 한 표로 보고, CSV와 창의적 체험활동 특기사항 초안으로 정리해요.' : '학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.'}</p>
+      ${on
+        ? '<div class="rec-steps"><div><b>1</b>여기서 등록하고 받은 <em>선생님 코드</em>를 학생에게 알려 줘요</div><div><b>2</b>학생이 배지나 이수증 화면에서 코드를 넣고 바로 보내요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>'
+        : '<div class="rec-steps"><div><b>1</b>학생이 배지나 이수증 화면에서 <em>이수 코드</em>를 만들어 내요</div><div><b>2</b>여기에 코드를 붙여 넣거나 파일을 골라요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>'}
       <div class="rec-warn" role="note"><b>생활기록부에 옮기기 전에 꼭 확인해 주세요</b><ul>
         <li>특기사항 초안은 학생이 이수한 체험관과 학생이 직접 쓴 생각 정리에서 고른 구절로만 만든 <b>출발점</b>이에요. 선생님이 수업에서 직접 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요.</li>
         <li>체험 점수와 별은 수업 참고용이에요. 생활기록부에는 점수나 순위를 적지 않아요.</li>
         <li>학교급별 글자 수 제한과 기재 요령에 맞는지 함께 확인해 주세요.</li>
-        <li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>
+        ${on
+          ? '<li>학생이 보낸 기록은 서버에 저장되고, 선생님 코드와 비밀번호로 로그인해야 볼 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li><li>붙여 넣은 이수 코드는 이 브라우저 안에서만 정리해요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'
+          : '<li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'}
       </ul></div>
-      <label class="q" for="rin">이수 코드 붙여 넣기 (한 줄에 하나)</label>
-      <textarea id="rin" rows="7" spellcheck="false" placeholder="EDU1:..."></textarea>
-      <label class="q" for="rfile">또는 학생이 저장한 파일 고르기 (여러 개 가능)</label>
-      <input type="file" id="rfile" accept=".json,.txt,application/json,text/plain" multiple>
-      <p class="hint" id="rfmsg" role="status"></p>
-      <div class="row-end"><button type="button" class="btn ghost" id="rclr">모두 비우기</button><button type="button" class="btn primary" id="rgo">정리하기</button></div>
-      <div id="rres" aria-live="polite"></div>
+      ${on ? '<div id="tsrv" class="tsrv"></div>' : ''}
+      <section class="rec-offline" aria-labelledby="roffh">
+        <h2 id="roffh">학생이 낸 이수 코드 붙여 넣기</h2>
+        ${on ? '<p class="hint">인터넷이 안 되거나 선생님 코드 없이 학생이 이수 코드나 파일을 냈을 때 여기서 정리해요. 이 표는 서버로 가지 않고 이 브라우저 안에서만 만들어져요.</p>' : ''}
+        <label class="q" for="rin">이수 코드 붙여 넣기 (한 줄에 하나)</label>
+        <textarea id="rin" rows="7" spellcheck="false" placeholder="EDU1:..."></textarea>
+        <label class="q" for="rfile">또는 학생이 저장한 파일 고르기 (여러 개 가능)</label>
+        <input type="file" id="rfile" accept=".json,.txt,application/json,text/plain" multiple>
+        <p class="hint" id="rfmsg" role="status"></p>
+        <div class="row-end"><button type="button" class="btn ghost" id="rclr">모두 비우기</button><button type="button" class="btn primary" id="rgo">정리하기</button></div>
+        <div id="rres" aria-live="polite"></div>
+      </section>
       <div class="row-end"><a class="btn ghost" href="#teacher">선생님용 안내</a><a class="btn ghost" href="#">체험관 목록</a></div>
     </section>`;
     const run = () => render(app);
@@ -239,6 +394,7 @@ const REC = (() => {
       app.querySelector('#rfmsg').textContent = `파일 ${fs.length}개에서 코드 ${n}개를 읽었어요. 지금까지 파일에서 모은 코드는 ${fileCodes.length}개예요.`;
       run();
     };
+    if (on) server(app.querySelector('#tsrv'));
   }
   function collect(text) {
     const items = String(text || '').split(/\r?\n/).map((l, k) => ({ code: l, src: `${k + 1}번째 줄` })).filter(x => x.code.trim()).concat(fileCodes);
@@ -250,33 +406,196 @@ const REC = (() => {
     const { good, bad, total } = collect(app.querySelector('#rin').value);
     const out = app.querySelector('#rres');
     if (!total) { out.innerHTML = '<p class="rec-msg">붙여 넣은 코드나 고른 파일이 없어요.</p>'; return; }
-    const list = merge(good), all = typeof halls === 'function' ? halls().length : HALLS.length;
-    const row = st => {
-      const [sc, mx] = sums(st), care = careOf(st).length;
-      return `<tr><td>${esc(st.sid)}</td><td><b>${esc(st.name)}</b>${st.n > 1 ? `<br><small>코드 ${st.n}개 합침</small>` : ''}${care ? '<br><span class="ev warn">생각 정리 직접 확인</span>' : ''}</td><td>${esc(levels(st))}</td><td><b>${ids(st).length}</b> / ${all}</td>
-        <td><ul class="rec-halls">${ids(st).map(id => { const x = st.halls[id]; return `<li><b>${esc(shortTopic(id))}</b> <span>${esc(x.date || '날짜 없음')}</span> <span>${x.sc}/${x.mx}</span> <span>${x.rf.trim().length}자</span></li>`; }).join('')}</ul></td>
-        <td>${sc} / ${mx}</td><td>${chars(st)}자</td><td><a class="btn small" href="#records" data-dr="${esc(st.sid + '|' + st.name)}">초안</a></td></tr>`;
-    };
+    const list = merge(good);
     out.innerHTML = `<div class="rec-sum"><span><b>${list.length}</b>명</span><span>읽은 코드 <b>${good.length}</b>개</span>${bad.length ? `<span class="bad">확인 필요 <b>${bad.length}</b>개</span>` : ''}</div>
       ${bad.length ? `<div class="rec-bad"><b>읽지 못한 코드가 있어요.</b> 학생에게 코드를 다시 복사해 달라고 해 주세요.<ul>${bad.map(b => `<li>${esc(b.src)}: ${esc(b.why)} <code>${esc(b.head)}…</code></li>`).join('')}</ul></div>` : ''}
-      ${list.length ? `<div class="row-end"><button type="button" class="btn primary" id="rcsv">CSV 내려받기 (엑셀용)</button></div>
-      <div class="rec-table"><table class="stack"><thead><tr><th>학번</th><th>이름</th><th>학교급</th><th>체험관 수</th><th>체험관별 완료일 · 점수 · 생각 정리 글자 수</th><th>점수 합계 (참고)</th><th>생각 정리 글자 수</th><th>특기사항</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>
-      <h2>특기사항 초안</h2>
-      <p class="rf-note">초안은 그대로 붙여 넣지 말고, 선생님이 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요. 점수는 넣지 않았어요.</p>
-      <div class="rec-drafts">${list.map((st, k) => { const t = draft(st), care = careOf(st); return `<article class="rec-draft" id="dr-${k}" data-key="${esc(st.sid + '|' + st.name)}">
-        <h3><span>${esc(st.sid)}</span> ${esc(st.name)}</h3>
-        ${care.length ? `<p class="rec-care">${esc(care.map(shortTopic).join(', '))} 생각 정리에 죽음, 자해, 자살과 관련된 표현이 있어요. 초안에서는 뺐어요. 학생이 쓴 글을 직접 읽고, 마음이 힘들다는 뜻이면 바로 상담 선생님과 이어 주세요.</p>` : ''}
-        <label class="rec-sr" for="dt-${k}">${esc(st.sid)} 특기사항 초안</label>
-        <textarea id="dt-${k}" rows="5">${esc(t)}</textarea>
-        <div class="rec-dfoot"><span class="count" data-cnt>${t.length}자</span><span class="rec-cpm" role="status"></span><button type="button" class="btn small" data-cp="${k}">초안 복사</button></div>
-        <details><summary>학생이 쓴 생각 정리 보기</summary><ul class="rec-rf">${ids(st).map(id => `<li><b>${esc(shortTopic(id))}</b> ${esc(st.halls[id].rf)}</li>`).join('')}</ul></details>
-      </article>`; }).join('')}</div>` : ''}`;
+      ${list.length ? `<div class="row-end"><button type="button" class="btn primary" id="rcsv">CSV 내려받기 (엑셀용)</button></div>${resultHtml(list, { pfx: 'r', unit: '코드' })}` : ''}`;
     const csvBtn = out.querySelector('#rcsv');
     if (csvBtn) csvBtn.onclick = () => { const ok = download(`이수기록_정리_${today()}.csv`, csv(list), 'text/csv;charset=utf-8'); if (!ok) csvBtn.textContent = '이 브라우저에서는 내려받기가 안 돼요'; };
-    out.querySelectorAll('[data-dr]').forEach(a => a.onclick = e => { e.preventDefault(); const el = [...out.querySelectorAll('.rec-draft')].find(x => x.dataset.key === a.dataset.dr); if (el) { el.scrollIntoView({ block: 'center' }); el.querySelector('textarea').focus({ preventScroll: true }); } });
-    out.querySelectorAll('.rec-draft textarea').forEach(ta => ta.oninput = () => { ta.closest('.rec-draft').querySelector('[data-cnt]').textContent = ta.value.length + '자'; });
-    out.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const art = b.closest('.rec-draft'), ta = art.querySelector('textarea'); copyText(ta.value, ta, art.querySelector('.rec-cpm'), '복사했어요. NEIS에 넣기 전에 고쳐 써 주세요.'); });
+    bindResult(out);
   }
 
-  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, csv, panel, bindPanel, page, collect };
+  // ---- 서버: 선생님 등록, 로그인, 받은 기록 ----
+  // 로그인 표(token)는 sessionStorage 에만 둬요. 탭을 닫으면 사라지고, localStorage 에는 남기지 않아요.
+  const TKEY = 'reqedu.teacher';
+  const sess = {
+    get() {
+      try { const s = JSON.parse(sessionStorage.getItem(TKEY)); if (s && s.token && !(s.expires && Date.parse(s.expires) <= Date.now())) return s; sessionStorage.removeItem(TKEY); } catch (e) {}
+      return null;
+    },
+    set(s) { try { sessionStorage.setItem(TKEY, JSON.stringify(s)); } catch (e) {} },
+    clear() { try { sessionStorage.removeItem(TKEY); } catch (e) {} },
+  };
+  const LATE = '로그인 시간이 끝났어요. 다시 로그인해 주세요.';
+  // 서버 기록 한 줄을 이수 코드와 같은 기록 모양으로 바꿔요.
+  function fromRow(r) {
+    const halls = {};
+    for (const x of Array.isArray(r && r.halls) ? r.halls : []) {
+      if (!x || typeof x.id !== 'string' || !hallOf(x.id)) continue;
+      halls[x.id] = { lv: String(x.lv || ''), date: String(x.date || ''), sc: +x.score || 0, mx: +x.max || 0, st: +x.stars || 0, rf: String(x.reflect || '').slice(0, 2000) };
+    }
+    return { sid: String(r.sid || '').slice(0, 20), name: String(r.name || '').slice(0, 20), gender: r.gender === '남' || r.gender === '여' ? r.gender : '', made: String(r.created_at || ''), halls, rid: r.id };
+  }
+  function server(box) {
+    const s = sess.get();
+    if (s) dash(box, s); else auth(box);
+  }
+  function auth(box, note, kind) {
+    box.innerHTML = `${note ? `<p class="rec-msg ${kind || 'err'}" role="status">${esc(note)}</p>` : ''}<div class="tauth">
+      <form class="tcard" id="treg" novalidate>
+        <h2>처음이에요: 등록하기</h2>
+        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.</p>
+        <div class="rec-form one">
+          <label>학교 이름<input id="tsch" maxlength="40" autocomplete="organization"></label>
+          <label>선생님 이름<input id="ttn" maxlength="20" autocomplete="name"></label>
+          <label>비밀번호 (8자 이상)<input id="tpw1" type="password" maxlength="64" autocomplete="new-password"></label>
+          <label>비밀번호 확인<input id="tpw2" type="password" maxlength="64" autocomplete="new-password"></label>
+        </div>
+        <div class="row-end"><button class="btn primary" id="tregb">등록하기</button></div>
+        <p class="rec-msg" id="tregm" role="status"></p>
+      </form>
+      <form class="tcard" id="tlog" novalidate>
+        <h2>로그인</h2>
+        <p class="hint">등록할 때 받은 선생님 코드와 비밀번호를 넣어요. 로그인은 이 탭을 닫으면 끝나요.</p>
+        <div class="rec-form one">
+          <label>선생님 코드<input id="tlc" maxlength="6" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="6자리"></label>
+          <label>비밀번호<input id="tlp" type="password" maxlength="64" autocomplete="current-password"></label>
+        </div>
+        <div class="row-end"><button class="btn primary" id="tlogb">로그인</button></div>
+        <p class="rec-msg" id="tlogm" role="status"></p>
+      </form>
+    </div>`;
+    const $ = q => box.querySelector(q);
+    const say = (el, t, k) => { el.textContent = t; el.className = 'rec-msg' + (k ? ' ' + k : ''); };
+    $('#tlc').oninput = e => { const v = cleanCode(e.target.value).slice(0, 6); if (v !== e.target.value) e.target.value = v; };
+    $('#treg').onsubmit = async e => {
+      e.preventDefault();
+      const m = $('#tregm'), school = $('#tsch').value.trim(), teacher = $('#ttn').value.trim(), p1 = $('#tpw1').value, p2 = $('#tpw2').value;
+      if (!school) { say(m, '학교 이름을 써 주세요.', 'err'); $('#tsch').focus(); return; }
+      if (!teacher) { say(m, '선생님 이름을 써 주세요.', 'err'); $('#ttn').focus(); return; }
+      if (p1.length < 8 || p1.length > 64) { say(m, '비밀번호는 8자 이상 64자 이하로 정해 주세요.', 'err'); $('#tpw1').focus(); return; }
+      if (p1 !== p2) { say(m, '비밀번호 확인이 위와 달라요. 다시 써 주세요.', 'err'); $('#tpw2').value = ''; $('#tpw2').focus(); return; }
+      const b = $('#tregb'); b.disabled = true; say(m, '등록하는 중이에요…');
+      const r = await api('POST', '/api/teacher/register', { school, teacher, password: p1 });
+      b.disabled = false;
+      if (!r.ok) { say(m, r.error, 'err'); return; }
+      const code = cleanCode(r.data.code);
+      $('#treg').innerHTML = `<h2>등록했어요</h2>
+        <p class="hint">${esc(school)} ${esc(teacher)} 선생님의 코드예요. 학생에게는 이 코드만 알려 주고, 비밀번호는 알려 주지 않아요.</p>
+        <p class="tcode-big" id="tnew" aria-label="선생님 코드 ${esc(code.split('').join(' '))}">${esc(code)}</p>
+        <p class="rec-care" role="note">이 코드와 비밀번호를 꼭 적어 두세요. 비밀번호는 다시 찾을 수 없어요.</p>
+        <div class="row-end"><button type="button" class="btn small" id="tcp">코드 복사</button><button type="button" class="btn small primary" id="tuse">이 코드로 로그인</button></div>
+        <p class="rec-msg" id="tcpm" role="status"></p>`;
+      $('#tcp').onclick = () => copyText(code, null, $('#tcpm'), '코드를 복사했어요. 비밀번호와 함께 안전한 곳에 적어 두세요.');
+      $('#tuse').onclick = () => { $('#tlc').value = code; $('#tlp').focus(); };
+      const big = $('#tnew'); big.setAttribute('tabindex', '-1'); big.focus();
+    };
+    $('#tlog').onsubmit = async e => {
+      e.preventDefault();
+      const m = $('#tlogm'), code = cleanCode($('#tlc').value), password = $('#tlp').value;
+      if (code.length !== 6) { say(m, '선생님 코드 6자리를 써 주세요.', 'err'); $('#tlc').focus(); return; }
+      if (!password) { say(m, '비밀번호를 써 주세요.', 'err'); $('#tlp').focus(); return; }
+      const b = $('#tlogb'); b.disabled = true; say(m, '로그인하는 중이에요…');
+      const r = await api('POST', '/api/teacher/login', { code, password });
+      b.disabled = false;
+      if (!r.ok) { say(m, r.error, 'err'); $('#tlp').select && $('#tlp').select(); return; }
+      const d = r.data, s = { token: String(d.token || ''), expires: String(d.expires || ''), school: String(d.school || ''), teacher: String(d.teacher || ''), code: cleanCode(d.code || code) };
+      if (!s.token) { say(m, '로그인 응답이 이상해요. 잠시 뒤 다시 해 주세요.', 'err'); return; }
+      sess.set(s);
+      dash(box, s);
+    };
+  }
+  function dash(box, s) {
+    box.innerHTML = `<div class="tdash">
+      <div class="tdash-head">
+        <div class="tdash-who"><small>${esc(s.school)}</small><b>${esc(s.teacher)} 선생님</b></div>
+        <div class="tdash-code"><small>선생님 코드</small><b class="tcode">${esc(s.code)}</b></div>
+      </div>
+      <p class="hint">학생에게 이 코드를 알려 주면 체험관 배지 화면이나 이수증 화면에서 기록을 바로 보낼 수 있어요.</p>
+      <div class="tdash-btns">
+        <button type="button" class="btn small" id="trf">새로고침</button>
+        <button type="button" class="btn small primary" id="tcsv">CSV 내려받기</button>
+        <button type="button" class="btn small ghost" id="tout">로그아웃</button>
+        <button type="button" class="btn small ghost rec-del" id="tdel">계정 삭제</button>
+      </div>
+      <p class="rec-msg" id="tmsg" role="status"></p>
+      <div id="tres" aria-live="polite"></div>
+    </div>`;
+    const $ = q => box.querySelector(q);
+    const say = (t, k) => { const el = $('#tmsg'); if (!el) return; el.textContent = t; el.className = 'rec-msg' + (k ? ' ' + k : ''); };
+    const late = r => { if (r.status !== 401) return false; sess.clear(); auth(box, LATE); return true; };
+    let list = [];
+    const load = async () => {
+      say('기록을 불러오는 중이에요…');
+      const r = await api('GET', '/api/teacher/rows', undefined, s.token);
+      if (late(r)) return;
+      if (!r.ok) { say(r.error, 'err'); return; }
+      const rows = Array.isArray(r.data.rows) ? r.data.rows : [];
+      list = merge(rows.slice().reverse().map(fromRow)); // 서버는 새것부터 주니, 오래된 것부터 합쳐 새 기록이 남게 해요
+      const out = $('#tres');
+      say(rows.length ? `${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}에 불러왔어요.` : '');
+      if (!rows.length) { out.innerHTML = '<p class="rec-empty">아직 받은 기록이 없어요. 학생에게 선생님 코드를 알려 주세요.</p>'; return; }
+      out.innerHTML = `<div class="rec-sum"><span><b>${list.length}</b>명</span><span>받은 기록 <b>${rows.length}</b>건</span></div>
+        <div class="row-end"><button type="button" class="btn small ghost rec-del" id="tall">받은 기록 모두 지우기</button></div>
+        ${resultHtml(list, { pfx: 't', gender: true, del: true, unit: '보낸 기록' })}`;
+      bindResult(out);
+      out.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        const st = list[+b.dataset.del]; if (!st || !st.rids.length) return;
+        ask(`${st.sid} ${st.name} 학생이 보낸 기록 ${st.rids.length}건을 서버에서 지울까요? 지우면 되돌릴 수 없어요.`, () => del({ ids: st.rids }, `${st.sid} ${st.name} 학생의 기록을 지웠어요.`));
+      });
+      $('#tall').onclick = () => ask(`받은 기록 ${rows.length}건을 서버에서 모두 지울까요? 지우면 되돌릴 수 없어요. 필요하면 먼저 CSV를 내려받아 두세요.`, () => del({ all: true }, '받은 기록을 모두 지웠어요.'));
+    };
+    const del = async (body, done) => {
+      const r = await api('DELETE', '/api/teacher/rows', body, s.token);
+      if (late(r)) return;
+      if (!r.ok) { say(r.error, 'err'); return; }
+      await load(); say(done, 'ok');
+    };
+    $('#trf').onclick = load;
+    $('#tcsv').onclick = async () => {
+      const b = $('#tcsv'); b.disabled = true; say('CSV를 만드는 중이에요…');
+      const res = await request('GET', '/api/teacher/csv', undefined, s.token);
+      b.disabled = false;
+      if (!res) { say(NET, 'err'); return; }
+      if (!res.ok) { let d = null; try { d = await res.json(); } catch (e) {} if (late({ status: res.status })) return; say((d && d.error) || `CSV를 받지 못했어요 (${res.status}).`, 'err'); return; }
+      let data;
+      try { data = res.blob ? await res.blob() : null; } catch (e) { data = null; }
+      if (!data) { let t = ''; try { t = await res.text(); } catch (e) {} data = t.charCodeAt(0) === 0xFEFF ? t : '\ufeff' + t; } // 엑셀 한글 깨짐 막기
+      const ok = download(`필수교육_이수기록_${cleanCode(s.code)}_${today().replace(/-/g, '')}.csv`, data, 'text/csv;charset=utf-8');
+      say(ok ? 'CSV를 내려받았어요. 학생 글이 들어 있으니 학교 지침에 따라 보관하고 다 쓰면 지워 주세요.' : '이 브라우저에서는 내려받기가 안 돼요.', ok ? 'ok' : 'err');
+    };
+    $('#tout').onclick = async () => { const t = s.token; sess.clear(); auth(box, '로그아웃했어요.', 'ok'); await request('POST', '/api/teacher/logout', undefined, t); };
+    $('#tdel').onclick = () => askPassword(async password => {
+      const r = await api('DELETE', '/api/teacher/account', { password }, s.token);
+      if (!r.ok) return r; // 비밀번호가 틀렸는지 로그인 시간이 끝났는지는 서버 안내 글로 보여 줘요
+      sess.clear(); auth(box, '계정과 받은 기록을 모두 지웠어요. 이 선생님 코드는 이제 쓸 수 없어요.', 'ok');
+      return { ok: true };
+    });
+    load();
+  }
+  const ask = (text, yes) => (typeof confirmBox === 'function' ? confirmBox(text, yes) : (window.confirm(text) && yes()));
+  // 계정 삭제: 비밀번호를 한 번 더 받아요.
+  function askPassword(go) {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<form class="box" role="dialog" aria-modal="true" aria-labelledby="tdt"><p id="tdt"><b>계정을 지울까요?</b><br>선생님 계정과 학생들이 보낸 기록이 서버에서 모두 지워지고, 선생님 코드도 더는 쓸 수 없어요. 되돌릴 수 없으니 필요하면 먼저 CSV를 내려받아 두세요.</p>
+      <label class="q" for="tdpw">확인을 위해 비밀번호를 한 번 더 넣어요</label>
+      <input id="tdpw" type="password" autocomplete="current-password" maxlength="64">
+      <p class="hint" id="tdm" role="status"></p>
+      <div class="row-end"><button type="button" class="btn ghost" data-n>취소</button><button class="btn danger" id="tdgo">계정 지우기</button></div></form>`;
+    document.body.appendChild(d);
+    const pw = d.querySelector('#tdpw'), m = d.querySelector('#tdm'), go2 = d.querySelector('#tdgo');
+    pw.focus();
+    d.querySelector('[data-n]').onclick = () => d.remove();
+    d.querySelector('form').onsubmit = async e => {
+      e.preventDefault();
+      if (!pw.value) { m.textContent = '비밀번호를 넣어 주세요.'; pw.focus(); return; }
+      go2.disabled = true; m.textContent = '지우는 중이에요…';
+      const r = await go(pw.value);
+      go2.disabled = false;
+      if (r && r.ok) { d.remove(); return; }
+      m.textContent = (r && r.error) || '지우지 못했어요.'; pw.select && pw.select();
+    };
+  }
+
+  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, csv, panel, bindPanel, page, collect, sidProblem, fromRow };
 })();

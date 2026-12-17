@@ -1,0 +1,31 @@
+# 필수교육 체험관 서버 설정 (Cloudflare Workers)
+name = "required-edu-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 이 주소에서 온 요청만 받아요. 여러 개면 쉼표로 이어 써요.
+ALLOWED_ORIGINS = "https://gritdongho-sudo.github.io"
+# 학생 제출 기록을 며칠 동안 둘지. 0이면 자동으로 지우지 않아요(선생님이 직접 지워요).
+RETENTION_DAYS = "0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "required-edu"
+# wrangler d1 create required-edu 를 실행하면 나오는 database_id 를 여기에 붙여 넣어요.
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# 매일 새벽 3시(한국 시각) 끝난 로그인과 (보관 기간을 정했다면) 오래된 기록을 지워요.
+[triggers]
+crons = ["0 18 * * *"]
+
+# (선택) IP 기준 횟수 제한. 계정에서 Rate Limiting 바인딩을 쓸 수 있으면 아래 주석을 풀어요.
+# [[ratelimits]]
+# name = "SUBMIT_LIMIT"
+# namespace_id = "1001"
+# simple = { limit = 30, period = 60 }
+#
+# [[ratelimits]]
+# name = "LOGIN_LIMIT"
+# namespace_id = "1002"
+# simple = { limit = 10, period = 60 }

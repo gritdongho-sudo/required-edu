@@ -99,3 +99,63 @@
   .goal-box{padding:var(--sp-3) var(--sp-3) 10px}
 }
 @media (hover:none){.rec-cta:hover{transform:none;box-shadow:var(--sh-md)}}
+
+/* 서버로 바로 보내기 (config.js API_BASE 가 있을 때) */
+.rec-send{padding:var(--sp-4);border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm)}
+.rec-h{margin:0 0 4px;font-size:var(--fs-2xl)}
+.rec-send>.hint:first-of-type{margin-top:0}
+.rec-form3{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr);margin-bottom:4px}
+#rtc{text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700}
+.rec-sidh{margin:0 0 var(--sp-2)}
+.rec-gender{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-2);padding:0;border:0}
+.rec-gender legend{float:left;margin-right:var(--sp-2);font-weight:700}
+.rec-gender label{position:relative;display:inline-flex}
+.rec-gender input{position:absolute;opacity:0;width:1px;height:1px}
+.rec-gender span{display:grid;place-items:center;min-width:64px;min-height:var(--tap);padding:6px 18px;border:3px solid var(--ink);border-radius:var(--r-md);background:var(--paper);box-shadow:var(--sh-sm);font-family:Jua,Pretendard,sans-serif;font-size:var(--fs-lg);cursor:pointer}
+.rec-gender input:checked+span{background:var(--sun)}
+.rec-gender input:checked+span::before{content:"✓ "}
+.rec-gender input:focus-visible+span{outline:3px solid var(--brand);outline-offset:3px}
+.rec-notice{margin:var(--sp-3) 0 0;padding:10px 14px;border:2px solid var(--ink);border-radius:var(--r-sm);background:#eef4ff;font-size:var(--fs-sm);font-weight:600;line-height:1.5}
+.rec-msg.ok{color:var(--ok)}
+.rec-msg.err{color:var(--no)}
+.rec-alt{margin-top:var(--sp-4);border:3px dashed var(--ink);border-radius:var(--r-md);background:#f7f9ff}
+.rec-alt>summary{display:flex;align-items:center;min-height:var(--tap);padding:8px 14px;cursor:pointer;font-weight:700}
+.rec-alt>summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.rec-alt[open]>summary{border-bottom:2px dashed #c9cfdc}
+.rec-alt>:not(summary){margin-left:14px;margin-right:14px}
+.rec-alt>:last-child{margin-bottom:14px}
+.rec-alt .rec-out{margin-left:14px;margin-right:14px}
+
+/* 교사 대시보드: 등록, 로그인, 받은 기록 */
+.tsrv{margin:var(--sp-4) 0 var(--sp-5)}
+.tauth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+.tcard{padding:var(--sp-4);border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-md)}
+.tcard h2{font-size:var(--fs-2xl)}
+#treg{border-top:12px solid var(--sun)}
+#tlog{border-top:12px solid var(--brand)}
+.rec-form.one{grid-template-columns:minmax(0,1fr)}
+.tcard .rec-form input{min-height:var(--tap)}
+#tlc,.tcode,.tcode-big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em}
+#tlc{text-transform:uppercase;font-weight:700}
+.tcode-big{margin:var(--sp-3) 0;padding:var(--sp-3);border:3px solid var(--ink);border-radius:var(--r-md);background:var(--sun);box-shadow:var(--sh-sm);text-align:center;font-size:clamp(30px,9vw,44px);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.tcode-big:focus{outline:3px solid var(--brand);outline-offset:3px}
+.tdash{padding:var(--sp-4);border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-md)}
+.tdash-head{display:flex;gap:var(--sp-3);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tdash-who,.tdash-code{display:grid;line-height:1.3}
+.tdash-who small,.tdash-code small{color:var(--sub);font-size:var(--fs-xs);font-weight:700}
+.tdash-who b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:var(--fs-2xl)}
+.tdash-code{padding:6px 14px;border:3px solid var(--ink);border-radius:var(--r-md);background:var(--sun)}
+.tdash-code b{font-size:var(--fs-2xl);font-weight:800}
+.tdash-btns{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+.tdash-btns #tdel{margin-left:auto}
+.btn.rec-del{color:var(--no);border-color:var(--no)}
+.rec-gd{display:inline-block;padding:0 8px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#f3f7ff;font-family:Pretendard,sans-serif;font-size:var(--fs-xs);font-weight:700;line-height:1.6}
+.rec-empty{margin:var(--sp-3) 0 0;padding:var(--sp-3);border:2px dashed var(--ink);border-radius:var(--r-sm);background:#f7f9ff;font-weight:600}
+.rec-offline{margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:3px dashed #c9cfdc}
+.modal .box .q{font-size:var(--fs-md)}
+@media (max-width:640px){
+  .tauth,.rec-form3{grid-template-columns:minmax(0,1fr)}
+  .tdash-btns .btn{flex:1 1 calc(50% - var(--sp-2))}
+  .tdash-btns #tdel{margin-left:0}
+  .rec-send{padding:var(--sp-3)}
+}

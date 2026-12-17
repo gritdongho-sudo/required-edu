@@ -196,8 +196,8 @@ function teacher() {
   app.innerHTML = `<section class="doc-page">
     <h1>선생님용 안내</h1>
     <p class="lead">체험관 하나는 한 차시(40~45분) 분량이에요. 학교는 <code>js/config.js</code>에서 필요한 관만 켜고, 기본 학교급을 정해요. 아래 인정 차시는 제안이고, 최종 편성은 학교 교육과정위원회가 정해요.</p>
-    <a class="rec-cta" href="#records"><b>이수 기록 정리</b><span>학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.</span></a>
-    <nav class="scroll toc"><a href="#watch">영상 시청관</a><a href="#records">이수 기록 정리</a><a href="#teacher" data-go="t0">학습 목표</a><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
+    <a class="rec-cta" href="#records"><b>교사 대시보드</b><span>${CONFIG.API_BASE ? '선생님 코드를 만들어 학생 기록을 바로 받고, 표와 CSV로 정리해 창체 특기사항 초안을 만들어요. 이수 코드도 함께 정리할 수 있어요.' : '학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.'}</span></a>
+    <nav class="scroll toc"><a href="#watch">영상 시청관</a><a href="#records">교사 대시보드</a><a href="#teacher" data-go="t0">학습 목표</a><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
 
     <h2 id="t0">체험관별 학습 목표</h2>
     <p>체험관 시작 화면에 학생용 목표가 나오고, 배지 화면에서 스스로 다시 확인해요. 생각 정리 칸 아래에는 관마다 생각 도우미 질문이 나와요.</p>
@@ -223,7 +223,7 @@ function teacher() {
     <ul class="checks">${Object.values(HELP).filter(x => x.tel).map(x => `<li><b>${esc(x.name)} ${esc(x.tel)}</b> ${esc(x.note)}<br><small>출처: ${esc(x.verified)}</small></li>`).join('')}</ul>
 
     <h2>틀린 문항 기록</h2>
-    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-R2-f4</code>)으로 저장돼요. 문항 id는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 이 첫 버전은 구글 시트 전송 없이 브라우저에만 저장해요.</p>
+    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-R2-f4</code>)으로 저장돼요. 문항 id는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>
     <div class="row-end"><a class="btn ghost" href="#">체험관 목록</a></div>
   </section>`;
   app.querySelectorAll('[data-tlv]').forEach(b => b.onclick = () => { S.tlv = b.dataset.tlv; save(); teacher(); document.getElementById('t2').scrollIntoView(); });
