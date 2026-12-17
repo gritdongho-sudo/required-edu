@@ -460,8 +460,8 @@ function electionTime(el, done, ctx) {
     pop: '때 맞춤!',
     rounds: [
       { tag: 'cand', who: { e: '어린이회장 후보 하윤', m: '학생회장 후보 하윤' }, q: { e: '하윤이가 어린이회장 후보로 나가요. 선거 일정에 맞춰 준비해요.', m: '하윤이가 학생회장 후보로 나가요. 선거관리위원회 일정에 맞춰 준비해요.' },
-        sec: { e: 13, m: 11, h: 9.5 },
-        segs: [{ id: 'reg', a: 0, b: .35, t: '후보 등록', tone: 'go' }, { id: 'camp', a: .35, b: 1, t: '선거운동', tone: 'go' }],
+        sec: { e: 13.5, m: 11, h: 9.5 },
+        segs: [{ id: 'reg', a: 0, b: .4, t: '후보 등록', tone: 'go' }, { id: 'camp', a: .4, b: 1, t: '선거운동', tone: 'go' }],
         acts: [
           { id: 'register', t: '후보 등록 서류 내기', why: '후보 등록은 등록 기간에 먼저 해요' },
           { id: 'poster', t: '정해진 게시판에 포스터 붙이기', why: '포스터는 후보 등록을 마친 뒤 붙여요' },
@@ -492,7 +492,7 @@ function electionTime(el, done, ctx) {
         ],
         late: '투표 시간이 끝났어요. 투표일에는 꼭 투표해요' },
       { tag: 'count', who: '개표 도우미', q: '선거관리위원회와 함께 개표를 도와요. 순서와 때를 지켜요.',
-        sec: { e: 13, m: 11, h: 9.5 },
+        sec: { e: 13.5, m: 11, h: 9.5 },
         segs: [{ id: 'day', a: 0, b: .3, t: '투표 중', tone: 'stop' }, { id: 'count', a: .3, b: .75, t: '개표 중', tone: 'go' }, { id: 'result', a: .75, b: 1, t: '결과 발표', tone: 'go' }],
         acts: [
           { id: 'open', t: '투표함 열기', why: '투표가 끝난 다음 투표함을 열어요' },

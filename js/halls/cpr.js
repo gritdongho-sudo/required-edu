@@ -452,7 +452,7 @@ function cprTime(el, done, ctx) {
     cls: 'tm-cpr', pop: '생명 리듬!',
     rounds: [
       { tag: 'call', who: '가상공원 산책길', q: { e: '어른이 갑자기 쓰러졌어요. 숨을 이상하게 헐떡여요. 1분 1초가 급해요.', m: '어른이 갑자기 쓰러져 움직이지 않아요. 숨을 끊어지듯 헐떡여요. 1분 1초가 급해요.' },
-        sec: { e: 16, m: 14, h: 12 },
+        sec: { e: 17, m: 14, h: 12 },
         segs: [{ id: 'now', a: 0, b: .78, t: '지금 바로', tone: 'go' }, { id: 'late', a: .78, b: 1, t: '늦어져요', tone: 'stop' }],
         acts: [
           { id: 'check', t: '어깨 두드리며 "괜찮으세요?"', why: '먼저 어깨를 두드리며 반응을 확인해요' },

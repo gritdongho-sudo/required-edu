@@ -469,7 +469,7 @@ function violenceTime(el, done, ctx) {
         ],
         late: '시간이 지났어요. 놀리는 그때 한마디, 멈춘 뒤엔 곁에 가고 알려요' },
       { tag: 'fight', who: '점심시간, 운동장 뒤', q: '준서가 지호를 벽 쪽으로 세게 밀쳐요. 주변에 어른이 보이지 않아요.',
-        sec: { e: 11, m: 9.5, h: 8 },
+        sec: { e: 11.5, m: 9.5, h: 8 },
         segs: [{ id: 'push', a: 0, b: .45, t: '밀치는 중', tone: 'stop' }, { id: 'end', a: .45, b: 1, t: '싸움 멈춤', tone: 'calm' }],
         acts: [
           { id: 'call', t: '가까운 선생님께 뛰어가 알리기', why: '몸싸움이 보이면 먼저 어른을 불러요' },

@@ -530,7 +530,7 @@ function sfTime(el, done, ctx) {
         ],
         late: '연기가 복도를 채웠어요. 불이 크면 망설이지 말고 바로 움직여요' },
       { tag: 'quake', who: '2층 교실, 지진', q: '교실이 흔들려요. 흔들리는 동안과 멈춘 다음에 할 일이 달라요.',
-        sec: { e: 11, m: 9.5, h: 8 },
+        sec: { e: 11.5, m: 9.5, h: 8 },
         segs: [{ id: 'shake', a: 0, b: .5, t: '흔들리는 중', tone: 'stop' }, { id: 'calm', a: .5, b: 1, t: '흔들림 멈춤', tone: 'go' }],
         acts: [
           { id: 'desk', t: '책상 아래 들어가 다리 꽉 잡기', why: '흔들릴 때는 책상 아래에서 머리를 지켜요' },
