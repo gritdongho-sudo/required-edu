@@ -159,3 +159,10 @@
   .tdash-btns #tdel{margin-left:0}
   .rec-send{padding:var(--sp-3)}
 }
+/* 저장된 선생님 코드와 내 정보 (다음 체험관부터 바로 보내기) */
+.rec-me{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 12px;padding:10px 14px;border:3px solid var(--ink);border-radius:var(--r-md);background:var(--okbg)}
+.rec-me b{font-size:var(--fs-md);letter-spacing:.02em}
+.rec-me .btn{margin-left:auto;min-height:44px}
+.rec-me[hidden],#rfields[hidden],.rec-sent[hidden]{display:none}
+.rec-sent{margin:8px 0 0;font-weight:600}
+@media (max-width:420px){.rec-me .btn{margin-left:0;width:100%}}
