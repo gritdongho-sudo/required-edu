@@ -514,7 +514,7 @@ function sfTime(el, done, ctx) {
         late: '연기가 가득해졌어요. 알리기는 빠를수록 좋아요' },
       { tag: 'evac', who: '3층 복도', q: '불이 커져 천장까지 번졌어요. 연기가 복도를 채우기 전에 나가요.',
         sec: { e: 12, m: 10, h: 8.5 },
-        segs: [{ id: 'now', a: 0, b: .65, t: '연기가 아직 위쪽', tone: 'go' }, { id: 'full', a: .65, b: 1, t: '연기 가득', tone: 'stop' }],
+        segs: [{ id: 'now', a: 0, b: .65, t: '연기 위쪽', tone: 'go' }, { id: 'full', a: .65, b: 1, t: '연기 가득', tone: 'stop' }],
         acts: [
           { id: 'bell', t: '"불이야!" 외치고 비상벨 누르기', why: '먼저 "불이야!" 외치고 비상벨을 눌러요' },
           { id: 'low', t: '코와 입 막고 몸 낮추기', why: '알린 다음, 코와 입을 막고 몸을 낮춰요' },
