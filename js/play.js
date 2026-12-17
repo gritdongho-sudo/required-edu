@@ -534,3 +534,156 @@ function caseWave(F, o, cb) {
   };
   startPad(F, o.title, o.sub || `상황 ${cases.length}개가 차례로 나와요. 시간 막대가 줄기 전에 골라요.`, () => { fit.appendChild(box); show(); });
 }
+
+// 슈팅: 세 줄로 카드가 떨어져요. 아래 발사대(또는 카드)를 눌러 그 줄의 맨 아래 카드를 맞혀요.
+// 위험한 카드(hit)는 맞히고, 괜찮은 카드는 바닥까지 내려가게 둬요. 괜찮은 카드를 맞히거나 위험한 카드를 놓치면 하트가 줄어요.
+// G = { cls, deco, labs:[맞힌 것, 지나간 것], pop, gun(발사대 글자), items:[{ who, t, hit, why, tag, lv }],
+//       fall:{e,m,h}(바닥까지 초), gap:{e,m,h}(새 카드 간격 초), title, intro, say, key:{ title, points }, next }
+function shooter(el, done, ctx, G) {
+  const items = shuffle(pickLv(G.items)), N = items.length, FALL = byLv(G.fall) || 6, GAP = byLv(G.gap) || 1.6;
+  let t = 0, k = 0, fin = 0, score = 0, over = false, n1 = 0, n2 = 0, next = 0; const wrong = [], live = [];
+  const guns = [0, 1, 2].map(l => `<button type="button" class="sh-gun" data-l="${l}" aria-label="${['왼쪽', '가운데', '오른쪽'][l]} 줄 쏘기 (${l + 1})"><i aria-hidden="true"></i><span>${esc(G.gun || '쏘기')}</span></button>`).join('');
+  const F = elFrame(el, `<div class="el-fit sh ${G.cls || ''}">${G.deco || ''}<div class="sh-field" id="sf"><i class="sh-ln" style="left:33.3%"></i><i class="sh-ln" style="left:66.6%"></i></div>
+      <div class="sh-guns">${guns}</div>
+      <p class="pr-tally sh-tally"><span><b id="s1">0</b> ${esc(G.labs[0])}</span><span><b id="s2">0</b> ${esc(G.labs[1])}</span><span id="sk">0 / ${N}</span></p></div>`);
+  const A = arcade(F, { lives: 3 }), sf = el.querySelector('#sf'), fit = el.querySelector('.sh');
+  const bar = fit.querySelector('.ar-time i'), barBox = fit.querySelector('.ar-time');
+  const TOTAL = (N - 1) * GAP + FALL + .5;
+  const settle = (L, how) => {
+    if (L.done) return; L.done = true; fin++;
+    el.querySelector('#sk').textContent = `${fin} / ${N}`;
+    const it = L.it, b = L.b;
+    if (how === 'shot' && it.hit) { score++; A.hit(); buzz(true); FX.pop(true, byLv(G.pop) || '명중!'); el.querySelector('#s1').textContent = ++n1; b.className = 'sh-it got'; F.say(byLv(it.why), true); }
+    else if (how === 'shot') { wrong.push(it.tag || 'x'); buzz(false); A.miss(); b.className = 'sh-it oops'; F.say(byLv(it.why), false); }
+    else if (it.hit) { wrong.push(it.tag || 'slip'); buzz(false); A.miss(); b.className = 'sh-it slip'; F.say('놓쳤어요. ' + byLv(it.why), false); }
+    else { score++; el.querySelector('#s2').textContent = ++n2; b.className = 'sh-it pass'; SFX.mid(); }
+    b.disabled = true;
+    later(b, 650, () => b.remove());
+    if (!A.lives || fin >= N) end();
+  };
+  const free = () => [0, 1, 2].filter(l => !live.some(L => !L.done && L.lane === l && (t - L.born) / FALL < .5));
+  const spawn = () => {
+    const f = free(); if (!f.length) return false;
+    const lane = f[Math.floor(Math.random() * f.length)], it = items[k++];
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sh-it in'; b.dataset.l = lane;
+    b.innerHTML = `${it.who ? `<small>${esc(byLv(it.who))}</small>` : ''}<span>${esc(byLv(it.t))}</span>`;
+    b.style.top = '0%';
+    const L = { it, b, lane, born: t, done: false }; live.push(L);
+    b.onclick = () => fire(lane);
+    sf.appendChild(b);
+    return true;
+  };
+  const fire = lane => {
+    if (over || !started) return;
+    const g = fit.querySelector(`.sh-gun[data-l="${lane}"]`);
+    if (g) { g.classList.remove('kick'); void g.offsetWidth; g.classList.add('kick'); }
+    const shot = document.createElement('i'); shot.className = 'sh-shot'; shot.style.left = `${lane * 33.3 + 16.65}%`; sf.appendChild(shot); later(shot, 300, () => shot.remove());
+    const tgt = live.filter(L => !L.done && L.lane === lane).sort((a, b) => a.born - b.born)[0];
+    if (tgt) settle(tgt, 'shot'); else { A.soft(); SFX.mid(); }
+  };
+  fit.querySelectorAll('.sh-gun').forEach(g => g.onclick = () => fire(+g.dataset.l));
+  const KEYS = { 1: 0, 2: 1, 3: 2, a: 0, s: 1, d: 2, ArrowLeft: 0, ArrowUp: 1, ArrowDown: 1, ArrowRight: 2 };
+  onKey(el, e => { if (KEYS[e.key] === undefined || over || !started) return; if (e.target && e.target.closest && e.target.closest('.sh-gun, .sh-it') && (e.key === 'Enter' || e.key === ' ')) return; e.preventDefault(); fire(KEYS[e.key]); });
+  let started = false;
+  const tick = () => {
+    if (over || !fit.isConnected) return;
+    t = +(t + .1).toFixed(1);
+    if (k < N && t >= next) { if (spawn()) next = t + GAP; }
+    live.forEach(L => { if (L.done) return; const p = (t - L.born) / FALL; L.b.style.top = `${Math.min(1, p) * 74}%`; if (p >= 1) settle(L, 'floor'); });
+    if (bar) { const r = Math.max(0, 1 - t / TOTAL); bar.style.transform = `scaleX(${r})`; barBox.classList.toggle('low', r < .3); }
+    if (!over) later(fit, 100, tick);
+  };
+  const end = () => {
+    if (over) return; over = true;
+    live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
+    for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
+    fit.querySelectorAll('.sh-gun').forEach(g => { g.disabled = true; });
+    F.say(A.lives ? '끝까지 지켜 냈어요!' : '하트를 다 썼어요');
+    later(el, 700, () => keyCard(F, {
+      title: byLv(G.key.title),
+      points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
+      note: `점수 ${score} / ${N} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+    }, () => done({ score, max: N, wrong, skipEnd: true })));
+  };
+  F.say(byLv(G.say) || '');
+  startPad(F, byLv(G.title), byLv(G.intro), () => { started = true; barBox.hidden = false; tick(); });
+}
+
+// 타이밍: 시간 줄 위로 표시가 지나가요. 줄은 구간(흔들림, 멈춤처럼)으로 나뉘어 있어요.
+// 알맞은 때(구간)에 알맞은 행동 단추를 차례대로 눌러요. 때가 틀리거나 행동이 틀리면 하트가 줄고, 줄 끝까지 못 마치면 그 상황은 놓쳐요.
+// G = { cls, title, intro, say, rounds:[{ lv, tag, who, q, sec:{e,m,h}, segs:[{ id, a, b, t, tone:'go'|'stop'|'calm' }],
+//         acts:[{ id, t, why }], steps:[{ act, seg:[구간 id], ok, when }], late }], key:{ title, points }, next }
+// 점수는 바르게 해낸 단계 수예요.
+function timeRush(el, done, ctx, G) {
+  const rounds = pickLv(G.rounds), max = rounds.reduce((a, r) => a + r.steps.length, 0);
+  let ri = 0, score = 0, over = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit tm ${G.cls || ''}">${G.deco || ''}<div class="tm-in">
+      <p class="tm-no" id="tno"></p><div class="tm-q"><small id="twho"></small><p id="tq"></p></div>
+      <div class="tm-track" id="ttr" aria-hidden="true"></div>
+      <p class="tm-now" id="tnow" aria-live="polite"></p>
+      <p class="tm-steps" id="tst"></p>
+      <div class="tm-acts" id="tac"></div></div></div>`);
+  const A = arcade(F, { lives: 3 }), fit = el.querySelector('.tm');
+  const $ = s => el.querySelector(s);
+  let R = null, p = 0, k = 0, tok = 0, lock = false;
+  const segAt = x => R.segs.find(s => x >= s.a && x < s.b) || R.segs[R.segs.length - 1];
+  const paintSteps = () => { $('#tst').innerHTML = R.steps.map((s, j) => `<i class="${j < k ? 'on' : j === k ? 'now' : ''}"></i>`).join('') + `<span>할 일 ${k} / ${R.steps.length}</span>`; };
+  const finishRound = msg => {
+    tok++; lock = true;
+    $('#tac').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    if (msg) F.say(msg.t, msg.ok);
+    if (!A.lives) return later(el, 900, end);
+    later(el, 1500, () => { ri++; ri < rounds.length ? play() : end(); });
+  };
+  const press = id => {
+    if (over || lock || !R) return;
+    const st = R.steps[k], act = R.acts.find(a => a.id === id), seg = segAt(p);
+    const b = $(`#tac [data-a="${id}"]`);
+    if (st && id === st.act && st.seg.includes(seg.id)) {
+      score++; k++; A.hit(); buzz(true); FX.pop(true, byLv(G.pop) || '딱 맞아요!');
+      if (b) { b.classList.remove('miss'); b.classList.add('right'); later(b, 500, () => b.classList.remove('right')); }
+      paintSteps();
+      if (k >= R.steps.length) return finishRound({ t: byLv(st.ok), ok: true });
+      F.say(byLv(st.ok), true);
+      return;
+    }
+    wrong.push(R.tag || 'x'); buzz(false); A.miss();
+    if (b) { b.classList.add('miss'); later(b, 500, () => b.classList.remove('miss')); }
+    const why = st && id === st.act ? byLv(st.when) : byLv(act && act.why) || byLv(st && st.when);
+    if (!A.lives) return finishRound({ t: why, ok: false });
+    F.say(why, false);
+    lock = true; later(el, 450, () => { lock = false; });
+  };
+  const play = () => {
+    R = rounds[ri]; p = 0; k = 0; lock = false; const me = ++tok, SEC = byLv(R.sec) || 8;
+    $('#tno').textContent = `상황 ${ri + 1} / ${rounds.length}`;
+    $('#twho').textContent = byLv(R.who) || '';
+    $('#tq').textContent = byLv(R.q);
+    $('#ttr').innerHTML = R.segs.map(s => `<span class="tm-seg ${s.tone || 'calm'}" style="left:${s.a * 100}%;width:${(s.b - s.a) * 100}%"><b>${esc(byLv(s.t))}</b></span>`).join('') + '<i class="tm-mark" id="tmk"></i>';
+    $('#tac').innerHTML = shuffle(R.acts).map((a, j) => `<button type="button" class="tm-act" data-a="${esc(a.id)}"><em>${j + 1}</em>${esc(byLv(a.t))}</button>`).join('');
+    $('#tac').querySelectorAll('[data-a]').forEach(b => b.onclick = () => press(b.dataset.a));
+    paintSteps(); F.say(byLv(G.say) || '알맞은 때에 알맞은 행동을 눌러요');
+    const mk = $('#tmk'), now = $('#tnow');
+    const tick = () => {
+      if (me !== tok || over || !fit.isConnected) return;
+      p = Math.min(1, p + .1 / SEC);
+      mk.style.left = `${p * 100}%`;
+      const s = segAt(p); if (now.dataset.s !== s.id) { now.dataset.s = s.id; now.textContent = `지금: ${byLv(s.t)}`; now.className = `tm-now ${s.tone || 'calm'}`; }
+      if (p >= 1) { for (let j = k; j < R.steps.length; j++) wrong.push(R.tag || 'late'); A.miss(); buzz(false); return finishRound({ t: byLv(R.late) || '때를 놓쳤어요. 다음 상황에서 다시 해 봐요', ok: false }); }
+      later(fit, 100, tick);
+    };
+    later(fit, 100, tick);
+  };
+  onKey(el, e => { const n = +e.key; if (!n || over || lock || !R) return; const b = $('#tac').querySelectorAll('[data-a]')[n - 1]; if (b && !b.disabled) { e.preventDefault(); press(b.dataset.a); } });
+  const end = () => {
+    if (over) return; over = true; tok++;
+    for (let q = ri + 1; q < rounds.length; q++) rounds[q].steps.forEach(() => wrong.push(rounds[q].tag || 'late'));
+    F.say(A.lives ? '모든 상황을 마쳤어요!' : '하트를 다 썼어요');
+    later(el, 700, () => keyCard(F, {
+      title: byLv(G.key.title),
+      points: pickLv(G.key.points).map(q => ({ i: q.i, t: byLv(q.t), miss: !!q.miss && wrong.includes(q.miss) })),
+      note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+    }, () => done({ score, max, wrong, skipEnd: true })));
+  };
+  startPad(F, byLv(G.title), byLv(G.intro), play);
+}
