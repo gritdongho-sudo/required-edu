@@ -663,7 +663,7 @@ function timeRush(el, done, ctx, G) {
     $('#tac').innerHTML = shuffle(R.acts).map((a, j) => `<button type="button" class="tm-act" data-a="${esc(a.id)}"><em>${j + 1}</em>${esc(byLv(a.t))}</button>`).join('');
     $('#tac').querySelectorAll('[data-a]').forEach(b => b.onclick = () => press(b.dataset.a));
     paintSteps(); F.say(byLv(G.say) || '알맞은 때에 알맞은 행동을 눌러요');
-    const mk = $('#tmk'), now = $('#tnow');
+    const mk = $('#tmk'), now = $('#tnow'); now.dataset.s = ''; now.textContent = ''; now.className = 'tm-now';
     const tick = () => {
       if (me !== tok || over || !fit.isConnected) return;
       p = Math.min(1, p + .1 / SEC);

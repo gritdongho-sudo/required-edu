@@ -1,7 +1,7 @@
 // 장애인식개선관: 학교 지도 걷기(장벽 고치기) -> 말 고치기 -> 이어달리기 작전판. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'disability', title: '함께 걷는 길', topic: '장애인식개선', color: '#14b8a6', cs: '#0f766e', mark: '길',
-  genre: '비법 카드와 5라운드: 지도 걷기, 응원석 말 잡기, 작전판, 축제장 돋보기, 결정의 순간',
+  genre: '비법 카드와 6라운드: 지도 걷기, 응원석 말 잡기, 작전판, 축제장 돋보기, 장벽 치우기, 결정의 순간',
   summary: '친구의 자리에서 학교 지도를 걸으며 막힌 곳을 고치고, 모두가 뛸 수 있는 이어달리기 규칙을 만들어요.',
   story: {
     e: '가상초등학교에 새 친구 서윤이가 왔어요. 서윤이는 휠체어를 타요. 교문에서 과학실까지 서윤이 자리에서 걸어 보고, 막힌 곳을 고쳐 길을 열어요.',
@@ -26,6 +26,8 @@ HALLS.push({
       run(el, done, ctx) { disabilityRelay(el, done, ctx); } },
     { id: 'hunt', label: '축제장 돋보기', title: '축제장 돋보기', what: '학교 축제장에서 함께 즐기지 못하게 막는 곳을 시간 안에 찾아 눌러요.',
       run(el, done, ctx) { disabilityHunt(el, done, ctx); } },
+    { id: 'clear', label: '장벽 치우기', title: '길 위의 장벽 치우기', what: '떨어지는 카드 가운데 장벽과 차별 행동만 맞혀 치우고, 모두에게 편한 시설과 배려는 그냥 보내요.',
+      run(el, done, ctx) { disabilityClear(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 축제 주간', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, DISABILITY_DC); } },
   ],
@@ -310,7 +312,7 @@ function disabilityHunt(el, done, ctx) {
     decoys: { food: '먹거리 부스는 문제가 없어요.', balloon: '풍선 장식은 괜찮아요.', tree: '나무 그늘은 쉬어 가기 좋아요.' },
     title: '축제장 돋보기: 함께 즐기지 못하게 막는 곳',
     intro: '학교 축제장에 누군가는 함께 즐기지 못하는 장벽 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
-    say: '함께 즐기지 못하게 막는 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '결정의 순간으로',
+    say: '함께 즐기지 못하게 막는 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
   });
 }
 
@@ -423,3 +425,43 @@ const DIS_RELAY_CASES = [
     { t: '서윤이를 피해요', why: '탓하는 말이 들릴 때 곁에 있어 주는 게 힘이 돼요.' },
   ] },
 ];
+
+// 6라운드: 길 위의 장벽 치우기(슈팅). 동네 체험학습 길에서 만나는 장벽과 차별 행동만 맞혀 치워요. 인물, 가게, 장소는 모두 가상입니다.
+function disabilityClear(el, done, ctx) {
+  shooter(el, done, ctx, {
+    labs: ['치운 장벽', '지나간 좋은 길'], pop: '치웠다!', gun: '치우기',
+    deco: `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dicg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs><rect width="400" height="250" fill="url(#dicg)"/><g fill="#99f6e4" opacity=".22"><rect x="18" y="40" width="70" height="60" rx="4"/><rect x="300" y="30" width="80" height="70" rx="4"/><rect x="150" y="60" width="90" height="40" rx="4"/></g><g fill="#fde047" opacity=".35"><rect x="0" y="214" width="400" height="10"/></g><path d="M0 238h400" stroke="#5eead4" stroke-width="2" stroke-dasharray="12 10" opacity=".4"/></svg>`,
+    items: [
+      { who: '식당 입구', t: '"강아지는 안 돼요" 안내견 손님을 막아요', hit: true, tag: 'dog', why: '안내견은 식당, 가게, 버스에 함께 들어갈 수 있어요. 막으면 안 되고, 법으로도 금지돼 있어요' },
+      { who: '영화관', t: '2층 상영관 가는 길이 계단뿐이에요', hit: true, tag: 'barrier', why: '경사로나 승강기가 있어야 휠체어를 타는 사람도 영화를 봐요' },
+      { who: '인도', t: '점자블록 위에 세워 둔 킥보드', hit: true, tag: 'barrier', why: '점자블록은 앞이 보이지 않는 사람의 길이에요. 위에는 아무것도 두지 않아요' },
+      { who: '분식집', t: '손이 닿지 않게 높은 주문 화면만 있어요', hit: true, tag: 'barrier', why: '낮은 화면, 음성 안내, 직원 도움이 함께 있어야 누구나 주문해요' },
+      { who: '횡단보도', t: '흰지팡이 든 사람의 팔을 말없이 잡아끌어요', hit: true, tag: 'ask', why: '먼저 "도와드릴까요?" 묻고, 원하는 방법으로 도와요' },
+      { who: '버스 정류장', t: '휠체어 승객을 보고도 그냥 출발하는 버스', hit: true, tag: 'bias', why: '휠체어를 타는 사람도 버스를 탈 수 있어야 해요. 저상버스는 경사판을 내려 태워요', lv: 'mh' },
+      { who: '안내 창구', t: '휠체어 손님 대신 옆 사람에게만 말해요', hit: true, tag: 'bias', why: '본인에게 직접 말해요. 무엇을 할지는 본인이 정해요', lv: 'mh' },
+      { who: '박물관', t: '설명 영상에 자막도 수어도 없어요', hit: true, tag: 'barrier', why: '자막과 수어가 있으면 소리를 듣기 어려운 사람도 함께 봐요', lv: 'h' },
+      { who: '놀이터', t: '"위험하니까 넌 구경만 해" 하고 빼 버려요', hit: true, tag: 'bias', why: '할 수 있는지는 본인에게 묻고, 함께 놀 방법을 찾아요', lv: 'e' },
+      { who: '정류장', t: '바닥이 낮은 버스가 경사판을 내려요', hit: false, why: '저상버스는 휠체어, 유모차, 어르신 모두에게 편해요' },
+      { who: '친구', t: '"도와드릴까요?" 먼저 묻기', hit: false, why: '돕기 전에 묻는 것이 존중이에요' },
+      { who: '박물관', t: '큰 글씨와 그림이 함께 있는 안내판', hit: false, why: '더 많은 사람이 쉽게 읽어요' },
+      { who: '영화관', t: '한글 자막과 화면 해설이 나오는 상영', hit: false, why: '모두가 함께 보는 영화예요' },
+      { who: '식당', t: '"안내견과 함께 오세요" 안내 스티커', hit: false, why: '안내견과 함께 오는 손님을 반기는 표시예요' },
+      { who: '횡단보도', t: '소리로 신호를 알려 주는 버튼', hit: false, why: '앞이 보이지 않는 사람도 건널 때를 알 수 있어요', lv: 'e' },
+    ],
+    fall: { e: 7.5, m: 6.5, h: 5.5 }, gap: { e: 1.9, m: 1.6, h: 1.35 },
+    title: '길 위의 장벽 치우기',
+    intro: { e: '체험학습 날, 동네 길에 카드가 떨어져요. 아래 치우기 단추를 누르면 그 줄 맨 아래 카드를 맞혀요. 막힌 곳과 차별하는 행동만 치우고, 모두에게 편한 것은 그냥 내려보내요.', m: '동네 체험학습 길에 카드가 세 줄로 떨어져요. 치우기 단추(또는 숫자 1, 2, 3)를 누르면 그 줄 맨 아래 카드를 맞혀요. 장벽과 차별 행동만 치우고, 편의시설과 배려는 내려보내요. 틀리면 하트가 줄어요.' },
+    say: '장벽과 차별 행동만 골라 치워요',
+    key: {
+      title: '모두가 다니는 길',
+      points: [
+        { i: '막힌 시설', t: '계단뿐인 길, 높은 주문 화면, 막힌 점자블록은 고쳐야 할 장벽이에요', miss: 'barrier' },
+        { i: '안내견', t: '안내견은 식당, 가게, 버스에 함께 들어가요. 막으면 안 돼요', miss: 'dog' },
+        { i: '먼저 묻기', t: '말없이 잡아끌지 말고 "도와드릴까요?" 먼저 물어요', miss: 'ask' },
+        { i: '차별 행동', t: '태우지 않기, 빼 버리기, 본인 대신 정하기는 차별이에요. 본인에게 직접 물어요', miss: 'bias' },
+        { i: '모두에게 편한 길', t: '저상버스, 자막, 큰 글씨 안내는 모두에게 편해요' },
+      ],
+    },
+    next: '결정의 순간으로',
+  });
+}
