@@ -608,9 +608,15 @@ function shooter(el, done, ctx, G) {
     else if (how === 'shot') { wrong.push(it.tag || 'x'); buzz(false); A.miss(); b.className = 'sh-it oops'; F.say(byLv(it.why), false); }
     else if (it.hit) { wrong.push(it.tag || 'slip'); buzz(false); A.miss(); b.className = 'sh-it slip'; F.say('놓쳤어요. ' + byLv(it.why), false); }
     else { score++; el.querySelector('#s2').textContent = ++n2; b.className = 'sh-it pass'; SFX.mid(); }
-    b.disabled = true;
     // 키보드로 이 카드에 초점을 둔 채 카드가 사라지면 초점이 페이지 맨 위로 가요. 같은 줄 발사대로 옮겨 줘요.
-    later(b, 650, () => { const f = b.contains(document.activeElement); b.remove(); if (f) { const g = fit.querySelector(`.sh-gun[data-l="${L.lane}"]`); if (g) g.focus({ preventScroll: true }); } });
+    // disabled 가 되는 순간 초점을 잃는 브라우저(크롬)가 있어서, 끄기 전에 초점이 있었는지 먼저 봐 둬요.
+    const hadF = b.contains(document.activeElement);
+    b.disabled = true;
+    later(b, 650, () => {
+      const a = document.activeElement, f = b.contains(a) || (hadF && (!a || a === document.body));
+      b.remove();
+      if (f) { const g = fit.querySelector(`.sh-gun[data-l="${L.lane}"]`); if (g && !g.disabled) g.focus({ preventScroll: true }); }
+    });
     if (!A.lives || fin >= N) end();
   };
   const free = () => [0, 1, 2].filter(l => !live.some(L => !L.done && L.lane === l && (t - L.born) / FALL < .5));
