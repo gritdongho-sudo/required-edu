@@ -323,7 +323,7 @@ function startPad(F, title, sub, go) {
   // 여기서 클릭을 일으켜 게임이 저절로 시작돼요. 이 버튼에서 눌리기 시작한 스페이스만 클릭으로 받아요.
   let armed = false, ghost = false;
   const isSp = e => e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space';
-  b.addEventListener('keydown', e => { if (isSp(e)) armed = true; });
+  b.addEventListener('keydown', e => { if (isSp(e) && !e.repeat) armed = true; });
   b.addEventListener('keyup', e => {
     if (isSp(e) && !armed) { e.preventDefault(); ghost = true; setTimeout(() => { ghost = false; }, 0); }
     if (isSp(e)) armed = false;
