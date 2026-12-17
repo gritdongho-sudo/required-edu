@@ -24,7 +24,7 @@ const CONFIG = {
   // 학생 기록을 받을 서버 주소 (끝에 / 없이). 예: 'https://required-edu-api.example.workers.dev'
   // 주소를 넣으면 학생은 배지·이수증 화면에서 선생님 코드로 기록을 바로 보내고, 선생님은 교사 대시보드에서 로그인해 받아요.
   // 비워 두면('') 서버 기능은 화면에 나오지 않고, 지금처럼 이수 코드와 파일로만 기록을 내요.
-  API_BASE: '',
+  API_BASE: 'https://required-edu-api.gritdongho.workers.dev',
   // 이수증 제목
   CERT_TITLE: '학교 필수교육 체험 이수증',
 };

@@ -13,7 +13,7 @@ RETENTION_DAYS = "0"
 binding = "DB"
 database_name = "required-edu"
 # wrangler d1 create required-edu 를 실행하면 나오는 database_id 를 여기에 붙여 넣어요.
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "64f052fb-8dda-40d9-9ad8-faf797534214"
 
 # 매일 새벽 3시(한국 시각) 끝난 로그인과 (보관 기간을 정했다면) 오래된 기록을 지워요.
 [triggers]
