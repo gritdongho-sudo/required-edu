@@ -2087,3 +2087,9 @@ html{-webkit-tap-highlight-color:transparent}
   .tm-acts{grid-template-columns:1fr;gap:8px;overflow:visible}
   .tm-act{font-size:var(--fs-xs)}
 }
+/* 슈팅 휴대폰(세로): 키 작은 휴대폰(약 667px 이하)에서 떨어지는 칸이 120~160px까지 줄어 카드 글이 잘리던 문제.
+   무대를 480px 아래로 줄이지 않아 칸이 약 230px 이상 남고, 카드는 같은 줄 앞 카드와 겹치지 않는 37%까지 커져 4줄이 보여요 */
+@media (max-width:620px){
+  .el-stage:has(.el-fit.sh){height:clamp(480px,calc(100vh - 190px),640px);height:clamp(480px,calc(100dvh - 190px),640px)}
+  .sh-it{max-height:37%}
+}
