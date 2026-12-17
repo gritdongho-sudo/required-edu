@@ -280,7 +280,7 @@ function cprAed(el, done, ctx) {
   };
 }
 
-// ---- 5라운드로 늘린 부분: 체육관 돋보기, 결정의 순간 ----
+// ---- 라운드를 늘린 부분: 체육관 돋보기, 결정의 순간 ----
 function cprHunt(el, done, ctx) {
   const K = '#1f1b4d';
   const bg = `<rect width="400" height="250" fill="#fef2f2"/><rect y="150" width="400" height="100" fill="#e9c38f"/><path d="M0 150h400" stroke="#92400e" stroke-width="3"/><ellipse cx="200" cy="205" rx="60" ry="24" fill="none" stroke="#fff" stroke-width="3"/><path d="M200 150v100" stroke="#fff" stroke-width="3"/>
@@ -481,7 +481,7 @@ function cprTime(el, done, ctx) {
           CLEAR,
           { id: 'shockb', t: '충격 버튼 누르기', why: '모두 떨어진 것을 확인하고, 기계가 "충격이 필요합니다"라고 할 때 눌러요' },
           CPR,
-          { id: 'rough', t: '패드 아무 데나 빨리 붙이기', why: '패드에 그려진 그림대로, 오른쪽 빗장뼈 아래와 왼쪽 가슴 아래 옆구리 쪽에 붙여요' },
+          { id: 'rough', t: '패드 아무 데나 빨리 붙이기', why: { e: '패드에 그려진 그림대로 붙여요. 하나는 오른쪽 가슴 위쪽, 하나는 왼쪽 옆구리 쪽이에요', m: '패드에 그려진 그림대로, 오른쪽 빗장뼈 아래와 왼쪽 가슴 아래 옆구리 쪽에 붙여요' } },
         ],
         steps: [
           { act: 'power', seg: ['set'], ok: '"패드를 붙이세요" 안내가 나와요', when: '도착하자마자 바로 켜요' },

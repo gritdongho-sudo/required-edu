@@ -100,7 +100,7 @@ function safetyAlarm(el, done, ctx) {
         title: '불이 나면 먼저',
         points: [
           { i: '알리기', t: '"불이야!" 외치고 비상벨을 눌러요', miss: miss.has('act') },
-          { i: '119', t: '무슨 일, 정확한 위치, 갇힌 사람을 말하고 상담 요원이 끊을 때까지 기다려요', miss: w.wrong.some(x => /^c/.test(x)) },
+          { i: '119', t: byLv({ e: '무슨 일인지, 어디인지, 갇힌 사람이 있는지 말해요. 119가 먼저 끊을 때까지 기다려요', m: '무슨 일, 정확한 위치, 갇힌 사람을 말하고 상담 요원이 끊을 때까지 기다려요' }), miss: w.wrong.some(x => /^c/.test(x)) },
           { i: '몸 먼저', t: '가방과 물건은 두고 나가요', miss: wrong.includes('bag') },
           { i: '자세', t: '낮은 자세로, 젖은 수건 등으로 코와 입을 막아요', miss: miss.has('pose') },
         ],
@@ -300,7 +300,7 @@ function safetyQuake(el, done, ctx) {
   };
 }
 
-// ---- 5라운드로 늘린 부분: 교실 점검 돋보기, 결정의 순간 ----
+// ---- 라운드를 늘린 부분: 교실 점검 돋보기, 결정의 순간 ----
 function safetyHunt(el, done, ctx) {
   const K = '#1f1b4d';
   const bg = `<rect width="400" height="250" fill="#fffbeb"/><rect y="160" width="400" height="90" fill="#d6b48a"/><path d="M0 160h400" stroke="#92400e" stroke-width="3"/>

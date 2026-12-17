@@ -244,7 +244,7 @@ function disabilityRelay(el, done) {
   calc();
 }
 
-// ---- 5라운드로 늘린 부분: 응원석 말 잡기, 축제장 돋보기, 결정의 순간 ----
+// ---- 라운드를 늘린 부분: 응원석 말 잡기, 축제장 돋보기, 결정의 순간 ----
 function disabilityPop(el, done, ctx) {
   popRush(el, done, ctx, {
     cls: 'pr-dis', labs: ['막은 말', '지나간 좋은 말'], pop: '막았다!',
