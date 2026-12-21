@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>학교 필수교육 체험관 소개</title>
+<meta name="description" content="학교 필수교육 11가지를 게임으로 체험하는 웹사이트예요. 초·중·고 맞춤, 선생님 기록 받기 기능이 있어요.">
+<meta property="og:title" content="학교 필수교육 체험관">
+<meta property="og:description" content="필수교육을 게임으로 체험해요. 체험관 11곳, 초·중·고 맞춤.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1f1b4d;--bg:#e6f2ff;--paper:#fff;--sun:#ffd23f;--brand:#2f55e0;--sub:#4b4f6b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(#c9defa 1.4px,transparent 1.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+h1,h2,.jua{font-family:Jua,Pretendard,sans-serif;font-weight:400;margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 28px;display:grid;gap:16px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:stretch}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:20px}
+.intro{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.logo{display:flex;gap:10px;align-items:center;font-size:18px}
+.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sun);border:3px solid var(--ink);font-family:Jua,sans-serif;font-size:20px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1}
+.lead{margin:0;font-size:18px;color:var(--sub)}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:12px 28px;border:3px solid var(--ink);border-radius:16px;background:var(--brand);color:#fff;box-shadow:0 5px 0 var(--ink);font-family:Jua,sans-serif;font-size:24px;text-decoration:none;transition:transform .15s}
+.go:hover{transform:translateY(-2px)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.go:focus-visible,.tile:focus-visible,.tlink:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.pills li{display:flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff8d6;font-weight:700;font-size:15px}
+.pills b{font-size:18px}
+.halls h2{font-size:22px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--ink);border-radius:14px;background:#fff;text-decoration:none;text-align:center;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:2.5px solid var(--ink);color:#fff;font-family:Jua,sans-serif;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tile span{font-size:13px;font-weight:700;line-height:1.25}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{display:flex;gap:12px;align-items:flex-start;padding:16px}
+.feat .em{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;border:3px solid var(--ink);font-size:26px}
+.feat h2{font-size:20px;margin-bottom:2px}
+.feat p{margin:0;color:var(--sub);font-size:15px}
+.teach{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:#fff8d6}
+.teach p{margin:0;flex:1 1 380px}
+.teach .tl{display:flex;gap:8px;flex-wrap:wrap}
+.tlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:700;text-decoration:none}
+.foot{margin:0;text-align:center;font-size:13px;color:var(--sub)}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .feats{grid-template-columns:1fr;gap:10px}
+  .feat{padding:12px}
+  .go{width:100%}
+}
+@media (max-width:420px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .lead{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="card intro">
+      <div class="logo jua"><span class="mark">체</span>필수교육 체험관</div>
+      <h1>필수교육,<br>이제 게임으로 체험해요</h1>
+      <p class="lead">학교폭력 예방부터 심폐소생술까지 11개 체험관. 체험관 하나는 한 차시(40~45분)에 끝나요.</p>
+      <ul class="pills" aria-label="체험관 구성">
+        <li><b>🃏</b>비법 카드</li><li><b>🎯</b>미니게임</li><li><b>⏱</b>결정의 순간</li><li><b>🏅</b>배지</li>
+      </ul>
+      <a class="go" href="../">체험 시작하기 →</a>
+    </div>
+    <div class="card halls">
+      <h2>체험관 11곳</h2>
+      <div class="grid">
+        <a class="tile" href="../#hall-violence"><i class="ic" style="background:#ff7a59">온</i><span>학교폭력 예방</span></a>
+        <a class="tile" href="../#hall-rights"><i class="ic" style="background:#3d7bff">권</i><span>학생인권</span></a>
+        <a class="tile" href="../#hall-disability"><i class="ic" style="background:#14b8a6">길</i><span>장애인식개선</span></a>
+        <a class="tile" href="../#hall-election"><i class="ic" style="background:#8b5cf6">표</i><span>선거·민주시민</span></a>
+        <a class="tile" href="../#hall-family"><i class="ic" style="background:#ec4899">집</i><span>가정폭력·아동학대 예방</span></a>
+        <a class="tile" href="../#hall-life"><i class="ic" style="background:#22c55e">잇</i><span>생명존중</span></a>
+        <a class="tile" href="../#hall-safety"><i class="ic" style="background:#f59e0b">대</i><span>화재·지진 대피</span></a>
+        <a class="tile" href="../#hall-cpr"><i class="ic" style="background:#dc2626">생</i><span>심폐소생술·AED</span></a>
+        <a class="tile" href="../#hall-gamble"><i class="ic" style="background:#ca8a04">확</i><span>도박 예방</span></a>
+        <a class="tile" href="../#hall-cyber"><i class="ic" style="background:#0891b2">넷</i><span>정보통신윤리</span></a>
+        <a class="tile" href="../#hall-drug"><i class="ic" style="background:#65a30d">몸</i><span>약물·흡연·음주 예방</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="feats" aria-label="특징">
+    <div class="card feat"><span class="em" style="background:#ffe3e8">🎮</span><div><h2>읽지 않고 해 봐요</h2><p>격추, 타이밍, 돋보기 찾기 게임과 실제 상황 장면으로 익혀요.</p></div></div>
+    <div class="card feat"><span class="em" style="background:#dcf7ea">🏫</span><div><h2>초·중·고 맞춤</h2><p>학교급을 바꾸면 글과 소감 기준이 알맞게 달라져요.</p></div></div>
+    <div class="card feat"><span class="em" style="background:#e6edff">📋</span><div><h2>선생님이 기록을 받아요</h2><p>학생이 교사 코드를 넣으면 결과와 소감이 담당 선생님께 가요.</p></div></div>
+  </section>
+
+  <section class="card teach" aria-label="선생님 안내">
+    <p><b>선생님께</b> · 교사 코드를 만들어 학생에게 알려 주세요. 대시보드에서 학급 기록을 CSV로 받고 특기사항 초안도 볼 수 있어요. 편성 기준표와 영상 시청관도 있어요.</p>
+    <div class="tl"><a class="tlink" href="../#teacher">선생님용 안내</a><a class="tlink" href="../#records">교사 대시보드</a></div>
+  </section>
+
+  <p class="foot">체험 속 이름, 학교, 기관은 모두 학습용 가상 정보예요. 학교 수업용 비상업 교육 자료</p>
+</main>
+</body>
+</html>
