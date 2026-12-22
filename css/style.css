@@ -2228,3 +2228,7 @@ html{-webkit-tap-highlight-color:transparent}
 .rf-done-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rf-done-h b{font-family:Jua;font-weight:400;font-size:var(--fs-lg)}
 .rf-saved{padding:2px 10px;border-radius:var(--r-pill);background:var(--okbg);color:var(--ok);font-weight:800;font-size:var(--fs-sm)}
+.dr-claim{font-size:clamp(13px,2.1cqi,21px)}
+.dr-judge button{font-size:clamp(13px,1.9cqi,18px);min-height:36px}
+.dr-coat span{font-size:clamp(12px,1.7cqi,16px)}
+.dr-truth{font-size:clamp(12px,1.75cqi,17px)}
