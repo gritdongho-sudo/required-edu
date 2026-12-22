@@ -288,7 +288,7 @@ function disabilityHunt(el, done, ctx) {
     <rect x="132" y="232" width="168" height="10" fill="#fde047" stroke="${K}" stroke-width="2"/>`;
   const O = [
     { id: 'stair', x: 14, y: 70, w: 128, h: 100, label: '공연 무대와 계단', art: `<g><rect x="30" y="74" width="110" height="64" rx="4" fill="#a78bfa" stroke="${K}" stroke-width="3"/><text x="85" y="104" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">축제 무대</text>
-      <path d="M14 168h16v-10h-8v-10h8v-10" fill="#e7e5e4" stroke="${K}" stroke-width="2.5"/><path d="M30 138h-16v30" fill="none" stroke="${K}" stroke-width="2.5"/><text x="20" y="128" font-family="Jua" font-size="8" fill="${K}">계단뿐</text></g>` },
+      <path d="M14 168h16v-10h-8v-10h8v-10" fill="#e7e5e4" stroke="${K}" stroke-width="2.5"/><path d="M30 138h-16v30" fill="none" stroke="${K}" stroke-width="2.5"/><text x="10" y="132" font-family="Jua" font-size="8" fill="${K}">계단뿐</text></g>` },
     { id: 'block', x: 150, y: 186, w: 104, h: 60, label: '점자블록 위 자전거', art: `<g><rect x="150" y="216" width="104" height="14" fill="#fde047" stroke="${K}" stroke-width="2"/><path d="M158 223h88" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4 4"/>
       <circle cx="176" cy="222" r="14" fill="none" stroke="${K}" stroke-width="3"/><circle cx="224" cy="222" r="14" fill="none" stroke="${K}" stroke-width="3"/><path d="M176 222l18-22h22l8 22M194 200l-4-8h-8M212 200l4-8" fill="none" stroke="#ef4444" stroke-width="3"/></g>` },
     { id: 'small', x: 262, y: 28, w: 64, h: 62, label: '작은 글씨 안내판', art: huSign(262, 28, 64, 62, '#fff', [['공연 순서', 7], ['1. 밴드 2. 댄스 3. 합창', 4.5], ['4. 마술 5. 연극', 4.5], ['※ 글씨만 있음', 5, '#94a3b8']]) },

@@ -388,7 +388,7 @@ function violenceHunt(el, done, ctx) {
     <g><rect x="258" y="160" width="112" height="34" rx="2" fill="#e2b984" stroke="${K}" stroke-width="2.5"/><path d="M266 194v36M362 194v36" stroke="${K}" stroke-width="3"/>
       <rect x="296" y="196" width="40" height="28" rx="3" fill="#c08a54" stroke="${K}" stroke-width="2.5"/>
       <text x="266" y="184" font-family="Jua" font-size="15" fill="#dc2626" transform="rotate(-6 290 180)">흘림이 ㅋㅋ</text>
-      <g transform="rotate(5 348 172)"><rect x="330" y="152" width="36" height="34" fill="#fde047" stroke="${K}" stroke-width="2"/><text x="334" y="166" font-family="Jua" font-size="8" fill="${K}">빵 사 와</text><text x="334" y="179" font-family="Jua" font-size="6.5" fill="#b91c1c">안 오면 알지?</text></g></g>
+      <g transform="rotate(5 348 172)"><rect x="326" y="150" width="50" height="38" fill="#fde047" stroke="${K}" stroke-width="2"/><text x="330" y="165" font-family="Jua" font-size="8.5" fill="${K}">빵 사 와</text><text x="330" y="181" font-family="Jua" font-size="8" fill="#b91c1c">안 오면 알지?</text></g></g>
   </svg>`;
   const T = {
     scribble: { n: '모욕하는 말', t: '책상에 놀리는 별명을 써 두는 것도 모욕을 주는 학교폭력이에요.' },

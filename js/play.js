@@ -174,7 +174,13 @@ function keyCard(F, o, onNext) {
     <ul class="kc-pts${o.four ? ' four' : ''}">${o.points.map((p, n) => `<li class="${p.miss ? 'miss' : ''}"><b>${esc(p.i)}</b><span>${esc(p.t)}</span></li>`).join('')}</ul>
     ${propFoot(kind)}<div class="kc-foot"><div class="kc-sc"><p class="kc-score">${esc(o.note || '')}</p>${o.best ? `<p class="kc-best">내 최고 기록 ${esc(o.best.best)} / ${esc(o.best.max)}${o.best.isNew ? ' <b>새 기록!</b>' : ''}</p>` : ''}</div></div></div>`;
   F.st.appendChild(k); SFX.card();
-  nextBtn(k.querySelector('.kc-foot'), o.next, onNext);
+  const ft = k.querySelector('.kc-foot');
+  // 다시 도전: 이 라운드를 처음부터 다시 해요. 점수는 다시 한 판으로 매겨요. (app.js 가 라운드마다 RETRY 를 정해요)
+  if (typeof RETRY === 'function' && !o.noRetry) {
+    const again = RETRY, r = document.createElement('button'); r.type = 'button'; r.className = 'btn ghost kc-again'; r.textContent = '다시 도전';
+    r.onclick = () => again(); ft.appendChild(r);
+  }
+  nextBtn(ft, o.next, onNext);
 }
 
 
@@ -349,15 +355,35 @@ function arcadeTimerOnly(F) {
 // 돋보기 찾기: 그림이나 종이 속에서 단서를 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄고, 시간 막대가 다 줄면 끝나요.
 // H = { scene(그림이나 종이. 안에 .hu-spot 버튼을 넣어도 돼요), spots:[{id,x,y,w,h,label}](그림 위 투명 버튼, %), targets:{id:{n,t}}, decoys:{id:'까닭'},
 //       sec:{e,m,h}, title, intro, say, next, note }
+const HU_MIN = 8;
 function hunt(el, done, ctx, H) {
   const ids = Object.keys(H.targets), found = new Set(), tried = new Set(); let over = false;
   const F = elFrame(el, `<div class="el-fit hu${H.cls ? ' ' + H.cls : ''}">
-      <div class="hu-pic">${H.scene}${(H.spots || []).map(s => `<button class="hu-spot hu-hit" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%" aria-label="${esc(s.label)}"></button>`).join('')}</div>
+      <div class="hu-pic"><div class="hu-cv">${H.scene}${(H.spots || []).map(s => `<button class="hu-spot hu-hit" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%" aria-label="${esc(s.label)}"></button>`).join('')}</div></div>
       <div class="hu-note"><p class="hu-nt"><b>${esc(H.noteTitle || '수사 노트')}</b><span><i id="hn">0</i> / ${ids.length}</span></p>
         <ol id="hl"><li class="empty">찾으면 여기에 적혀요</li></ol><button class="hu-give" id="hg">더 못 찾겠어요</button></div>
     </div>`);
   const A = arcade(F, { lives: H.lives || 3 });
-  const list = el.querySelector('#hl'), cnt = el.querySelector('#hn');
+  const list = el.querySelector('#hl'), cnt = el.querySelector('#hn'), pic = el.querySelector('.hu-pic');
+  // 그림 속 아주 작은 글씨는 읽을 수 있는 크기까지 키워요 (그림 좌표 400 기준 8)
+  el.querySelectorAll('.hu-art text:not([data-fit])').forEach(t => { const f = parseFloat(t.getAttribute('font-size')); if (f && f < HU_MIN) t.setAttribute('font-size', HU_MIN); });
+  // 휴대폰처럼 좁은 화면에서는 그림을 크게 두고 옆으로 밀어 둘러봐요
+  const wide = pic.scrollWidth > pic.clientWidth + 4;
+  if (wide) { pic.insertAdjacentHTML('beforeend', '<p class="hu-swipe" aria-hidden="true">← 그림을 옆으로 밀어 둘러봐요 →</p>'); pic.addEventListener('scroll', () => pic.querySelector('.hu-swipe')?.remove(), { once: true }); }
+  // 찾았을 때 그림 위에 잠깐 뜨는 쪽지
+  let popT = 0;
+  const pop = (b, t, cls) => {
+    pic.querySelector('.hu-pop')?.remove();
+    const p = document.createElement('div'); p.className = 'hu-pop' + (cls ? ' ' + cls : ''); p.setAttribute('role', 'status');
+    p.innerHTML = `<b>${esc(t.n)}</b><span>${esc(byLv(t.t))}</span>`;
+    pic.appendChild(p);
+    // 찾은 곳 근처, 화면 안쪽에 띄워요
+    const r = b.getBoundingClientRect(), pr = pic.getBoundingClientRect();
+    const mid = r.left + r.width / 2 - pr.left;
+    p.style.left = pic.scrollLeft + Math.max(8, Math.min(pic.clientWidth - p.offsetWidth - 8, mid - p.offsetWidth / 2)) + 'px';
+    p.style.top = pic.scrollTop + (r.top - pr.top + r.height / 2 > pic.clientHeight / 2 ? 8 : Math.max(8, pic.clientHeight - p.offsetHeight - 8)) + 'px';
+    const me = ++popT; setTimeout(() => { if (me === popT) p.classList.add('out'); }, FAST ? 1 : 2600); setTimeout(() => { if (me === popT) p.remove(); }, FAST ? 2 : 3000);
+  };
   const note = (html, cls) => { list.querySelector('.empty')?.remove(); list.insertAdjacentHTML('beforeend', `<li class="${cls}">${html}</li>`); list.scrollTop = list.scrollHeight; };
   const finish = why => {
     if (over) return; over = true; A.stop();
@@ -377,7 +403,7 @@ function hunt(el, done, ctx, H) {
     const id = b.dataset.id, t = H.targets[id];
     if (t) {
       if (found.has(id)) return;
-      found.add(id); b.classList.add('found'); buzz(true); FX.pop(true, '단서!');
+      found.add(id); b.classList.add('found'); buzz(true); FX.pop(true, '단서!'); pop(b, t);
       const c = A.hit(); cnt.textContent = found.size;
       note(`<b>${esc(t.n)}</b> ${esc(byLv(t.t))}`, 'ok');
       F.say(c >= 3 ? `${c}연속 발견!` : `단서 발견! ${found.size} / ${ids.length}`, true);
@@ -385,7 +411,7 @@ function hunt(el, done, ctx, H) {
       return;
     }
     if (tried.has(id)) return;
-    tried.add(id); b.classList.add('nope'); buzz(false); FX.pop(false);
+    tried.add(id); b.classList.add('nope'); buzz(false); FX.pop(false); pop(b, { n: '괜찮은 곳이에요', t: H.decoys[id] || '여기는 문제가 없어요' }, 'no');
     note(`<b>괜찮은 곳</b> ${esc(byLv(H.decoys[id] || '여기는 문제가 없어요'))}`, 'no');
     F.say('여기는 괜찮은 곳이에요. 하트가 하나 줄었어요', false);
     if (A.miss() <= 0) finish('하트를 모두 썼어요. 놓친 곳을 확인해 봐요');
@@ -409,7 +435,7 @@ function huSign(x, y, w, h, fill, lines, o = {}) {
   const K = '#1f1b4d', L = lines.map(l => (Array.isArray(l) ? l : [l]));
   const fit = (t, s) => Math.min(s, (w - 8) / Math.max(1, [...t].length * .98));
   let yy = y + (o.pad || 6);
-  const tx = L.map(([t, s = 11, c = K]) => { const f = fit(t, s); yy += f + 2; return `<text x="${o.center ? x + w / 2 : x + 5}" y="${yy.toFixed(1)}" font-family="Jua" font-size="${f.toFixed(1)}" fill="${c}"${o.center ? ' text-anchor="middle"' : ''}>${esc(t)}</text>`; }).join('');
+  const tx = L.map(([t, s = 11, c = K]) => { const f = fit(t, Math.max(s, HU_MIN)); yy += f + 2; return `<text x="${o.center ? x + w / 2 : x + 5}" y="${yy.toFixed(1)}" font-family="Jua" font-size="${f.toFixed(1)}"${f < HU_MIN ? ' data-fit="1"' : ''} fill="${c}"${o.center ? ' text-anchor="middle"' : ''}>${esc(t)}</text>`; }).join('');
   return `<g${o.rot ? ` transform="rotate(${o.rot} ${x + w / 2} ${y + h / 2})"` : ''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 4}" fill="${fill}" stroke="${K}" stroke-width="${o.sw || 2.5}"/>${o.pin ? `<circle cx="${x + w / 2}" cy="${y + 4}" r="3" fill="${o.pin}" stroke="${K}" stroke-width="1.2"/>` : ''}${tx}</g>`;
 }
 const huFig = (c, item, x, y, s = 1) => person(c, item).replace('<svg ', `<svg x="${x}" y="${y}" width="${40 * s}" height="${60 * s}" `);
@@ -497,7 +523,7 @@ function popRush(el, done, ctx, G) {
     if (!free.length) return false;
     const slot = free[Math.floor(Math.random() * free.length)], it = items[k++];
     const b = document.createElement('button'); b.className = 'pr-it in'; b.dataset.s = slot;
-    b.innerHTML = `${it.who ? `<small>${esc(byLv(it.who))}</small>` : ''}<span>${esc(byLv(it.t))}</span><i class="pr-life"><b></b></i>`;
+    b.innerHTML = `${it.who ? `<small>${esc(byLv(it.who))}</small>` : ''}<span>${esc(byLv(it.t))}</span><i class="pr-ttl"><b></b></i>`;
     const L = { it, b, slot, born: t, done: false }; used[slot] = L; live.push(L);
     b.onclick = () => { if (!over) settle(L, 'tap'); };
     pf.appendChild(b); SFX.mid();
@@ -508,7 +534,7 @@ function popRush(el, done, ctx, G) {
     if (over || !fit.isConnected) return;
     t = +(t + .1).toFixed(1);
     if (k < N && t >= next) { if (spawn()) next = t + GAP; }
-    live.forEach(L => { if (L.done) return; const r = Math.max(0, 1 - (t - L.born) / LIFE); const lb = L.b.querySelector('.pr-life b'); if (lb) lb.style.transform = `scaleX(${r})`; if (r <= 0) settle(L, 'gone'); });
+    live.forEach(L => { if (L.done) return; const r = Math.max(0, 1 - (t - L.born) / LIFE); const lb = L.b.querySelector('.pr-ttl b'); if (lb) lb.style.transform = `scaleX(${r})`; if (r <= 0) settle(L, 'gone'); });
     if (bar) { const r = Math.max(0, 1 - t / TOTAL); bar.style.transform = `scaleX(${r})`; barBox.classList.toggle('low', r < .3); }
     if (!over) later(fit, 100, tick);
   };

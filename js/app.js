@@ -13,6 +13,8 @@ const halls = () => HALLS.filter(h => CONFIG.HALLS[h.id] !== false);
 const fits = x => !x.lv || x.lv.includes(S.level);
 const onlyOk = x => !x.only || x.only === S.level;
 const sub = s => String(s).replace(/가상중학교/g, LEVELS[S.level].school);
+// 라운드 다시 도전: 지금 하고 있는 라운드를 처음부터 다시 여는 함수. 핵심 정리 카드가 이 값을 보고 '다시 도전' 단추를 만들어요.
+var RETRY = null;
 const DANGER = ['죽고 싶', '죽을래', '자해', '사라지고 싶', '살기 싫'];
 
 function levelSwitch() {
@@ -130,6 +132,8 @@ function hallRun(h) {
     ${label ? `<p class="stage">${esc(label)}${deep && ctx.xp ? `<span class="xp-tot">${ctx.xp} XP</span>` : ''}</p>` : ''}`;
 
   const intro = () => {
+    RETRY = null;
+    if (S.done[h.id] && !ctx.again) return badge(false);
     const story = sub(byLv(h.story));
     app.innerHTML = head(-1, '') + `<section class="panel opening p-${h.id}" style="${sty}">
       <div class="op-art">${ART.icon(h.id, 'emb big')}</div>
@@ -168,53 +172,96 @@ function hallRun(h) {
       sp.onclick = go; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
       later(sp, 2600, go);
     } else run();
-    function run() { st.run(g0, out => {
+    function run() { RETRY = () => stage(i); st.run(g0, out => {
+      RETRY = null;
       ctx.results.push(Object.assign({ id: st.id || `S${i + 1}` }, out));
       const pct = out.max ? out.score / out.max : 1;
       const rs = pct >= .9 ? 3 : pct >= .6 ? 2 : 1, gain = out.score * 10 + rs * 10;
       if (out.skipEnd) { if (deep) ctx.xp += gain; return stage(i + 1); }
       const g = app.querySelector('#g');
       if (deep) { ctx.xp += gain; const tot = app.querySelector('.xp-tot'); if (tot) tot.textContent = ctx.xp + ' XP'; else app.querySelector('.stage')?.insertAdjacentHTML('beforeend', `<span class="xp-tot">${ctx.xp} XP</span>`); }
-      g.innerHTML = `<div class="round-end">${deep ? `<p class="rd-no">라운드 ${i + 1} / ${stages.length} 결과</p><p class="rd-stars" aria-label="별 ${rs}개">${[1, 2, 3].map(k => `<i class="${k <= rs ? 'on' : ''}" style="animation-delay:${k * .18}s"></i>`).join('')}</p>` : ''}<p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${deep ? `<p class="rd-xp">+${gain} XP</p>` : ''}${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<button class="btn primary" id="rn">${i + 1 < stages.length ? '다음: ' + esc(stages[i + 1].label) : '생각 정리로'}</button></div>`;
+      g.innerHTML = `<div class="round-end">${deep ? `<p class="rd-no">라운드 ${i + 1} / ${stages.length} 결과</p><p class="rd-stars" aria-label="별 ${rs}개">${[1, 2, 3].map(k => `<i class="${k <= rs ? 'on' : ''}" style="animation-delay:${k * .18}s"></i>`).join('')}</p>` : ''}<p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${deep ? `<p class="rd-xp">+${gain} XP</p>` : ''}${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<div class="row-center"><button class="btn ghost" id="ra">다시 도전</button><button class="btn primary" id="rn">${i + 1 < stages.length ? '다음: ' + esc(stages[i + 1].label) : '생각 정리로'}</button></div></div>`;
       if (deep && rs === 3) SFX.win();
       g.querySelector('#rn').onclick = () => stage(i + 1); g.querySelector('#rn').focus();
+      g.querySelector('#ra').onclick = () => { ctx.results.pop(); if (deep) ctx.xp -= gain; stage(i); };
     }, ctx); }
   };
-  const reflect = () => {
+  // 생각 정리. edit 이면 배지를 받은 뒤 고치는 중이에요. 쓰는 동안 이 기기에 임시 저장해서 다른 단추를 눌러도 남아요.
+  const reflect = (edit, text) => {
+    RETRY = null;
     const min = LEVELS[S.level].min, q = h.reflect[S.level] || h.reflect.m;
-    app.innerHTML = head(stages.length + off, '생각 정리') + `<section class="panel"><label for="rf" class="q">${esc(q)}</label>
+    const help = (typeof REFLECT_HELP !== 'undefined' && REFLECT_HELP[h.id]) || {}, pic = help.pic && help.pic[S.level];
+    const ex = help[S.level] || help.m;
+    S.drafts = S.drafts || {};
+    const start = text != null ? text : (S.drafts[h.id] != null ? S.drafts[h.id] : (S.done[h.id] ? S.done[h.id].reflect || '' : ''));
+    app.innerHTML = (edit ? head(total - 1, '생각 정리 고치기') : head(stages.length + off, '생각 정리')) + `<section class="panel rf-panel"><label for="rf" class="q">${esc(q)}</label>
+      ${pic ? `<figure class="rf-pic"><figcaption>${esc(pic.cap)}</figcaption>${reflectPic(h.id, S.level)}<p>${esc(pic.txt)}</p></figure>` : ''}
       ${GOALS[h.id]?.guide ? `<p class="rf-guide" id="rfg"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p>` : ''}
-      <p class="rf-note" id="rfn">${min}자 이상 써요. 질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요.</p>
+      ${ex ? `<details class="rf-ex"><summary>예시 답 보기</summary><p>${esc(ex)}</p><small>예시는 그대로 옮기지 말고, 오늘 내가 한 체험으로 바꿔 써요.</small></details>` : ''}
+      <p class="rf-note" id="rfn">${min}자 이상 써요. 질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요. 쓰는 내용은 이 기기에 저절로 저장돼요.</p>
       <textarea id="rf" rows="5" maxlength="600" aria-describedby="${GOALS[h.id]?.guide ? 'rfg ' : ''}rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
       <p class="count" id="cc">0자 / ${min}자 이상</p><div id="care"></div>
-      <div class="row-end"><button class="btn primary" id="sv" disabled>배지 받기</button></div></section>`;
+      <div class="row-end">${edit ? '<button class="btn ghost" id="rcx">고치지 않고 돌아가기</button>' : ''}<button class="btn primary" id="sv" disabled>${edit ? '고친 내용 살펴보기' : '내가 쓴 생각 살펴보기'}</button></div></section>`;
     window.scrollTo(0, 0);
     const ta = app.querySelector('#rf'), sv = app.querySelector('#sv');
-    ta.oninput = () => {
+    ta.value = start;
+    const upd = () => {
       const n = ta.value.trim().length; app.querySelector('#cc').textContent = `${n}자 / ${min}자 이상`; sv.disabled = n < min;
-      app.querySelector('#care').innerHTML = DANGER.some(w => ta.value.includes(w)) ? `<div class="care"><b>혹시 지금 많이 힘들어요?</b> 혼자 견디지 않아도 돼요. 자살예방 상담전화 109(24시간, 문자 109), 청소년상담 1388(24시간, 문자 1388), Wee클래스 선생님께 지금 이야기할 수 있어요. 위험할 땐 112예요.</div>` : '';
+      app.querySelector('#care').innerHTML = DANGER.some(w => ta.value.includes(w)) ? `<div class="care"><b>혹시 지금 많이 힘들어요?</b> 혼자 견디지 않아도 돼요. 자살예방 상담전화 109(24시간, 문자 109), 청소년상담 1388(24시간, 문자 1388), Wee클래스 선생님께 지금 이야기할 수 있어요. 위험할 땐 112에 전화해요.</div>` : '';
     };
-    sv.onclick = () => { ctx.reflect = ta.value.trim(); finish(); };
+    ta.oninput = () => { upd(); S.drafts[h.id] = ta.value; save(); };
+    upd();
+    if (edit) app.querySelector('#rcx').onclick = () => { delete S.drafts[h.id]; save(); badge(false); };
+    sv.onclick = () => review(edit, ta.value.trim());
+  };
+  // 제출 전에 내가 쓴 생각을 한 번 더 보고, 고치거나 그대로 내요
+  const review = (edit, text) => {
+    app.innerHTML = head(edit ? total - 1 : stages.length + off, '내가 쓴 생각 살펴보기') + `<section class="panel rf-review">
+      <p class="q">${esc(h.reflect[S.level] || h.reflect.m)}</p>
+      <blockquote class="rf-mine">${esc(text)}</blockquote>
+      <p class="hint">${text.length}자. 이대로 괜찮으면 ${edit ? '고친 생각을 저장해요' : '배지를 받아요'}. 배지를 받은 뒤에도 고칠 수 있어요.</p>
+      <div class="row-end"><button class="btn ghost" id="rvb">고치기</button><button class="btn primary" id="rvo">${edit ? '이대로 저장하기' : '이대로 배지 받기'}</button></div></section>`;
+    window.scrollTo(0, 0);
+    app.querySelector('#rvb').onclick = () => reflect(edit, text);
+    app.querySelector('#rvo').onclick = () => {
+      if (S.drafts) delete S.drafts[h.id];
+      if (edit) { S.done[h.id].reflect = text; save(); badge(false, true); }
+      else { ctx.reflect = text; finish(); }
+    };
+    app.querySelector('#rvo').focus({ preventScroll: true });
   };
   const finish = () => {
     const R = ctx.results;
     const sc = R.reduce((a, r) => a + r.score, 0), mx = R.reduce((a, r) => a + r.max, 0);
     const pct = mx ? sc / mx : 1;
     const end = [...R].reverse().find(r => r.grade) || { grade: pct >= .9 ? 'S' : pct >= .7 ? 'A' : pct >= .5 ? 'B' : 'C', title: '체험 완료' };
+    ctx.endTitle = end.title;
     const stars = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
     const now = new Date(), p2 = n => String(n).padStart(2, '0');
     S.done[h.id] = { at: now.toLocaleDateString('ko-KR'), day: `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`, level: S.level, score: sc, max: mx, stars, ending: end.grade, xp: deep ? ctx.xp : undefined, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
     save();
+    badge(true);
+  };
+  // 배지 화면. fresh 는 방금 받았을 때, 아니면 다시 들어왔을 때예요. 다시 들어와도 처음부터 하지 않고 기록을 보내거나 생각을 고쳐요.
+  const badge = (fresh, edited) => {
+    RETRY = null;
+    const d = S.done[h.id], stars = hubStars(d) || 1;
     const left = halls().filter(x => !S.done[x.id]);
-    app.innerHTML = head(total - 1, '') + `<section class="badge-wrap" style="${sty}">
-      ${ART.confetti()}${ART.medal(h.id)}<p class="got">배지 획득</p><h2>${esc(h.badge)}</h2>
+    app.innerHTML = head(total - 1, '') + `<section class="badge-wrap${fresh ? '' : ' again'}" style="${sty}">
+      ${fresh ? ART.confetti() : ''}${ART.medal(h.id)}<p class="got">${fresh ? '배지 획득' : '이미 받은 배지'}</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
-      <dl class="facts"><div><dt>체험 점수</dt><dd>${sc} / ${mx}</dd></div>${deep ? `<div><dt>모은 경험치</dt><dd>${ctx.xp} XP</dd></div>` : ''}<div><dt>결말</dt><dd>${esc(end.grade)} · ${esc(end.title)}</dd></div></dl>
+      <dl class="facts"><div><dt>체험 점수</dt><dd>${d.score} / ${d.max}</dd></div>${d.xp != null ? `<div><dt>모은 경험치</dt><dd>${d.xp} XP</dd></div>` : ''}${fresh && ctx.endTitle ? `<div><dt>결말</dt><dd>${esc(d.ending)} · ${esc(ctx.endTitle)}</dd></div>` : `<div><dt>마친 날</dt><dd>${esc(d.at || '')}</dd></div>`}</dl>
+      ${fresh ? '' : `<p class="hint">처음부터 다시 하지 않아도 아래에서 선생님께 기록을 보내거나 생각 정리를 고칠 수 있어요.</p>`}
       <div class="row-center">${left.length ? `<a class="btn primary big" href="#hall-${left[0].id}">다음 체험관: ${esc(left[0].title)}</a>` : '<a class="btn primary big" href="#cert">이수증 받기</a>'}<a class="btn ghost" href="#">체험관 목록</a></div></section>
+      <section class="panel rf-done"><div class="rf-done-h"><b>내가 쓴 생각 정리</b>${edited ? '<span class="rf-saved">고친 내용을 저장했어요. 선생님께 보냈다면 다시 보내 주세요.</span>' : ''}</div>
+        <blockquote class="rf-mine">${esc(d.reflect || '')}</blockquote>
+        <div class="row-end"><button class="btn ghost" id="rfx">생각 정리 고치기</button>${fresh ? '' : '<button class="btn ghost" id="agn">이 체험관 처음부터 다시 하기</button>'}</div></section>
       ${REC.panel({ one: h.id, open: true })}
       ${goalsBox(h.id, '오늘 목표, 스스로 확인해요')}`;
     REC.bindPanel(app, h.id);
-    window.scrollTo(0, 0); SFX.win();
+    app.querySelector('#rfx').onclick = () => reflect(true);
+    const ag = app.querySelector('#agn'); if (ag) ag.onclick = () => { ctx.again = true; ctx.results = []; ctx.xp = 0; intro(); };
+    window.scrollTo(0, 0); if (fresh) SFX.win();
   };
   intro();
 }
