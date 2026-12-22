@@ -2180,7 +2180,7 @@ html{-webkit-tap-highlight-color:transparent}
 /* 체험관 머리띠의 '체험관 목록' 단추: 흰 바탕에 흰 글씨로 안 보이던 것 */
 .hall-head .btn.back{color:var(--ink);text-shadow:none}
 /* 돋보기: 넓은 화면에서는 그림을 크게, 노트는 옆에 좁게 */
-.el-fit.hu{aspect-ratio:auto;width:min(100cqw,215cqh);height:min(100cqh,calc(100cqw / 2.15));max-height:100%;grid-template-columns:minmax(0,1fr) 26%;padding-top:calc(1.4cqi + 12px)}
+.el-fit.hu{aspect-ratio:auto;width:min(100cqw,200cqh);height:min(100cqh,calc(100cqw / 2));max-height:100%;grid-template-columns:minmax(0,1fr) 26%;padding-top:calc(1.4cqi + 12px)}
 .hu-cv{position:relative}
 .hu-page .hu-cv{min-height:100%;display:grid}
 .hu-pop{position:absolute;z-index:6;width:max-content;max-width:min(340px,86%);margin:0;padding:10px 14px;border:3px solid var(--ink);border-radius:14px 14px 14px 4px;background:#dcfce7;box-shadow:var(--sh-md);font-weight:700;font-size:clamp(14px,1.9cqi,18px);line-height:1.4;word-break:keep-all;pointer-events:none;animation:pop .3s ease-out;transition:opacity .4s}
