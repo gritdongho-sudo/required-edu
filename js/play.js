@@ -320,6 +320,7 @@ function arcade(F, o = {}) {
 
 // 게임 시작 판. 버튼을 누르면 3, 2, 1 뒤에 시작해요.
 function startPad(F, title, sub, go) {
+  /*PREVIEW*/if (/nopad/.test(location.search)) { go(); return; }
   const fit = F.scene.querySelector('.el-fit') || F.scene;
   const p = document.createElement('div'); p.className = 'ar-start';
   p.innerHTML = `<div><b>${esc(title)}</b><p>${esc(sub)}</p><button class="btn primary big">시작!</button></div>`;
