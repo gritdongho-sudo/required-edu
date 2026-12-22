@@ -247,7 +247,7 @@ function hallRun(h) {
     RETRY = null;
     const d = S.done[h.id], stars = hubStars(d) || 1;
     const left = halls().filter(x => !S.done[x.id]);
-    app.innerHTML = head(total - 1, '') + `<section class="badge-wrap" style="${sty}">
+    app.innerHTML = head(total - 1, '') + `<section class="badge-wrap${fresh ? '' : ' again'}" style="${sty}">
       ${fresh ? ART.confetti() : ''}${ART.medal(h.id)}<p class="got">${fresh ? '배지 획득' : '이미 받은 배지'}</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
       <dl class="facts"><div><dt>체험 점수</dt><dd>${d.score} / ${d.max}</dd></div>${d.xp != null ? `<div><dt>모은 경험치</dt><dd>${d.xp} XP</dd></div>` : ''}${fresh && ctx.endTitle ? `<div><dt>결말</dt><dd>${esc(d.ending)} · ${esc(ctx.endTitle)}</dd></div>` : `<div><dt>마친 날</dt><dd>${esc(d.at || '')}</dd></div>`}</dl>

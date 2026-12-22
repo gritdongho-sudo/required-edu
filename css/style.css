@@ -2232,3 +2232,7 @@ html{-webkit-tap-highlight-color:transparent}
 .dr-judge button{font-size:clamp(13px,1.9cqi,18px);min-height:36px}
 .dr-coat span{font-size:clamp(12px,1.7cqi,16px)}
 .dr-truth{font-size:clamp(12px,1.75cqi,17px)}
+/* 다시 들어온 배지 화면은 작게: 기록 보내기가 바로 보이게 */
+.badge-wrap.again{padding:16px 20px;background:var(--paper)}
+.badge-wrap.again .medal{transform:scale(.5);margin:-60px auto -66px}
+.badge-wrap.again h2{font-size:var(--fs-2xl)}
