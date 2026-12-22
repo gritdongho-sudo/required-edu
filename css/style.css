@@ -2241,3 +2241,6 @@ html{-webkit-tap-highlight-color:transparent}
 .kc-in.wide .kc-pts.four{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .kc-in.wide .kc-pts.four b{font-size:var(--fs-xl)}
 .pp .kc-in.wide .kc-pts.four b,.kc-in.wide.pp .kc-pts.four b{font-size:var(--fs-lg)}
+/* 허브: 넓은 화면에서 제목과 학교급 단추가 긴 카드 목록 가운데로 내려가 안 보이던 것 */
+.hero{align-items:start}
+@media (min-width:821px){.hero-copy{position:sticky;top:90px}}
