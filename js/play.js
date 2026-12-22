@@ -372,9 +372,9 @@ function hunt(el, done, ctx, H) {
   if (wide) { pic.insertAdjacentHTML('beforeend', '<p class="hu-swipe" aria-hidden="true">← 그림을 옆으로 밀어 둘러봐요 →</p>'); pic.addEventListener('scroll', () => pic.querySelector('.hu-swipe')?.remove(), { once: true }); }
   // 찾았을 때 그림 위에 잠깐 뜨는 쪽지
   let popT = 0;
-  const pop = (b, t) => {
+  const pop = (b, t, cls) => {
     pic.querySelector('.hu-pop')?.remove();
-    const p = document.createElement('div'); p.className = 'hu-pop'; p.setAttribute('role', 'status');
+    const p = document.createElement('div'); p.className = 'hu-pop' + (cls ? ' ' + cls : ''); p.setAttribute('role', 'status');
     p.innerHTML = `<b>${esc(t.n)}</b><span>${esc(byLv(t.t))}</span>`;
     pic.appendChild(p);
     // 찾은 곳 근처, 화면 안쪽에 띄워요
@@ -411,7 +411,7 @@ function hunt(el, done, ctx, H) {
       return;
     }
     if (tried.has(id)) return;
-    tried.add(id); b.classList.add('nope'); buzz(false); FX.pop(false);
+    tried.add(id); b.classList.add('nope'); buzz(false); FX.pop(false); pop(b, { n: '괜찮은 곳이에요', t: H.decoys[id] || '여기는 문제가 없어요' }, 'no');
     note(`<b>괜찮은 곳</b> ${esc(byLv(H.decoys[id] || '여기는 문제가 없어요'))}`, 'no');
     F.say('여기는 괜찮은 곳이에요. 하트가 하나 줄었어요', false);
     if (A.miss() <= 0) finish('하트를 모두 썼어요. 놓친 곳을 확인해 봐요');

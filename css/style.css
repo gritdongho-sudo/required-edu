@@ -2187,6 +2187,9 @@ html{-webkit-tap-highlight-color:transparent}
 .hu-pop b{display:block;margin-bottom:2px;font-family:Jua;font-weight:400;font-size:1.12em;color:#15803d}
 .hu-pop b::before{content:"찾았어요! ";color:var(--ink)}
 .hu-pop.out{opacity:0}
+.hu-pop.no{background:#f1f5f9}
+.hu-pop.no b{color:var(--sub)}
+.hu-pop.no b::before{content:""}
 .hu-swipe{position:absolute;left:8px;bottom:8px;z-index:5;margin:0;padding:5px 12px;border-radius:var(--r-pill);background:rgba(31,27,77,.88);color:#fff;font-weight:800;font-size:14px;pointer-events:none;animation:husw 1s ease-in-out infinite alternate}
 @keyframes husw{to{transform:translateX(10px)}}
 .hu-note li{font-size:clamp(13px,1.6cqi,16px)}
@@ -2194,6 +2197,9 @@ html{-webkit-tap-highlight-color:transparent}
   .el-fit.hu{aspect-ratio:auto;width:100cqw;height:100cqh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding-top:calc(1.4cqi + 12px)}
   .el-fit.hu:not(.hu-page) .hu-pic{align-self:start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
   .el-fit.hu:not(.hu-page) .hu-cv{width:180%}
+  .el-fit.hu:not(.hu-page){grid-template-rows:auto auto;align-content:start}
+  .el-fit.hu:not(.hu-page) .hu-note{grid-template-rows:auto;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px;background:#fffef5}
+  .el-fit.hu:not(.hu-page) .hu-note ol{display:none}
   .hu-note li,.hu-give{font-size:clamp(13px,3.6cqi,16px)}
 }
 @media (prefers-reduced-motion:reduce){.hu-swipe{animation:none}}
