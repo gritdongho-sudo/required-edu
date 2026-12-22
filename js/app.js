@@ -216,6 +216,7 @@ function hallRun(h) {
     REC.bindPanel(app, h.id);
     window.scrollTo(0, 0); SFX.win();
   };
+  { const J = new URLSearchParams(location.search).get('jump'); if (J !== null) { if (J === 'r') reflect(); else if (J === 'f') { ctx.reflect = '미리보기'; finish(); } else stage(+J); return; } }
   intro();
 }
 
