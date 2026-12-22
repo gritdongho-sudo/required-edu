@@ -1826,8 +1826,8 @@ html{-webkit-tap-highlight-color:transparent}
 .pr-it.in{animation:pop .3s ease-out}
 .pr-it[data-s="0"]{left:3%;top:10%}.pr-it[data-s="1"]{left:36%;top:4%}.pr-it[data-s="2"]{left:69%;top:10%}
 .pr-it[data-s="3"]{left:3%;top:54%}.pr-it[data-s="4"]{left:36%;top:48%}.pr-it[data-s="5"]{left:69%;top:54%}
-.pr-life{position:absolute;left:10%;right:10%;bottom:.8cqi;height:.8cqi;min-height:5px;border-radius:var(--r-pill);background:#e2e8f0;overflow:hidden}
-.pr-life b{position:absolute;inset:0;background:var(--pr-life,#f97316);transform-origin:left}
+.pr-ttl{position:absolute;left:10%;right:10%;bottom:.8cqi;height:.8cqi;min-height:5px;border-radius:var(--r-pill);background:#e2e8f0;overflow:hidden}
+.pr-ttl b{position:absolute;inset:0;background:var(--pr-life,#f97316);transform-origin:left}
 .pr-it.got{background:#bbf7d0;transform:scale(.9);opacity:.85}
 .pr-it.got::after,.pr-it.oops::after,.pr-it.slip::after{position:absolute;right:-8px;top:-12px;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;color:#fff;font-weight:900;font-size:var(--fs-xs)}
 .pr-it.got::after{content:"✓";background:var(--ok)}
@@ -2175,3 +2175,49 @@ html{-webkit-tap-highlight-color:transparent}
 /* round-T a11y: 지금 할 일 점은 색(노랑)만이 아니라 가운데 잉크 점으로도 구별해요. 떨어지는 카드도 누르는 곳 44px 이상 */
 .tm-steps i.now{background:radial-gradient(circle,var(--ink) 0 2.5px,#fde047 3px)}
 .sh-it{min-height:44px}
+
+/* ===== 12월 22일 사용 피드백 반영 ===== */
+/* 체험관 머리띠의 '체험관 목록' 단추: 흰 바탕에 흰 글씨로 안 보이던 것 */
+.hall-head .btn.back{color:var(--ink);text-shadow:none}
+/* 돋보기: 넓은 화면에서는 그림을 크게, 노트는 옆에 좁게 */
+.el-fit.hu{aspect-ratio:auto;width:min(100cqw,215cqh);height:min(100cqh,calc(100cqw / 2.15));max-height:100%;grid-template-columns:minmax(0,1fr) 26%;padding-top:calc(1.4cqi + 12px)}
+.hu-cv{position:relative}
+.hu-page .hu-cv{min-height:100%;display:grid}
+.hu-pop{position:absolute;z-index:6;width:max-content;max-width:min(340px,86%);margin:0;padding:10px 14px;border:3px solid var(--ink);border-radius:14px 14px 14px 4px;background:#dcfce7;box-shadow:var(--sh-md);font-weight:700;font-size:clamp(14px,1.9cqi,18px);line-height:1.4;word-break:keep-all;pointer-events:none;animation:pop .3s ease-out;transition:opacity .4s}
+.hu-pop b{display:block;margin-bottom:2px;font-family:Jua;font-weight:400;font-size:1.12em;color:#15803d}
+.hu-pop b::before{content:"찾았어요! ";color:var(--ink)}
+.hu-pop.out{opacity:0}
+.hu-swipe{position:absolute;left:8px;bottom:8px;z-index:5;margin:0;padding:5px 12px;border-radius:var(--r-pill);background:rgba(31,27,77,.88);color:#fff;font-weight:800;font-size:14px;pointer-events:none;animation:husw 1s ease-in-out infinite alternate}
+@keyframes husw{to{transform:translateX(10px)}}
+.hu-note li{font-size:clamp(13px,1.6cqi,16px)}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.hu{aspect-ratio:auto;width:100cqw;height:100cqh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding-top:calc(1.4cqi + 12px)}
+  .el-fit.hu:not(.hu-page) .hu-pic{align-self:start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .el-fit.hu:not(.hu-page) .hu-cv{width:180%}
+  .hu-note li,.hu-give{font-size:clamp(13px,3.6cqi,16px)}
+}
+@media (prefers-reduced-motion:reduce){.hu-swipe{animation:none}}
+/* 진실 긁기: 문질러 벗기는 동안 화면이 움직이지 않게 */
+.dr-coat{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(255,255,255,calc(1 - var(--o))) 0 30%,transparent 60%),rgba(148,163,184,var(--o))}
+.dr-coat:active{cursor:grabbing}
+/* 광고 카드 위 테이프가 첫 줄 글씨를 가리지 않게 */
+.dr-card{padding-top:calc(1.4cqi + 12px)}
+.dr-card::before{top:-10px;height:14px}
+/* 핵심 정리와 라운드 결과의 다시 도전 */
+.kc-foot{flex-wrap:wrap}
+.kc-foot .kc-again{margin-left:auto}
+.round-end .row-center{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+/* 생각 정리: 그림 예시, 예시 답, 살펴보기, 다시 고치기 */
+.rf-pic{margin:10px 0;padding:12px 14px;border:3px solid var(--ink);border-radius:var(--r-md);background:#fffdf4}
+.rf-pic figcaption{font-family:Jua;font-size:var(--fs-lg);margin-bottom:6px}
+.rf-pic .rp-art{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+.rf-pic p{margin:8px 0 0;font-weight:700;line-height:1.5;word-break:keep-all}
+.rf-ex{margin:10px 0;border:2px dashed var(--ink);border-radius:var(--r-md);background:#f8fafc}
+.rf-ex summary{cursor:pointer;padding:10px 14px;font-weight:800;min-height:var(--tap);display:flex;align-items:center}
+.rf-ex p{margin:0 14px 6px;padding:10px 12px;border-radius:10px;background:#fff;line-height:1.6;word-break:keep-all}
+.rf-ex small{display:block;margin:0 14px 12px;color:var(--sub);font-weight:700}
+.rf-mine{margin:10px 0;padding:14px 16px;border:3px solid var(--ink);border-left-width:8px;border-radius:var(--r-md);background:#fff;font-size:var(--fs-md);line-height:1.7;white-space:pre-wrap;word-break:keep-all}
+.rf-done{margin-top:14px}
+.rf-done-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rf-done-h b{font-family:Jua;font-weight:400;font-size:var(--fs-lg)}
+.rf-saved{padding:2px 10px;border-radius:var(--r-pill);background:var(--okbg);color:var(--ok);font-weight:800;font-size:var(--fs-sm)}

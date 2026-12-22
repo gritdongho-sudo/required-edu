@@ -96,7 +96,7 @@ function drCabinet(el, done, ctx) {
         { i: '수상한 것', t: lv() === 'e' ? '모르는 사람이 준 먹을거리는 먹지 않고 어른에게 알려요' : '"공부약", "살 빠지는 젤리"처럼 출처 모를 약은 먹지 않고 알려요', miss: ['study', 'jelly', 'candy'].some(w => wrong.includes(w)) },
         { i: '반납', t: '다 쓴 약이나 기한 지난 약은 폐의약품 수거함으로', miss: wrong.includes('old') },
       ],
-      note: `점수 ${score} / ${items.length + extra} · 삼켰거나 쓰러지면 바로 119`, next: '편의점 돋보기로', four: true,
+      note: `점수 ${score} / ${items.length + extra} · 삼켰거나 쓰러지면 바로 119에 전화해요`, next: '편의점 돋보기로', four: true,
     }, () => done({ score, max: items.length + extra, wrong, skipEnd: true }));
   };
 }
@@ -128,14 +128,33 @@ function drScratch(el, done, ctx) {
     card.querySelector('.dr-coat').hidden = false;
     F.say(right ? '좋아요. 이제 카드를 긁어서 진실을 확인해요' : '진실은 어떨까요? 카드를 긁어 봐요', right);
   });
-  el.querySelectorAll('.dr-coat').forEach(b => b.onclick = () => {
-    const i = +b.dataset.c; rub[i] = (rub[i] || 0) + 1;
-    b.style.setProperty('--o', (1 - rub[i] / 3).toFixed(2)); b.classList.add('rub');
-    if (rub[i] < 3) return;
+  // 긁기: 손가락이나 마우스로 문지르면 벗겨져요. 톡톡 세 번 눌러도 돼요(키보드는 Enter 세 번).
+  const RUB = 3, PX = 70;
+  const scratch = (b, amt) => {
+    const i = +b.dataset.c; if (b.hidden || rub[i] >= RUB) return;
+    rub[i] = Math.min(RUB, (rub[i] || 0) + amt);
+    b.style.setProperty('--o', (1 - rub[i] / RUB).toFixed(2)); b.classList.add('rub');
+    if (rub[i] >= RUB) reveal(b, i);
+  };
+  el.querySelectorAll('.dr-coat').forEach(b => {
+    let last = null, dragged = 0;
+    b.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; dragged = 0; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+    b.addEventListener('pointermove', e => {
+      if (!last) return;
+      const d = Math.hypot(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY];
+      dragged += d; scratch(b, d / PX);
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--sx', ((e.clientX - r.left) / r.width * 100).toFixed(0) + '%'); b.style.setProperty('--sy', ((e.clientY - r.top) / r.height * 100).toFixed(0) + '%');
+    });
+    const up = () => { last = null; };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+    b.onclick = () => { if (dragged > 12) { dragged = 0; return; } scratch(b, 1); };
+  });
+  const reveal = (b, i) => {
     const card = b.closest('.dr-card'); b.hidden = true; card.querySelector('.dr-truth').hidden = false; card.classList.add('shown');
     fin++; elFill(F, fin); F.say(cards[i].ex, cards[i].ok || null);
     if (fin === cards.length) later(el, 1600, end);
-  });
+  };
   let extra = 0;
   const end = () => caseWave(F, { title: '진짜 권유가 왔을 때', skin: 'chat', say: '광고 말고 진짜 권유예요. 알맞게 골라요', cases: DR_SCR_CASES }, w => {
     score += w.score; wrong.push(...w.wrong); extra = w.max; last();
@@ -350,7 +369,7 @@ const DR_CAB_CASES = [
     { t: '두 개 받아 하나는 나중에 먹어요', why: '남의 약을 받아 두지 않아요.' },
   ] },
   { id: 'd3', q: '약을 먹고 나서 몸에 붉은 두드러기가 나고 어지러워요.', opts: [
-    { t: '약을 그만 먹고 바로 어른에게 알려 병원이나 약국에 가요. 숨쉬기 힘들면 119예요', ok: true, why: '약 부작용일 수 있어요. 숨이 차거나 목이 붓는 느낌이면 바로 119예요.' },
+    { t: '약을 그만 먹고 바로 어른에게 알려 병원이나 약국에 가요. 숨쉬기 힘들면 119에 전화해요', ok: true, why: '약 부작용일 수 있어요. 숨이 차거나 목이 붓는 느낌이면 바로 119에 전화해요.' },
     { t: '참고 남은 약을 계속 먹어요', why: '부작용이 의심되면 먹지 않고 확인해요.' },
     { t: '다른 약을 하나 더 먹어 봐요', why: '스스로 약을 더하면 더 위험해질 수 있어요.' },
   ] },
@@ -394,7 +413,7 @@ const DR_SCR_CASES = [
   { id: 's4', tag: '수련회 밤', q: '몰래 술을 마신 친구가 쓰러져 깨워도 반응이 없어요.', lv: 'mh', opts: [
     { t: '바로 119와 선생님을 부르고, 옆으로 눕혀 곁을 지켜요', ok: true, why: '반응이 없으면 위험한 상태예요. 토하다 숨이 막히지 않게 옆으로 눕히고 혼자 두지 않아요.' },
     { t: '혼날까 봐 재우고 둬요', why: '혼자 두면 숨이 막히거나 위험해질 수 있어요.' },
-    { t: '찬물을 끼얹어 깨워요', why: '깨우려고 애쓰기보다 바로 119예요.' },
+    { t: '찬물을 끼얹어 깨워요', why: '깨우려고 애쓰기보다 바로 119에 전화해요.' },
   ] },
   { id: 's4e', tag: '가족 모임', q: '술을 마신 어른이 "가까우니까 괜찮아" 하며 운전하려 해요.', lv: 'e', opts: [
     { t: '"안 돼요" 말리고 다른 어른에게 알려요', ok: true, why: '술을 마시고 운전하는 것은 법으로 금지돼 있고 아주 위험해요.' },
