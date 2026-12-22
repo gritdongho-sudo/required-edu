@@ -2236,3 +2236,8 @@ html{-webkit-tap-highlight-color:transparent}
 .badge-wrap.again{padding:16px 20px;background:var(--paper)}
 .badge-wrap.again .medal{transform:scale(.5);margin:-60px auto -66px}
 .badge-wrap.again h2{font-size:var(--fs-2xl)}
+/* 넓은 핵심 정리 카드: 오른쪽이 비지 않게 한 줄에 여럿 */
+.kc-in.wide{grid-template-columns:1fr}
+.kc-in.wide .kc-pts.four{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kc-in.wide .kc-pts.four b{font-size:var(--fs-xl)}
+.pp .kc-in.wide .kc-pts.four b,.kc-in.wide.pp .kc-pts.four b{font-size:var(--fs-lg)}
