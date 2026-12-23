@@ -332,6 +332,7 @@ function hallRun(h) {
     });
     lg.onclick = () => stage(0);
     app.querySelector('#qm').onclick = qMap;
+    /*PREVIEW*/ { const m = /qr=(\d)/.exec(location.search); if (m && !ctx.qr) { ctx.qr = true; stage(+m[1]); } }
   };
   // 스테이지 결과: 기준을 넘으면 도장, 못 넘으면 이 스테이지를 다시 해요
   const qGate = () => {
