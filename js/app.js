@@ -120,10 +120,14 @@ function hallRun(h) {
   helpBar(h);
   const stages = h.stages.filter(fits);
   const ctx = { h, state: {}, results: [] };
+  // quest 가 있는 관은 스테이지 4개로 나눠요. 스테이지마다 라운드 몇 개, 통과 기준을 넘어야 다음 스테이지가 열리고, 넷을 다 통과해야 배지예요.
+  const Q = Array.isArray(h.quest) ? h.quest.filter(fits) : null;
+  let qi = -1, cur = stages;
   // cards 가 있는 관은 비법 카드, 라운드 시작 판, 라운드 별과 XP 를 써요
   const deep = Array.isArray(h.cards) && h.cards.length > 0, off = deep ? 1 : 0;
   ctx.xp = 0;
-  const steps = [...(deep ? ['비법 카드'] : []), ...stages.map(st => st.label), '생각', '배지'];
+  const steps = Q ? [...Q.map(q => q.tag), '생각', '배지'] : [...(deep ? ['비법 카드'] : []), ...stages.map(st => st.label), '생각', '배지'];
+  const rfIdx = Q ? Q.length : stages.length + off;
   const total = steps.length;
   const sty = `--c:${h.color};--cs:${h.cs}`;
   const head = (k, label) => `<div class="hall-head p-${h.id}" style="${sty}">
@@ -134,6 +138,7 @@ function hallRun(h) {
   const intro = () => {
     RETRY = null;
     if (S.done[h.id] && !ctx.again) return badge(false);
+    if (Q) return qMap();
     const story = sub(byLv(h.story));
     app.innerHTML = head(-1, '') + `<section class="panel opening p-${h.id}" style="${sty}">
       <div class="op-art">${ART.icon(h.id, 'emb big')}</div>
@@ -160,13 +165,13 @@ function hallRun(h) {
     lg.onclick = () => stage(0);
   };
   const stage = i => {
-    if (i >= stages.length) return reflect();
-    const st = stages[i];
-    app.innerHTML = head(i + off, sub(byLv(st.title))) + `<section class="game play-${h.id}" style="${sty}">${st.intro ? `<p class="hint">${esc(sub(byLv(st.intro)))}</p>` : ''}<div id="g"></div></section>`;
+    if (i >= cur.length) return Q ? qGate() : reflect();
+    const st = cur[i];
+    app.innerHTML = head(Q ? qi : i + off, sub(byLv(st.title))) + `<section class="game play-${h.id}" style="${sty}">${st.intro ? `<p class="hint">${esc(sub(byLv(st.intro)))}</p>` : ''}<div id="g"></div></section>`;
     window.scrollTo(0, 0);
     const g0 = app.querySelector('#g');
     if (deep) {
-      g0.innerHTML = `<div class="rd-splash" role="button" tabindex="0" aria-label="라운드 시작"><span>라운드 ${i + 1} / ${stages.length}</span><b>${esc(st.label)}</b><p>${esc(sub(byLv(st.what)))}</p><small>눌러서 바로 시작</small></div>`;
+      g0.innerHTML = `<div class="rd-splash" role="button" tabindex="0" aria-label="라운드 시작"><span>${Q ? `스테이지 ${qi + 1} · ` : ''}라운드 ${i + 1} / ${cur.length}</span><b>${esc(st.label)}</b><p>${esc(sub(byLv(st.what)))}</p><small>눌러서 바로 시작</small></div>`;
       const sp = g0.querySelector('.rd-splash'); let gone = false; SFX.card();
       const go = () => { if (gone) return; gone = true; run(); };
       sp.onclick = go; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
@@ -180,7 +185,7 @@ function hallRun(h) {
       if (out.skipEnd) { if (deep) ctx.xp += gain; return stage(i + 1); }
       const g = app.querySelector('#g');
       if (deep) { ctx.xp += gain; const tot = app.querySelector('.xp-tot'); if (tot) tot.textContent = ctx.xp + ' XP'; else app.querySelector('.stage')?.insertAdjacentHTML('beforeend', `<span class="xp-tot">${ctx.xp} XP</span>`); }
-      g.innerHTML = `<div class="round-end">${deep ? `<p class="rd-no">라운드 ${i + 1} / ${stages.length} 결과</p><p class="rd-stars" aria-label="별 ${rs}개">${[1, 2, 3].map(k => `<i class="${k <= rs ? 'on' : ''}" style="animation-delay:${k * .18}s"></i>`).join('')}</p>` : ''}<p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${deep ? `<p class="rd-xp">+${gain} XP</p>` : ''}${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<div class="row-center"><button class="btn ghost" id="ra">다시 도전</button><button class="btn primary" id="rn">${i + 1 < stages.length ? '다음: ' + esc(stages[i + 1].label) : '생각 정리로'}</button></div></div>`;
+      g.innerHTML = `<div class="round-end">${deep ? `<p class="rd-no">${Q ? `스테이지 ${qi + 1} · ` : ''}라운드 ${i + 1} / ${cur.length} 결과</p><p class="rd-stars" aria-label="별 ${rs}개">${[1, 2, 3].map(k => `<i class="${k <= rs ? 'on' : ''}" style="animation-delay:${k * .18}s"></i>`).join('')}</p>` : ''}<p class="big-num stamp">${out.score}<small> / ${out.max}</small></p>${deep ? `<p class="rd-xp">+${gain} XP</p>` : ''}${out.summary ? `<p>${esc(out.summary)}</p>` : `<p>${pct >= .9 ? '완벽해요!' : pct >= .6 ? '잘했어요. 놓친 것만 다시 기억해요.' : '괜찮아요. 해설을 떠올리며 다음으로 가요.'}</p>`}<div class="row-center"><button class="btn ghost" id="ra">다시 도전</button><button class="btn primary" id="rn">${i + 1 < cur.length ? '다음: ' + esc(cur[i + 1].label) : Q ? '스테이지 결과 보기' : '생각 정리로'}</button></div></div>`;
       if (deep && rs === 3) SFX.win();
       g.querySelector('#rn').onclick = () => stage(i + 1); g.querySelector('#rn').focus();
       g.querySelector('#ra').onclick = () => { ctx.results.pop(); if (deep) ctx.xp -= gain; stage(i); };
@@ -194,7 +199,7 @@ function hallRun(h) {
     const ex = help[S.level] || help.m;
     S.drafts = S.drafts || {};
     const start = text != null ? text : (S.drafts[h.id] != null ? S.drafts[h.id] : (S.done[h.id] ? S.done[h.id].reflect || '' : ''));
-    app.innerHTML = (edit ? head(total - 1, '생각 정리 고치기') : head(stages.length + off, '생각 정리')) + `<section class="panel rf-panel"><label for="rf" class="q">${esc(q)}</label>
+    app.innerHTML = (edit ? head(total - 1, '생각 정리 고치기') : head(rfIdx, '생각 정리')) + `<section class="panel rf-panel"><label for="rf" class="q">${esc(q)}</label>
       ${pic ? `<figure class="rf-pic"><figcaption>${esc(pic.cap)}</figcaption>${reflectPic(h.id, S.level)}<p>${esc(pic.txt)}</p></figure>` : ''}
       ${GOALS[h.id]?.guide ? `<p class="rf-guide" id="rfg"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p>` : ''}
       ${ex ? `<details class="rf-ex"><summary>예시 답 보기</summary><p>${esc(ex)}</p><small>예시는 그대로 옮기지 말고, 오늘 내가 한 체험으로 바꿔 써요.</small></details>` : ''}
@@ -216,7 +221,7 @@ function hallRun(h) {
   };
   // 제출 전에 내가 쓴 생각을 한 번 더 보고, 고치거나 그대로 내요
   const review = (edit, text) => {
-    app.innerHTML = head(edit ? total - 1 : stages.length + off, '내가 쓴 생각 살펴보기') + `<section class="panel rf-review">
+    app.innerHTML = head(edit ? total - 1 : rfIdx, '내가 쓴 생각 살펴보기') + `<section class="panel rf-review">
       <p class="q">${esc(h.reflect[S.level] || h.reflect.m)}</p>
       <blockquote class="rf-mine">${esc(text)}</blockquote>
       <p class="hint">${text.length}자. 이대로 괜찮으면 ${edit ? '고친 생각을 저장해요' : '배지를 받아요'}. 배지를 받은 뒤에도 고칠 수 있어요.</p>
@@ -230,7 +235,7 @@ function hallRun(h) {
     };
     app.querySelector('#rvo').focus({ preventScroll: true });
   };
-  const finish = () => {
+  let finish = () => {
     const R = ctx.results;
     const sc = R.reduce((a, r) => a + r.score, 0), mx = R.reduce((a, r) => a + r.max, 0);
     const pct = mx ? sc / mx : 1;
@@ -260,9 +265,104 @@ function hallRun(h) {
       ${goalsBox(h.id, '오늘 목표, 스스로 확인해요')}`;
     REC.bindPanel(app, h.id);
     app.querySelector('#rfx').onclick = () => reflect(true);
-    const ag = app.querySelector('#agn'); if (ag) ag.onclick = () => { ctx.again = true; ctx.results = []; ctx.xp = 0; intro(); };
+    const ag = app.querySelector('#agn'); if (ag) ag.onclick = () => { ctx.again = true; ctx.results = []; ctx.xp = 0; if (Q) qReset(); intro(); };
     window.scrollTo(0, 0); if (fresh) SFX.win();
   };
+
+  // ---- 스테이지 관 (quest) ----
+  // 진행은 이 기기에 S.quest[관] = { lv, parts: { 스테이지id: { results, xp } }, state } 로 남아요. 학교급을 바꾸면 처음부터예요.
+  const qSave = () => {
+    S.quest = S.quest || {};
+    let d = S.quest[h.id];
+    if (!d || d.lv !== S.level) d = S.quest[h.id] = { lv: S.level, parts: {}, state: {} };
+    return d;
+  };
+  const qReset = () => { if (S.quest) delete S.quest[h.id]; save(); };
+  const qDone = q => !!qSave().parts[q.id];
+  const qNext = () => Q.findIndex(q => !qDone(q));
+  const qPct = rs => { const a = rs.reduce((x, r) => x + (r.score || 0), 0), b = rs.reduce((x, r) => x + (r.max || 0), 0); return b ? a / b : 1; };
+  const qPass = () => h.questPass || 0.6;
+  const qImg = (q, cls) => q.img ? `<img class="${cls}" src="${esc(q.img)}" alt="" loading="lazy" decoding="async">` : h.questArt ? `<span class="${cls}">${h.questArt(q.art || q.id)}</span>` : `<span class="${cls} q-noimg">${ART.icon(h.id, 'emb big')}</span>`;
+  const qMap = () => {
+    RETRY = null; ctx.again = false;
+    const d = qSave(), nx = qNext(), allDone = nx < 0;
+    const nDone = Q.filter(qDone).length;
+    app.innerHTML = head(allDone ? Q.length : nx, '') + `<section class="panel q-open p-${h.id}" style="${sty}">
+      <div class="q-cover"><div class="q-cover-t"><p class="q-concept">${esc(sub(byLv(h.concept || h.genre)))}</p><p class="lead">${esc(sub(byLv(h.story)))}</p></div>
+        <div class="q-pass" aria-label="스테이지 ${nDone} / ${Q.length} 통과"><b>${nDone}</b><small>/ ${Q.length}</small><span>스테이지 통과</span></div></div>
+      <ol class="q-map">${Q.map((q, k) => { const ok = qDone(q), open = ok || k === nx; return `<li class="q-tile${ok ? ' ok' : ''}${k === nx ? ' now' : ''}${open ? '' : ' lock'}">
+        <button class="q-tbtn" data-k="${k}"${open ? '' : ' disabled aria-disabled="true"'} aria-label="스테이지 ${k + 1} ${esc(q.tag)}: ${esc(sub(byLv(q.title)))}${ok ? ', 통과' : open ? ', 지금 할 차례' : ', 잠김'}">
+        ${qImg(q, 'q-timg')}<span class="q-tday">${esc(q.day)}</span><span class="q-tno">스테이지 ${k + 1} · ${esc(q.tag)}</span><b class="q-ttl">${esc(sub(byLv(q.title)))}</b><span class="q-twhat">${esc(sub(byLv(q.what)))}</span>
+        ${ok ? `<span class="q-stamp" aria-hidden="true">통과</span>` : open ? '' : '<span class="q-lock" aria-hidden="true">잠김</span>'}</button></li>`; }).join('')}</ol>
+      ${nDone ? '' : goalsBox(h.id, '네 스테이지를 마치면 이렇게 할 수 있어요')}
+      <p class="hint">스테이지마다 라운드를 모두 하고 정답률 ${Math.round(qPass() * 100)}% 이상이면 도장을 받아요. 네 스테이지를 다 통과하고 생각 정리를 써야 배지가 나와요. 40~45분이 걸려요. 진행은 이 기기에 저장돼요.</p>
+      <div class="row-end">${nDone && !allDone ? '<button class="btn ghost" id="qrs">처음부터 다시</button>' : ''}<button class="btn primary big" id="go">${allDone ? '생각 정리 쓰러 가기' : nDone ? `이어서: 스테이지 ${nx + 1}` : esc(h.go || '스테이지 1 시작')}</button></div></section>`;
+    window.scrollTo(0, 0);
+    app.querySelectorAll('.q-tbtn:not([disabled])').forEach(b => b.onclick = () => { const k = +b.dataset.k; qDone(Q[k]) ? qReview(k) : qBrief(k); });
+    app.querySelector('#go').onclick = () => (allDone ? qAll() : qBrief(nx));
+    const rs = app.querySelector('#qrs'); if (rs) rs.onclick = () => confirmBox('이 체험관 스테이지 기록을 지우고 처음부터 할까요?', () => { qReset(); qMap(); });
+  };
+  // 통과한 스테이지를 다시 눌렀을 때: 기록을 보여 주고, 원하면 다시 해요 (다시 하면 새 기록으로 바뀌어요)
+  const qReview = k => {
+    const q = Q[k], p = qSave().parts[q.id];
+    app.innerHTML = head(k, '') + `<section class="panel q-gate ok" style="${sty}">${qImg(q, 'q-gimg')}<p class="q-gno">스테이지 ${k + 1} · ${esc(q.tag)} · 통과</p><h3>${esc(sub(byLv(q.title)))}</h3>
+      <p class="big-num">${Math.round(qPct(p.results) * 100)}<small>%</small></p>
+      <div class="row-center"><button class="btn ghost" id="qa">이 스테이지 다시 하기</button><button class="btn primary" id="qm">스테이지 지도로</button></div></section>`;
+    app.querySelector('#qm').onclick = qMap; app.querySelector('#qa').onclick = () => qBrief(k);
+    window.scrollTo(0, 0);
+  };
+  // 스테이지 브리핑: 장면 그림, 이야기 한 토막, 비법 카드 두 장을 뒤집어야 라운드가 열려요
+  const qBrief = k => {
+    RETRY = null; qi = k; const q = Q[k];
+    const d = qSave(); ctx.state = Object.assign({}, d.state); ctx.results = []; ctx.xp = 0;
+    cur = q.rounds.map(id => stages.find(st => st.id === id)).filter(Boolean);
+    const C = (q.cards || []).map(c => ({ t: sub(byLv(c.t)), b: sub(byLv(c.b)) })), seen = new Set();
+    app.innerHTML = head(k, `스테이지 ${k + 1} · ${q.tag}`) + `<section class="game play-${h.id} q-brief" style="${sty}">
+      <div class="q-scene">${qImg(q, 'q-bimg')}<div class="q-bcap"><span class="q-tday">${esc(q.day)}</span><b>${esc(sub(byLv(q.title)))}</b><p>${esc(sub(byLv(q.story)))}</p></div></div>
+      <ol class="q-rlist">${cur.map((st, n) => `<li><b>라운드 ${n + 1}</b> ${esc(st.label)}</li>`).join('')}</ol>
+      ${C.length ? `<div class="lc-grid q-cards">${C.map((c, n) => `<button class="lc" data-k="${n}" aria-pressed="false"><span class="lc-f"><i>${n + 1}</i><b>${esc(c.t)}</b><small>눌러서 뒤집기</small></span><span class="lc-b"><b>${esc(c.t)}</b><span>${esc(c.b)}</span></span></button>`).join('')}</div>` : ''}
+      <div class="row-end"><button class="btn ghost" id="qm">스테이지 지도</button><button class="btn primary big" id="lg"${C.length ? ' disabled' : ''}>${C.length ? `비법 카드를 뒤집어요 (0 / ${C.length})` : '라운드 1 시작'}</button></div></section>`;
+    window.scrollTo(0, 0);
+    const lg = app.querySelector('#lg');
+    app.querySelectorAll('.q-cards .lc').forEach(b => b.onclick = () => {
+      const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); seen.add(b.dataset.k); SFX.card();
+      if (seen.size === C.length && lg.disabled) { lg.disabled = false; lg.textContent = '라운드 1 시작'; SFX.good(); lg.focus({ preventScroll: true }); }
+      else if (lg.disabled) lg.textContent = `비법 카드를 뒤집어요 (${seen.size} / ${C.length})`;
+    });
+    lg.onclick = () => stage(0);
+    app.querySelector('#qm').onclick = qMap;
+  };
+  // 스테이지 결과: 기준을 넘으면 도장, 못 넘으면 이 스테이지를 다시 해요
+  const qGate = () => {
+    RETRY = null; const q = Q[qi], R = ctx.results, pct = qPct(R), ok = pct >= qPass();
+    const rows = R.map((r, n) => { const st = cur[n] || {}, p = r.max ? r.score / r.max : 1; return `<li><span>${esc(st.label || '')}</span><em>${r.score} / ${r.max}</em><i class="q-st">${'★'.repeat(p >= .9 ? 3 : p >= .6 ? 2 : 1)}</i></li>`; }).join('');
+    if (ok) {
+      const d = qSave(); d.parts[q.id] = { results: R, xp: ctx.xp, at: Date.now() }; d.state = Object.assign({}, d.state, ctx.state); save();
+    }
+    const nx = qNext();
+    app.innerHTML = head(qi, '') + `<section class="panel q-gate${ok ? ' ok' : ' no'}" style="${sty}">
+      ${qImg(q, 'q-gimg')}${ok ? '<span class="q-bigstamp" aria-hidden="true">통과</span>' : ''}
+      <p class="q-gno">스테이지 ${qi + 1} · ${esc(q.tag)}</p><h3>${ok ? '스테이지 통과!' : '조금만 더!'}</h3>
+      <p class="big-num stamp">${Math.round(pct * 100)}<small>%</small></p>
+      <p>${ok ? esc(sub(byLv(q.clear || '수첩에 도장을 받았어요.'))) : `통과하려면 정답률 ${Math.round(qPass() * 100)}% 이상이 필요해요. 해설을 떠올리며 이 스테이지를 다시 해요.`}</p>
+      <ul class="q-rows">${rows}</ul>
+      <div class="row-center">${ok ? `<button class="btn ghost" id="qm">스테이지 지도</button><button class="btn primary big" id="qn">${nx < 0 ? '생각 정리로' : `다음: 스테이지 ${nx + 1}`}</button>` : `<button class="btn ghost" id="qm">스테이지 지도</button><button class="btn primary big" id="qa">스테이지 ${qi + 1} 다시 하기</button>`}</div></section>`;
+    window.scrollTo(0, 0);
+    if (ok) SFX.win(); else SFX.bad && SFX.bad();
+    app.querySelector('#qm').onclick = qMap;
+    const qa = app.querySelector('#qa'); if (qa) qa.onclick = () => qBrief(qi);
+    const qn = app.querySelector('#qn'); if (qn) { qn.onclick = () => (nx < 0 ? qAll() : qBrief(nx)); qn.focus({ preventScroll: true }); }
+  };
+  // 네 스테이지를 모두 통과: 결과를 모아 생각 정리로
+  const qAll = () => {
+    const d = qSave(); if (qNext() >= 0) return qMap();
+    ctx.results = Q.flatMap(q => d.parts[q.id].results);
+    ctx.xp = Q.reduce((a, q) => a + (d.parts[q.id].xp || 0), 0);
+    ctx.state = Object.assign({}, d.state);
+    reflect();
+  };
+  const fin0 = finish;
+  finish = () => { fin0(); if (Q) { const d = qSave(); S.done[h.id].quest = Q.length; save(); } };
   intro();
 }
 

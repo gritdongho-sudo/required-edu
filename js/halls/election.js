@@ -1,14 +1,49 @@
-// 선거·민주시민관: 그림으로 치르는 모의 선거. 게시판 정리 -> 투표소 -> 개표. 모든 인물, 후보, 학교는 가상입니다.
+// 선거·민주시민관: 나는 학생 선거관리위원. 선거 주간을 네 스테이지(알기·찾기·대응·실천)로 지나요. 넷을 다 통과해야 배지예요.
+// 모든 인물, 후보, 학교는 가상입니다.
 HALLS.push({
   id: 'election', title: '우리 학교 선거날', topic: '선거·민주시민', color: '#8b5cf6', cs: '#6d28d9', mark: '표',
-  genre: '비법 카드와 6라운드: 게시판 돋보기, 선거운동 가르기, 투표소, 개표, 선거 일정 지키기, 결정의 순간',
-  summary: '선거 게시판을 정리하고, 투표소에서 내 표를 직접 찍고, 개표 책상에서 표를 세요.',
+  genre: '선거관리위원 수첩: 4스테이지 11라운드 (알기, 찾기, 대응, 실천)',
+  summary: '학생 선거관리위원이 되어 선거 주간 네 스테이지를 지나요. 원칙 도장, 게시판 수사, 명부 확인, 개표, 공약 점검, 학급 회의까지.',
+  concept: { e: '오늘 나는 전교 어린이회 선거관리위원이에요', m: '오늘 나는 학생회장 선거의 선거관리위원이에요', h: '오늘 나는 학생회장 선거의 선거관리위원이에요' },
   story: {
-    e: '전교 어린이회 선거 날이 다가와요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요.',
-    m: '학생회장 선거 주간이에요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요.',
-    h: '학생회장 선거 주간이에요. 게시판을 살피고, 투표소에서 직접 한 표를 찍고, 개표까지 해 봐요. 끝에는 만 18세 유권자 이야기가 기다려요.',
+    e: '월요일 첫 회의부터 투표 날, 그리고 선거 다음 달까지. 스테이지 네 개를 모두 통과하면 수첩에 도장 네 개가 찍히고 배지를 받아요.',
+    m: '월요일 첫 회의부터 투표 날, 그리고 선거 다음 달까지. 스테이지 네 개를 모두 통과하면 선관위원 수첩에 도장 네 개가 찍히고 배지를 받아요.',
+    h: '월요일 첫 회의부터 투표 날, 그리고 선거 다음 달까지. 스테이지 네 개를 모두 통과하면 선관위원 수첩에 도장 네 개가 찍히고 배지를 받아요. 만 18세 유권자 이야기도 나와요.',
   },
-  go: '게시판 보러 가기',
+  go: '스테이지 1 시작',
+  questPass: 0.6,
+  // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/election/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
+  questArt: id => elQuestArt(id),
+  quest: [
+    { id: 'q1', tag: '알기', day: '월요일', art: 'q1', title: '선관위 첫 회의', what: '선거 4원칙 도장을 찍고 선거 일정을 지켜요',
+      story: '선거관리위원으로 뽑혔어요. 첫 회의에서 공정한 선거의 약속과 일정을 익혀요.',
+      clear: '첫 도장! 원칙과 일정을 알았으니 이제 게시판을 살피러 가요.',
+      cards: [
+        { t: '선거 4원칙', b: '보통(누구나), 평등(한 사람 한 표), 직접(내가 직접), 비밀(누구를 뽑았는지 비밀). 학생회 선거도 같은 원칙을 지켜요.' },
+        { t: '선거관리위원회가 하는 일', b: '일정을 정해 알리고, 규칙을 안내하고, 투표와 개표를 관리해요. 어느 후보 편도 들지 않아요.' },
+      ], rounds: ['stamp', 'time'] },
+    { id: 'q2', tag: '찾기', day: '화요일', art: 'q2', title: '게시판과 선거운동', what: '게시판을 수사하고, 반칙 포스터를 떼고, 들은 말을 가려요',
+      story: '선거운동이 시작됐어요. 복도 게시판과 단톡방에 반칙이 숨어 있어요. 찾아서 바로잡아요.',
+      clear: '두 번째 도장! 반칙과 지킬 수 없는 공약을 가려냈어요.',
+      cards: [
+        { t: '공약 따져 보기', b: '좋은 공약은 학생회가 할 수 있는 일이고, 방법과 예산이 있어요. 듣기 좋은 말보다 지킬 수 있는지 물어봐요.' },
+        { t: '공정한 선거운동', b: '물건으로 표를 사거나, 거짓 소문을 퍼뜨리거나, 포스터를 훼손하면 안 돼요. 이상한 일은 선거관리위원회에 알려요.' },
+      ], rounds: ['hunt', 'board', 'sort'] },
+    { id: 'q3', tag: '대응', day: '금요일', art: 'q3', title: '투표 날', what: '명부를 확인하고, 투표소를 지키고, 흔들리는 순간에 정해요',
+      story: '드디어 투표 날! 명부 담당을 맡았어요. 투표소에서 생기는 일에 원칙대로 대응해요.',
+      clear: '세 번째 도장! 투표소의 원칙을 지켜 냈어요.',
+      cards: [
+        { t: '투표소 순서', b: '명부에서 본인 확인, 서명, 투표지 1장 받기, 기표소에서 혼자 찍기, 접어서 투표함에 넣기.' },
+        { t: { e: '비밀 지키기', m: '비밀 지키기', h: '만 18세 유권자' }, b: { e: '누구를 찍었는지 보여 주지도, 물어보지도 않아요. 투표지 사진도 찍지 않아요.', m: '누구를 찍었는지 보여 주지도, 물어보지도 않아요. 실제 선거에서는 기표한 투표지를 찍으면 안 돼요.', h: '선거일에 만 18세면 대통령, 국회의원, 지방선거에 투표해요. 고3도 유권자가 될 수 있어요. 기표한 투표지 촬영은 금지예요.' } },
+      ], rounds: ['roll', 'booth', 'decide'] },
+    { id: 'q4', tag: '실천', day: '다음 달', art: 'q4', title: '개표와 그다음', what: '표를 세고, 공약을 점검하고, 학급 회의를 공정하게 이끌어요',
+      story: '투표가 끝났어요. 표를 정확히 세고, 당선된 뒤에도 공약을 지키는지 살피고, 우리 반 회의도 민주적으로 이끌어 봐요.',
+      clear: '네 번째 도장! 선거 전부터 선거 뒤까지 모두 해냈어요.',
+      cards: [
+        { t: '유효표와 무효표', b: '한 칸에 도장 하나면 유효해요. 두 칸, 빈칸, 선 걸침, 다른 도구로 찍은 표는 세지 않아요.' },
+        { t: '선거가 끝난 뒤', b: '결과를 존중하고, 공약을 지키는지 근거를 갖고 살펴요. 회의에서는 다수결로 정하되 소수 의견도 담아요.' },
+      ], rounds: ['count', 'pledge', 'meeting'] },
+  ],
   badge: '한 표의 주인',
   help: ['1388', 'wee', 'nec'],
   cards: [
@@ -18,6 +53,16 @@ HALLS.push({
     { t: { e: '한 표의 힘', m: '한 표의 힘', h: '만 18세 유권자' }, b: { e: '내 한 표가 학교를 바꿔요. 결과가 나오면 받아들이고, 공약을 지키는지 함께 지켜봐요.', m: '내 한 표가 학교를 바꿔요. 결과가 나오면 받아들이고, 공약을 지키는지 함께 지켜봐요.', h: '만 18세부터 대통령, 국회의원, 지방선거에 투표할 수 있어요. 고3도 선거일에 만 18세면 유권자예요.' } },
   ],
   stages: [
+    { id: 'stamp', label: '원칙 도장', title: '원칙 도장 쾅!', what: '장면 카드마다 지켜진 선거 원칙 도장을 시간 안에 찍어요.',
+      run(el, done, ctx) { electionStamp(el, done, ctx); } },
+    { id: 'board', label: '포스터 정리', title: '게시판 정리와 공약 따지기', what: '반칙 포스터를 떼고, 공약 쪽지마다 할 수 있는지 O, X를 붙여요.',
+      run(el, done, ctx) { electionBoard(el, done, ctx); } },
+    { id: 'roll', label: '명부 확인', title: '선거인명부 확인', what: '학생증과 명부를 견줘 보고 투표지를 줄지, 돌려보낼지 정해요.',
+      run(el, done, ctx) { electionRoll(el, done, ctx); } },
+    { id: 'pledge', label: '공약 지킴이', title: '공약 지킴이', what: '몇 달 동안 들어온 소식을 공약 칸에 넣고, 소문은 버리고, 멈춘 공약에 할 일을 골라요.',
+      run(el, done, ctx) { electionPledge(el, done, ctx); } },
+    { id: 'meeting', label: '학급 회의', title: '학급 회의 진행하기', what: '덜 말한 친구에게 먼저 발언권을 주고, 다수결 뒤 소수 의견을 담아요.',
+      run(el, done, ctx) { electionMeeting(el, done, ctx); } },
     { id: 'hunt', label: '게시판 돋보기', title: '선거 게시판 돋보기', what: '게시판에서 규칙을 어긴 것을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
       run(el, done, ctx) { electionHunt(el, done, ctx); } },
     { id: 'sort', label: '선거운동 가르기', title: '선거운동 가르기 게임', what: '들은 말이 한 장씩 와요. 시간 안에 규칙 위반은 왼쪽, 공정한 말은 오른쪽으로 보내요.',
@@ -32,9 +77,9 @@ HALLS.push({
       run(el, done, ctx) { decide(el, done, ctx, ELECTION_DC); } },
   ],
   reflect: {
-    e: '투표소에서 지켜야 할 약속 한 가지와 그 까닭을 써 보세요.',
-    m: '오늘 뗀 포스터나 찾은 장면 하나를 골라, 그대로 두었다면 선거가 어떻게 달라졌을지 써 보세요.',
-    h: '무효표 몇 장, 가짜 공지 한 장이 결과를 바꿀 수 있다는 점에서, 유권자로서 내가 지킬 것 한 가지를 써 보세요.',
+    e: '네 장면 가운데 하나를 골라요. 그때 내가 지킨 약속 한 가지와 그 까닭을 써 보세요.',
+    m: '네 장면 가운데 가장 기억에 남는 것 하나를 골라, 우리 학교 선거에서 내가 할 행동 한 가지와 그 까닭을 써 보세요.',
+    h: '네 장면 가운데 하나를 근거로, 선거 전, 투표 날, 선거 뒤 가운데 한 때에 유권자로서 내가 할 일을 까닭과 함께 써 보세요.',
   },
 });
 
@@ -537,4 +582,326 @@ function electionTime(el, done, ctx) {
     },
     next: '결정의 순간으로',
   });
+}
+
+// ---- 4스테이지 선거관: 새 라운드 (원칙 도장, 선거인명부 확인, 공약 지킴이, 학급 회의) ----
+// 스테이지 장면 그림 (SVG). 모든 인물과 학교는 가상이에요.
+function elQuestArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const floor = c => `<rect y="138" width="320" height="42" fill="${c}"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>`;
+  if (id === 'q1') return wrap('#ede9fe', `${floor('#ddd6fe')}
+    <rect x="22" y="18" width="84" height="62" rx="5" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M22 32h84" stroke="${K}" stroke-width="2.5"/>${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${30 + (k % 3) * 24}" y="${40 + Math.floor(k / 3) * 18}" width="18" height="12" rx="2" fill="${k === 4 ? '#fca5a5' : '#e0e7ff'}" stroke="${K}" stroke-width="1.5"/>`).join('')}
+    <rect x="70" y="112" width="180" height="16" rx="6" fill="#c08457" stroke="${K}" stroke-width="3"/><rect x="86" y="128" width="8" height="12" fill="${K}"/><rect x="226" y="128" width="8" height="12" fill="${K}"/>
+    <rect x="140" y="86" width="40" height="28" rx="4" fill="#c4b5fd" stroke="${K}" stroke-width="3"/><rect x="150" y="90" width="20" height="4" rx="2" fill="${K}"/>
+    <rect x="100" y="104" width="26" height="8" rx="2" fill="#fde68a" stroke="${K}" stroke-width="2"/><circle cx="206" cy="106" r="6" fill="#f87171" stroke="${K}" stroke-width="2"/>
+    ${P('#8b5cf6', 'card', 40, 70, .78)}${P('#0ea5e9', 'paper', 236, 70, .78)}${P('#f97316', '', 112, 52, .62)}${P('#22c55e', '', 178, 52, .62)}`, '선거관리위원회 회의 장면');
+  if (id === 'q2') return wrap('#fef3c7', `${floor('#fde68a')}
+    <rect x="30" y="16" width="260" height="104" rx="8" fill="#c08457" stroke="${K}" stroke-width="3"/><rect x="40" y="26" width="240" height="84" rx="4" fill="#e7c9a0"/>
+    ${[['#fb923c', 50, 32, -3], ['#38bdf8', 104, 36, 2], ['#4ade80', 158, 30, -2], ['#fde047', 214, 36, 3]].map(([c, x, y, r]) => `<g transform="rotate(${r} ${x + 22} ${y + 30})"><rect x="${x}" y="${y}" width="44" height="58" rx="3" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="${x + 22}" cy="${y + 20}" r="10" fill="${c}" stroke="${K}" stroke-width="2"/><rect x="${x + 8}" y="${y + 36}" width="28" height="5" rx="2" fill="${c}"/><rect x="${x + 8}" y="${y + 45}" width="20" height="4" rx="2" fill="#cbd5e1"/><circle cx="${x + 22}" cy="${y + 3}" r="3" fill="#dc2626"/></g>`).join('')}
+    <g transform="rotate(8 250 90)"><rect x="236" y="74" width="34" height="26" rx="2" fill="#fecaca" stroke="${K}" stroke-width="2" stroke-dasharray="4 2"/></g>
+    ${P('#8b5cf6', '', 60, 90, .78)}${P('#f97316', 'phone', 132, 96, .72)}${P('#0ea5e9', '', 200, 92, .76)}`, '선거 게시판 앞 장면');
+  if (id === 'q3') return wrap('#e0f2fe', `${floor('#bae6fd')}
+    <rect x="18" y="90" width="84" height="18" rx="4" fill="#c08457" stroke="${K}" stroke-width="3"/><rect x="28" y="80" width="30" height="12" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M32 85h22M32 89h16" stroke="#94a3b8" stroke-width="1.5"/>
+    ${[150, 196].map(x => `<rect x="${x}" y="40" width="40" height="98" rx="3" fill="#ddd6fe" stroke="${K}" stroke-width="3"/><path d="M${x + 4} 46 q8 40 0 88 M${x + 14} 46 q8 40 0 88" stroke="#a78bfa" stroke-width="2" fill="none"/><rect x="${x - 2}" y="34" width="44" height="8" rx="3" fill="#8b5cf6" stroke="${K}" stroke-width="2.5"/>`).join('')}
+    <rect x="252" y="96" width="50" height="42" rx="5" fill="#ede9fe" stroke="${K}" stroke-width="3"/><rect x="248" y="88" width="58" height="12" rx="3" fill="#c4b5fd" stroke="${K}" stroke-width="3"/><rect x="266" y="91" width="30" height="5" rx="2" fill="${K}"/>
+    ${P('#64748b', 'card', 20, 56, .7)}${P('#22c55e', 'card', 74, 70, .7)}${P('#f97316', '', 104, 74, .66)}${P('#0ea5e9', 'paper', 226, 74, .66)}`, '투표소 장면');
+  return wrap('#dcfce7', `${floor('#bbf7d0')}
+    <rect x="200" y="16" width="100" height="70" rx="5" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M200 30h100" stroke="${K}" stroke-width="2.5"/>${[0, 1, 2].map(k => `<rect x="210" y="${38 + k * 15}" width="10" height="10" rx="2" fill="${k < 2 ? '#86efac' : '#fff'}" stroke="${K}" stroke-width="2"/>${k < 2 ? `<path d="M212 ${43 + k * 15}l3 3 5-6" stroke="${K}" stroke-width="2" fill="none"/>` : ''}<rect x="226" y="${41 + k * 15}" width="${60 - k * 10}" height="5" rx="2" fill="#cbd5e1"/>`).join('')}
+    <rect x="20" y="108" width="170" height="20" rx="6" fill="#4d7c5f" stroke="${K}" stroke-width="3"/>${[34, 82, 130].map((x, k) => `<rect x="${x}" y="98" width="40" height="12" rx="2" fill="${['#fb923c', '#38bdf8', '#4ade80'][k]}" stroke="${K}" stroke-width="2.5"/><rect x="${x + 6}" y="92" width="28" height="7" fill="#fff" stroke="${K}" stroke-width="1.5"/>`).join('')}
+    ${P('#8b5cf6', 'paper', 30, 46, .7)}${P('#0ea5e9', '', 120, 50, .66)}<g transform="translate(228 92)">${P('#f97316', '', 0, 0, .58)}</g><path d="M266 92 l8 -18" stroke="${K}" stroke-width="5" stroke-linecap="round"/><circle cx="275" cy="72" r="5" fill="#ffe0c2" stroke="${K}" stroke-width="2"/>`, '개표와 학생회 회의 장면');
+}
+
+// 스테이지 1. 원칙 도장: 장면 카드가 줄을 타고 와요. 지켜진 원칙 도장(보통·평등·직접·비밀)을 시간 안에 찍어요. 키보드 1~4.
+function electionStamp(el, done, ctx) {
+  const PR = [{ id: 'bo', n: '보통', c: '#f97316', t: '누구나' }, { id: 'pe', n: '평등', c: '#0ea5e9', t: '한 사람 한 표' }, { id: 'jk', n: '직접', c: '#22c55e', t: '내가 직접' }, { id: 'bi', n: '비밀', c: '#8b5cf6', t: '아무도 몰라요' }];
+  const items = shuffle(pickLv([
+    { p: 'bo', t: { e: '전학 온 지 일주일 된 친구도 투표해요', m: '전학 온 지 일주일 된 민서도 명부에 이름이 있어 투표해요' }, ic: 'new' },
+    { p: 'bo', t: '성적이나 학년과 상관없이 모든 학생이 투표해요', ic: 'all' },
+    { p: 'bo', t: { e: '팔을 다친 친구도 투표할 수 있게 도와줘요', m: '휠체어를 타는 친구도 들어올 수 있게 투표소를 1층에 열어요' }, ic: 'help' },
+    { p: 'pe', t: '한 사람에게 투표지는 딱 한 장만 줘요', ic: 'one' },
+    { p: 'pe', t: { e: '반장이라고 표를 두 장 주지 않아요', m: '학생회 임원도 1학년도 똑같이 한 표예요' }, ic: 'one' },
+    { p: 'pe', t: '이미 투표한 사람에게 투표지를 또 주지 않아요', ic: 'sign', lv: 'mh' },
+    { p: 'jk', t: '친구 대신 투표지를 찍어 주지 않아요', ic: 'self' },
+    { p: 'jk', t: { e: '내 표는 내가 직접 투표함에 넣어요', m: '명부에서 본인인지 확인한 뒤 투표지를 줘요' }, ic: 'card' },
+    { p: 'jk', t: '"내 몫까지 넣어 줘" 부탁을 거절해요', ic: 'self', lv: 'mh' },
+    { p: 'bi', t: '기표소 커튼을 치고 혼자 찍어요', ic: 'booth' },
+    { p: 'bi', t: '도장을 찍은 투표지는 접어서 넣어요', ic: 'fold' },
+    { p: 'bi', t: '누구를 찍었는지 묻지도, 말하지도 않아요', ic: 'shh', lv: 'mh' },
+    { p: 'bi', t: '기표한 투표지를 사진으로 찍지 않아요', ic: 'cam', lv: 'h' },
+    { p: 'pe', t: '사는 곳, 재산과 상관없이 표의 무게는 같아요', ic: 'one', lv: 'h' },
+  ]));
+  const SEC = byLv({ e: 9, m: 7, h: 6 });
+  let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set();
+  const F = elFrame(el, `<div class="el-fit stb">
+      <div class="stb-belt"><div class="stb-track" aria-hidden="true"></div><div class="stb-card" id="sc" aria-live="polite"></div><p class="stb-ix" id="ix"></p></div>
+      <div class="stb-pads">${PR.map((p, k) => `<button class="stb-pad" data-p="${p.id}" style="--sc:${p.c}" disabled><span class="stb-ink">${p.n}</span><small>${p.t}</small>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const sc = el.querySelector('#sc'), pads = [...el.querySelectorAll('.stb-pad')];
+  const show = () => {
+    const it = items[i]; lock = false; pads.forEach(b => b.disabled = false);
+    sc.className = 'stb-card in'; sc.innerHTML = `<p>${esc(byLv(it.t))}</p>`;
+    el.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
+    F.say('이 장면이 지키는 선거 원칙 도장을 찍어요');
+    A.timer(Math.max(3.5, SEC - i * .12), () => hit(null));
+  };
+  const hit = pid => {
+    if (lock || over) return; lock = true; A.stop(); pads.forEach(b => b.disabled = true);
+    const it = items[i], ok = pid === it.p, pr = PR.find(p => p.id === it.p);
+    if (ok) { score++; A.hit(); buzz(true); F.say(`쾅! ${pr.n}: ${pr.t}`, true); }
+    else { A.miss(); buzz(false); wrong.push('st-' + it.p); miss.add(it.p); F.say(`${pid === null ? '시간 초과! ' : ''}이 장면은 ${pr.n}선거예요. ${pr.t}`, false); }
+    sc.insertAdjacentHTML('beforeend', `<b class="stb-mark" style="--sc:${pr.c}">${pr.n}</b>`);
+    sc.classList.add(ok ? 'good' : 'bad');
+    i++; later(el, ok ? 900 : 1900, () => (i < items.length && A.lives) ? show() : end());
+  };
+  pads.forEach(b => b.onclick = () => hit(b.dataset.p));
+  const off = arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= 4) { e.preventDefault(); hit(PR[n - 1].id); } });
+  const end = () => {
+    if (over) return; over = true; A.stop(); off();
+    for (let k = i; k < items.length; k++) { wrong.push('st-' + items[k].p); miss.add(items[k].p); }
+    F.say('');
+    keyCard(F, { title: '선거 4원칙 도장', four: true,
+      points: PR.map(p => ({ i: p.n, t: { bo: '자격이 있으면 누구나 투표해요', pe: '누구나 한 표, 표의 무게는 같아요', jk: '내 표는 내가 직접 찍어요', bi: '누구를 뽑았는지는 나만 알아요' }[p.id], miss: miss.has(p.id) })),
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: '다음 라운드로' },
+      () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '원칙 도장 쾅!', '장면 카드가 하나씩 와요. 그 장면이 지키는 선거 원칙 도장을 시간 안에 눌러요. 틀리면 하트가 줄어요.', show);
+}
+
+// 스테이지 3. 선거인명부 확인: 나는 투표소 명부 담당. 학생증과 명부를 견줘 보고 투표지를 줄지, 돌려보낼지 정해요.
+function electionRoll(el, done, ctx) {
+  const cls = byLv({ e: '5학년 2반', m: '2학년 3반', h: '2학년 3반' });
+  const roll = [
+    { no: '01', name: '강하늘' }, { no: '02', name: '김도윤', signed: true }, { no: '03', name: '박서연' }, { no: '04', name: '이준호' },
+    { no: '05', name: '정민지' }, { no: '06', name: '최유나', signed: true }, { no: '07', name: '한지우' }, { no: '08', name: '윤서진', newbie: true },
+  ];
+  const R = { none: '명부에 없어요', twice: '이미 투표했어요', proxy: '본인이 아니에요', id: '학생증이 달라요' };
+  const voters = pickLv([
+    { name: '강하늘', no: '01', c: '#f97316', say: '투표하러 왔어요', ok: true },
+    { name: '김도윤', no: '02', c: '#0ea5e9', say: '저 아직 안 했어요!', ok: false, r: 'twice', why: '명부에 이미 서명이 있어요. 한 사람은 한 표(평등)예요' },
+    { name: '박서연', no: '03', c: '#22c55e', say: '안녕하세요', ok: true },
+    { name: '오세훈', no: '09', c: '#a855f7', say: '옆 반인데 여기서 해도 되죠?', ok: false, r: 'none', why: '이 반 명부에 없어요. 자기 반 투표소로 안내해요' },
+    { name: '윤서진', no: '08', c: '#facc15', say: '전학 와서 처음이에요', ok: true, why: '명부 맨 아래에 이름이 있어요. 자격이 있으면 누구나 투표해요(보통)' },
+    { name: '이준호', no: '04', c: '#64748b', say: '준호가 바빠서 제가 대신 왔어요', proxy: '정아린', ok: false, r: 'proxy', why: '학생증의 얼굴과 이름이 본인이 아니에요. 투표는 본인이 직접(직접)' },
+    { name: '정민지', no: '05', c: '#ec4899', say: '투표지 주세요', ok: true },
+    { name: '최유나', no: '06', c: '#14b8a6', say: '아까 잘못 찍어서 한 장 더요', ok: false, r: 'twice', why: '이미 투표했어요. 다시 받을 수 없어요', lv: 'mh' },
+    { name: '한지우', no: '17', c: '#84cc16', say: '저 한지우예요', ok: false, r: 'id', why: '명부의 한지우는 07번이에요. 학생증 번호가 달라 선생님께 확인을 부탁해요', lv: 'h' },
+  ]);
+  const queue = shuffle(voters.slice(1)); queue.unshift(voters[0]);
+  const SEC = byLv({ e: 16, m: 13, h: 11 });
+  let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set();
+  const rollHtml = () => roll.map(r => `<li class="${r.signed ? 'sg' : ''}${r.newbie ? ' nb' : ''}" data-no="${r.no}"><span>${r.no}</span><b>${r.name}</b><i>${r.signed ? '서명' : ''}</i></li>`).join('');
+  const F = elFrame(el, `<div class="el-fit rl">
+      <div class="rl-book"><p class="rl-h">선거인명부 · ${cls}</p><ol id="rb">${rollHtml()}</ol></div>
+      <div class="rl-desk"><p class="rl-q" id="rq"></p><div class="rl-who" id="rw"></div>
+        <div class="rl-act" id="ra"><button class="btn primary" id="give" disabled>투표지 주기</button><button class="btn" id="back" disabled>돌려보내기</button></div>
+        <div class="rl-why" id="ry" hidden></div></div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const rw = el.querySelector('#rw'), give = el.querySelector('#give'), back = el.querySelector('#back'), ry = el.querySelector('#ry');
+  const show = () => {
+    const v = queue[i]; lock = false; give.disabled = back.disabled = false; ry.hidden = true; ry.innerHTML = '';
+    el.querySelector('#rq').textContent = `기다리는 사람 ${queue.length - i}명`;
+    const faceName = v.proxy || v.name;
+    rw.className = 'rl-who in';
+    rw.innerHTML = `<div class="rl-fig">${ELX.fig(v.c)}<span class="bub">${esc(v.say)}</span></div>
+      <div class="rl-card" aria-label="학생증"><p>가상학교 학생증</p><div class="rl-photo" style="background:${v.proxy ? '#cbd5e1' : v.c}">${v.proxy ? '?' : ''}</div><dl><div><dt>이름</dt><dd>${esc(v.name)}</dd></div><div><dt>번호</dt><dd>${esc(cls)} ${esc(v.no)}번</dd></div></dl>${v.proxy ? `<small>들고 온 사람: ${esc(faceName)}</small>` : ''}</div>`;
+    F.say('학생증과 명부를 견줘 보고 정해요');
+    A.timer(Math.max(6, SEC - i * .3), () => judge(null));
+  };
+  const judge = (giveIt, reason) => {
+    if (lock || over) return; lock = true; A.stop(); give.disabled = back.disabled = true;
+    const v = queue[i];
+    const ok = giveIt === null ? false : giveIt ? v.ok : (!v.ok && reason === v.r);
+    if (ok) {
+      score++; A.hit(); buzz(true);
+      if (giveIt) { const li = el.querySelector(`#rb li[data-no="${v.no}"]`); if (li) { li.classList.add('sg', 'now'); li.querySelector('i').textContent = '서명'; } }
+      F.say(giveIt ? (v.why || '본인 확인 끝. 명부에 서명받고 투표지 1장') : v.why, true);
+    } else {
+      A.miss(); buzz(false); wrong.push('rl-' + (v.r || 'ok')); miss.add(v.r || 'ok');
+      F.say((giveIt === null ? '시간 초과! ' : '') + (v.ok ? (v.why || '명부에 있고 아직 안 했어요. 투표지를 줘야 해요') : v.why), false);
+    }
+    rw.classList.add(ok ? 'good' : 'bad');
+    i++; later(el, ok ? 1100 : 2200, () => (i < queue.length && A.lives) ? show() : end());
+  };
+  give.onclick = () => judge(true);
+  back.onclick = () => {
+    if (lock || over) return;
+    give.disabled = back.disabled = true; ry.hidden = false;
+    ry.innerHTML = `<p>왜 돌려보내요?</p>${Object.entries(R).filter(([k]) => k !== 'id' || lv() === 'h').map(([k, t]) => `<button class="cp-role" data-r="${k}">${t}</button>`).join('')}`;
+    ry.querySelectorAll('[data-r]').forEach(b => b.onclick = () => judge(false, b.dataset.r));
+  };
+  const end = () => {
+    if (over) return; over = true; A.stop();
+    for (let k = i; k < queue.length; k++) wrong.push('rl-' + (queue[k].r || 'ok'));
+    F.say('');
+    keyCard(F, { title: '명부 확인에서 배운 것',
+      points: [
+        { i: '보통', t: '명부에 있으면 전학생도 누구나 투표해요', miss: miss.has('ok') },
+        { i: '평등', t: '서명이 있으면 이미 한 표를 낸 거예요', miss: miss.has('twice') },
+        { i: '직접', t: '학생증의 얼굴과 이름이 본인인지 봐요', miss: miss.has('proxy') || miss.has('id') },
+        { i: '안내', t: '다른 반 학생은 자기 투표소로 안내해요', miss: miss.has('none') },
+      ], four: true, note: `점수 ${score} / ${queue.length}`, next: '투표소로' },
+      () => done({ score, max: queue.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '명부 담당 선관위원', '줄 선 친구가 학생증을 내밀어요. 명부의 이름, 번호, 서명을 보고 투표지를 줄지, 돌려보낼지 정해요. 돌려보낼 때는 까닭도 골라요.', show);
+}
+
+// 스테이지 4. 공약 지킴이: 당선된 회장의 공약 3개. 몇 달 동안 들어온 소식 카드를 맞는 공약 칸에 넣고, 출처 없는 소문은 버려요.
+function electionPledge(el, done, ctx) {
+  const PL = [{ id: 'u', t: '우산 빌려주기', c: '#0ea5e9' }, { id: 'f', t: '급식 의견함', c: '#f97316' }, { id: 'r', t: '회의 내용 공개', c: '#22c55e' }];
+  const news = pickLv([
+    { m: '3월', k: 'u', src: '학생회 게시판 사진', t: '현관에 우산 대여함 설치! 30개', st: 'go' },
+    { m: '3월', k: 'trash', src: '단톡방 · 출처 모름', t: '"회장이 의견함 다 버렸대 ㅋ"', why: '누가 봤는지, 언제인지 없는 소문이에요' },
+    { m: '4월', k: 'f', src: '영양 선생님 안내문', t: '의견함 1위 메뉴, 금요일 급식에 나와요', st: 'go' },
+    { m: '4월', k: 'r', src: '학생회 게시판', t: '4월 학생회 회의록 게시', st: 'go' },
+    { m: '5월', k: 'u', src: '학생회 공지', t: '우산 12개가 아직 안 돌아왔어요', st: 'slow' },
+    { m: '5월', k: 'trash', src: 'SNS 익명 계정', t: '"학생회 회의 사실 안 한대"', why: '익명 계정의 출처 없는 글이에요. 회의록으로 확인해요', lv: 'mh' },
+    { m: '6월', k: 'r', src: '게시판 사진', t: '5월, 6월 회의록이 안 올라왔어요', st: 'stop' },
+    { m: '6월', k: 'f', src: '학생회 회의록', t: '의견함 결과를 매달 첫 주에 알리기로 함', st: 'go', lv: 'mh' },
+  ]);
+  let i = 0, score = 0, busy = true; const wrong = [], got = { u: [], f: [], r: [] };
+  const F = elFrame(el, `<div class="el-fit pg">
+      <div class="pg-top"><div class="pg-feed"><p class="pg-h">들어온 소식 <small id="pn"></small></p><div class="pg-slot" id="pc"></div></div>
+        <button class="pg-trash" data-k="trash"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="12" width="22" height="24" rx="3" fill="#e2e8f0" stroke="#1f1b4d" stroke-width="3"/><rect x="6" y="7" width="28" height="6" rx="2" fill="#94a3b8" stroke="#1f1b4d" stroke-width="3"/><path d="M16 18v13M24 18v13" stroke="#1f1b4d" stroke-width="2.5"/></svg><b>소문은 버리기</b></button></div>
+      <div class="pg-cols">${PL.map(p => `<button class="pg-col" data-k="${p.id}" style="--pc:${p.c}"><b>${p.t}</b><ul id="pl-${p.id}"></ul></button>`).join('')}</div>
+    </div>`, '<span class="el-chip">당선자 바다의 공약</span>');
+  const pc = el.querySelector('#pc');
+  const show = () => {
+    if (i >= news.length) return result();
+    busy = false; const n = news[i];
+    el.querySelector('#pn').textContent = `${i + 1} / ${news.length}`;
+    pc.innerHTML = `<div class="pg-card in"><span class="pg-m">${n.m}</span><small>${esc(n.src)}</small><p>${esc(n.t)}</p></div>`;
+    dragTo(pc.firstElementChild, '.pg-col, .pg-trash', t => put(t.dataset.k));
+    F.say('소식 카드를 맞는 공약 칸에 넣어요. 출처 없는 소문은 버려요');
+  };
+  const put = k => {
+    if (busy || i >= news.length) return; busy = true;
+    const n = news[i], ok = k === n.k;
+    if (ok) {
+      score++; buzz(true);
+      if (k !== 'trash') { got[k].push(n); el.querySelector('#pl-' + k).insertAdjacentHTML('beforeend', `<li class="st-${n.st}">${n.m} ${esc(n.t)}</li>`); }
+      F.say(k === 'trash' ? '버렸어요. ' + n.why : `${PL.find(p => p.id === k).t} 공약의 소식이에요. 출처: ${n.src}`, true);
+    } else {
+      buzz(false); wrong.push('pg-' + n.k);
+      F.say(n.k === 'trash' ? '이건 소문이에요. ' + n.why : `이 소식은 "${PL.find(p => p.id === n.k).t}" 공약 이야기예요`, false);
+      if (n.k !== 'trash') { got[n.k].push(n); el.querySelector('#pl-' + n.k).insertAdjacentHTML('beforeend', `<li class="st-${n.st}">${n.m} ${esc(n.t)}</li>`); }
+    }
+    pc.firstElementChild.className = 'pg-card ' + (ok ? 'go' : 'shake');
+    i++; later(el, ok ? 900 : 1900, show);
+  };
+  el.querySelectorAll('.pg-col, .pg-trash').forEach(b => b.onclick = () => put(b.dataset.k));
+  // 마지막: 멈춘 공약을 보고 내가 할 일 고르기 (여러 개)
+  const result = () => {
+    F.say('');
+    const ov = document.createElement('div'); ov.className = 'booth-in pg-act'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '내가 할 일');
+    const acts = shuffle([
+      { id: 'ask', t: '학생회 건의함에 "회의록은 언제 올라와요?" 질문 남기기', ok: true },
+      { id: 'see', t: '학생회 회의 참관을 신청해 직접 보기', ok: true },
+      { id: 'blame', t: '"공약 사기꾼" 글을 익명으로 올리기', ok: false, why: '근거 없이 사람을 공격하면 대화가 막혀요' },
+      { id: 'quit', t: '"원래 그렇지" 하고 관심 끊기', ok: false, why: '관심이 끊기면 공약도 잊혀요' },
+      { id: 'cheer', t: '잘 지킨 우산 공약은 "고마워요" 하고 알려 주기', ok: true },
+    ]);
+    ov.innerHTML = `<div class="bi-body pg-final"><p class="bi-say"><b>6월 점검:</b> 회의록 공개 공약이 5월부터 멈췄어요. 내가 할 일을 <b>모두</b> 골라요.</p>
+      <div class="pg-opts">${acts.map(a => `<button class="cp-role" data-a="${a.id}" aria-pressed="false">${esc(a.t)}</button>`).join('')}</div>
+      <div class="row-end"><button class="btn primary" id="pgo">다 골랐어요</button></div></div>`;
+    F.st.appendChild(ov);
+    const sel = new Set();
+    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; sel.has(a) ? sel.delete(a) : sel.add(a); b.classList.toggle('on', sel.has(a)); b.setAttribute('aria-pressed', sel.has(a)); });
+    ov.querySelector('#pgo').onclick = () => {
+      let pts = 0;
+      acts.forEach(a => { const on = sel.has(a.id), b = ov.querySelector(`[data-a="${a.id}"]`); b.disabled = true; if (on === a.ok) pts++; else wrong.push('act-' + a.id); b.classList.add(a.ok ? 'right' : on ? 'miss' : 'dim'); });
+      score += pts;
+      ov.querySelector('#pgo').remove();
+      const bad = acts.filter(a => !a.ok && sel.has(a.id));
+      ov.querySelector('.pg-final').insertAdjacentHTML('beforeend', `<p class="bi-say ${bad.length ? 'bad' : 'good'}">${bad.length ? esc(bad.map(a => a.why).join(' ')) : '근거를 들고 묻고, 직접 보고, 잘한 일은 알려 줘요. 이것이 선거 뒤 유권자의 일이에요.'}</p>`);
+      nextBtn(ov.querySelector('.pg-final'), '정리 보기', () => { ov.remove(); fin(); });
+    };
+  };
+  const fin = () => keyCard(F, { title: '선거가 끝나도 유권자는 일해요',
+    points: [
+      { i: '확인', t: '사진, 회의록, 공지처럼 출처가 있는 소식으로 공약을 살펴요', miss: wrong.some(w => w.startsWith('pg-') && w !== 'pg-trash') },
+      { i: '소문 거르기', t: '출처 없는 글은 공약 점검의 근거가 되지 못해요', miss: wrong.includes('pg-trash') },
+      { i: '참여', t: '멈춘 공약은 묻고, 참관하고, 잘한 일은 알려 줘요', miss: wrong.some(w => w.startsWith('act-')) },
+    ], note: `점수 ${score} / ${news.length + 5}`, next: '다음 라운드로' },
+    () => done({ score, max: news.length + 5, wrong, skipEnd: true }));
+  later(el, 10, show);
+}
+
+// 스테이지 4. 학급 회의: 나는 회의 진행자. 손 든 친구 가운데 아직 말 안 한 친구에게 먼저 발언권을 줘요. 손 안 들고 소리치는 친구는 기다리게 해요.
+function electionMeeting(el, done, ctx) {
+  const kids = [
+    { n: '서윤', c: '#f97316' }, { n: '도현', c: '#0ea5e9' }, { n: '하린', c: '#22c55e' }, { n: '지호', c: '#a855f7' },
+    { n: '예준', c: '#ef4444' }, { n: '수아', c: '#14b8a6' }, { n: '민재', c: '#eab308' }, { n: '나은', c: '#ec4899' },
+  ];
+  const said = kids.map(() => 0);
+  const lines = ['피구는 다 같이 할 수 있어요', '발야구는 공 무서운 친구도 해요', '두 종목 다 하면 시간이 모자라요', '조를 섞으면 공평해요', '규칙을 미리 연습해요', '응원단도 만들어요', '쉬는 시간도 넣어요', '반 대표가 아닌 사람도 뛰어요', '안전 규칙을 정해요', '종목은 투표로 정해요'];
+  const TURNS = byLv({ e: 6, m: 8, h: 9 }), SEC = byLv({ e: 10, m: 8, h: 7 });
+  let t = 0, score = 0, lock = true, over = false, li = 0; const wrong = [];
+  // 회의 전에 이미 많이 말한 친구를 만들어 둬요
+  said[1] = 2; said[4] = 1;
+  const F = elFrame(el, `<div class="el-fit mt">
+      <div class="mt-board"><b>안건: 체육대회 우리 반 종목</b><span id="mtn"></span></div>
+      <div class="mt-room">${kids.map((k, n) => `<button class="mt-kid" data-n="${n}" disabled><span class="mt-hand" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M6 28V12a2 2 0 0 1 4 0v-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v10l2-3a2 2 0 0 1 3 2l-5 9v4z" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mt-shout" aria-hidden="true">!!</span>${ELX.fig(k.c)}<b>${k.n}</b><i class="mt-cnt" id="mc${n}">${said[n]}</i><span class="bub"></span></button>`).join('')}</div>
+      <p class="mt-tip">숫자는 오늘 말한 횟수예요</p>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const btns = [...el.querySelectorAll('.mt-kid')];
+  let raised = [], shouter = -1;
+  const turn = () => {
+    if (t >= TURNS || !A.lives) return vote();
+    lock = false;
+    btns.forEach(b => { b.classList.remove('up', 'yell', 'talk', 'good', 'bad'); b.disabled = true; b.querySelector('.bub').textContent = ''; });
+    const pool = shuffle(kids.map((_, n) => n));
+    raised = pool.slice(0, byLv({ e: 2, m: 3, h: 3 }));
+    // 셋째 판부터 가끔 손 안 들고 소리치는 친구
+    shouter = t >= 2 && t % 2 === 0 ? pool[raised.length] : -1;
+    // 아직 말 안 한 친구가 손을 들게 섞어요 (공정한 답이 늘 있도록)
+    raised.forEach(n => { btns[n].classList.add('up'); btns[n].disabled = false; btns[n].setAttribute('aria-label', `${kids[n].n}, 손 들었어요, 말한 횟수 ${said[n]}번`); });
+    if (shouter >= 0) { const b = btns[shouter]; b.classList.add('yell'); b.disabled = false; b.querySelector('.bub').textContent = '내 말 좀 들어!'; b.setAttribute('aria-label', `${kids[shouter].n}, 손 안 들고 소리쳐요`); }
+    el.querySelector('#mtn').textContent = `발언 ${t + 1} / ${TURNS}`;
+    F.say('손 든 친구 가운데 덜 말한 친구에게 발언권을 줘요');
+    A.timer(SEC, () => pick(-1));
+  };
+  const pick = n => {
+    if (lock || over) return; lock = true; A.stop();
+    btns.forEach(b => b.disabled = true);
+    const min = Math.min(...raised.map(k => said[k]));
+    let ok = false, msg = '';
+    if (n === -1) { msg = '시간 초과! 손 든 친구가 오래 기다렸어요'; wrong.push('mt-late'); }
+    else if (n === shouter) { msg = `${kids[n].n}는 손을 들고 차례를 기다려야 해요. 소리친 사람이 먼저 말하면 불공평해요`; wrong.push('mt-shout'); }
+    else if (said[n] > min) { const q = raised.find(k => said[k] === min); msg = `${kids[q].n}는 아직 ${min}번 말했어요. 덜 말한 친구에게 먼저 기회를 줘요`; wrong.push('mt-fair'); }
+    else { ok = true; msg = `${kids[n].n}: "${lines[li++ % lines.length]}"`; }
+    if (ok) { score++; A.hit(); buzz(true); said[n]++; el.querySelector('#mc' + n).textContent = said[n]; btns[n].classList.add('talk'); btns[n].querySelector('.bub').textContent = lines[(li - 1) % lines.length]; }
+    else { A.miss(); buzz(false); if (n >= 0) btns[n].classList.add('bad'); }
+    F.say(msg, ok);
+    t++; later(el, ok ? 1300 : 2200, turn);
+  };
+  btns.forEach(b => b.onclick = () => pick(+b.dataset.n));
+  // 다수결과 소수 의견
+  const vote = () => {
+    if (over) return; over = true; A.stop();
+    F.say('');
+    const ov = document.createElement('div'); ov.className = 'booth-in'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '표결');
+    ov.innerHTML = `<div class="bi-body mt-vote"><p class="bi-say"><b>표결 결과</b> 피구 <b>17표</b>, 발야구 <b>9표</b>. 피구로 정해졌어요. 발야구를 원한 친구들이 서운해해요. 진행자인 나는?</p><div class="pk" id="mpk"></div></div>`;
+    F.st.appendChild(ov);
+    const pk = ov.querySelector('#mpk');
+    const opts = [
+      { t: '피구로 정하고, 공이 무서운 친구를 위해 "부드러운 공 쓰기" 의견을 규칙에 넣자고 해요', ok: true, why: '다수결로 정하되, 소수 의견도 들어서 함께 할 방법을 찾아요' },
+      { t: '"많은 쪽이 이겼으니 끝"이라고 말하고 회의를 닫아요', why: '다수결만 있고 소수 의견 존중이 빠졌어요', onWrong: () => wrong.push('mt-minor') },
+      { t: '서운한 친구가 있으니 표결을 없던 일로 해요', why: '정해진 절차로 나온 결과는 존중해요', onWrong: () => wrong.push('mt-minor') },
+    ];
+    pickAsk(F, pk, '어떻게 마무리할까요?', opts, first => {
+      if (first) score++;
+      later(el, 900, () => { ov.remove(); keyCard(F, { title: '공정한 회의 진행',
+        points: [
+          { i: '고른 발언', t: '덜 말한 친구에게 먼저 기회를 줘요', miss: wrong.includes('mt-fair') },
+          { i: '차례 지키기', t: '손을 들고 기다린 사람이 먼저예요', miss: wrong.includes('mt-shout') },
+          { i: '다수결과 소수', t: '많은 쪽으로 정하고, 적은 쪽 의견도 담아요', miss: wrong.includes('mt-minor') },
+        ], note: `점수 ${score} / ${TURNS + 1}`, next: '다음으로' },
+        () => done({ score, max: TURNS + 1, wrong, skipEnd: true })); });
+    });
+  };
+  startPad(F, '학급 회의 진행자', '손 든 친구를 눌러 발언권을 줘요. 숫자는 오늘 말한 횟수예요. 덜 말한 친구가 먼저, 손 안 들고 소리치는 친구는 기다리게 해요.', turn);
 }

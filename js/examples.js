@@ -17,12 +17,13 @@ const REFLECT_HELP = {
     h: '장애를 개인의 문제로 보면 그 사람이 참아야 하지만, 환경의 문제로 보면 경사로나 자막처럼 바꿀 방법이 보인다. 오늘 이어달리기 규칙을 바꾸니 모두 함께 뛸 수 있었다.',
   },
   election: {
-    e: '투표할 때 누구를 찍었는지 친구에게 보여 주지 않을 거예요. 비밀이 지켜져야 다른 사람 눈치 보지 않고 내 생각대로 뽑을 수 있어요.',
-    m: '나는 "과자 줄게, 나 뽑아 줘" 포스터를 뗐다. 그대로 두었다면 공약 대신 과자로 표가 모여서, 좋은 공약을 낸 후보가 억울하게 졌을 것이다.',
-    h: '도장 없는 가짜 공지 한 장 때문에 투표 장소를 잘못 알면 그 사람의 표가 사라진다. 나는 공지를 받으면 선거관리위원회 안내로 먼저 확인하고, 확인 안 된 글은 퍼뜨리지 않겠다.',
+    e: '나는 투표 날 명부를 볼 때 이미 서명한 친구에게 투표지를 또 주지 않았어요. 한 사람이 두 표를 내면 다른 친구의 한 표가 작아지기 때문이에요.',
+    m: '게시판에서 "과자 줄게, 나 뽑아 줘" 포스터를 뗀 장면이 기억에 남는다. 우리 학교 선거에서 물건으로 표를 얻으려는 일을 보면 선거관리위원회에 알리겠다. 공약이 아니라 과자로 표가 모이면 좋은 공약이 묻히기 때문이다.',
+    h: '공약 지킴이에서 회의록 공개가 멈춘 것을 보았다. 선거 뒤에도 나는 근거를 갖고 건의함에 묻고 회의를 참관하겠다. 유권자가 관심을 끊으면 공약은 지켜지지 않아도 아무도 모르기 때문이다.',
     pic: {
-      m: { cap: '예를 들어 이런 포스터를 떼었다면', txt: '이 포스터가 게시판에 그대로 붙어 있었다면 친구들은 무엇을 보고 후보를 골랐을까요? 공약일까요, 과자일까요? 누가 손해를 봤을지 써 봐요.' },
-      h: { cap: '예를 들어 이런 가짜 공지가 퍼졌다면', txt: '이 공지를 믿고 음악실로 간 친구는 투표를 못 할 수도 있어요. 표 몇 장으로 결과가 바뀔 수 있다면, 나는 유권자로서 무엇을 지킬까요?' },
+      e: { cap: '오늘 지나온 네 장면이에요', txt: '하나를 골라요. 그 장면에서 나는 무엇을 했나요? 그게 왜 중요했나요?' },
+      m: { cap: '오늘 지나온 네 장면이에요', txt: '하나를 골라 "그때 나는 ~했다"로 시작해요. 그다음 우리 학교 선거에서 할 행동과 까닭을 붙여요.' },
+      h: { cap: '오늘 지나온 네 장면이에요', txt: '장면 하나를 근거로 들어요. 선거 전, 투표 날, 선거 뒤 가운데 언제 무엇을 할지 까닭과 함께 써요.' },
     },
   },
   family: {
@@ -62,13 +63,9 @@ const REFLECT_HELP = {
   },
 };
 
-// 선거관 생각 정리 그림: m 은 매수 포스터, h 는 도장 없는 가짜 공지
+// 선거관 생각 정리 그림: 오늘 지나온 네 스테이지 장면을 나란히 보여 줘요
 function reflectPic(id, lv) {
-  if (id !== 'election') return '';
-  const K = '#1f1b4d';
-  const board = (inner) => `<svg viewBox="0 0 320 150" class="rp-art" role="img" aria-label="선거 게시판 그림"><rect x="6" y="6" width="308" height="138" rx="8" fill="#a16207" stroke="${K}" stroke-width="3"/><rect x="16" y="16" width="288" height="118" rx="4" fill="#fde68a"/>
-    <rect x="28" y="26" width="72" height="96" rx="3" fill="#fff" stroke="${K}" stroke-width="2"/><text x="64" y="46" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">기호 1</text><text x="64" y="70" text-anchor="middle" font-family="Jua" font-size="11" fill="#2563eb">급식 메뉴</text><text x="64" y="86" text-anchor="middle" font-family="Jua" font-size="11" fill="#2563eb">투표로 정해요</text><text x="64" y="110" text-anchor="middle" font-family="Jua" font-size="10" fill="#16a34a">공약 ✓</text>${inner}</svg>`;
-  if (lv === 'm') return board(`<g transform="rotate(8 230 74)"><rect x="180" y="28" width="104" height="92" rx="3" fill="#fecaca" stroke="${K}" stroke-width="2"/><text x="232" y="56" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">과자 줄게!</text><text x="232" y="78" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">나 뽑아 줘</text><path d="M196 96h72" stroke="${K}" stroke-width="2"/><text x="232" y="112" text-anchor="middle" font-family="Jua" font-size="10" fill="#b91c1c">표를 사는 반칙</text></g><path d="M176 30 L292 120 M292 30 L176 120" stroke="#dc2626" stroke-width="5" stroke-linecap="round" opacity=".85"/><text x="134" y="70" text-anchor="middle" font-family="Jua" font-size="12" fill="${K}">공약</text><text x="134" y="88" text-anchor="middle" font-family="Jua" font-size="12" fill="${K}">vs 과자</text>`);
-  if (lv === 'h') return board(`<rect x="176" y="30" width="112" height="90" rx="3" fill="#fff" stroke="${K}" stroke-width="2" stroke-dasharray="5 3"/><text x="232" y="54" text-anchor="middle" font-family="Jua" font-size="12" fill="#b91c1c">긴급 공지!!</text><text x="232" y="74" text-anchor="middle" font-family="Jua" font-size="11" fill="${K}">투표 장소</text><text x="232" y="90" text-anchor="middle" font-family="Jua" font-size="11" fill="${K}">음악실로 변경</text><text x="232" y="110" text-anchor="middle" font-family="Jua" font-size="10" fill="#64748b">선관위 도장 없음</text><path d="M120 74h44" stroke="${K}" stroke-width="2.5" stroke-dasharray="4 4"/><text x="142" y="64" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">진짜? 가짜?</text>`);
-  return '';
+  if (id !== 'election' || typeof elQuestArt !== 'function') return '';
+  const h = HALLS.find(x => x.id === 'election'), Q = (h && h.quest) || [];
+  return `<ol class="rp-strip">${Q.map((q, k) => `<li>${elQuestArt(q.art || q.id)}<b>${k + 1}. ${esc(q.tag)}</b><span>${esc(byLv(q.title))}</span></li>`).join('')}</ol>`;
 }
