@@ -2329,7 +2329,7 @@ html{-webkit-tap-highlight-color:transparent}
 .rl-card small{clear:both;display:block;margin-top:.6cqi;color:#c8203f;font-weight:700}
 .rl-act{display:flex;gap:1.4cqi;justify-content:flex-end}
 .rl-why{position:absolute;inset:auto 0 0 0;z-index:3;display:grid;gap:1cqi;padding:1.6cqi;background:#fffbe0;border:3px solid var(--ink);border-radius:var(--r-md);box-shadow:var(--sh-md)}
-.rl-why p{margin:0;font-weight:800}
+.rl-why{grid-template-columns:repeat(2,minmax(0,1fr))}.rl-why p{grid-column:1/-1;margin:0;font-weight:800}.rl-why .cp-role{min-height:40px;padding:6px 10px}
 @container elscene (max-aspect-ratio:1/1){.rl{grid-template-columns:1fr;grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}.rl-book ol{grid-template-columns:1fr 1fr}.rl-book li{grid-template-columns:2.2em minmax(0,1fr) 2.8em;padding:0 1cqi}}
 
 /* 공약 지킴이 */
