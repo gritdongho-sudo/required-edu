@@ -330,6 +330,7 @@ function electionCount(el, done, ctx) {
     const same = mine.every((v, k) => v === real[k]);
     const scale = Math.max(top, real[3], 1);
     const bars = C.map((c, k) => `<div class="tbar"><span>${c.n}번</span><i><b style="background:${c.c};transform:scaleX(${real[k] / scale})"></b></i><em>${real[k]}</em></div>`).join('') + `<div class="tbar bad"><span>무효</span><i><b style="transform:scaleX(${real[3] / scale})"></b></i><em>${real[3]}</em></div>`;
+    ctx.state.winner = win.length === 1 ? win[0] : null;
     const myWin = my && my.k !== null && win.length === 1 && win[0] === my.k && gap <= 1;
     const one = win.length > 1 ? '동점이에요. 한 표만 더 있었어도 결과가 갈렸어요' : myWin ? '내 한 표가 없었다면 동점이었어요' : gap <= 2 ? `겨우 ${gap}표 차이. 한 표가 결과를 정해요` : '한 표, 한 표가 모여 결과가 돼요';
     const all = (ctx.results || []).reduce((a, r) => [a[0] + (r.score || 0), a[1] + (r.max || 0)], [score, ballots.length]);
@@ -766,7 +767,7 @@ function electionPledge(el, done, ctx) {
       <div class="pg-top"><div class="pg-feed"><p class="pg-h">들어온 소식 <small id="pn"></small></p><div class="pg-slot" id="pc"></div></div>
         <button class="pg-trash" data-k="trash"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="12" width="22" height="24" rx="3" fill="#e2e8f0" stroke="#1f1b4d" stroke-width="3"/><rect x="6" y="7" width="28" height="6" rx="2" fill="#94a3b8" stroke="#1f1b4d" stroke-width="3"/><path d="M16 18v13M24 18v13" stroke="#1f1b4d" stroke-width="2.5"/></svg><b>소문은 버리기</b></button></div>
       <div class="pg-cols">${PL.map(p => `<button class="pg-col" data-k="${p.id}" style="--pc:${p.c}"><b>${p.t}</b><ul id="pl-${p.id}"></ul></button>`).join('')}</div>
-    </div>`, '<span class="el-chip">당선자 바다의 공약</span>');
+    </div>`, `<span class="el-chip">${ctx.state.winner != null ? `당선자 ${ELX.cands[ctx.state.winner].name}의 공약` : '새 학생회의 공약'}</span>`);
   const pc = el.querySelector('#pc');
   const show = () => {
     if (i >= news.length) return result();
@@ -853,10 +854,13 @@ function electionMeeting(el, done, ctx) {
     if (t >= TURNS || !A.lives) return vote();
     lock = false;
     btns.forEach(b => { b.classList.remove('up', 'yell', 'talk', 'good', 'bad'); b.disabled = true; b.querySelector('.bub').textContent = ''; });
-    const pool = shuffle(kids.map((_, n) => n));
-    raised = pool.slice(0, byLv({ e: 2, m: 3, h: 3 }));
+    // 손 든 친구에 많이 말한 친구와 덜 말한 친구가 섞이게 해요 (고르는 까닭이 생기도록)
+    const byTalk = shuffle(kids.map((_, n) => n)).sort((a, b) => said[b] - said[a]);
+    const top = said[byTalk[0]] > said[byTalk[byTalk.length - 1]] ? [byTalk[0]] : [];
+    const pool = [...top, ...shuffle(byTalk.filter(n => !top.includes(n)))];
+    raised = shuffle(pool.slice(0, byLv({ e: 2, m: 3, h: 3 })));
     // 셋째 판부터 가끔 손 안 들고 소리치는 친구
-    shouter = t >= 2 && t % 2 === 0 ? pool[raised.length] : -1;
+    shouter = t >= 2 && t % 2 === 0 ? pool.find(n => !raised.includes(n)) : -1;
     // 아직 말 안 한 친구가 손을 들게 섞어요 (공정한 답이 늘 있도록)
     raised.forEach(n => { btns[n].classList.add('up'); btns[n].disabled = false; btns[n].setAttribute('aria-label', `${kids[n].n}, 손 들었어요, 말한 횟수 ${said[n]}번`); });
     if (shouter >= 0) { const b = btns[shouter]; b.classList.add('yell'); b.disabled = false; b.querySelector('.bub').textContent = '내 말 좀 들어!'; b.setAttribute('aria-label', `${kids[shouter].n}, 손 안 들고 소리쳐요`); }

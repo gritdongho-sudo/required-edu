@@ -289,13 +289,13 @@ function hallRun(h) {
     const nDone = Q.filter(qDone).length;
     app.innerHTML = head(allDone ? Q.length : nx, '') + `<section class="panel q-open p-${h.id}" style="${sty}">
       <div class="q-cover"><div class="q-cover-t"><p class="q-concept">${esc(sub(byLv(h.concept || h.genre)))}</p><p class="lead">${esc(sub(byLv(h.story)))}</p></div>
-        <div class="q-pass" aria-label="스테이지 ${nDone} / ${Q.length} 통과"><b>${nDone}</b><small>/ ${Q.length}</small><span>스테이지 통과</span></div></div>
+        <div class="q-pass" aria-label="스테이지 ${nDone} / ${Q.length} 통과"><b>${nDone}</b><small>/ ${Q.length}</small><span>통과</span></div></div>
       <ol class="q-map">${Q.map((q, k) => { const ok = qDone(q), open = ok || k === nx; return `<li class="q-tile${ok ? ' ok' : ''}${k === nx ? ' now' : ''}${open ? '' : ' lock'}">
         <button class="q-tbtn" data-k="${k}"${open ? '' : ' disabled aria-disabled="true"'} aria-label="스테이지 ${k + 1} ${esc(q.tag)}: ${esc(sub(byLv(q.title)))}${ok ? ', 통과' : open ? ', 지금 할 차례' : ', 잠김'}">
         ${qImg(q, 'q-timg')}<span class="q-tday">${esc(q.day)}</span><span class="q-tno">스테이지 ${k + 1} · ${esc(q.tag)}</span><b class="q-ttl">${esc(sub(byLv(q.title)))}</b><span class="q-twhat">${esc(sub(byLv(q.what)))}</span>
         ${ok ? `<span class="q-stamp" aria-hidden="true">통과</span>` : open ? '' : '<span class="q-lock" aria-hidden="true">잠김</span>'}</button></li>`; }).join('')}</ol>
       ${nDone ? '' : goalsBox(h.id, '네 스테이지를 마치면 이렇게 할 수 있어요')}
-      <p class="hint">스테이지마다 라운드를 모두 하고 정답률 ${Math.round(qPass() * 100)}% 이상이면 도장을 받아요. 네 스테이지를 다 통과하고 생각 정리를 써야 배지가 나와요. 40~45분이 걸려요. 진행은 이 기기에 저장돼요.</p>
+      <p class="hint">스테이지마다 라운드를 모두 하고 정답률 ${Math.round(qPass() * 100)}% 이상이면 도장을 받아요. 네 스테이지를 다 통과하고 생각 정리를 써야 배지가 나와요. 한 차시(40~45분) 분량이에요. 진행은 이 기기에 저장돼요.</p>
       <div class="row-end">${nDone && !allDone ? '<button class="btn ghost" id="qrs">처음부터 다시</button>' : ''}<button class="btn primary big" id="go">${allDone ? '생각 정리 쓰러 가기' : nDone ? `이어서: 스테이지 ${nx + 1}` : esc(h.go || '스테이지 1 시작')}</button></div></section>`;
     window.scrollTo(0, 0);
     app.querySelectorAll('.q-tbtn:not([disabled])').forEach(b => b.onclick = () => { const k = +b.dataset.k; qDone(Q[k]) ? qReview(k) : qBrief(k); });
