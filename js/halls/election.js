@@ -681,7 +681,7 @@ function electionRoll(el, done, ctx) {
     { name: '강하늘', no: '01', c: '#f97316', say: '투표하러 왔어요', ok: true },
     { name: '김도윤', no: '02', c: '#0ea5e9', say: '저 아직 안 했어요!', ok: false, r: 'twice', why: '명부에 이미 서명이 있어요. 한 사람은 한 표(평등)예요' },
     { name: '박서연', no: '03', c: '#22c55e', say: '안녕하세요', ok: true },
-    { name: '오세훈', no: '09', c: '#a855f7', say: '옆 반인데 여기서 해도 되죠?', ok: false, r: 'none', why: '이 반 명부에 없어요. 자기 반 투표소로 안내해요' },
+    { name: '오세훈', no: '09', cls: { e: '5학년 4반', m: '2학년 5반', h: '2학년 5반' }, c: '#a855f7', say: '옆 반인데 여기서 해도 되죠?', ok: false, r: 'none', why: '이 반 명부에 없어요. 자기 반 투표소로 안내해요' },
     { name: '윤서진', no: '08', c: '#facc15', say: '전학 와서 처음이에요', ok: true, why: '명부 맨 아래에 이름이 있어요. 자격이 있으면 누구나 투표해요(보통)' },
     { name: '이준호', no: '04', c: '#64748b', say: '준호가 바빠서 제가 대신 왔어요', proxy: '정아린', ok: false, r: 'proxy', why: '학생증의 얼굴과 이름이 본인이 아니에요. 투표는 본인이 직접(직접)' },
     { name: '정민지', no: '05', c: '#ec4899', say: '투표지 주세요', ok: true },
@@ -706,7 +706,7 @@ function electionRoll(el, done, ctx) {
     const faceName = v.proxy || v.name;
     rw.className = 'rl-who in';
     rw.innerHTML = `<div class="rl-fig">${ELX.fig(v.c)}<span class="bub">${esc(v.say)}</span></div>
-      <div class="rl-card" aria-label="학생증"><p>가상학교 학생증</p><div class="rl-photo" style="background:${v.proxy ? '#cbd5e1' : v.c}">${v.proxy ? '?' : ''}</div><dl><div><dt>이름</dt><dd>${esc(v.name)}</dd></div><div><dt>번호</dt><dd>${esc(cls)} ${esc(v.no)}번</dd></div></dl>${v.proxy ? `<small>들고 온 사람: ${esc(faceName)}</small>` : ''}</div>`;
+      <div class="rl-card" aria-label="학생증"><p>가상학교 학생증</p><div class="rl-photo" style="background:${v.proxy ? '#cbd5e1' : v.c}">${v.proxy ? '?' : ''}</div><dl><div><dt>이름</dt><dd>${esc(v.name)}</dd></div><div><dt>번호</dt><dd>${esc(v.cls ? byLv(v.cls) : cls)} ${esc(v.no)}번</dd></div></dl>${v.proxy ? `<small>들고 온 사람: ${esc(faceName)}</small>` : ''}</div>`;
     F.say('학생증과 명부를 견줘 보고 정해요');
     A.timer(Math.max(6, SEC - i * .3), () => judge(null));
   };
