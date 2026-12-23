@@ -304,7 +304,7 @@ function arcade(F, o = {}) {
     },
     // sec 초 동안 시간 막대가 줄어요. 다 줄면 onEnd. 새 timer나 stop을 부르면 앞의 것은 멈춰요.
     timer(sec, onEnd) {
-      const me = ++tok, N = Math.max(1, Math.round(sec * 10)); let k = 0;
+      const me = ++tok, N = Math.max(1, Math.round(sec * 10 * (/slow/.test(location.search) ? 40 : 1))); let k = 0; /*PREVIEW*/
       bar.hidden = false; bar.classList.remove('low'); bi.style.transform = 'scaleX(1)';
       const tick = () => {
         if (me !== tok) return;
