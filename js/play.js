@@ -271,7 +271,7 @@ function decide(el, done, ctx, D) {
       title: `${e.grade} 결말: ${byLv(e.title)}`,
       extra: `<p class="dc-end">${esc(byLv(e.text))}</p><p class="dc-sum">${D.meters.map(m => `${esc(m.label)} ${val[m.id]}`).join(' · ')}</p>`,
       points: D.points.map(p => ({ i: p.i, t: byLv(p.t) })),
-      note: `점수 ${score} / ${N * 2} · 다시 하면 다른 결말도 볼 수 있어요`, next: '생각 정리로',
+      note: `점수 ${score} / ${N * 2} · 다시 하면 다른 결말도 볼 수 있어요`, next: (ctx && ctx.nextLabel) || '생각 정리로',
     }, () => done({ score, max: N * 2, wrong, grade: e.grade, title: byLv(e.title), skipEnd: true }));
   };
   paint(); show();
@@ -604,7 +604,8 @@ function arcadeBest(el, ctx, G, score, max) {
   ctx = ctx || {};
   const g = el.closest && el.closest('.game');
   const hall = (ctx.h && ctx.h.id) || (g && (g.className.match(/play-(\w+)/) || [])[1]) || 'hall';
-  let stg = ctx.h && Array.isArray(ctx.h.stages) && Array.isArray(ctx.results) ? (pickLv(ctx.h.stages)[ctx.results.length] || {}).id : '';
+  // 엔진이 알려 주는 지금 라운드 id 를 먼저 써요 (스테이지 관은 결과가 스테이지마다 새로 쌓여서 순서로는 못 찾아요)
+  let stg = ctx.round || (ctx.h && Array.isArray(ctx.h.stages) && Array.isArray(ctx.results) ? (pickLv(ctx.h.stages)[ctx.results.length] || {}).id : '');
   if (!stg) stg = G.id || 't' + [...String(byLv(G.title) || '')].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7).toString(36);
   const key = `req-edu-best:${hall}:${stg}:${S.level}`;
   let prev = null;

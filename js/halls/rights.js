@@ -1,13 +1,57 @@
-// 학생인권관: 계약서(규칙판) 조립 -> 권리 가르기 -> 월급날(중·고) 또는 학급 회의(초) -> 게시판 돋보기 -> 불공정 격추. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 가게는 가상입니다.
+// 학생인권관: 권리 나침반 여행. 북쪽 교실, 동쪽 학생회실, 남쪽 아르바이트 가게(초등은 우리 반 규칙판), 서쪽 권리 상담소를 지나는 4스테이지예요.
+// 넷을 다 통과하고 생각 정리를 써야 배지예요. 권리의 근거는 헌법, 유엔 아동권리협약, 교육기본법, 근로기준법으로 설명하고, 지역 조례의 효력은 다루지 않아요.
+// 모든 인물, 학교, 가게는 가상입니다.
 HALLS.push({
   id: 'rights', title: '권리 나침반', topic: '학생인권 (근로권 포함)', color: '#3d7bff', cs: '#1d4ed8', mark: '권',
-  genre: '비법 카드와 6라운드: 조립, 권리 가르기, 월급날 또는 학급 회의, 게시판 돋보기, 불공정 격추, 결정의 순간',
-  summary: '공정한 규칙과 계약을 맞추고, 권리를 해치는 말과 조건을 가려내요.',
+  genre: '권리 나침반 여행: 4스테이지 9~10라운드 (알기, 참여, 일터·규칙, 대처)',
+  summary: '권리 나침반을 들고 교실, 학생회실, 아르바이트 가게, 권리 상담소를 지나요. 바늘 맞추기, 권리와 책임 짝 찾기, 근무표 고치기, 도움 순서 맞추기까지.',
+  concept: { e: '나는 권리 나침반을 든 꼬마 탐험가예요', m: '나는 권리 나침반을 든 여행자예요' },
   story: {
-    e: '새 학기, 가상초등학교 4학년 1반이 우리 반 규칙판을 만들어요. 공정한 규칙 조각을 맞추고, 권리를 해치는 말과 규칙을 가려내요.',
-    m: '방학 동안 가상 가게 「달빛분식」에서 주말 아르바이트를 하기로 했어요. 공정한 계약서를 조각으로 맞추고, 첫 2주 동안 생기는 일마다 권리 나침반으로 길을 찾아요.',
+    e: '나침반 바늘을 따라 북쪽 교실, 동쪽 복도 게시판, 남쪽 우리 반 규칙판, 서쪽 권리 상담소를 차례로 지나요. 네 곳에서 도장을 받으면 나침반이 완성되고 배지를 받아요.',
+    m: '나침반 바늘을 따라 북쪽 교실, 동쪽 학생회실, 남쪽 아르바이트 가게, 서쪽 권리 상담소를 차례로 지나요. 네 곳에서 도장을 받으면 나침반이 완성되고 배지를 받아요.',
+    h: '나침반 바늘을 따라 북쪽 교실, 동쪽 학생회실, 남쪽 아르바이트 가게, 서쪽 권리 상담소를 차례로 지나요. 네 곳에서 도장을 받으면 나침반이 완성되고 배지를 받아요. 일하는 청소년을 지키는 법 조항도 함께 나와요.',
   },
-  go: '첫 출근 준비하기',
+  go: '북쪽으로 출발',
+  questPass: 0.6,
+  // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/rights/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
+  questArt: id => rqArt(id),
+  quest: [
+    { id: 'q1', tag: '알기', day: '북쪽', art: 'q1', title: '교실: 권리 지도 펼치기', what: '상황마다 나침반 바늘을 맞추고, 권리와 책임의 짝을 찾아요',
+      story: { e: '나침반을 처음 받았어요. 교실에서 생기는 일마다 어떤 권리와 관련 있는지 바늘로 가리켜 봐요.', m: '나침반을 처음 받았어요. 교실에서 생기는 일마다 어떤 권리와 관련 있는지 바늘로 가리키고, 권리마다 짝이 되는 책임을 찾아요.' },
+      clear: '첫 도장! 권리의 이름과 짝이 되는 책임을 알았어요. 이제 동쪽으로 가요.',
+      cards: [
+        { t: '권리는 누구에게나', b: { e: '우리나라 헌법과, 세계 여러 나라가 함께 약속한 유엔 아동권리협약이 어린이의 권리를 지켜 줘요. 학생도 한 사람으로 존중받아요.', m: '헌법은 모든 국민의 기본권을, 유엔 아동권리협약은 18세 미만 모든 아동의 권리를 약속해요. 학생도 한 사람으로 존중받아요.', h: '헌법은 모든 국민의 기본권을, 유엔 아동권리협약은 18세 미만 모든 아동의 권리를 약속해요. 교육기본법 제12조는 학생을 포함한 학습자의 기본적 인권이 학교에서 존중되고 보호된다고 정해요.' } },
+        { t: '권리와 책임은 짝', b: { e: '내 권리가 소중한 만큼 친구의 권리도 소중해요. 내 생각을 말할 수 있는 만큼 친구 생각도 들어요.', m: '내 권리를 누리는 만큼 다른 사람의 권리도 지켜요. 표현의 자유가 있어도 거짓 소문이나 혐오 표현으로 남을 해치면 안 돼요.' } },
+      ], rounds: ['dial', 'pair'] },
+    { id: 'q2', tag: '참여', day: '동쪽', art: 'q2', title: { e: '복도 게시판과 우리 반 말', m: '학생회실: 우리의 목소리' }, what: { e: '들은 말을 가르고, 게시판에서 권리를 해치는 종이를 찾아요', m: '학교에서 들은 말을 가르고, 학급 회의를 공정하게 진행해요' },
+      story: { e: '복도를 지나며 친구들이 하는 말과 게시판 종이를 살펴요. 사생활과 차별, 함께 정하기를 나침반으로 가려요.', m: '학생회실에 들렀어요. 학교에서 오가는 말 가운데 사생활, 표현, 참여, 차별과 관련된 것을 가르고, 우리 반 휴대폰 규칙 회의도 진행해요.' },
+      clear: '두 번째 도장! 모두의 목소리를 지키는 법을 익혔어요. 이제 남쪽으로 가요.',
+      cards: [
+        { t: '사생활과 표현', b: { e: '일기, 휴대폰, 점수는 나만의 것이에요. 내 생각을 말할 수도 있어요. 다만 친구를 놀리는 말은 안 돼요.', m: '일기, 휴대폰, 성적은 나의 정보예요(헌법 제17조 사생활). 내 생각을 말할 자유도 있어요(제21조). 다만 남의 명예와 사생활을 해치면 안 돼요.' } },
+        { t: '차별 없이, 함께 정하기', b: { e: '남자인지 여자인지, 생김새, 성적, 집안 형편으로 다르게 대하면 차별이에요. 우리와 관련된 일은 함께 정해요.', m: '성별, 출신, 장애, 외모, 성적, 집안 형편으로 다르게 대하면 차별이에요. 나와 관련된 일에는 의견을 말할 수 있어요(아동권리협약 제12조).' } },
+      ], rounds: ['sort', 'hunt', 'meet'] },
+    { id: 'q3', tag: '일터', day: '남쪽', art: 'q3', lv: 'mh', title: '아르바이트 가게 「달빛분식」', what: '근로계약서를 맞추고, 근무표를 고치고, 직원 게시판을 살펴요',
+      story: { m: '방학 동안 가상 가게 「달빛분식」에서 주말 아르바이트를 하기로 했어요. 일하기 전에 계약서와 근무표부터 나침반으로 점검해요.', h: '방학 동안 가상 가게 「달빛분식」에서 아르바이트를 하기로 했어요. 18세 미만을 보호하는 근로기준법 조항을 근무표와 계약서에 적용해 봐요.' },
+      clear: '세 번째 도장! 일하는 청소년의 권리를 계약서와 근무표에 담았어요. 이제 서쪽 상담소로 가요.',
+      cards: [
+        { t: '일할 수 있는 나이와 서류', b: { m: '원칙은 만 15세부터예요. 15세 미만이거나 중학생이면 고용노동부의 취직인허증이 있어야 해요. 18세 미만은 보호자 동의서와 나이를 증명하는 서류를 가게에 둬요.', h: '원칙은 만 15세부터예요(근로기준법 제64조). 15세 미만이거나 중학생이면 취직인허증이 있어야 해요. 18세 미만은 친권자 동의서와 가족관계 증명서를 사업장에 둬요(제66조). 부모가 대신 계약할 수는 없어요(제67조).' } },
+        { t: '계약서와 최저임금', b: { m: '일을 시작하기 전에 근로계약서를 써서 한 부를 받아요. 최저임금은 나이와 상관없이 모두에게 적용돼요. 금액은 해마다 새로 정해지니 그해 금액을 확인해요.', h: '18세 미만은 임금, 시간, 휴일 같은 근로조건을 꼭 글로 받아야 해요(제67조). 최저임금은 나이와 상관없이 적용되고, 금액은 해마다 새로 정해지니 그해 고시를 확인해요.' } },
+      ], rounds: ['build', 'shift', 'huntw'] },
+    { id: 'q3e', tag: '규칙', day: '남쪽', art: 'q3e', lv: 'e', title: '우리 반 규칙판', what: '공정한 규칙 조각을 맞추고, 휴대폰 규칙 회의를 진행해요',
+      story: '새 학기, 우리 반 규칙판을 만들어요. 모두의 권리를 지키는 규칙 조각을 맞추고, 회의를 열어 함께 정해요.',
+      clear: '세 번째 도장! 모두의 권리를 지키는 규칙판을 만들었어요. 이제 서쪽 상담소로 가요.',
+      cards: [
+        { t: '규칙은 함께 만들어요', b: '모두가 지킬 규칙은 모두의 생각을 듣고 정해요. 규칙도 모두의 권리를 지켜야 해요.' },
+        { t: '쉬고 놀 권리', b: '쉬는 시간과 놀이는 어린이의 권리예요(아동권리협약 제31조). 아플 때는 말하고 쉬어요.' },
+      ], rounds: ['build', 'meeting'] },
+    { id: 'q4', tag: '대처', day: '서쪽', art: 'q4', title: '권리 상담소', what: '상담소 손님에게 도움받는 순서를 알려 주고, 불공정한 것을 격추하고, 마지막 결정을 해요',
+      story: { e: '마지막은 권리 상담소예요. 도움이 필요한 친구에게 무엇부터 할지 알려 주고, 우리 반의 한 주를 결정해요.', m: '마지막은 권리 상담소예요. 찾아온 손님에게 무엇부터 할지 순서를 알려 주고, 불공정한 조건을 걸러 내고, 둘째 달 근무를 결정해요.' },
+      clear: '네 번째 도장! 나침반이 완성됐어요. 억울한 일이 생기면 혼자 참지 않고 길을 찾을 수 있어요.',
+      cards: [
+        { t: '혼자 참지 않기', b: { e: '억울한 일은 언제, 어디서, 무슨 일이 있었는지 적어 두고 믿을 어른에게 말해요. 고민은 1388에 이야기해도 돼요.', m: '억울한 일은 날짜, 장소, 들은 말을 적어 두고 믿을 어른과 상의해요. 임금과 근로계약은 1350(평일 9~18시), 고민은 1388에 물어요.' } },
+        { t: '정한 길로 바로잡기', b: { e: '똑같이 갚아 주기보다 말로 분명히 알리고, 어른과 함께 해결해요.', m: '폭로나 복수보다 기록을 챙겨 정해진 길로 따져요. 학교 일은 학생회와 선생님께, 일터 일은 보호자와 고용노동부에 알려요.' } },
+      ], rounds: ['order', 'shoot', 'decide'] },
+  ],
   badge: '권리 항해사',
   help: ['1350', '1388', 'wee'],
   cards: [
@@ -17,16 +61,26 @@ HALLS.push({
     { t: '혼자 참지 않기', b: { e: '억울한 일이 생기면 믿을 수 있는 어른, 상담 선생님, 1388에 이야기해요.', m: '억울한 일은 기록을 남기고 믿을 어른과 상의해요. 임금과 근로계약은 1350, 고민 상담은 1388에 물어요.' } },
   ],
   stages: [
-    { id: 'build', label: '조립', title: { e: '우리 반 규칙판 조립하기', m: '근로계약서 조립하기' }, what: '빈칸마다 공정한 조각을 골라 끼워요.',
-      run(el, done, ctx) { rightsBuild(el, done, ctx); } },
+    { id: 'dial', label: '나침반 맞추기', title: '권리 나침반 맞추기', what: '상황 카드마다 바늘을 돌려 관련된 권리를 가리키고 고정해요. 시간 막대가 다 줄기 전에!',
+      run(el, done, ctx) { rightsDial(el, done, ctx); } },
+    { id: 'pair', label: '권리와 책임 짝', title: '권리와 책임 짝 찾기', what: '카드를 두 장씩 뒤집어 권리 카드와 그 짝이 되는 책임 카드를 찾아요. 본 카드를 기억해요.',
+      run(el, done, ctx) { rightsPair(el, done, ctx); } },
     { id: 'sort', label: '권리 가르기', title: '권리 가르기 게임', what: '들은 말이 한 장씩 와요. 시간 안에 권리 침해는 왼쪽, 괜찮은 말은 오른쪽으로 보내요.',
       run(el, done, ctx) { rightsSort(el, done, ctx); } },
-    { id: 'pay', label: '월급날', title: '사장님, 월급이 안 들어왔어요', what: '월급이 밀렸을 때 알맞은 카드를 내밀어요.', lv: 'mh',
-      run(el, done, ctx) { rightsPay(el, done, ctx); } },
+    { id: 'hunt', label: '게시판 돋보기', title: '게시판 돋보기', what: '게시판에서 권리를 해치는 종이를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.', lv: 'e',
+      run(el, done, ctx) { rightsHunt(el, done, ctx); } },
+    { id: 'meet', label: '학급 회의', title: '우리 반 휴대폰 규칙 회의', what: '회의를 진행하며 모두의 권리를 지키는 규칙을 정해요.', lv: 'mh',
+      run(el, done, ctx) { rightsMeeting(el, done, ctx); } },
     { id: 'meeting', label: '학급 회의', title: '우리 반 휴대폰 규칙 회의', what: '회의를 진행하며 모두의 권리를 지키는 규칙을 정해요.', lv: 'e',
       run(el, done, ctx) { rightsMeeting(el, done, ctx); } },
-    { id: 'hunt', label: '게시판 돋보기', title: '게시판 돋보기', what: '게시판에서 권리를 해치는 종이를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+    { id: 'build', label: '조립', title: { e: '우리 반 규칙판 조립하기', m: '근로계약서 조립하기' }, what: '빈칸마다 공정한 조각을 골라 끼워요.',
+      run(el, done, ctx) { rightsBuild(el, done, ctx); } },
+    { id: 'shift', label: '근무표 고치기', title: '달빛분식 근무표 고치기', what: '사장님이 낸 근무표를 시작, 끝, 쉬는 시간 단추로 고쳐 18세 미만 규칙에 맞춰요. 이미 맞으면 그대로 확정해요.', lv: 'mh',
+      run(el, done, ctx) { rightsShift(el, done, ctx); } },
+    { id: 'huntw', label: '게시판 돋보기', title: '직원 게시판 돋보기', what: '직원 게시판에서 일하는 사람의 권리를 해치는 공지를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.', lv: 'mh',
       run(el, done, ctx) { rightsHunt(el, done, ctx); } },
+    { id: 'order', label: '도움 순서', title: '권리 상담소: 순서 카드', what: '상담소에 온 손님에게 할 일 카드를 ▲▼로 옮기거나 두 장을 차례로 눌러 바꿔, 알맞은 순서로 놓아요.',
+      run(el, done, ctx) { rightsOrder(el, done, ctx); } },
     { id: 'shoot', label: '불공정 격추', title: { e: '불공정 규칙 격추', m: '불공정 조건 격추' }, what: '카드가 세 줄로 떨어져요. 권리를 해치는 것만 맞히고 공정한 것은 내려보내요.',
       run(el, done, ctx) { rightsShoot(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: { e: '결정의 순간: 우리 반의 한 주', m: '결정의 순간: 둘째 달 근무' }, what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
@@ -108,162 +162,9 @@ function rightsBuild(el, done, ctx) {
         { i: '쉬는 시간', t: '4시간 일하면 30분 이상', miss: m(2) },
         { i: '서류', t: '계약서 한 부는 내가, 보호자 동의서도 함께. 중학생은 취직인허증도 필요', miss: m(4) },
       ],
-      four: true, note: `처음에 맞춘 칸 ${score} / ${slots.length}`, next: '권리 가르기로',
+      four: true, note: `처음에 맞춘 칸 ${score} / ${slots.length}`, next: '다음 라운드로',
     }, () => done({ score, max: slots.length, wrong, skipEnd: true })));
   };
-  show();
-}
-
-function rightsCompass(el, done, ctx) {
-  const E = lv() === 'e';
-  const events = E ? [
-    { when: '월요일', who: '선생님', c: '#64748b', t: '네 일기, 반 친구들 앞에서 읽어 줄게', o: [
-      { t: '"일기는 비밀이에요. 읽지 말아 주세요"', r: 20, b: 5, good: true },
-      { t: '싫지만 가만히 있는다', r: -10, b: 0 },
-      { t: '일기장을 찢어 버린다', r: -5, b: -15 },
-      { t: '친구 일기도 읽자고 한다', r: -15, b: -5 } ], fb: '일기는 사생활이에요. 싫다고 차분히 말할 권리가 있어요' },
-    { when: '수요일', who: '친구', c: '#f97316', item: 'phone', t: '(내 휴대폰 사진을 마음대로 넘겨 본다)', o: [
-      { t: '"허락 없이 보지 마. 돌려줘"', r: 20, b: 5, good: true },
-      { t: '친구 휴대폰도 몰래 본다', r: -15, b: -10 },
-      { t: '웃으며 그냥 둔다', r: -10, b: 5 },
-      { t: '소리 지르며 밀친다', r: -5, b: -20 } ], fb: '내 물건과 사진은 내가 정해요. 분명하게 말해요' },
-    { when: '목요일', who: '모둠 친구', c: '#a855f7', t: '너는 전학 왔으니까 빠져', o: [
-      { t: '"상관없어, 같이 할래" 하고 선생님께 알린다', r: 20, b: 5, good: true },
-      { t: '혼자 다른 자리로 간다', r: -10, b: 0 },
-      { t: '그 친구를 빼자고 한다', r: -15, b: -10 },
-      { t: '울면서 집에 간다', r: -5, b: -5 } ], fb: '배경으로 빼는 건 차별이에요. 어른에게 알려도 돼요' },
-  ] : pickLv([
-    { when: '1주 토요일', who: '사장님', c: '#0ea5e9', item: 'apron', t: '오늘 바쁘니까 쉬지 말고 5시간 쭉 하자', o: [
-      { t: '"4시간 일하면 30분 쉬어야 해요" 정중히 말한다', r: 20, b: 5, good: true },
-      { t: '그냥 참고 일한다', r: -10, b: 5 },
-      { t: '말없이 나가 버린다', r: 0, b: -20 },
-      { t: '손님 앞에서 큰 소리로 따진다', r: 5, b: -20 } ], fb: '4시간에 30분 이상 쉬어야 해요. 정중하게 말하면 관계도 지켜요' },
-    { when: '1주 일요일', who: '사장님', c: '#0ea5e9', item: 'apron', t: '깬 그릇값은 월급에서 뺀다', o: [
-      { t: '"마음대로 빼면 안 돼요" 하고 보호자와 상의', r: 20, b: 0, good: true },
-      { t: '죄송하다며 빼도 된다고 한다', r: -10, b: 5 },
-      { t: '다른 그릇을 몰래 숨긴다', r: -15, b: -15 },
-      { t: '바로 그만둔다고 한다', r: 0, b: -15 } ], fb: '동의 없이 임금에서 빼면 안 돼요. 혼자 정하지 말고 보호자와 상의해요' },
-    { when: '2주 토요일', who: '사장님', c: '#0ea5e9', item: 'apron', t: '밤 11시까지 마감 도와줄래? 수당 줄게', o: [
-      { t: '"동의와 인가가 없으면 10시 전에 가요"', r: 20, b: 0, good: true },
-      { t: '수당 준다니까 남는다', r: -15, b: 10 },
-      { t: '말없이 10시에 사라진다', r: 5, b: -15 },
-      { t: '친구를 대신 불러 준다', r: -10, b: 0 } ], fb: '밤 10시~아침 6시 일은 본인 동의와 노동부 인가가 둘 다 있어야 해요' },
-    { when: '2주 일요일', who: '손님', c: '#ef4444', t: '야! 음식 왜 이렇게 늦어!', lv: 'h', o: [
-      { t: '사장님께 알리고 잠시 자리를 피한다', r: 20, b: 5, good: true },
-      { t: '똑같이 소리 지른다', r: -5, b: -20 },
-      { t: '울음 참고 계속 사과한다', r: -10, b: 0 },
-      { t: '손님 사진을 SNS에 올린다', r: -10, b: -15 } ], fb: '일하는 사람도 폭언에서 보호받아요. 혼자 감당하지 말고 알려요' },
-  ]);
-  const dirs = ['n', 'e', 's', 'w'];
-  let i = 0, score = 0, rec = 0, R = 50, B = 60; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit r-sea">
-      <div class="r-ev" id="ev"></div>
-      <div class="r-cp"><div class="r-rose" aria-hidden="true"><i class="r-needle" id="nd"></i><span>N</span></div>
-        ${dirs.map((d, k) => `<button class="r-opt ${d}" data-k="${k}"></button>`).join('')}</div>
-    </div>`, `<span class="r-mini"><i>권리</i><b><u id="mr" style="width:${R}%"></u></b></span><span class="r-mini b"><i>관계</i><b><u id="mb" style="width:${B}%"></u></b></span>`);
-  const nd = el.querySelector('#nd'), opts = [...el.querySelectorAll('.r-opt')];
-  let order = [], locked = false;
-  const show = () => {
-    const ev = events[i]; order = shuffle(ev.o); locked = false;
-    el.querySelector('#ev').innerHTML = `<p class="r-when">${esc(ev.when)}</p><div class="r-who">${person(ev.c, ev.item || '')}<b>${esc(ev.who)}</b></div><p class="r-bub">${esc(ev.t)}</p>`;
-    opts.forEach((b, k) => { b.textContent = order[k].t; b.disabled = false; b.className = `r-opt ${dirs[k]}`; });
-    nd.style.transform = 'rotate(0deg)';
-    F.act.innerHTML = ''; F.say('나침반에서 내 행동 하나를 눌러요');
-  };
-  opts.forEach((b, k) => b.onclick = () => {
-    if (locked) return; locked = true;
-    const ev = events[i], o = order[k];
-    nd.style.transform = `rotate(${k * 90}deg)`;
-    opts.forEach((x, j) => { x.disabled = true; if (order[j].good) x.classList.add('right'); });
-    if (!o.good) b.classList.add('miss');
-    R = Math.max(0, Math.min(100, R + o.r)); B = Math.max(0, Math.min(100, B + o.b));
-    el.querySelector('#mr').style.width = R + '%'; el.querySelector('#mb').style.width = B + '%';
-    o.good ? score++ : wrong.push('e' + (i + 1)); buzz(!!o.good);
-    F.say(ev.fb, !!o.good);
-    const go = () => { i++; i < events.length ? show() : end(); };
-    if (E) F.button(i + 1 < events.length ? '다음 날' : '한 주 마치기', go);
-    else {
-      F.act.innerHTML = '<button class="btn primary" id="rc">기록하고 다음 날</button><button class="btn" id="nr">그냥 다음 날</button>';
-      F.act.querySelector('#rc').onclick = () => { rec++; go(); };
-      F.act.querySelector('#nr').onclick = go;
-    }
-  });
-  const end = () => {
-    ctx.state.records = rec; ctx.state.days = events.length;
-    F.act.innerHTML = ''; F.say('');
-    keyCard(F, {
-      title: E ? '내 권리를 지키는 말' : '일하다 문제가 생기면',
-      points: E ? [
-        { i: '사생활', t: '일기, 휴대폰 사진은 허락 없이 보지 않아요', miss: wrong.includes('e1') || wrong.includes('e2') },
-        { i: '차별 금지', t: '전학, 외모, 배경으로 빼지 않아요', miss: wrong.includes('e3') },
-        { i: '분명하게 말하기', t: '싫다고 차분히 말하고, 어른에게 알려요', miss: score < events.length },
-      ] : [
-        { i: '정중하게 말하기', t: '법이 정한 기준을 차분히 말하면 관계도 지켜요', miss: score < events.length },
-        { i: '혼자 정하지 않기', t: '보호자와 상의하고, 고용노동부 1350에 물어봐요', miss: wrong.includes('e2') },
-        { i: '기록 남기기', t: '일한 날과 시간을 적어 두면 증거가 돼요', miss: rec < events.length },
-      ],
-      note: `좋은 방향 ${score} / ${events.length}${E ? '' : ` · 근무 기록 ${rec}일`}`, next: E ? '학급 회의로' : '월급날로',
-    }, () => done({ score, max: events.length, wrong, skipEnd: true, summary: `권리 ${R}, 관계 ${B}` }));
-  };
-  show();
-}
-
-function rightsPay(el, done, ctx) {
-  const rec = ctx.state.records || 0, days = ctx.state.days || 3;
-  const tools = [
-    { id: 'log', n: '근무 기록장', s: `${rec}일 기록` },
-    { id: 'con', n: '근로계약서', s: '한 부 보관' },
-    { id: 'help', n: '보호자와 1350', s: '고용노동부 상담' },
-    { id: 'rev', n: '가게 리뷰 폭로', s: '' },
-    { id: 'none', n: '그냥 참기', s: '' },
-  ];
-  const turns = [
-    { boss: '이번 달은 장사가 안돼서 좀 늦어. 다음 달에 한꺼번에 줄게', ans: 'log',
-      ok: rec ? `${rec}일 기록을 보여 주니 사장님이 날짜를 다시 확인해요` : '기록이 없어서 기억으로 날짜를 정리했어요. 다음엔 꼭 기록해요' },
-    { boss: '알바가 무슨 계약서야. 그냥 말로 한 거잖아', ans: 'con', ok: '계약서 한 부가 있으니 임금 날짜를 바로 보여 줄 수 있어요' },
-    { boss: '(일주일째 답장 없음)', ans: 'help', ok: '혼자 해결하지 않아도 돼요. 1350은 평일 9시~18시에 임금 상담을 받아요' },
-  ];
-  const whyNot = { rev: '위협이나 폭로는 오히려 내게 불리해질 수 있어요', none: '일한 돈은 그만둔 뒤에도 받을 권리가 있어요', log: '지금은 다른 카드가 더 알맞아요', con: '지금은 다른 카드가 더 알맞아요', help: '먼저 내가 가진 증거로 이야기해 봐요' };
-  let t = 0, score = 0; const wrong = [], missT = new Set();
-  const F = elFrame(el, `<div class="el-fit r-shop">
-      <div class="r-boss">${person('#0ea5e9', 'apron')}<b>달빛분식 사장님</b><p class="r-bub" id="bb"></p></div>
-      <div class="r-book" aria-label="통장"><small>내 통장</small><b id="bk">이번 달 임금 0원</b><span id="bs">입금 날짜: 매월 10일</span></div>
-      <div class="r-tools">${tools.map(x => `<button class="r-tool" data-id="${x.id}"><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`).join('')}</div>
-    </div>`, elDots(turns.length));
-  const show = () => {
-    el.querySelector('#bb').textContent = turns[t].boss;
-    el.querySelectorAll('.r-tool').forEach(b => { b.disabled = false; b.classList.remove('miss', 'right'); });
-    F.say('어떤 카드를 내밀까요?');
-  };
-  el.querySelectorAll('.r-tool').forEach(b => b.onclick = () => {
-    const T = turns[t], id = b.dataset.id;
-    if (id !== T.ans) {
-      b.disabled = true; b.classList.add('miss'); buzz(false);
-      if (!missT.has(t)) { missT.add(t); wrong.push('t' + (t + 1)); }
-      F.say(whyNot[id], false); return;
-    }
-    if (!missT.has(t)) score++;
-    b.classList.add('right'); el.querySelectorAll('.r-tool').forEach(x => x.disabled = true); buzz(true);
-    F.say(T.ok, true); elFill(F, t + 1);
-    t++;
-    if (t < turns.length) return later(el, 1500, show);
-    el.querySelector('#bs').textContent = '1350 상담 예약 · 보호자와 함께';
-    later(el, 1500, () => caseWave(F, { title: '알바하며 생기는 일', skin: 'paper', say: '가게에서 생긴 일이에요. 내 권리에 맞게 골라요', cases: RIGHTS_PAY_CASES }, w => {
-      score += w.score; wrong.push(...w.wrong); const n = turns.length + w.max;
-      F.say('');
-      const g = rightsGrade(ctx, score, n);
-      keyCard(F, {
-        title: '월급이 밀렸을 때',
-        points: [
-          { i: '임금', t: '정한 날에 전부. 장사가 안돼도 미룰 수 없어요', miss: missT.has(0) },
-          { i: '증거', t: `계약서 한 부와 근무 기록${rec < days ? ' (오늘 기록은 ' + rec + '일)' : ''}`, miss: missT.has(1) || rec < days },
-          { i: '도움', t: '보호자와 함께 1350 (평일 9~18시)', miss: missT.has(2) },
-          { i: '다쳤을 때', t: '알바도 산재보험으로 치료비를 받을 수 있어요' },
-        ],
-        note: `맞힌 수 ${score} / ${n}`, next: '게시판 돋보기로',
-      }, () => done(Object.assign({ score, max: n, wrong, skipEnd: true, summary: rec ? `기록 ${rec}일 덕분에 분명하게 말할 수 있었어요.` : '' }, g)));
-    }));
-  });
   show();
 }
 
@@ -313,7 +214,7 @@ function rightsMeeting(el, done, ctx) {
         { i: '다시 고칠 길', t: '반대한 사람도 다시 말할 수 있어요', miss: wrong.includes('m3') },
         { i: '사생활', t: '일기, 휴대폰은 허락 없이 보지 않아요' },
       ],
-      note: `맞힌 수 ${score} / ${n}`, next: '게시판 돋보기로',
+      note: `맞힌 수 ${score} / ${n}`, next: '다음 라운드로',
     }, () => done(Object.assign({ score, max: n, wrong, skipEnd: true }, g)));
   };
   show();
@@ -323,7 +224,7 @@ function rightsMeeting(el, done, ctx) {
 function rightsSort(el, done, ctx) {
   sortRush(el, done, ctx, {
     cls: 'sr-rights', bins: ['권리 침해', '괜찮아요'], btns: ['권리 침해', '괜찮아요'],
-    head: { e: '우리 반에서 들은 말', m: '달빛분식에서 들은 말' },
+    head: { e: '우리 반에서 들은 말', m: '학교에서 들은 말' },
     items: [
       { from: '선생님', t: '발표가 어려운 사람은 준비되면 해도 돼요', left: false, why: '내 속도를 존중해 주는 말이에요', lv: 'e' },
       { from: '친구', t: '너는 여자니까 축구는 빠져', left: true, tag: 'disc', why: '성별로 끼워 주지 않는 것은 차별이에요', lv: 'e' },
@@ -333,34 +234,38 @@ function rightsSort(el, done, ctx) {
       { from: '친구', t: '몸이 안 좋으면 보건실 다녀와', left: false, why: '아플 때 쉬는 것은 건강할 권리예요', lv: 'e' },
       { from: '친구', t: '너네 집 형편 안 좋지? 모둠에서 빠져', left: true, tag: 'disc', why: '집안 형편으로 따돌리는 것은 차별이에요', lv: 'e' },
       { from: '선생님', t: '쉬는 시간에는 편하게 쉬어도 돼요', left: false, why: '쉬는 시간은 쉴 권리를 지키는 시간이에요', lv: 'e' },
-      { from: '사장님', t: '근로계약서는 두 장 써서 한 장은 네가 가져', left: false, why: '근로계약서를 쓰고 한 부를 받는 것이 맞아요', lv: 'mh' },
-      { from: '사장님', t: '학생이니까 시급은 최저임금보다 조금 덜 줄게', left: true, tag: 'wage', why: '학생도 최저임금을 똑같이 받아야 해요', lv: 'mh' },
-      { from: '사장님', t: '4시간 일하면 30분은 꼭 쉬어', left: false, why: '4시간 일하면 30분 이상 쉬는 시간이 있어야 해요', lv: 'mh' },
-      { from: '사장님', t: '그릇 깨면 월급에서 빼는 거 알지?', left: true, tag: 'wage', why: '임금은 정해진 만큼 모두 줘야 해요. 마음대로 빼면 안 돼요', lv: 'mh' },
-      { from: '손님', t: '학생, 대답 똑바로 안 해? (반말과 욕)', left: true, tag: 'abuse', why: '손님의 욕설에서도 일하는 사람은 보호받아야 해요. 사장님께 알려요', lv: 'mh' },
-      { from: '사장님', t: '부모님 동의서랑 가족관계증명서 받아 와', left: false, why: '18세 미만은 부모님 동의서와 증명서가 가게에 있어야 해요', lv: 'mh' },
-      { from: '사장님', t: '오늘부터 밤 11시까지 마감해. 동의 같은 건 필요 없어', left: true, tag: 'night', why: '18세 미만은 밤 10시 넘은 일에 본인 동의와 고용노동부 인가가 필요해요', lv: 'mh' },
-      { from: '동료', t: '힘든 일 있으면 같이 사장님께 말해 보자', left: false, why: '함께 말하는 것은 좋은 방법이에요', lv: 'mh' },
-      { from: '사장님', t: '일하다 다치면 산재 처리하고 병원부터 가자', left: false, why: '일하다 다치면 산재보험으로 치료받을 수 있어요', lv: 'h' },
-      { from: '사장님', t: '일주일에 20시간 일해도 알바는 주휴수당 없어', left: true, tag: 'wage', why: '주 15시간 이상 일하기로 하고 약속한 날을 다 나왔다면 주휴수당을 받을 수 있어요', lv: 'h' },
+      { from: '친구', t: '네 휴대폰 잠깐 줘 봐. 메시지 좀 읽게', left: true, tag: 'priv', why: '허락 없이 메시지를 읽으면 사생활 침해예요. 친해도 허락이 먼저예요', lv: 'mh' },
+      { from: '학생회', t: '건의함 쪽지는 이름을 안 써도 돼요', left: false, why: '부담 없이 의견을 낼 수 있게 돕는 방법이에요', lv: 'mh' },
+      { from: '선배', t: '1학년은 학생회 회의에서 말하지 마', left: true, tag: 'part', why: '학년과 상관없이 나와 관련된 일에 의견을 말할 수 있어요', lv: 'mh' },
+      { from: '친구', t: '쟤는 다문화 가정이니까 우리 조에서 빼자', left: true, tag: 'disc', why: '출신이나 가정 배경으로 빼는 것은 차별이에요', lv: 'mh' },
+      { from: '학생회장', t: '반대 의견도 회의록에 그대로 적을게요', left: false, why: '소수 의견도 기록하면 모두의 참여가 지켜져요', lv: 'mh' },
+      { from: '친구', t: '네 성적표 사진 찍어서 단톡방에 올렸어', left: true, tag: 'priv', why: '성적은 내 정보예요. 허락 없이 퍼뜨리면 사생활 침해예요', lv: 'mh' },
+      { from: '친구', t: '여자가 무슨 학생회장이야. 나오지 마', left: true, tag: 'disc', why: '성별로 출마를 막는 것은 차별이에요', lv: 'mh' },
+      { from: '선생님', t: '이 문제는 여러분 의견을 먼저 들어 볼게요', left: false, why: '학생의 의견을 듣는 것은 참여할 권리를 존중하는 일이에요', lv: 'mh' },
+      { from: '친구', t: '외모 깎아내리는 글도 표현의 자유잖아', left: true, tag: 'expr', why: '표현의 자유에도 책임이 따라요. 남을 깎아내리고 모욕하는 글은 권리를 해쳐요', lv: 'mh' },
+      { from: '학생회', t: '축제 공연 신청은 누구나 할 수 있어요', left: false, why: '모두에게 같은 기회를 주는 공정한 안내예요', lv: 'mh' },
+      { from: '친구', t: '열 나면 보건실 가. 선생님께 내가 말할게', left: false, why: '아플 때 쉬는 것은 건강할 권리예요', lv: 'mh' },
+      { from: '친구', t: '휠체어 타니까 체험학습은 그냥 빠져', left: true, tag: 'disc', why: '장애를 이유로 빼지 말고 함께할 방법을 찾아야 해요', lv: 'mh' },
+      { from: '학생회', t: '규칙 개정 설문 결과를 게시판에 공개해요', left: false, why: '결과를 알려야 모두가 확인하고 다시 의견을 낼 수 있어요', lv: 'h' },
+      { from: '친구', t: '네 사물함 열어서 일기장 좀 볼게', left: true, tag: 'priv', why: '내 물건과 일기는 허락 없이 볼 수 없어요', lv: 'h' },
     ],
     sec: { e: 8, m: 6.5, h: 5.5 },
     title: '권리 가르기',
-    intro: { e: '우리 반에서 들은 말이 한 장씩 와요. 권리를 해치는 말은 왼쪽, 괜찮은 말은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.', m: '아르바이트하며 들은 말이 한 장씩 와요. 권리를 해치는 말은 왼쪽, 괜찮은 말은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.' },
+    intro: { e: '우리 반에서 들은 말이 한 장씩 와요. 권리를 해치는 말은 왼쪽, 괜찮은 말은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.', m: '학생회실과 교실에서 들은 말이 한 장씩 와요. 권리를 해치는 말은 왼쪽, 괜찮은 말은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.' },
     say: '시간 안에 왼쪽이나 오른쪽으로 보내요',
     key: {
-      title: { e: '존중과 권리 침해 가르기', m: '일터에서 지켜야 할 권리' },
+      title: { e: '존중과 권리 침해 가르기', m: '학교에서 지켜야 할 권리' },
       points: [
         { i: '차별', t: '성별, 성적, 집안 형편으로 다르게 대하면 차별이에요', miss: 'disc', lv: 'e' },
         { i: '사생활', t: '일기나 휴대폰을 몰래 보거나 알리면 안 돼요', miss: 'priv', lv: 'e' },
         { i: '참여', t: '나와 관련된 규칙은 함께 정해요', lv: 'e' },
-        { i: '임금', t: '학생도 최저임금을 똑같이, 마음대로 빼지 않고 다 받아요', miss: 'wage', lv: 'mh' },
-        { i: '쉬는 시간', t: '4시간에 30분, 8시간에 1시간 이상 쉬어요', lv: 'mh' },
-        { i: '밤일', t: '18세 미만은 밤 10시~아침 6시 일에 동의와 인가가 필요해요', miss: 'night', lv: 'mh' },
-        { i: '존중', t: '손님 욕설도 참지 말고 사장님께 알려요', miss: 'abuse', lv: 'mh' },
+        { i: '사생활', t: '휴대폰, 성적, 일기는 허락 없이 보거나 퍼뜨리지 않아요', miss: 'priv', lv: 'mh' },
+        { i: '차별 금지', t: '성별, 출신, 장애로 기회를 막지 않아요', miss: 'disc', lv: 'mh' },
+        { i: '참여', t: '학년과 상관없이 의견을 말하고, 소수 의견도 기록해요', miss: 'part', lv: 'mh' },
+        { i: '표현의 책임', t: '표현의 자유가 있어도 남을 모욕하면 안 돼요', miss: 'expr', lv: 'mh' },
       ],
     },
-    next: byLv({ e: '학급 회의로', m: '월급날로' }),
+    next: '다음 라운드로',
   });
 }
 
@@ -512,36 +417,6 @@ const RIGHTS_DC = {
   },
 };
 
-// ---- 월급날·학급 회의 뒤에 덧붙인 상황 카드 ----
-// 근거: 근로기준법 제36조(퇴직 후 14일 안 지급), 제43조(임금 전액 지급), 제70조(18세 미만 야간 근로는 본인 동의와 고용노동부 인가),
-// 최저임금법(나이와 상관없이 적용), 산업재해보상보험법(아르바이트도 적용), 산업안전보건법 제41조(고객 폭언에서 근로자 보호).
-const RIGHTS_PAY_CASES = [
-  { id: 'w1', tag: '첫 출근', who: '사장님', q: '"학생은 최저임금 안 줘도 되는 거 알지?"', opts: [
-    { t: '"18세 미만도 최저임금은 똑같이 받아요"', ok: true, why: '최저임금은 나이와 상관없이 모든 근로자에게 적용돼요.' },
-    { t: '"아, 그렇군요" 하고 넘어가요', why: '잘못된 말을 그대로 두면 일한 만큼 받지 못해요.' },
-    { t: '말없이 그날 그만둬요', why: '먼저 내 권리를 말하고, 어려우면 보호자와 1350에 물어요.' },
-  ] },
-  { id: 'w2', tag: '토요일 점심', who: '손님', q: '주문이 늦었다며 손님이 나에게 반말로 욕을 해요.', opts: [
-    { t: '사장님께 알리고 잠시 자리를 피해요', ok: true, why: '사업주는 손님의 폭언에서 일하는 사람을 보호해야 해요. 참지 말고 바로 알려요.' },
-    { t: '나도 똑같이 욕으로 받아쳐요', why: '다툼이 커지면 내가 더 다칠 수 있어요. 어른에게 넘겨요.' },
-    { t: '내 잘못이니 끝까지 참아요', why: '욕설은 참아야 하는 일이 아니에요.' },
-  ] },
-  { id: 'w3', tag: '마감 청소', q: '뜨거운 국통을 옮기다 손을 데었어요. 사장님은 "알바는 산재 안 돼"라고 해요.', opts: [
-    { t: '치료를 받고, 알바도 산재보험이 된다는 걸 보호자와 확인해요', ok: true, why: '아르바이트도 산재보험이 적용돼요. 일하다 다치면 치료비와 쉬는 동안의 돈을 받을 수 있어요.' },
-    { t: '병원비는 내가 다 내요', why: '일하다 다친 것은 산재보험으로 처리할 수 있어요.' },
-    { t: '다친 걸 숨기고 계속 일해요', why: '먼저 치료해요. 숨기면 나중에 증명하기 어려워요.' },
-  ] },
-  { id: 'w4', tag: '그만두는 날', who: '사장님', q: '"갑자기 그만두면 이번 달 월급은 없어."', opts: [
-    { t: '"일한 날만큼은 주셔야 해요"라고 말하고, 안 되면 1350에 물어요', ok: true, why: '그만둬도 일한 만큼의 임금은 받을 권리가 있어요. 그만둔 뒤 14일 안에 주는 것이 원칙이에요.' },
-    { t: '포기해요', why: '일한 돈은 내 돈이에요. 포기하지 않아도 돼요.' },
-    { t: '가게 물건을 대신 가져와요', why: '그건 내가 잘못하는 일이 돼요. 정해진 절차로 받아요.' },
-  ] },
-  { id: 'w5', tag: '밤 9시 50분', who: '사장님', q: '"오늘 바쁘니 밤 11시까지 남아서 마감해 줘."', opts: [
-    { t: '"밤 10시 넘는 일은 제 동의와 노동부 인가가 있어야 해요"라고 말해요', ok: true, why: '18세 미만은 밤 10시부터 아침 6시까지 일하려면 본인 동의와 고용노동부 인가가 모두 필요해요. 거절할 수 있어요.' },
-    { t: '시키는 대로 남아요', why: '나를 보호하는 규칙이 있어요. 거절해도 괜찮아요.' },
-    { t: '말없이 가방 챙겨 나가요', why: '규칙을 분명히 말하고 정해진 시간에 퇴근해요.' },
-  ] },
-];
 const RIGHTS_MEET_CASES = [
   { id: 'k1', tag: '월요일', q: '선생님이 "일기 잘 쓴 사람 것을 읽어 줄게"라며 내 일기를 펴요. 나는 비밀 이야기를 썼어요.', opts: [
     { t: '"이건 읽지 말아 주세요"라고 공손하게 말해요', ok: true, why: '일기는 나의 사생활이에요. 원하지 않으면 공개하지 말아 달라고 말할 수 있어요.' },
@@ -633,4 +508,375 @@ function rightsShoot(el, done, ctx) {
     },
     next: '결정의 순간으로',
   });
+}
+
+// ================= 권리 나침반 여행: 새 라운드 (접두사 rq-) =================
+
+// 나침반 위 여덟 권리. 근거: 헌법 제11조(평등), 제17조(사생활), 제21조(표현), 제31조(교육), 제32조(근로, 연소자 근로 특별 보호),
+// 유엔 아동권리협약 제2조(차별 금지), 제12조(의견 존중), 제13조(표현), 제16조(사생활), 제19조(폭력으로부터 보호), 제24조(건강), 제28조(교육), 제31조(휴식·놀이), 제32조(경제적 착취로부터 보호).
+const RQ_ROSE = {
+  e: [{ k: 'priv', n: '사생활' }, { k: 'expr', n: '내 생각 말하기' }, { k: 'part', n: '함께 정하기' }, { k: 'equal', n: '차별 금지' }, { k: 'rest', n: '쉬고 놀기' }, { k: 'health', n: '건강' }, { k: 'learn', n: '배울 권리' }, { k: 'safe', n: '폭력에서 보호' }],
+  m: [{ k: 'priv', n: '사생활' }, { k: 'expr', n: '표현의 자유' }, { k: 'part', n: '참여' }, { k: 'equal', n: '차별 금지' }, { k: 'rest', n: '쉴 권리' }, { k: 'health', n: '건강' }, { k: 'learn', n: '배울 권리' }, { k: 'work', n: '일하는 권리' }],
+};
+
+// 받침에 따라 조사를 골라요: rqJ('사생활', '이에요', '예요')
+const rqJ = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+
+// 스테이지 1. 권리 나침반 맞추기: 상황 카드가 오면 바늘을 돌려(◀ ▶, 방향키, 또는 권리 이름을 눌러) 관련된 권리에 맞추고 고정해요.
+function rightsDial(el, done, ctx) {
+  const E = lv() === 'e', R = RQ_ROSE[E ? 'e' : 'm'];
+  const items = shuffle(pickLv([
+    { lv: 'e', t: '짝이 내 일기장을 몰래 펼쳐 읽어요', a: 'priv', why: '일기는 나만의 비밀이에요. 사생활이에요' },
+    { lv: 'e', t: '"네 생각은 이상하니까 말하지 마"라고 해요', a: 'expr', why: '누구나 자기 생각을 말할 수 있어요. 다른 생각도 들어 줘요' },
+    { lv: 'e', t: '반 규칙을 반장 혼자 정해 버렸어요', a: 'part', why: '모두가 지킬 규칙은 함께 정해요' },
+    { lv: 'e', t: '"너는 여자라서 축구 못 해"라고 해요', a: 'equal', why: '남자인지 여자인지로 기회를 막으면 차별이에요' },
+    { lv: 'e', t: '받아쓰기를 틀렸다고 쉬는 시간에 못 놀게 해요', a: 'rest', why: '쉬고 노는 것도 어린이의 권리예요' },
+    { lv: 'e', t: '배가 많이 아픈데 꾹 참으라고 해요', a: 'health', why: '아프면 말하고 보건실에서 쉬어요. 건강할 권리예요' },
+    { lv: 'e', t: '집안일 때문에 학교에 자주 못 와요', a: 'learn', why: '모든 어린이는 학교에서 배울 권리가 있어요' },
+    { lv: 'e', t: '누군가 때리겠다며 자꾸 겁을 줘요', a: 'safe', why: '어린이는 폭력에서 보호받아요. 믿을 어른에게 알려요' },
+    { lv: 'mh', t: '친구가 내 휴대폰 메시지를 허락 없이 읽어요', a: 'priv', why: '메시지와 사진은 내 사생활이에요' },
+    { lv: 'mh', t: '급식 개선 의견을 게시판에 붙이려는데 "튀지 마"래요', a: 'expr', why: '학교 규칙 안에서 내 의견을 밝히는 것은 표현의 자유예요' },
+    { lv: 'mh', t: '체육복 규정을 바꾸는 설문에 학생도 답할 수 있대요', a: 'part', why: '나와 관련된 일에 의견을 내는 것은 참여할 권리예요' },
+    { lv: 'mh', t: '다문화 가정이라고 모둠에서 빼요', a: 'equal', why: '출신이나 가정 배경으로 빼면 차별이에요' },
+    { lv: 'mh', t: '동아리 선배가 쉬는 시간마다 불러내 연습을 시켜요', a: 'rest', why: '쉬는 시간은 쉬라고 있는 시간이에요. 쉴 권리예요' },
+    { lv: 'mh', t: '열이 나는데 "결석하면 안 되니 참아"래요', a: 'health', why: '아프면 쉬고 치료받는 것이 먼저예요. 건강할 권리예요' },
+    { lv: 'mh', t: '시력이 약한 친구에게 맞는 큰 글씨 자료가 없어요', a: 'learn', why: '누구나 자기에게 맞는 방법으로 배울 권리가 있어요' },
+    { lv: 'mh', t: '알바 사장님이 근로계약서를 안 써 줘요', a: 'work', why: '일하는 청소년도 계약서를 받고 법의 보호를 받아요' },
+    { lv: 'h', t: '학교 앱이 동의 없이 내 위치를 모은대요', a: 'priv', why: '내 위치 정보도 사생활이에요. 모으려면 알리고 동의를 받아야 해요' },
+    { lv: 'h', t: '학생 대표가 학교 규칙 개정 회의에 참석해요', a: 'part', why: '학생 대표가 의견을 내는 것은 참여할 권리를 지키는 방법이에요' },
+  ]));
+  const SEC = byLv({ e: 20, m: 15, h: 12 });
+  let i = 0, at = 0, score = 0, lock = true, over = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit rq-dial">
+      <div class="rq-card"><p class="rq-cno" id="cno"></p><p class="rq-ctx" id="ctx" aria-live="polite"></p><p class="rq-chint">어떤 권리와 관련 있나요?</p></div>
+      <div class="rq-roseb"><div class="rq-rose" id="rose">${R.map((r, k) => { const a = (k * 45 - 90) * Math.PI / 180; return `<button class="rq-rl" data-k="${k}" style="left:${(50 + 39 * Math.cos(a)).toFixed(1)}%;top:${(50 + 39 * Math.sin(a)).toFixed(1)}%">${esc(r.n)}</button>`; }).join('')}
+          <i class="rq-ndl" id="ndl" aria-hidden="true"></i><i class="rq-hub" aria-hidden="true"></i></div>
+        <div class="rq-ctl"><button class="rq-turn" id="tl" aria-label="바늘 왼쪽으로">◀</button><button class="btn primary rq-lock" id="lk">고정</button><button class="rq-turn" id="tr" aria-label="바늘 오른쪽으로">▶</button></div></div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const ndl = el.querySelector('#ndl'), labs = [...el.querySelectorAll('.rq-rl')];
+  const point = k => { at = (k + 8) % 8; ndl.style.transform = `rotate(${at * 45}deg)`; labs.forEach((b, j) => b.classList.toggle('on', j === at)); };
+  const show = () => {
+    const it = items[i]; lock = false;
+    labs.forEach(b => b.classList.remove('right', 'miss'));
+    el.querySelector('#cno').textContent = `상황 ${i + 1} / ${items.length}`;
+    el.querySelector('#ctx').textContent = it.t;
+    F.say('바늘을 돌려 맞추고 고정을 눌러요');
+    A.timer(SEC, () => pick(true));
+  };
+  const pick = late => {
+    if (lock || over) return; lock = true; A.stop();
+    const it = items[i], ans = R.findIndex(r => r.k === it.a), ok = !late && at === ans;
+    labs[ans].classList.add('right'); if (!ok && !late) labs[at].classList.add('miss');
+    if (ok) { score++; A.hit(); } else { wrong.push(it.a); A.miss(); }
+    buzz(ok); F.say((late ? '시간 초과! ' : ok ? '맞아요. ' : `${rqJ(`"${R[ans].n}`, '"이에요', '"예요')}. `) + it.why, ok);
+    i++;
+    later(el, ok ? 1200 : 2200, () => (i < items.length && A.lives) ? show() : end());
+  };
+  el.querySelector('#tl').onclick = () => { if (!lock) point(at - 1); };
+  el.querySelector('#tr').onclick = () => { if (!lock) point(at + 1); };
+  el.querySelector('#lk').onclick = () => pick(false);
+  labs.forEach(b => b.onclick = () => { if (!lock) point(+b.dataset.k); });
+  const keysOff = arKeys(el, e => {
+    if (lock || over) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); point(at - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); point(at + 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(false); }
+  });
+  const end = () => {
+    if (over) return; over = true; A.stop(); keysOff();
+    for (let k = i; k < items.length; k++) wrong.push(items[k].a);
+    const m = (...ks) => ks.some(k => wrong.includes(k));
+    F.say('');
+    keyCard(F, {
+      title: E ? '나침반이 가리키는 어린이의 권리' : '나침반이 가리키는 권리와 그 근거',
+      points: E ? [
+        { i: '사생활', t: '일기, 휴대폰, 내 물건은 허락 없이 보지 않아요', miss: m('priv') },
+        { i: '말하고 정하기', t: '내 생각을 말하고, 우리 일은 함께 정해요', miss: m('expr', 'part') },
+        { i: '차별 금지', t: '성별, 생김새, 형편으로 다르게 대하지 않아요', miss: m('equal') },
+        { i: '쉬고, 건강하고, 배우기', t: '쉬고 놀고, 아프면 쉬고, 학교에서 배워요. 폭력에서 보호받아요', miss: m('rest', 'health', 'learn', 'safe') },
+      ] : [
+        { i: '헌법', t: byLv({ m: '사생활, 표현의 자유, 평등, 교육받을 권리를 모든 사람에게 약속해요', h: '평등(제11조), 사생활(제17조), 표현(제21조), 교육(제31조), 근로(제32조)를 보장해요' }), miss: m('priv', 'expr', 'equal') },
+        { i: '아동권리협약', t: '18세 미만 모두에게 의견을 말하고 존중받을 권리(제12조), 쉬고 놀 권리(제31조)를 약속해요', miss: m('part', 'rest') },
+        { i: '교육기본법', t: '학생을 포함한 학습자의 기본적 인권은 학교에서 존중되고 보호돼요(제12조)', miss: m('learn', 'health') },
+        { i: '일하는 청소년', t: '헌법은 연소자의 근로를 특별히 보호해요. 계약서도, 최저임금도 똑같이 적용돼요', miss: m('work') },
+      ],
+      four: true, note: `맞힌 상황 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: '다음 라운드로',
+    }, () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  point(0);
+  startPad(F, '권리 나침반 맞추기', byLv({ e: '상황 카드가 오면 ◀ ▶ 로 바늘을 돌리거나 권리 이름을 눌러 맞추고, 고정을 눌러요. 시간 막대가 다 줄기 전에! 틀리면 하트가 줄어요.', m: '상황 카드가 오면 ◀ ▶(또는 방향키)로 바늘을 돌리거나 권리 이름을 눌러 맞추고, 고정(또는 Enter)을 눌러요. 틀리거나 늦으면 하트가 줄어요.' }), show);
+}
+
+// 스테이지 1. 권리와 책임 짝 찾기(기억 게임): 카드를 두 장씩 뒤집어 권리와 짝이 되는 책임을 찾아요.
+// 점수: 짝의 자리를 이미 본 카드를 뒤집고도 엉뚱한 카드를 고르면 "기억 실수" 하나. 점수 = 짝 수 - 기억 실수.
+function rightsPair(el, done, ctx) {
+  const E = lv() === 'e';
+  const P = E ? [
+    { id: 'expr', r: '내 생각 말하기', d: '친구 생각도 끝까지 듣기' },
+    { id: 'priv', r: '사생활', d: '친구 물건도 허락받고 보기' },
+    { id: 'rest', r: '쉬고 놀 권리', d: '놀이 순서와 규칙 지키기' },
+    { id: 'learn', r: '배울 권리', d: '수업 시간에 친구 방해하지 않기' },
+    { id: 'equal', r: '차별받지 않을 권리', d: '나도 생김새로 놀리지 않기' },
+  ] : [
+    { id: 'expr', r: '표현의 자유', d: '거짓 소문, 혐오 표현으로 남을 해치지 않기' },
+    { id: 'priv', r: '사생활', d: '친구 휴대폰, 사진도 허락받고 보기' },
+    { id: 'part', r: '참여할 권리', d: '다른 의견도 끝까지 듣고, 정한 것은 지키기' },
+    { id: 'learn', r: '배울 권리', d: '수업 중 다른 사람의 배움을 방해하지 않기' },
+    { id: 'equal', r: '차별받지 않을 권리', d: '나도 출신, 외모로 놀리지 않기' },
+    { id: 'work', r: '일하는 사람의 권리', d: '계약한 시간과 약속 지키기' },
+  ];
+  const cards = shuffle(P.flatMap(p => [{ id: p.id, k: 'r', t: p.r }, { id: p.id, k: 'd', t: p.d }]));
+  const seen = new Set(); let open = [], busy = false, got = 0, err = 0, flips = 0; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit rq-pair" style="--cols:${E ? 5 : 4}">${cards.map((c, n) => `<button class="rq-pc k-${c.k}" data-n="${n}" aria-label="카드 ${n + 1}, 뒤집기"><span class="rq-pf" aria-hidden="true"><i>${n + 1}</i></span><span class="rq-pb"><small>${c.k === 'r' ? '권리' : '책임'}</small><b>${esc(c.t)}</b></span></button>`).join('')}</div>`,
+    `${elDots(P.length)}<span class="rq-fl" id="fl">뒤집기 0번</span>`);
+  F.say('카드 두 장을 뒤집어 권리와 책임의 짝을 찾아요');
+  const btns = [...el.querySelectorAll('.rq-pc')];
+  const faceUp = (b, on) => { b.classList.toggle('up', on); b.setAttribute('aria-label', on ? `${cards[+b.dataset.n].k === 'r' ? '권리' : '책임'}: ${cards[+b.dataset.n].t}` : `카드 ${+b.dataset.n + 1}, 뒤집기`); };
+  btns.forEach(b => b.onclick = () => {
+    const n = +b.dataset.n;
+    if (busy || b.classList.contains('up') || b.disabled) return;
+    faceUp(b, true); SFX.card(); flips++; el.querySelector('#fl').textContent = `뒤집기 ${flips}번`;
+    open.push(n);
+    if (open.length < 2) { seen.add(n); return; }
+    const [a, c] = open, A = cards[a], C = cards[c];
+    // 첫 카드의 짝이 있던 자리를 이미 봤는데 다른 카드를 골랐다면 기억 실수
+    const mate = cards.findIndex((x, j) => j !== a && x.id === A.id);
+    const knew = seen.has(mate) && mate !== c;
+    seen.add(n); open = [];
+    if (A.id === C.id) {
+      got++; buzz(true); elFill(F, got);
+      [a, c].forEach(j => { btns[j].classList.add('done'); btns[j].disabled = true; });
+      const p = P.find(x => x.id === A.id);
+      F.say(`짝! ${rqJ(p.r, '을', '를')} 누리는 만큼 "${p.d}"`, true);
+      if (got === P.length) later(el, 1300, end);
+      return;
+    }
+    if (knew) { err++; if (!wrong.includes(A.id)) wrong.push(A.id); }
+    buzz(false); busy = true;
+    F.say(knew ? '아까 본 자리에 짝이 있었어요. 기억해 봐요' : (A.k === C.k ? `둘 다 ${A.k === 'r' ? '권리' : '책임'} 카드예요. 권리 하나, 책임 하나가 짝이에요` : '짝이 아니에요. 자리를 기억해 둬요'), false);
+    later(el, 1100, () => { busy = false; faceUp(btns[a], false); faceUp(btns[c], false); });
+  });
+  const end = () => {
+    const score = Math.max(0, P.length - err);
+    F.say('');
+    keyCard(F, {
+      title: '권리와 책임은 한 쌍',
+      points: P.slice(0, 4).map(p => ({ i: p.r, t: p.d, miss: wrong.includes(p.id) })),
+      note: `짝 ${P.length}쌍 · 뒤집기 ${flips}번 · 기억 실수 ${err}번 · 점수 ${score} / ${P.length}`, next: '다음 라운드로',
+    }, () => done({ score, max: P.length, wrong, skipEnd: true }));
+  };
+}
+
+// 스테이지 3(중·고). 근무표 고치기: 사장님이 낸 근무 요청을 18세 미만 규칙에 맞게 고쳐 확정해요.
+// 근거: 근로기준법 제69조(15세 이상 18세 미만 1일 7시간·1주 35시간, 합의 시 1일 1시간·1주 5시간까지 연장),
+// 제70조 제2항(18세 미만 밤 10시~아침 6시와 휴일 근로는 본인 동의와 고용노동부장관 인가가 있어야 해요), 제54조(4시간이면 30분, 8시간이면 1시간 이상 휴게. 2026.12.10. 시행 단서: 근로시간이 딱 4시간이고 근로자가 명시적으로 요청하면 생략 가능, 법률 제21784호).
+// 이 가게는 연장 합의를 하지 않았다고 정해 하루 7시간을 기준으로 채점해요. 근로시간은 쉬는 시간을 뺀 시간이에요.
+function rightsShift(el, done, ctx) {
+  const WISH = 3;
+  const reqs = pickLv([
+    { day: '토요일', s: 10, e: 18, b: 0, say: '토요일은 오전 10시부터 오후 6시까지 쭉 해 줘' },
+    { day: '일요일', s: 14, e: 23, b: 30, say: '일요일은 오후 2시부터 밤 11시 마감까지, 중간에 30분 쉬어' },
+    { day: '수요일 (방학)', s: 16, e: 22, b: 30, say: '수요일은 오후 4시부터 밤 10시까지, 30분 쉬고' },
+    { day: '금요일', s: 18, e: 23.5, b: 0, say: '금요일 저녁 6시부터 밤 11시 반까지 마감조 부탁해' },
+    { day: '토요일', s: 11, e: 16, b: 0, say: '이번 토요일은 오전 11시부터 오후 4시까지, 짧으니까 쉬는 시간 없이' },
+    { day: '화요일 (방학)', s: 12, e: 20, b: 30, say: '화요일은 낮 12시부터 저녁 8시까지, 30분 쉬고' },
+    { day: '일요일', s: 9, e: 17, b: 60, say: '다음 일요일은 오전 9시부터 오후 5시까지, 점심 1시간 쉬고', lv: 'h' },
+  ]);
+  const fmt = h => { const H = Math.floor(h), M = h % 1 ? ' 30분' : ''; if (H === 24) return '밤 12시' + M; if (H < 12) return `오전 ${H}시${M}`; if (H === 12) return `낮 12시${M}`; return `${H < 18 ? '오후' : H < 22 ? '저녁' : '밤'} ${H - 12}시${M}`; };
+  const dur = h => `${Math.floor(h)}시간${h % 1 ? ' 30분' : ''}`;
+  const work = c => c.e - c.s - c.b / 60;
+  const check = c => {
+    const w = work(c), out = [];
+    if (c.e > 22 || c.s < 6) out.push({ k: 'night', t: '밤 10시가 넘어요. 18세 미만은 본인 동의와 고용노동부 인가가 둘 다 없으면 밤 10시 전에 끝나야 해요' });
+    if (w > 7) out.push({ k: 'long', t: `일하는 시간이 ${dur(w)}이에요. 쉬는 시간을 빼고 하루 7시간까지예요` });
+    if (w >= 8 ? c.b < 60 : w >= 4 && c.b < 30) out.push({ k: 'break', t: w === 4 ? '딱 4시간 일해도 쉬는 시간 30분이 기본이에요. 내가 먼저 분명히 원할 때만 뺄 수 있어요' : `${dur(w)} 일하면 쉬는 시간이 ${w >= 8 ? '1시간' : '30분'} 이상 있어야 해요` });
+    if (!out.length && w < WISH) out.push({ k: 'short', t: `법은 지켰지만 나는 이날 ${WISH}시간 이상 일하고 싶었어요` });
+    return out;
+  };
+  const fix = c => { const f = { s: c.s, e: Math.min(c.e, 22), b: c.b }; if (work(f) >= 4 && f.b < 30) f.b = 30; while (work(f) > 7) f.e -= .5; if (work(f) >= 4 && f.b < 30) f.b = 30; return f; };
+  let i = 0, score = 0, tries = 0, cur = null, busy = false; const wrong = [];
+  const pct = h => ((h - 6) / 18 * 100).toFixed(2);
+  const F = elFrame(el, `<div class="el-fit rq-shift">
+      <div class="rq-req"><div class="rq-boss">${person('#0ea5e9', 'apron')}</div><div><p class="rq-day" id="dy"></p><p class="rq-bub" id="rb"></p></div></div>
+      <div class="rq-rule"><b>18세 미만 근무 규칙</b><ol><li>쉬는 시간 빼고 <u>하루 7시간</u>까지${byLv({ m: '', h: ' (이 가게는 연장 합의 없음)' })}</li><li><u>밤 10시 전</u>에 끝나요${byLv({ m: '', h: ' (본인 동의·노동부 인가 없음)' })}</li><li>4시간 일하면 <u>30분</u>, 8시간이면 1시간 쉬어요</li></ol><small>나: 하루 3시간 이상은 일하고 싶어요</small></div>
+      <div class="rq-tl" aria-hidden="true"><div class="rq-night"></div><div class="rq-blk" id="blk"><i class="rq-brk" id="brk"></i></div>
+        ${[6, 10, 14, 18, 22, 24].map(h => `<span class="rq-tick" style="left:${pct(h)}%">${h}</span>`).join('')}</div>
+      <div class="rq-ctls">
+        <div class="rq-ct"><small>시작</small><button class="rq-st" data-f="s" data-d="-1" aria-label="시작 30분 앞당기기">−</button><b id="vs"></b><button class="rq-st" data-f="s" data-d="1" aria-label="시작 30분 늦추기">+</button></div>
+        <div class="rq-ct"><small>끝</small><button class="rq-st" data-f="e" data-d="-1" aria-label="끝 30분 앞당기기">−</button><b id="ve"></b><button class="rq-st" data-f="e" data-d="1" aria-label="끝 30분 늦추기">+</button></div>
+        <div class="rq-ct"><small>쉬는 시간</small><button class="rq-bk" id="bk"></button></div>
+        <p class="rq-sum" id="sum" aria-live="polite"></p>
+      </div>
+    </div>`, elDots(reqs.length));
+  const draw = () => {
+    el.querySelector('#vs').textContent = fmt(cur.s); el.querySelector('#ve').textContent = fmt(cur.e);
+    el.querySelector('#bk').textContent = cur.b ? (cur.b === 60 ? '1시간' : '30분') : '없음';
+    el.querySelector('#bk').setAttribute('aria-label', `쉬는 시간 ${cur.b ? cur.b + '분' : '없음'}, 눌러서 바꾸기`);
+    const blk = el.querySelector('#blk'), brk = el.querySelector('#brk');
+    blk.style.left = pct(cur.s) + '%'; blk.style.width = (pct(cur.e) - pct(cur.s)) + '%';
+    brk.style.width = cur.b ? (cur.b / 60 / (cur.e - cur.s) * 100) + '%' : '0';
+    blk.classList.toggle('late', cur.e > 22);
+    el.querySelector('#sum').textContent = `${fmt(cur.s)} ~ ${fmt(cur.e)} · 일하는 시간 ${dur(Math.max(0, work(cur)))}`;
+  };
+  const show = () => {
+    const r = reqs[i]; cur = { s: r.s, e: r.e, b: r.b }; tries = 0; busy = false;
+    el.querySelector('#dy').textContent = `${r.day} 근무 요청 (${i + 1} / ${reqs.length})`;
+    el.querySelector('#rb').textContent = `"${r.say}"`;
+    draw(); F.say('규칙에 맞지 않으면 고치고, 맞으면 그대로 확정해요');
+    F.button('근무표 확정', submit);
+  };
+  el.querySelectorAll('.rq-st').forEach(b => b.onclick = () => {
+    if (busy) return;
+    const f = b.dataset.f, d = +b.dataset.d * .5, v = cur[f] + d;
+    if (f === 's' && (v < 6 || v > cur.e - 1)) return F.say(v < 6 ? '가게는 아침 6시 전에 열지 않아요' : '끝나는 시각보다 1시간 이상 앞서야 해요', false);
+    if (f === 'e' && (v > 24 || v < cur.s + 1)) return F.say(v > 24 ? '가게는 밤 12시에 닫아요' : '시작보다 1시간 이상 뒤여야 해요', false);
+    cur[f] = v; SFX.mid && SFX.mid(); draw();
+  });
+  el.querySelector('#bk').onclick = () => { if (busy) return; cur.b = cur.b === 0 ? 30 : cur.b === 30 ? 60 : 0; if (cur.b / 60 >= cur.e - cur.s) cur.b = 0; draw(); };
+  const submit = () => {
+    if (busy) return;
+    const errs = check(cur);
+    if (!errs.length) {
+      busy = true; if (!tries) score++; buzz(true); elFill(F, i + 1);
+      F.say(tries ? '이제 규칙에 맞아요. 확정!' : (reqs[i].s === cur.s && reqs[i].e === cur.e && reqs[i].b === cur.b ? '원래 요청이 규칙에 맞았어요. 그대로 확정!' : '규칙에 맞게 고쳤어요. 확정!'), true);
+      return next();
+    }
+    if (!tries) wrong.push(errs[0].k);
+    tries++; buzz(false);
+    if (tries < 2) return F.say(errs.map(x => x.t).join(' / '), false);
+    busy = true; cur = fix(reqs[i]); draw();
+    F.say(`${errs[0].t}. 이렇게 고치면 맞아요`, false);
+    elFill(F, i + 1); next(2400);
+  };
+  const next = (ms = 1300) => { F.act.innerHTML = ''; i++; later(el, ms, () => i < reqs.length ? show() : end()); };
+  const end = () => {
+    F.say('');
+    const m = k => wrong.includes(k);
+    keyCard(F, {
+      title: '18세 미만 근무표, 이렇게 점검해요',
+      points: [
+        { i: '하루 7시간', t: byLv({ m: '쉬는 시간을 빼고 하루 7시간, 일주일 35시간까지예요', h: '1일 7시간, 1주 35시간까지. 서로 합의하면 1일 1시간, 1주 5시간까지만 더 (근로기준법 제69조)' }), miss: m('long') },
+        { i: '밤 10시 전', t: byLv({ m: '밤 10시~아침 6시 일은 본인 동의와 고용노동부 인가가 둘 다 있어야 해요', h: '밤 10시~아침 6시와 휴일 근로는 본인 동의와 고용노동부장관 인가가 모두 필요해요 (제70조)' }), miss: m('night') },
+        { i: '쉬는 시간', t: byLv({ m: '4시간 일하면 30분, 8시간이면 1시간 이상, 일하는 중간에 자유롭게 쉬어요', h: '4시간이면 30분, 8시간이면 1시간 이상, 일하는 중간에 줘요. 딱 4시간이면 내가 분명히 요청할 때만 뺄 수 있어요 (제54조)' }), miss: m('break') },
+        { i: '근무 기록', t: '실제로 일한 시간과 쉰 시간을 날마다 적어 두면 증거가 돼요', miss: m('short') },
+      ],
+      four: true, note: `처음에 맞게 확정한 근무 ${score} / ${reqs.length}`, next: '다음 라운드로',
+    }, () => done({ score, max: reqs.length, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// 스테이지 4. 권리 상담소 순서 카드: 손님 둘에게 할 일을 알맞은 순서로 놓아요. ▲▼ 단추로 옮기거나, 두 장을 차례로 눌러 자리를 바꿔요.
+// 점수는 제자리에 놓인 카드 수예요.
+function rightsOrder(el, done, ctx) {
+  const E = lv() === 'e';
+  const cases = E ? [
+    { who: '하늘', c: '#22c55e', q: '우리 반 휴대폰 규칙을 바꾸고 싶어요. 어떻게 해요?', steps: ['바꾸고 싶은 까닭을 먼저 생각해요', '친구들 생각을 들어 봐요', '학급 회의 안건으로 내요', '회의에서 이야기하고 함께 정해요', '정한 규칙을 다 같이 지켜요'], tag: 'rule' },
+    { who: '보라', c: '#a855f7', item: 'sad', q: '억울한 일이 있었는데 아무도 몰라요.', steps: ['무슨 일이 있었는지 떠올려 적어 둬요', '믿을 수 있는 어른에게 말해요', '어른과 함께 해결 방법을 정해요', '그래도 마음이 힘들면 상담 선생님이나 1388과 이야기해요'], tag: 'help' },
+  ] : [
+    { who: '학생회 1학년 하늘', c: '#22c55e', q: '학교 규칙이 학생 의견을 듣지 않고 바뀐대요. 어떻게 해요?', steps: ['바뀐 규칙과 그 까닭을 정확히 알아봐요', '같은 생각을 가진 친구들의 의견을 모아요', '학생회에 안건으로 내요', '학생회가 학교에 정식으로 건의해요', '결과를 듣고 따르되, 필요하면 다음에 다시 건의해요'], tag: 'rule' },
+    { who: '달빛분식 알바생 보라', c: '#f97316', item: 'sad', q: '월급날인데 돈이 들어오지 않았어요.', steps: ['통장과 임금명세서로 빠진 돈을 확인해요', '빠진 돈이 맞으면, 사장님께 보여 줄 근로계약서와 근무 기록을 챙겨요', '사장님께 언제 줄지 정중히 묻고, 답을 글로 남겨요', '답이 없거나 또 미루면 보호자와 함께 1350에 상담해요', '그래도 안 주면 고용노동부에 신고(진정)해요'], tag: 'wage' },
+  ];
+  const max = cases.reduce((a, c) => a + c.steps.length, 0);
+  let ci = 0, score = 0, list = [], sel = -1, checked = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit rq-order">
+      <div class="rq-guest"><p class="rq-gno" id="gno"></p><div class="rq-gfig" id="gf"></div><b id="gw"></b><p class="rq-bub" id="gq"></p></div>
+      <div class="rq-desk"><p class="rq-dh">상담소 순서 카드 <small>먼저 할 일이 위로</small></p><ol class="rq-list" id="ls"></ol></div>
+    </div>`, '<span class="el-chip" id="oc"></span>');
+  const ls = el.querySelector('#ls');
+  const draw = () => {
+    const C = cases[ci];
+    ls.innerHTML = list.map((s, k) => `<li class="rq-li${k === sel ? ' sel' : ''}${checked ? (s === k ? ' right' : ' miss') : ''}">
+      <i class="rq-num">${k + 1}</i><button class="rq-lt" data-k="${k}"${checked ? ' disabled' : ''}>${esc(C.steps[s])}${checked && s !== k ? `<em>→ ${s + 1}번</em>` : ''}</button>
+      <span class="rq-mv"><button class="rq-up" data-k="${k}" aria-label="${k + 1}번 카드 위로"${checked || !k ? ' disabled' : ''}>▲</button><button class="rq-dn" data-k="${k}" aria-label="${k + 1}번 카드 아래로"${checked || k === list.length - 1 ? ' disabled' : ''}>▼</button></span></li>`).join('');
+    const sw = (a, b) => { [list[a], list[b]] = [list[b], list[a]]; sel = -1; SFX.mid && SFX.mid(); draw(); };
+    ls.querySelectorAll('.rq-up').forEach(b => b.onclick = () => sw(+b.dataset.k, +b.dataset.k - 1));
+    ls.querySelectorAll('.rq-dn').forEach(b => b.onclick = () => sw(+b.dataset.k, +b.dataset.k + 1));
+    ls.querySelectorAll('.rq-lt').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      if (sel < 0) { sel = k; draw(); F.say('바꿀 자리의 카드를 하나 더 눌러요'); }
+      else if (sel === k) { sel = -1; draw(); F.say('순서를 맞추고 확인을 눌러요'); }
+      else sw(sel, k);
+    });
+  };
+  const show = () => {
+    const C = cases[ci]; checked = false; sel = -1;
+    const n = C.steps.length; do { list = shuffle([...Array(n).keys()]); } while (list.every((s, k) => s === k));
+    el.querySelector('#gno').textContent = `손님 ${ci + 1} / ${cases.length}`;
+    el.querySelector('#gf').innerHTML = person(C.c, C.item || '');
+    el.querySelector('#gw').textContent = C.who; el.querySelector('#gq').textContent = C.q;
+    el.querySelector('#oc').textContent = `카드 ${n}장`;
+    draw(); F.say('순서를 맞추고 확인을 눌러요');
+    F.button('순서 확인', check);
+  };
+  const check = () => {
+    if (checked) return; checked = true; sel = -1;
+    const C = cases[ci], ok = list.filter((s, k) => s === k).length;
+    score += ok; if (ok < list.length) wrong.push(C.tag);
+    draw(); buzz(ok === list.length);
+    F.say(ok === list.length ? '완벽한 순서예요!' : `${ok} / ${list.length}장이 제자리예요. 빨간 카드에 맞는 번호를 적어 두었어요`, ok === list.length);
+    F.button(ci + 1 < cases.length ? '다음 손님' : '상담 마치기', () => { F.act.innerHTML = ''; ci++; ci < cases.length ? show() : end(); });
+  };
+  const end = () => {
+    F.say('');
+    keyCard(F, {
+      title: E ? '도움을 받는 순서' : '바로잡는 길에는 순서가 있어요',
+      points: E ? [
+        { i: '까닭 먼저', t: '바꾸고 싶으면 까닭을 생각하고 친구들 생각을 들어요', miss: wrong.includes('rule') },
+        { i: '함께 정하기', t: '회의에서 정하고, 정한 것은 다 같이 지켜요', miss: wrong.includes('rule') },
+        { i: '적고 말하기', t: '억울한 일은 적어 두고 믿을 어른에게 말해요', miss: wrong.includes('help') },
+        { i: '상담', t: '마음이 힘들면 상담 선생님, 1388', miss: wrong.includes('help') },
+      ] : [
+        { i: '알아보기', t: '규칙이든 월급이든, 무엇이 문제인지 정확히 확인해요', miss: wrong.length > 0 },
+        { i: '정한 길로', t: '학교 일은 학생회 안건과 정식 건의로 풀어요', miss: wrong.includes('rule') },
+        { i: '증거', t: '근로계약서, 근무 기록, 임금명세서를 챙기고 답은 글로 남겨요', miss: wrong.includes('wage') },
+        { i: '도움', t: '보호자와 1350(평일 9~18시). 안 되면 고용노동부에 신고(진정)', miss: wrong.includes('wage') },
+      ],
+      four: true, note: `제자리 카드 ${score} / ${max}`, next: '다음 라운드로',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// 스테이지 장면 그림 (320 x 180). 나침반 무늬가 네 장면을 잇고, 장면마다 방위가 달라요.
+function rqArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const rose = (x, y, r, dir) => { const a = { N: 0, E: 90, S: 180, W: 270 }[dir]; return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fff" stroke="${K}" stroke-width="3"/><circle r="${r - 5}" fill="none" stroke="#bfdbfe" stroke-width="2"/>
+    ${['N', 'E', 'S', 'W'].map((d, k) => `<text x="${(r - 11) * Math.sin(k * Math.PI / 2)}" y="${-(r - 11) * Math.cos(k * Math.PI / 2) + 4}" text-anchor="middle" font-family="Jua" font-size="${r / 3.2}" fill="${d === dir ? '#dc2626' : K}">${{ N: '북', E: '동', S: '남', W: '서' }[d]}</text>`).join('')}
+    <g transform="rotate(${a})"><path d="M0 ${-(r - 16)} L6 0 L0 ${r - 16} L-6 0z" fill="${K}"/><path d="M0 ${-(r - 16)} L6 0 L-6 0z" fill="#dc2626"/></g><circle r="3.5" fill="#ffd23f" stroke="${K}" stroke-width="1.5"/></g>`; };
+  const floor = c => `<rect y="140" width="320" height="40" fill="${c}"/><path d="M0 140h320" stroke="${K}" stroke-width="2.5"/>`;
+  if (id === 'q1') return wrap('#dbeafe', `${floor('#e7c9a0')}
+    <rect x="70" y="18" width="180" height="78" rx="4" fill="#166534" stroke="${K}" stroke-width="3"/><text x="160" y="44" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">권리와 책임은 한 쌍</text>
+    <rect x="90" y="56" width="58" height="28" rx="4" fill="#93c5fd" stroke="${K}" stroke-width="2"/><text x="119" y="74" text-anchor="middle" font-family="Jua" font-size="11" fill="${K}">권리</text>
+    <rect x="172" y="56" width="58" height="28" rx="4" fill="#fde68a" stroke="${K}" stroke-width="2"/><text x="201" y="74" text-anchor="middle" font-family="Jua" font-size="11" fill="${K}">책임</text><path d="M150 70h20" stroke="#fff" stroke-width="3"/>
+    ${rose(40, 48, 26, 'N')}
+    ${[30, 120, 210].map(x => `<rect x="${x}" y="118" width="70" height="10" rx="2" fill="#c08457" stroke="${K}" stroke-width="2.5"/><path d="M${x + 8} 128v12M${x + 62} 128v12" stroke="${K}" stroke-width="4"/>`).join('')}
+    ${P('#3d7bff', 'paper', 48, 62, .78)}${P('#f97316', '', 140, 66, .74)}${P('#22c55e', '', 232, 66, .74)}`, '북쪽 교실: 칠판에 권리와 책임 카드가 붙어 있고, 나침반을 든 친구와 반 친구들이 있어요');
+  if (id === 'q2') return wrap('#ede9fe', `${floor('#c4b5fd')}
+    <rect x="16" y="16" width="120" height="96" rx="6" fill="#c08a54" stroke="${K}" stroke-width="3"/><rect x="24" y="24" width="104" height="80" fill="#e7c597"/>
+    <rect x="30" y="30" width="44" height="30" fill="#fff" stroke="${K}" stroke-width="2" transform="rotate(-4 52 45)"/><text x="52" y="49" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">건의함 안내</text>
+    <rect x="80" y="34" width="42" height="30" fill="#fde68a" stroke="${K}" stroke-width="2" transform="rotate(3 101 49)"/><text x="101" y="53" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">회의록</text>
+    <rect x="42" y="68" width="62" height="28" fill="#dbeafe" stroke="${K}" stroke-width="2"/><text x="73" y="86" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">누구나 신청!</text>
+    <rect x="150" y="96" width="150" height="14" rx="3" fill="#a16207" stroke="${K}" stroke-width="2.5"/><path d="M160 110v30M290 110v30" stroke="${K}" stroke-width="4"/>
+    <rect x="196" y="82" width="26" height="16" rx="2" fill="#f97316" stroke="${K}" stroke-width="2"/><text x="209" y="94" text-anchor="middle" font-family="Jua" font-size="8" fill="#fff">건의</text>
+    ${P('#22c55e', '', 156, 40, .66)}${P('#a855f7', 'paper', 232, 40, .66)}${rose(284, 34, 24, 'E')}`, '동쪽 학생회실: 건의함 안내와 회의록이 붙은 게시판 앞에서 학생회 친구들이 의견을 모아요');
+  if (id === 'q3') return wrap('#fff7ed', `${floor('#e7c597')}
+    <rect x="18" y="14" width="190" height="30" rx="4" fill="#f97316" stroke="${K}" stroke-width="3"/><text x="113" y="35" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">달빛분식</text>
+    <rect x="18" y="98" width="190" height="42" fill="#fdba74" stroke="${K}" stroke-width="3"/>
+    <rect x="226" y="54" width="70" height="80" rx="3" fill="#fffdf5" stroke="${K}" stroke-width="3" transform="rotate(4 261 94)"/><text x="262" y="72" text-anchor="middle" font-family="Jua" font-size="9" fill="${K}" transform="rotate(4 261 94)">근로계약서</text>
+    <path d="M238 82h46M238 92h46M238 102h36" stroke="#94a3b8" stroke-width="2" transform="rotate(4 261 94)"/><circle cx="276" cy="120" r="9" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+    <rect x="128" y="54" width="70" height="38" rx="3" fill="#dbeafe" stroke="${K}" stroke-width="2.5"/><text x="163" y="68" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">근무표</text><path d="M136 76h20M160 76h30M136 84h40" stroke="#3d7bff" stroke-width="4"/>
+    ${P('#0ea5e9', 'apron', 30, 44, .62)}${P('#3d7bff', 'paper', 84, 46, .62)}${rose(292, 30, 22, 'S')}`, '남쪽 아르바이트 가게 달빛분식: 앞치마를 입은 사장님과 학생이 근로계약서와 근무표를 함께 봐요');
+  if (id === 'q3e') return wrap('#fef9c3', `${floor('#e7c9a0')}
+    <rect x="40" y="14" width="190" height="112" rx="6" fill="#fffdf5" stroke="${K}" stroke-width="3"/><text x="135" y="34" text-anchor="middle" font-family="Jua" font-size="14" fill="${K}">우리 반 규칙판</text>
+    ${['함께 정해요', '허락받고 봐요', '골고루 섞어요', '쉬는 시간은 자유'].map((t, k) => `<rect x="54" y="${42 + k * 20}" width="162" height="16" rx="3" fill="${['#dbeafe', '#dcfce7', '#fde68a', '#fce7f3'][k]}" stroke="${K}" stroke-width="1.8"/><text x="64" y="${54 + k * 20}" font-family="Jua" font-size="9" fill="${K}">✓ ${t}</text>`).join('')}
+    ${P('#3d7bff', 'paper', 236, 60, .74)}${P('#f97316', '', 6, 70, .68)}${rose(282, 34, 24, 'S')}`, '남쪽 우리 반 규칙판: 모두가 함께 정한 규칙이 붙어 있고, 나침반을 든 친구가 서 있어요');
+  return wrap('#e0f2fe', `${floor('#bae6fd')}
+    <rect x="20" y="14" width="168" height="30" rx="4" fill="#3d7bff" stroke="${K}" stroke-width="3"/><text x="104" y="35" text-anchor="middle" font-family="Jua" font-size="15" fill="#fff">권리 상담소</text>
+    <rect x="200" y="20" width="58" height="44" rx="4" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="229" y="38" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">1350</text><text x="229" y="54" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">1388</text>
+    <rect x="40" y="104" width="170" height="14" rx="3" fill="#a16207" stroke="${K}" stroke-width="2.5"/><path d="M50 118v22M200 118v22" stroke="${K}" stroke-width="4"/>
+    ${[0, 1, 2].map(k => `<rect x="${60 + k * 34}" y="${84 - k * 3}" width="28" height="20" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/><text x="${74 + k * 34}" y="${98 - k * 3}" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">${k + 1}</text>`).join('')}
+    ${P('#14b8a6', 'headset', 150, 44, .62)}${P('#a855f7', 'sad', 222, 66, .7)}${rose(290, 36, 24, 'W')}`, '서쪽 권리 상담소: 상담 선생님이 순서 카드를 놓고, 도움이 필요한 친구가 찾아왔어요. 벽에 1350과 1388 안내가 있어요');
 }

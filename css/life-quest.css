@@ -1,0 +1,147 @@
+/* 생명존중관 4스테이지 (마음 별자리 밤). 접두사 lfq- 는 이 관에서만 써요. 차분한 밤하늘 색, 굵은 테두리. */
+.lfq-tok.sel,.lfq-cc.sel{outline:4px solid var(--sun);outline-offset:2px}
+@keyframes lfq-nudge{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes lfq-glow{0%{box-shadow:0 0 0 0 rgba(253,224,71,.9)}100%{box-shadow:0 0 0 14px rgba(253,224,71,0)}}
+@keyframes lfq-twinkle{50%{opacity:.35}}
+@media (prefers-reduced-motion:no-preference){
+  .lfq-star.nudge,.lfq-slot.nudge,.lfq-tslot.nudge{animation:lfq-nudge .35s}
+  .lfq-con.lit,.lfq-slot.ok{animation:lfq-glow .8s ease-out}
+  .lfq-wsky i{animation:lfq-twinkle 3s ease-in-out infinite}
+  .lfq-wsky i:nth-child(2n){animation-delay:1.2s}
+  .lfq-wb.cut{animation:lfq-nudge .35s}
+}
+
+/* ---- 신호 별 잇기 ---- */
+.el-fit.lfq-stars{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.4cqi;padding:1.6cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#1e1b4b radial-gradient(#c7d2fe 1px,transparent 1.4px) 0 0/28px 28px;box-shadow:var(--sh)}
+.lfq-cons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqi}
+.lfq-con{display:flex;align-items:center;gap:1cqi;padding:.6cqi 1.2cqi;border:3px solid #4338ca;border-radius:var(--r-md);background:#312e81;color:#c7d2fe;opacity:.75}
+.lfq-con svg{flex:none;width:clamp(36px,6cqi,66px);height:auto}
+.lfq-con b{font-family:Jua;font-weight:400;font-size:clamp(13px,1.8cqi,19px);line-height:1.15}
+.lfq-con.now{opacity:1;border-color:var(--gc);color:#fff}
+.lfq-con.lit{opacity:1;border-color:var(--ink);background:var(--gc);color:var(--ink)}
+.lfq-cl{fill:none;stroke:#6366f1;stroke-width:2.5;stroke-dasharray:3 3}
+.lfq-con.lit .lfq-cl{stroke:var(--ink);stroke-dasharray:none}
+.lfq-cs{fill:#4338ca;stroke:#c7d2fe;stroke-width:1.5}
+.lfq-cs.on{fill:var(--gc);stroke:var(--ink);stroke-width:2}
+.lfq-sky{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1cqi;min-height:0}
+.lfq-star{display:grid;grid-template-rows:auto 1fr;justify-items:center;align-content:center;gap:2px;min-height:var(--tap);padding:2px;border:0;background:none;cursor:pointer;color:#fff}
+.lfq-star:nth-child(3n+1){transform:translateY(-6%)}.lfq-star:nth-child(4n+2){transform:translateY(7%)}
+.lfq-star i{display:block;width:clamp(22px,3.6cqi,40px)}
+.lfq-star i svg{display:block;width:100%;fill:#e0e7ff;stroke:var(--ink);stroke-width:1.6}
+.lfq-star span{padding:3px 8px;border:2.5px solid #818cf8;border-radius:12px;background:#eef2ff;color:var(--ink);font-weight:800;font-size:clamp(12px,1.5cqi,16px);line-height:1.25;text-align:center}
+.lfq-star:hover span,.lfq-star:focus-visible span{border-color:var(--sun);background:#fff}
+.lfq-star:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:12px}
+.lfq-star.lit i svg{fill:var(--gc)}
+.lfq-star.lit span{border-color:var(--ink);background:var(--gc)}
+.lfq-star.dim{opacity:.45;cursor:default}
+.lfq-star.dim span{border-color:#64748b;background:#cbd5e1;text-decoration:line-through}
+.lfq-star:disabled{cursor:default}
+
+/* ---- 기다려 듣기 ---- */
+.el-fit.lfq-wait{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"fr me" "ch ch";gap:1.6cqi;padding:2cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:linear-gradient(#1e1b4b 0 62%,#166534 62%);box-shadow:var(--sh);overflow:hidden}
+.lfq-wsky{position:absolute;inset:0 0 40% 0;pointer-events:none}
+.lfq-wsky i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fde68a}
+.lfq-wsky i:nth-child(1){left:8%;top:12%}.lfq-wsky i:nth-child(2){left:30%;top:6%}.lfq-wsky i:nth-child(3){left:55%;top:16%}.lfq-wsky i:nth-child(4){left:76%;top:8%}.lfq-wsky i:nth-child(5){left:92%;top:20%}
+.lfq-wfr{grid-area:fr;position:relative;display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr);align-items:end;gap:1.2cqi;min-height:0}
+.lfq-wme{grid-area:me;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;gap:1cqi;min-height:0}
+.lfq-wp{display:grid;justify-items:center;width:clamp(60px,12cqi,130px)}
+.lfq-wp b{margin-top:-4px;padding:0 10px;border:2.5px solid var(--ink);border-radius:var(--r-pill);background:#fff;font-family:Jua;font-weight:400;font-size:clamp(13px,1.7cqi,18px)}
+.lfq-wb{align-self:center;margin:0;padding:1.4cqi 1.8cqi;border:3px solid var(--ink);border-radius:var(--r-lg);background:#fff;font-weight:800;font-size:clamp(15px,2.4cqi,26px);line-height:1.35;min-height:3.2em}
+.lfq-wb.done{box-shadow:0 0 0 5px var(--sun)}
+.lfq-wb.cut{background:var(--nobg)}
+.lfq-ear{display:grid;gap:4px;justify-items:center;width:100%;color:#fff;font-family:Jua;font-size:clamp(13px,1.7cqi,18px)}
+.lfq-ear i{display:block;width:90%;height:14px;border:3px solid var(--ink);border-radius:var(--r-pill);background:#fff;overflow:hidden}
+.lfq-ear b{display:block;height:100%;background:#22c55e;transform-origin:left;transform:scaleX(0);transition:transform .4s}
+.lfq-wch{grid-area:ch;display:grid;grid-template-columns:1fr 1fr;gap:1.4cqi}
+.lfq-wa{min-height:calc(var(--tap) + 8px);padding:1cqi 1.6cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm);font-weight:800;font-size:clamp(14px,2cqi,21px);line-height:1.3;cursor:pointer}
+.lfq-wch.wait .lfq-wa{background:#e2e8f0;color:#475569}
+.lfq-wch.go .lfq-wa{background:#fffbeb;border-color:var(--ink)}
+.lfq-wa:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.lfq-wa.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.lfq-wa.miss{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.lfq-wa.off{opacity:.45}
+
+/* ---- 도움 지도 ---- */
+.el-fit.lfq-map{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.4cqi;padding:1.6cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#14532d radial-gradient(#bbf7d0 1px,transparent 1.4px) 0 0/26px 26px;box-shadow:var(--sh)}
+.lfq-mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.2cqi;min-height:0}
+.lfq-slot{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:1cqi;min-height:var(--tap);padding:1cqi;border:3px dashed #bbf7d0;border-radius:var(--r-md);background:rgba(255,255,255,.92);text-align:left;cursor:pointer}
+.lfq-slot i{grid-row:1/3;display:block;width:clamp(26px,4.4cqi,48px)}
+.lfq-slot i svg{display:block;width:100%}
+.lfq-sw{font-weight:800;font-size:clamp(12px,1.6cqi,17px);line-height:1.25}
+.lfq-sv{justify-self:start;margin-top:3px;padding:1px 10px;border:2px dashed #94a3b8;border-radius:var(--r-pill);color:#64748b;font-family:Jua;font-size:clamp(12px,1.6cqi,18px)}
+.lfq-slot.ok{border:3px solid var(--ink);background:#fef9c3;cursor:default}
+.lfq-slot.ok .lfq-sv{border:2.5px solid var(--ink);background:var(--sun);color:var(--ink)}
+.lfq-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:1cqi}
+.lfq-tok{display:grid;justify-items:center;min-height:var(--tap);min-width:clamp(84px,13cqi,150px);padding:.6cqi 1.2cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm);cursor:pointer;line-height:1.2}
+.lfq-tok b{font-family:Jua;font-weight:400;font-size:clamp(14px,2cqi,21px)}
+.lfq-tok small{color:var(--sub);font-weight:700;font-size:clamp(12px,1.3cqi,14px)}
+.lfq-tok.used{opacity:.35;box-shadow:none}
+.lfq-tok.gone{opacity:.35;box-shadow:none;background:var(--nobg);text-decoration:line-through}
+.lfq-tok.dragging,.lfq-cc.dragging{z-index:5;position:relative}
+
+/* ---- 내 마음 배터리 ---- */
+.el-fit.lfq-care{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"plan side" "tray tray";gap:1.4cqi;padding:1.6cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#fdf2f8;box-shadow:var(--sh)}
+.lfq-plan{grid-area:plan;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1cqi;min-height:0}
+.lfq-tslot,.lfq-drop{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.6cqi;min-height:var(--tap);padding:1cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;text-align:center;cursor:pointer;overflow:hidden}
+.lfq-tslot b,.lfq-drop b{font-family:Jua;font-weight:400;font-size:clamp(14px,2cqi,21px)}
+.lfq-drop{background:#e2e8f0;border-style:dashed}
+.lfq-drop small{display:block;color:var(--sub);font-weight:700;font-size:clamp(12px,1.2cqi,13px);line-height:1.2}
+.lfq-drop{grid-template-rows:auto auto minmax(0,1fr)}
+.lfq-tl{display:grid;align-content:start;gap:4px;min-height:0;overflow:auto}
+.lfq-tl i{display:block;padding:3px 6px;border:2px solid var(--ink);border-radius:10px;background:var(--okbg);font-style:normal;font-weight:700;font-size:clamp(12px,1.25cqi,14px);line-height:1.25}
+.lfq-drop .lfq-tl i{background:#f1f5f9;color:#475569;text-decoration:line-through}
+.lfq-side{grid-area:side;display:grid;justify-items:center;align-content:center;gap:4px}
+.lfq-side p{margin:0;font-family:Jua;font-size:clamp(12px,1.5cqi,16px);text-align:center}
+.lfq-bat{position:relative;width:clamp(44px,7cqi,80px);aspect-ratio:1/1.8;border:4px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.lfq-bat::before{content:"";position:absolute;left:30%;top:-1px;width:40%;height:5%;background:var(--ink)}
+.lfq-bat i{position:absolute;inset:8% 8% 4%;border-radius:5px;background:#f59e0b;transform-origin:bottom;transform:scaleY(.2);transition:transform .5s}
+.lfq-bat.full i{background:#22c55e}
+.lfq-bat em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-family:Jua;font-size:clamp(13px,1.8cqi,20px);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lfq-ctray{grid-area:tray;display:flex;flex-wrap:wrap;justify-content:center;gap:1cqi}
+.lfq-cc{min-height:var(--tap);max-width:clamp(150px,24cqi,260px);padding:.6cqi 1.2cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm);font-weight:800;font-size:clamp(13px,1.6cqi,17px);line-height:1.25;cursor:pointer}
+.lfq-cc.used{display:none}
+
+/* ---- 세로 화면(휴대폰) ---- */
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.lfq-stars{aspect-ratio:2/3;width:min(100cqw,66cqh)}
+  .lfq-sky{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lfq-con{flex-direction:column;gap:2px;padding:4px;text-align:center}
+  .el-fit.lfq-wait{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fr me" "ch ch"}
+  .lfq-wfr{grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center}
+  .lfq-wb{order:-1}
+  .lfq-wch{grid-template-columns:1fr}
+  .el-fit.lfq-map{aspect-ratio:2/3;width:min(100cqw,66cqh)}
+  .lfq-mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .el-fit.lfq-care{aspect-ratio:2/3;width:min(100cqw,66cqh)}
+  .lfq-plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lfq-drop{grid-column:1/-1}
+  .lfq-bat{width:40px}
+}
+
+/* ---- 휴대폰(620px 이하): 고정 비율 무대를 풀어 글자가 잘리지 않게 해요 (결정의 순간과 같은 방식) ---- */
+@media (max-width:620px){
+  .el-stage:has(.lfq-stars),.el-stage:has(.lfq-wait),.el-stage:has(.lfq-map),.el-stage:has(.lfq-care){height:auto}
+  .el-scene:has(> .lfq-stars),.el-scene:has(> .lfq-wait),.el-scene:has(> .lfq-map),.el-scene:has(> .lfq-care){display:block;container-type:normal}
+  .el-fit.lfq-stars,.el-fit.lfq-wait,.el-fit.lfq-map,.el-fit.lfq-care{width:100%;max-height:none;aspect-ratio:auto;padding:10px;gap:10px}
+  .lfq-sky,.lfq-mgrid{grid-auto-rows:auto}
+  .lfq-sky{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+  .lfq-star:nth-child(n){transform:none}
+  .lfq-con{flex-direction:column;gap:2px;padding:4px;text-align:center}
+  .lfq-con svg{width:44px}
+  .el-fit.lfq-wait{min-height:420px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"fr me" "ch ch"}
+  .lfq-wfr{grid-template-columns:1fr;justify-items:center}
+  .lfq-wb{order:-1;font-size:var(--fs-md)}
+  .lfq-wp{width:64px}
+  .lfq-wch{grid-template-columns:1fr}
+  .lfq-wa{font-size:var(--fs-sm)}
+  .lfq-mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lfq-sw{font-size:var(--fs-xs)}
+  .lfq-tok{min-width:0;flex:1 1 30%}
+  .lfq-tok small{font-size:12px}
+  .lfq-plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lfq-tslot,.lfq-drop{min-height:76px}
+  .lfq-drop{grid-column:1/-1}
+  .lfq-tl i{font-size:12px}
+  .lfq-bat{width:40px}
+  .lfq-cc{max-width:none;flex:1 1 45%;font-size:var(--fs-xs)}
+}
