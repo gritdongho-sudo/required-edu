@@ -535,6 +535,7 @@ function bindAdmin(h) {
 
 function cert() {
   document.getElementById('helpbar').hidden = true;
+  /*PREVIEW*/ if (/seed/.test(location.search)) { halls().forEach(h => { if (!S.done[h.id]) S.done[h.id] = { at: '2026. 12. 25.', day: '2026-12-25', level: S.level, score: 8, max: 10, stars: 2, wrong: [], reflect: '미리보기용 생각 정리 예시 문장이에요. 친구를 존중하겠다고 다짐했어요.' }; }); save(); }
   const hs = halls(), ok = hs.length && hs.every(h => S.done[h.id]);
   if (!ok) { app.innerHTML = `<section class="panel"><p>아직 마치지 않은 체험관이 있어요.</p><div class="row-end"><a class="btn primary" href="#">체험관 목록</a></div></section>`; return; }
   app.innerHTML = `<section class="panel no-print"><label class="q" for="nm">이수증에 넣을 이름</label><input id="nm" maxlength="20" value="${esc(S.name)}" placeholder="이름"><p class="hint">이름은 이 기기에만 저장돼요.</p>
