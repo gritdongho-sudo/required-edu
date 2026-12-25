@@ -1,39 +1,86 @@
-// 안전·재난 대피관: 교실 화재 알리기 -> 대피 길 찾기 -> 지진과 운동장 집결. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
+// 안전·재난 대피관: 나는 우리 반 안전 지휘관. 재난 대비 훈련의 날 하루를 네 스테이지(점검·화재·지진·우리 집)로 지나요. 넷을 다 통과해야 배지예요.
+// 근거: 소방청 화재 대피 요령(2024 "불나면 대피 먼저", 문손잡이는 손등으로), 행정안전부 지진 국민행동요령, 소방청 소화기 점검(압력계 초록, 안전핀).
+// 모든 인물, 학교, 동네는 가상입니다.
 HALLS.push({
   id: 'safety', title: '대피 작전 지도', topic: '안전교육·재난 대피 (화재·지진)', color: '#f59e0b', cs: '#b45309', mark: '대',
-  genre: '비법 카드와 6라운드: 교실 점검, 불이야, 대피 길, 지진, 때 맞추기, 결정의 순간',
-  summary: '교실에 불이 나고 땅이 흔들려요. 알리고, 길을 찾고, 몸을 지키고, 운동장에 모여요.',
+  genre: '안전 지휘관 훈련 일지: 4스테이지 11라운드 (점검, 화재, 지진, 우리 집)',
+  summary: '우리 반 안전 지휘관이 되어 재난 대비 훈련의 날을 보내요. 점검 순찰, 연기 피해 대피 지도, 문손잡이 확인, 지진 대피, 비상 배낭 싸기까지.',
+  concept: { e: '오늘 나는 우리 반 안전 지휘관이에요', m: '오늘 나는 재난 대비 훈련을 이끄는 우리 반 안전 지휘관이에요', h: '오늘 나는 재난 대비 훈련을 이끄는 우리 반 안전 지휘관이에요' },
   story: {
-    e: '가상초등학교 3층 4학년 1반, 수학 시간에 복도에서 연기가 들어와요. 친구들을 지키며 밖으로 나가고, 다음 날 지진 훈련도 해요.',
-    m: '가상중학교 3층 2학년 3반, 과학 시간에 복도에서 연기가 들어와요. 알리고, 몸을 낮추고, 안전한 길로 나가요. 다음 날엔 진짜 같은 지진 훈련이 기다려요.',
+    e: '아침 점검부터 불 훈련, 지진 훈련, 그리고 저녁 우리 집 준비까지. 스테이지 네 개를 모두 통과하면 훈련 일지에 완료 도장 네 개가 찍히고 배지를 받아요.',
+    m: '아침 점검 순찰부터 화재 대피 훈련, 지진 대피 훈련, 그리고 저녁 우리 집 대비까지. 스테이지 네 개를 모두 통과하면 훈련 일지에 완료 도장 네 개가 찍히고 배지를 받아요.',
+    h: '아침 점검 순찰부터 화재 대피 훈련, 지진 대피 훈련, 그리고 저녁 우리 집 대비까지. 스테이지 네 개를 모두 통과하면 훈련 일지에 완료 도장 네 개가 찍히고 배지를 받아요. 아파트 화재와 가족 대피 계획 이야기도 나와요.',
   },
-  go: '교실 점검하기',
+  go: '스테이지 1 시작',
+  questPass: 0.6,
+  // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/safety/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
+  questArt: id => sqQuestArt(id),
+  quest: [
+    { id: 'q1', tag: '점검', day: '아침 8:40', art: 'q1', title: '훈련 전 점검 순찰', what: '교실을 살피고 소화기, 방화문, 비상구를 점검해요',
+      story: { e: '훈련 날 아침이에요. 안전 지휘관 완장을 차고 교실과 복도를 돌며 고칠 곳을 찾아요.', m: '훈련 날 아침, 안전 지휘관 완장을 찼어요. 불이 나기 전에 고칠 곳을 찾는 게 첫 임무예요.' },
+      clear: '첫 도장! 고칠 곳을 찾아 알렸으니 이제 화재 대피 훈련이에요.',
+      cards: [
+        { t: '소화기 점검', b: '압력계 바늘이 초록 칸에 있는지, 안전핀이 꽂혀 있는지 봐요. 소화기 앞은 늘 비워 둬요.' },
+        { t: '방화문과 비상구', b: '방화문은 늘 닫혀 있어야 연기를 막아요. 비상구 앞에는 물건을 두지 않고, 초록 유도등이 켜져 있는지 봐요.' },
+      ], rounds: ['hunt', 'patrol'] },
+    { id: 'q2', tag: '화재', day: '2교시 10:20', art: 'q2', title: '화재 대피 훈련', what: '불을 알리고, 연기를 피해 대피 길을 찾고, 문손잡이를 확인해요',
+      story: { e: '비상벨이 울려요! 복도에 연기가 퍼지기 시작해요. 친구들과 함께 안전하게 나가요.', m: '"불이야!" 훈련 경보가 울려요. 과학실 쪽에서 연기가 퍼져요. 우리 반을 이끌고 안전한 계단으로 나가요.' },
+      clear: '두 번째 도장! 알리고, 낮게, 안전한 길로 나왔어요.',
+      cards: [
+        { t: '불나면 대피 먼저', b: '"불이야!" 외치고 비상벨을 눌러요. 불이 났는지 확인하러 가지 말고 먼저 대피해요. 안전한 곳에 나온 뒤 119에 알려요.' },
+        { t: '연기 속에서', b: '젖은 수건으로 코와 입을 막고 몸을 낮춰 벽을 짚으며 가요. 엘리베이터는 타지 않아요. 문손잡이는 손등으로 먼저 대 봐요.' },
+      ], rounds: ['alarm', 'smoke', 'door'] },
+    { id: 'q3', tag: '지진', day: '4교시 11:50', art: 'q3', title: '지진 대피 훈련', what: '흔들릴 때 몸을 지키고, 멈추면 넓은 곳으로 나가요. 하굣길 지진도 연습해요',
+      story: { e: '이번엔 지진 훈련이에요. 교실이 흔들리면 어디로 갈지, 멈추면 어떻게 나갈지 연습해요.', m: '이번엔 지진 훈련이에요. 흔들릴 때와 멈춘 뒤 할 일이 달라요. 때를 맞춰 움직여요.' },
+      clear: '세 번째 도장! 흔들릴 땐 지키고, 멈춘 뒤엔 넓은 곳으로 나왔어요.',
+      cards: [
+        { t: '흔들릴 때', b: '책상 아래로 들어가 책상 다리를 꼭 잡고 머리를 보호해요. 창가와 넘어질 물건에서 떨어져요.' },
+        { t: '멈춘 뒤', b: '계단으로 질서 있게 운동장처럼 넓은 곳으로 가요. 가방으로 머리를 보호하고 건물, 담장, 간판에서 떨어져 걸어요.' },
+      ], rounds: ['quake', 'street', 'timing'] },
+    { id: 'q4', tag: '우리집', day: '저녁 7:00', art: 'q4', title: '우리 집과 동네 대비', what: '비상 배낭을 싸고, 가족이 만날 장소를 정하고, 마지막 결정을 해요',
+      story: { e: '집에 왔어요. 오늘 배운 것을 가족에게 알려 주고, 우리 집 비상 배낭도 함께 싸요.', m: '학교 훈련은 끝났지만 재난은 집에서도 와요. 가족과 비상 배낭을 싸고 대피 계획을 세워요.' },
+      clear: '네 번째 도장! 학교에서도 집에서도 미리 준비했어요.',
+      cards: [
+        { t: '비상 배낭', b: '물과 먹을거리 3일분, 손전등, 휴대용 라디오, 건전지, 구급약, 비상연락처를 챙겨 현관 가까이에 둬요.' },
+        { t: '가족 대피 계획', b: '흩어졌을 때 만날 넓은 장소와 다른 지역에 사는 친척 연락처를 가족이 함께 정해 둬요.' },
+      ], rounds: ['bag', 'town', 'decide'] },
+  ],
   badge: '대피 작전 대장',
   help: ['119', '112'],
   cards: [
-    { t: '불이야! 알리기', b: '불이나 연기를 보면 "불이야!" 크게 외치고 비상벨을 눌러요. 그다음 119에 알려요.' },
+    { t: '불이야! 알리기', b: '불이나 연기를 보면 "불이야!" 크게 외치고 비상벨을 눌러요. 대피한 뒤 안전한 곳에서 119에 알려요.' },
     { t: '낮게, 입 막고', b: '연기는 위로 올라가요. 젖은 천이나 옷으로 코와 입을 막고 몸을 낮춰 벽을 짚으며 나가요.' },
     { t: '엘리베이터와 뜨거운 문', b: '불이 나면 엘리베이터는 타지 않고 계단으로 가요. 손잡이가 뜨거우면 열지 말고 다른 길로 가요.' },
     { t: '지진엔 몸 보호', b: '흔들릴 때는 책상 아래에서 머리를 보호해요. 흔들림이 멈추면 계단으로 운동장 같은 넓은 곳에 가요.' },
   ],
   stages: [
-    { id: 'hunt', label: '교실 점검', title: '수업 전 교실 돋보기', what: '교실에서 불이 나면 위험해지는 곳을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+    { id: 'hunt', label: '교실 돋보기', title: '수업 전 교실 돋보기', what: '교실에서 불이 나면 위험해지는 곳을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
       run(el, done, ctx) { safetyHunt(el, done, ctx); } },
-    { id: 'alarm', label: '불이야', title: '교실로 연기가 들어와요', what: '불을 알리는 행동 세 가지를 누르고, 몸을 지키는 자세를 골라요.',
+    { id: 'patrol', label: '점검 순찰', title: '소화기·방화문·비상구 순찰', what: '점검할 곳이 하나씩 나와요. 정상이면 "정상", 고칠 게 있으면 "고쳐요"를 눌러요.',
+      run(el, done, ctx) { sqPatrol(el, done, ctx); } },
+    { id: 'alarm', label: '불이야', title: '교실로 연기가 들어와요', what: '불을 알리는 행동 세 가지를 누르고, 몸을 지키는 자세를 고르고, 119 신고를 연습해요.',
       run(el, done, ctx) { safetyAlarm(el, done, ctx); } },
-    { id: 'route', label: '대피 길', title: '3층에서 운동장까지', what: '지도에서 한 칸씩 움직여요. 엘리베이터와 뜨거운 문을 조심해요.',
-      run(el, done, ctx) { safetyRoute(el, done, ctx); } },
+    { id: 'smoke', label: '대피 지도', title: '연기를 피해 계단까지', what: '한 칸 움직일 때마다 연기가 퍼져요. 몸을 낮추고 입을 막은 뒤, 연기가 짙지 않은 길로 계단까지 가요.',
+      run(el, done, ctx) { sqSmoke(el, done, ctx); } },
+    { id: 'door', label: '문손잡이', title: '이 문, 열어도 될까?', what: '문마다 손등으로 손잡이를 먼저 대 보고, 열지 다른 길로 갈지 시간 안에 정해요.',
+      run(el, done, ctx) { sqDoor(el, done, ctx); } },
     { id: 'quake', label: '지진', title: '흔들흔들, 지진 훈련', what: '흔들릴 때 몸을 지키고, 멈추면 운동장으로 나가 인원을 확인해요.',
       run(el, done, ctx) { safetyQuake(el, done, ctx); } },
-    { id: 'timing', label: '때 맞추기', title: '지금이 바로 그때!', what: '시간 막대가 흘러가요. 알맞은 때에 알맞은 행동을 순서대로 눌러요.',
+    { id: 'street', label: '하굣길 지진', title: '하굣길에 흔들려요', what: '머리를 보호하고, 유리 건물, 간판, 담장을 피해 공원까지 걸어가요. 도중에 여진이 와요.',
+      run(el, done, ctx) { sqStreet(el, done, ctx); } },
+    { id: 'timing', label: '때 맞추기', title: '지금이 바로 그때!', what: '시간 막대가 흘러가요. 불과 지진 상황에서 알맞은 때에 알맞은 행동을 순서대로 눌러요.',
       run(el, done, ctx) { sfTime(el, done, ctx); } },
+    { id: 'bag', label: '비상 배낭', title: '우리 집 비상 배낭 싸기', what: '배낭에 무게 칸이 정해져 있어요. 꼭 필요한 것만 골라 담아요.',
+      run(el, done, ctx) { sqBag(el, done, ctx); } },
+    { id: 'town', label: '만날 장소', title: '우리 동네 대피 계획', what: '동네 지도에서 가족이 만날 곳을 고르고, 비상연락 카드를 채우고, 불 끄는 순서를 익혀요.',
+      run(el, done, ctx) { sqTown(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 불과 흔들림', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, SAFETY_DC); } },
   ],
   reflect: {
-    e: '우리 교실에서 불이 나면 어느 계단으로 나갈지 써 보세요. 지진이 나면 어디에 몸을 숨길지도 써요.',
-    m: '오늘 대피에서 가장 헷갈렸던 순간 하나를 골라, 실제 상황에서는 어떻게 할지 써 보세요.',
-    h: '화재와 지진 대피에서 "빨리"보다 "질서"가 중요한 이유를 오늘 체험을 예로 들어 써 보세요.',
+    e: '네 훈련(점검, 불, 지진, 우리 집) 가운데 하나를 골라요. 진짜로 그런 일이 생기면 내가 할 행동 한 가지와 그 까닭을 써 보세요.',
+    m: '네 훈련 가운데 가장 헷갈렸던 순간 하나를 골라, 실제 우리 학교나 집에서는 어떻게 할지 까닭과 함께 써 보세요.',
+    h: '네 훈련 가운데 하나를 근거로, 재난 때 "빨리"보다 "미리 준비와 질서"가 왜 중요한지 오늘 체험을 예로 들어 써 보세요.',
   },
 });
 
@@ -41,7 +88,7 @@ function safetyAlarm(el, done, ctx) {
   const acts = [
     { id: 'shout', n: '"불이야!" 외치기', ok: true, x: 18, y: 70, why: '큰 소리로 다른 사람에게 알려요' },
     { id: 'bell', n: '비상벨', ok: true, x: 20, y: 34, why: '화재경보 비상벨을 눌러 건물 전체에 알려요' },
-    { id: 'call', n: '119 전화', ok: true, x: 42, y: 80, why: '침착하게 119에 신고해요' },
+    { id: 'tell', n: '선생님께 알리기', ok: true, x: 42, y: 80, why: '가까운 선생님께 바로 알려 함께 대피해요' },
     { id: 'bag', n: '가방 챙기기', ok: false, x: 70, y: 74, why: '물건보다 몸이 먼저예요. 그대로 두고 나가요' },
     { id: 'look', n: '복도 구경', ok: false, x: 72, y: 28, why: '연기 쪽으로 가면 위험해요' },
   ];
@@ -92,96 +139,21 @@ function safetyAlarm(el, done, ctx) {
     if (!miss.has('pose')) score++;
     el.querySelector('.sf-me').classList.add('low'); buzz(true);
     F.say('연기층 아래에는 맑은 공기가 있어요. 낮게, 코와 입을 막고!', true);
-    later(el, 1400, () => caseWave(F, { title: '119 신고 전화', skin: 'call', sub: '119 상담 요원이 묻는 말에 답하고, 불 앞에서 할 일을 골라요.', say: '상담 요원의 질문에 알맞은 답을 골라요', cases: SAFETY_FIRE_CASES }, w => {
+    later(el, 1400, () => caseWave(F, { title: '119 신고 연습', skin: 'call', sub: '운동장처럼 안전한 곳에 나온 뒤 119에 신고해요. 상담 요원이 묻는 말에 답하고, 불 앞에서 할 일도 골라요.', say: '상담 요원의 질문에 알맞은 답을 골라요', cases: SAFETY_FIRE_CASES }, w => {
       wrong.push(...w.wrong); score += w.score;
       const max = 4 + w.max;
       F.say('');
       keyCard(F, {
         title: '불이 나면 먼저',
         points: [
-          { i: '알리기', t: '"불이야!" 외치고 비상벨을 눌러요', miss: miss.has('act') },
-          { i: '119', t: byLv({ e: '무슨 일인지, 어디인지, 갇힌 사람이 있는지 말해요. 119가 먼저 끊을 때까지 기다려요', m: '무슨 일, 정확한 위치, 갇힌 사람을 말하고 상담 요원이 끊을 때까지 기다려요' }), miss: w.wrong.some(x => /^c/.test(x)) },
+          { i: '알리기', t: '"불이야!" 외치고 비상벨을 누르고 선생님께 알려요', miss: miss.has('act') },
+          { i: '119', t: byLv({ e: '밖으로 나온 뒤 무슨 일인지, 어디인지, 갇힌 사람이 있는지 말해요. 119가 끊어도 된다고 할 때까지 기다려요', m: '대피한 뒤 안전한 곳에서 무슨 일, 정확한 위치, 갇힌 사람을 말하고 상담 요원이 끊으라 할 때까지 기다려요' }), miss: w.wrong.some(x => /^c/.test(x)) },
           { i: '몸 먼저', t: '가방과 물건은 두고 나가요', miss: wrong.includes('bag') },
           { i: '자세', t: '낮은 자세로, 젖은 수건 등으로 코와 입을 막아요', miss: miss.has('pose') },
         ],
-        note: `점수 ${score} / ${max}`, next: '대피 길 찾기',
+        note: `점수 ${score} / ${max}`, next: '대피 지도로',
       }, () => done({ score, max, wrong, skipEnd: true }));
     }));
-  };
-}
-
-function safetyRoute(el, done, ctx) {
-  const N = {
-    cls: { n: '우리 교실', x: 10, y: 20, to: ['h1'] },
-    h1: { n: '복도', x: 34, y: 20, to: ['cls', 'elev', 'h2'] },
-    elev: { n: '엘리베이터', x: 34, y: 62, to: ['h1'], trap: true },
-    h2: { n: '복도 끝', x: 60, y: 20, to: ['h1', 'hot', 'west'] },
-    hot: { n: '동쪽 계단 문', x: 86, y: 20, to: ['h2'], hot: true },
-    west: { n: '서쪽 계단', x: 60, y: 62, to: ['h2', 'exit'] },
-    exit: { n: '1층 현관 → 운동장', x: 84, y: 80, to: ['west'], goal: true },
-  };
-  let at = 'cls', smoke = 10, moved = 0, elevTap = false, opened = false; const wrong = [];
-  const lines = [];
-  Object.entries(N).forEach(([k, v]) => v.to.forEach(t => { if (k < t) lines.push(`<line x1="${v.x}" y1="${v.y * .625}" x2="${N[t].x}" y2="${N[t].y * .625}"/>`); }));
-  const F = elFrame(el, `<div class="el-fit sf-plan">
-      <svg class="sf-lines" viewBox="0 0 100 62.5" aria-hidden="true">${lines.join('')}</svg>
-      <div class="sf-fire" aria-hidden="true" style="left:92%;top:4%"></div>
-      ${Object.entries(N).map(([k, v]) => `<button class="sf-node${v.trap ? ' trap' : ''}${v.hot ? ' hot' : ''}${v.goal ? ' goal' : ''}" data-n="${k}" style="left:${v.x}%;top:${v.y}%"><b>${esc(v.n)}</b></button>`).join('')}
-      <div class="sf-tok" id="tk">${person('#f59e0b')}</div>
-      <div class="sf-smokebar"><i id="sm"></i><span>연기</span></div>
-      <div class="sf-dlg" id="dg" hidden></div>
-    </div>`, `<span class="el-chip">이동 <b id="mv">0</b></span>`);
-  const tk = el.querySelector('#tk'), dg = el.querySelector('#dg');
-  const place = () => { tk.style.left = N[at].x + '%'; tk.style.top = N[at].y + '%'; el.querySelectorAll('.sf-node').forEach(b => b.classList.toggle('here', b.dataset.n === at)); };
-  place();
-  F.say('이웃한 칸을 눌러 한 칸씩 움직여요. 동쪽에서 불이 나고 있어요');
-  const tick = () => { if (!el.isConnected || at === 'exit') return; smoke = Math.min(90, smoke + 6); el.querySelector('#sm').style.transform = `scaleX(${smoke / 100})`; later(el, 1500, tick); };
-  tick();
-  const go = k => { at = k; moved++; el.querySelector('#mv').textContent = moved; place(); };
-  el.querySelectorAll('.sf-node').forEach(b => b.onclick = () => {
-    const k = b.dataset.n;
-    if (!dg.hidden || at === 'exit' || k === at) return;
-    if (!N[at].to.includes(k)) { F.say('바로 옆으로 이어진 칸만 갈 수 있어요', false); return; }
-    if (N[k].trap) {
-      if (!elevTap) { elevTap = true; wrong.push('elev'); }
-      b.classList.add('miss'); buzz(false);
-      F.say('불이 나면 엘리베이터는 절대 타지 않아요. 멈추거나 연기가 차서 갇힐 수 있어요. 계단을 이용해요', false); return;
-    }
-    if (N[k].hot) {
-      dg.hidden = false;
-      dg.innerHTML = `<p><b>문손잡이를 살짝 대 보니 뜨거워요!</b></p><div class="fm-two"><button class="btn" data-o="1">문을 연다</button><button class="btn primary" data-o="0">다른 길을 찾는다</button></div>`;
-      dg.querySelectorAll('[data-o]').forEach(o => o.onclick = () => {
-        dg.hidden = true; dg.innerHTML = '';
-        if (o.dataset.o === '1') { if (!opened) { opened = true; wrong.push('hot'); } b.classList.add('miss', 'flame'); buzz(false); F.say('문 너머에 불이 있어요! 손잡이가 뜨거우면 열지 말고 다른 길로 가요', false); }
-        else { b.classList.add('shut'); buzz(true); F.say('잘했어요. 뜨거운 문은 열지 않아요. 서쪽 계단으로 가요', true); }
-      });
-      return;
-    }
-    go(k); buzz(true);
-    if (k === 'west') F.say('계단으로 내려가요. 낮은 자세 그대로!', true);
-    else if (N[k].goal) finish();
-    else F.say(`${N[k].n}. 다음 칸을 골라요`);
-  });
-  const finish = () => {
-    const score = 1 + (elevTap ? 0 : 1) + (opened ? 0 : 1);
-    F.say('운동장에 도착했어요!', true);
-    later(el, 1200, () => {
-      F.say('');
-      caseWave(F, { title: '대피하는 동안', skin: 'paper', sub: '밖으로 나가는 길에 생기는 일이에요. 알맞은 행동을 골라요.', cases: SAFETY_ROUTE_CASES }, w => {
-        wrong.push(...w.wrong);
-        const sc = score + w.score, max = 3 + w.max;
-        keyCard(F, {
-          title: '대피 길에서',
-          points: [
-            { i: '계단', t: '엘리베이터는 절대 타지 않고 계단으로 가요', miss: elevTap },
-            { i: '뜨거운 문', t: '손잡이가 뜨거우면 열지 말고 다른 길을 찾아요', miss: opened },
-            { i: '연기 속', t: '벽을 짚고 낮게, 초록색 피난구 유도등을 따라가요', miss: w.wrong.includes('r1') || w.wrong.includes('r2') },
-            { i: '나온 뒤', t: '물건을 가지러 다시 들어가지 않아요', miss: w.wrong.includes('r5') },
-          ],
-          note: `점수 ${sc} / ${max} · ${moved}번 이동`, next: '지진 훈련으로',
-        }, () => done({ score: sc, max, wrong, skipEnd: true }));
-      });
-    });
   };
 }
 
@@ -329,7 +301,7 @@ function safetyHunt(el, done, ctx) {
     decoys: { sign: '대피 안내도는 꼭 있어야 하는 거예요.', bell: '비상벨은 제자리에 잘 있어요.', clock: '시계는 문제가 없어요.' },
     title: '교실 돋보기: 불나기 전에 고칠 곳',
     intro: '수업 전 교실을 점검해요. 불이 나면 위험해지는 곳 5곳을 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
-    say: '위험한 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '수업 시작',
+    say: '위험한 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '점검 순찰로',
   });
 }
 
@@ -454,7 +426,7 @@ const SAFETY_QUAKE_CASES = [
     { t: '머리 보호는 필요 없어요', why: '흔들림이 멈춰도 떨어지는 물건이 있을 수 있어요.' },
   ] },
   { id: 'q2', tag: '하굣길', q: '길을 걷는데 땅이 흔들려요.', opts: [
-    { t: '가방으로 머리를 보호하고 건물, 전봇대, 간판에서 떨어진 넓은 곳으로 가요', ok: true, why: '밖에서는 떨어지는 간판과 유리, 쓰러지는 담장이 가장 위험해요. 공원이나 운동장 같은 넓은 곳이 안전해요.' },
+    { t: '가방으로 머리를 보호하고 건물, 담장, 간판에서 떨어진 넓은 곳으로 가요', ok: true, why: '밖에서는 떨어지는 간판과 유리, 무너지는 담장이 위험해요. 공원이나 운동장 같은 넓은 곳으로 가요.' },
     { t: '가까운 건물 담장 밑에 웅크려요', why: '담장은 지진 때 무너지기 쉬워요.' },
     { t: '집까지 힘껏 뛰어가요', why: '흔들릴 때 뛰면 넘어지고, 길에서 물건에 맞을 수 있어요.' },
   ] },
@@ -559,6 +531,659 @@ function sfTime(el, done, ctx) {
         { i: '엘리베이터', t: '불이 나도, 땅이 흔들려도 타지 않아요' },
       ],
     },
-    next: '결정의 순간으로',
+    next: '스테이지 결과로',
   });
+}
+
+// ==== 4스테이지 안전 지휘관 훈련: 새 라운드 (점검 순찰, 대피 지도, 문손잡이, 비상 배낭, 만날 장소) ====
+// 근거: 소방청 소화기 점검(압력계 바늘 초록, 안전핀 고정), 소방청 화재 대피 요령(2024, 문손잡이는 손등으로, 엘리베이터 금지, 갇히면 위치 알리기),
+// 행정안전부 지진 국민행동요령(넓은 곳으로, 담장·간판 주의), 구청 재난안전과 비상용품(3일분, 현관 가까이) 안내. 장소와 사람은 모두 가상입니다.
+
+// 무대 위 고르기 상자. 처음에 맞히면 cb(true). 틀린 답은 까닭을 보이고 막아요.
+function sqAsk(F, host, q, opts, cb) {
+  const box = document.createElement('div'); box.className = 'sf-dlg sq-ask';
+  const list = shuffle(opts); let first = true;
+  box.innerHTML = `<p><b>${esc(q)}</b></p>${list.map((o, i) => `<button class="sf-pt" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
+  host.appendChild(box);
+  box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    const o = list[+b.dataset.i]; buzz(!!o.ok);
+    if (!o.ok) { b.classList.add('miss'); b.disabled = true; first = false; F.say(o.why, false); return; }
+    box.remove(); F.say(o.why, true); cb(first);
+  });
+  const f = box.querySelector('button'); if (f) f.focus({ preventScroll: true });
+}
+
+// 점검 순찰 그림: ext(소화기: g 바늘 'g'|'r', pin), fdoor(방화문: open), exit(비상구: box, lit), hyd(소화전: chair)
+function sqPatrolArt(kind, st) {
+  const K = '#1f1b4d';
+  const wrap = inner => `<svg viewBox="0 0 200 150" class="sq-pv" aria-hidden="true"><rect width="200" height="150" fill="#f1f5f9"/><rect y="120" width="200" height="30" fill="#e2d3b5"/><path d="M0 120h200" stroke="${K}" stroke-width="2.5"/>${inner}</svg>`;
+  const P = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+  const arc = (cx, cy, r, a0, a1, c) => `<path d="M${P(cx, cy, r, a0)} A${r} ${r} 0 0 1 ${P(cx, cy, r, a1)}" fill="none" stroke="${c}" stroke-width="7"/>`;
+  if (kind === 'ext') {
+    const ang = st.g === 'g' ? -90 : -150;
+    return wrap(`<path d="M84 46 q-26 8 -22 52" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/>
+      <rect x="76" y="44" width="44" height="76" rx="14" fill="#dc2626" stroke="${K}" stroke-width="3"/>
+      <rect x="82" y="74" width="32" height="24" rx="3" fill="#fff" stroke="${K}" stroke-width="2"/><text x="98" y="90" text-anchor="middle" font-family="Jua" font-size="9" fill="${K}">소화기</text>
+      <rect x="88" y="32" width="20" height="14" rx="2" fill="#94a3b8" stroke="${K}" stroke-width="2.5"/><path d="M106 34 l24 -10" stroke="${K}" stroke-width="5" stroke-linecap="round"/>
+      ${st.pin ? `<circle cx="116" cy="40" r="5.5" fill="none" stroke="#eab308" stroke-width="3"/><path d="M110 40 h-6" stroke="#eab308" stroke-width="3"/>` : `<circle cx="160" cy="114" r="5.5" fill="none" stroke="#eab308" stroke-width="3"/><path d="M154 114 h-8" stroke="#eab308" stroke-width="3"/><text x="160" y="104" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">빠진 핀</text>`}
+      <circle cx="98" cy="58" r="6" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M104 56 L136 40" stroke="${K}" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <circle cx="160" cy="42" r="27" fill="#fff" stroke="${K}" stroke-width="3"/>${arc(160, 46, 18, -170, -118, '#ef4444')}${arc(160, 46, 18, -118, -62, '#22c55e')}${arc(160, 46, 18, -62, -10, '#ef4444')}
+      <path d="M160 46 L${P(160, 46, 17, ang)}" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="160" cy="46" r="3" fill="${K}"/><text x="160" y="62" text-anchor="middle" font-family="Jua" font-size="7.5" fill="${K}">압력계</text>`);
+  }
+  if (kind === 'fdoor') return wrap(`<rect x="52" y="14" width="96" height="106" fill="#cbd5e1" stroke="${K}" stroke-width="3"/>
+    ${st.open ? `<rect x="58" y="20" width="84" height="100" fill="#334155"/><path d="M58 20 L30 8 L30 132 L58 120z" fill="#94a3b8" stroke="${K}" stroke-width="3"/><text x="44" y="70" text-anchor="middle" font-family="Jua" font-size="8" fill="#fff" transform="rotate(-90 44 70)">방화문</text>
+      <path d="M58 120 l18 -10 v10z" fill="#a16207" stroke="${K}" stroke-width="2.5"/><text x="96" y="114" font-family="Jua" font-size="9" fill="#fde68a">고임목</text><path d="M120 40 q10 -14 22 -6 q8 -12 18 -2" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>`
+      : `<rect x="58" y="20" width="84" height="100" fill="#94a3b8" stroke="${K}" stroke-width="2.5"/><text x="100" y="44" text-anchor="middle" font-family="Jua" font-size="12" fill="#fff">방화문</text><rect x="126" y="66" width="6" height="22" rx="2" fill="${K}"/><text x="100" y="64" text-anchor="middle" font-family="Jua" font-size="8" fill="#e2e8f0">항상 닫아 두세요</text>`}`);
+  if (kind === 'exit') return wrap(`<rect x="66" y="40" width="68" height="80" fill="#e2e8f0" stroke="${K}" stroke-width="3"/><path d="M100 40v80" stroke="${K}" stroke-width="2"/>
+    <rect x="70" y="14" width="60" height="20" rx="3" fill="${st.lit ? '#16a34a' : '#64748b'}" stroke="${K}" stroke-width="2.5"/>${st.lit ? `<rect x="66" y="10" width="68" height="28" rx="5" fill="none" stroke="#86efac" stroke-width="3" opacity=".8"/>` : ''}
+    <circle cx="84" cy="20" r="2.6" fill="#fff"/><path d="M84 23 l-2 6 l-3 3 M82 29 l4 3 M83 25 l4 1" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><text x="110" y="28" text-anchor="middle" font-family="Jua" font-size="10" fill="#fff">비상구</text>
+    ${st.box ? `<rect x="54" y="84" width="44" height="36" fill="#c08457" stroke="${K}" stroke-width="2.5"/><rect x="92" y="94" width="46" height="26" fill="#d4a373" stroke="${K}" stroke-width="2.5"/><rect x="70" y="62" width="34" height="22" fill="#d4a373" stroke="${K}" stroke-width="2.5"/>` : ''}`);
+  return wrap(`<rect x="64" y="26" width="72" height="88" rx="4" fill="#dc2626" stroke="${K}" stroke-width="3"/><rect x="72" y="34" width="56" height="20" rx="3" fill="#fff" stroke="${K}" stroke-width="2"/><text x="100" y="49" text-anchor="middle" font-family="Jua" font-size="11" fill="#dc2626">소화전</text>
+    <circle cx="100" cy="82" r="16" fill="#fee2e2" stroke="${K}" stroke-width="2.5"/><circle cx="100" cy="82" r="6" fill="#dc2626" stroke="${K}" stroke-width="2"/>
+    ${st.chair ? `<path d="M70 120 v-26 h40 v26 M70 94 v-22 M110 108 h12 v12" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><rect x="66" y="90" width="48" height="8" rx="2" fill="#2563eb" stroke="${K}" stroke-width="2"/>` : ''}`);
+}
+
+// 스테이지 1. 점검 순찰: 점검할 곳이 하나씩 나와요. 정상이면 1, 고칠 게 있으면 2. 고칠 곳은 맞히면 고친 모습으로 바뀌어요.
+function sqPatrol(el, done, ctx) {
+  const items = shuffle(pickLv([
+    { id: 'g-ok', kind: 'ext', st: { g: 'g', pin: 1 }, ok: true, n: '2층 복도 소화기', why: '압력계 바늘이 초록 칸에 있고 안전핀도 꽂혀 있어요. 정상이에요.' },
+    { id: 'g-low', kind: 'ext', st: { g: 'r', pin: 1 }, fixed: { g: 'g', pin: 1 }, n: '과학실 앞 소화기', why: '압력계 바늘이 초록 칸 밖에 있어요. 선생님께 알려 바꿔 달라고 해요.' },
+    { id: 'pin', kind: 'ext', st: { g: 'g', pin: 0 }, fixed: { g: 'g', pin: 1 }, n: '계단 옆 소화기', why: '안전핀이 빠져 있어요. 안전핀은 꽂혀 있어야 해요. 선생님께 알려요.', lv: 'mh' },
+    { id: 'door-open', kind: 'fdoor', st: { open: 1 }, fixed: { open: 0 }, n: '계단 방화문', why: '고임목으로 열어 둔 방화문은 연기를 못 막아요. 고임목을 치우고 닫아요.' },
+    { id: 'door-ok', kind: 'fdoor', st: { open: 0 }, ok: true, n: '복도 끝 방화문', why: '방화문이 닫혀 있어요. 불이 나면 연기와 불을 막아 줘요.' },
+    { id: 'exit-box', kind: 'exit', st: { box: 1, lit: 1 }, fixed: { box: 0, lit: 1 }, n: '뒤쪽 비상구', why: '비상구 앞에 상자가 쌓여 있어요. 나가는 길은 늘 비워 둬요.' },
+    { id: 'exit-dark', kind: 'exit', st: { box: 0, lit: 0 }, fixed: { box: 0, lit: 1 }, n: '1층 비상구 유도등', why: '초록 유도등이 꺼져 있어요. 연기 속에서 길을 알려 주는 등이라 선생님께 알려요.', lv: 'mh' },
+    { id: 'exit-ok', kind: 'exit', st: { box: 0, lit: 1 }, ok: true, n: '중앙 계단 비상구', why: '길이 비어 있고 유도등이 켜져 있어요. 정상이에요.' },
+    { id: 'hyd', kind: 'hyd', st: { chair: 1 }, fixed: { chair: 0 }, n: '복도 소화전', why: '소화전 문 앞을 막으면 불이 났을 때 바로 쓸 수 없어요. 의자를 치워요.', lv: 'mh' },
+  ]));
+  let i = 0, score = 0, busy = true; const wrong = [], miss = new Set();
+  const F = elFrame(el, `<div class="el-fit sq-patrol">
+      <div class="sq-clip"><b class="sq-clip-h">안전 점검표</b><ol>${items.map((it, k) => `<li data-k="${k}"><span>${esc(it.n)}</span><i></i></li>`).join('')}</ol></div>
+      <div class="sq-view"><p class="sq-vn" id="vn"></p><div class="sq-vart" id="va"></div><span class="sq-fixed" id="vf" hidden>고침</span>
+        <div class="sq-vbtn"><button class="sq-ok" data-v="1"><b aria-hidden="true">1</b>정상</button><button class="sq-fix" data-v="0"><b aria-hidden="true">2</b>고쳐요</button></div></div>
+    </div>`, `<span class="el-chip" id="pc">1 / ${items.length}</span>`);
+  const show = () => {
+    if (i >= items.length) return end();
+    busy = false; const it = items[i];
+    el.querySelector('#vn').textContent = it.n;
+    el.querySelector('#va').innerHTML = sqPatrolArt(it.kind, it.st);
+    el.querySelector('#vf').hidden = true;
+    el.querySelectorAll('.sq-clip li').forEach((li, k) => li.classList.toggle('now', k === i));
+    el.querySelector('#pc').textContent = `${i + 1} / ${items.length}`;
+    el.querySelectorAll('.sq-vbtn button').forEach(b => b.disabled = false);
+    F.say(i === 0 ? byLv({ e: '그림을 잘 보고 정상인지, 고칠 게 있는지 눌러요', m: '압력계, 안전핀, 문, 물건까지 자세히 보고 정해요' }) : '다음 점검 장소예요');
+  };
+  const pick = v => {
+    if (busy || i >= items.length) return; busy = true;
+    const it = items[i], ok = v === !!it.ok;
+    el.querySelectorAll('.sq-vbtn button').forEach(b => b.disabled = true);
+    const li = el.querySelector(`.sq-clip li[data-k="${i}"]`); li.classList.add(ok ? 'right' : 'miss'); li.querySelector('i').textContent = it.ok ? '정상' : '고침';
+    buzz(ok);
+    if (ok) score++; else { wrong.push(it.id); miss.add(it.kind); }
+    if (!it.ok) { el.querySelector('#va').innerHTML = sqPatrolArt(it.kind, it.fixed); el.querySelector('#vf').hidden = false; }
+    F.say((ok ? '맞아요. ' : '다시 봐요. ') + it.why, ok);
+    i++; later(el, ok ? 1400 : 2600, show);
+  };
+  el.querySelectorAll('.sq-vbtn button').forEach(b => b.onclick = () => pick(b.dataset.v === '1'));
+  arKeys(el, e => { const n = keyNum(e); if (n === 1 || n === 2) { e.preventDefault(); pick(n === 1); } });
+  const end = () => {
+    F.say('');
+    keyCard(F, {
+      title: '순찰에서 본 것',
+      points: pickLv([
+        { i: '소화기', t: byLv({ e: '압력계 바늘이 초록 칸에 있어야 해요. 앞을 비워 둬요', m: '압력계 바늘은 초록 칸, 안전핀은 꽂힌 채로. 앞은 늘 비워 둬요' }), miss: miss.has('ext') },
+        { i: '방화문', t: '늘 닫혀 있어야 연기를 막아요. 고임목으로 열어 두지 않아요', miss: miss.has('fdoor') },
+        { i: '비상구', t: '앞에 물건을 두지 않고, 초록 유도등이 켜져 있는지 봐요', miss: miss.has('exit') },
+        { i: '소화전', t: '문 앞을 막지 않아요', miss: miss.has('hyd'), lv: 'mh' },
+        { i: '알리기', t: '고장이나 막힌 곳을 보면 선생님께 바로 알려요' },
+      ]),
+      note: `점수 ${score} / ${items.length}`, next: '스테이지 결과로',
+    }, () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// 스테이지 2. 대피 지도: 위에서 내려다본 3층 복도. 한 칸 움직일 때마다 과학실에서 연기가 퍼져요.
+// 옅은 연기는 몸을 낮추고 입을 막아야 지나가고, 짙은 연기와 엘리베이터는 들어가지 않아요. 방향키로도 움직여요.
+function sqSmoke(el, done, ctx) {
+  const MAP = ['###M##F', '#......', 'S.#V##.', '....#..', '##....E'];
+  const RN = MAP.length, CN = MAP[0].length, L = lv();
+  const SP = { e: .55, m: .75, h: .9 }[L] || .75, GAP = { e: 4, m: 3.2, h: 3 }[L] || 3.2, BASE = 3.2, MAXT = 22;
+  const at = (r, c) => (MAP[r] || '')[c];
+  const open = (r, c) => { const t = at(r, c); return !!t && t !== '#' && t !== 'F'; };
+  const key = (r, c) => r * CN + c;
+  // 연기 거리: 과학실 문 앞(1,6)에서 복도를 따라 몇 칸인지. 문이 닫힌 엘리베이터와 우리 교실은 빼요.
+  const D = {}, Q = [[1, 6]]; D[key(1, 6)] = 0;
+  while (Q.length) {
+    const [r, c] = Q.shift();
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      const nr = r + dr, nc = c + dc, t = at(nr, nc);
+      if (!open(nr, nc) || t === 'V' || t === 'M' || D[key(nr, nc)] != null) return;
+      D[key(nr, nc)] = D[key(r, c)] + 1; Q.push([nr, nc]);
+    });
+  }
+  let pr = 0, pc = 3, t = 0, low = false, towel = false, prep = null, elev = false, over = false, moved = 0;
+  const wrong = [];
+  const lvAt = (r, c) => { const d = D[key(r, c)]; if (d == null) return 0; const f = BASE + SP * t; return d <= f - GAP ? 2 : d <= f ? 1 : 0; };
+  const label = { M: '우리 반', S: '서쪽 계단', E: '동쪽 계단', V: '엘리베이터' };
+  const cells = MAP.map((row, r) => [...row].map((ch, c) => ch === '#' ? '<div class="sq-wall" aria-hidden="true"></div>'
+    : ch === 'F' ? '<div class="sq-cell sq-F"><b>과학실</b><span class="sq-flame" aria-hidden="true"></span></div>'
+    : `<button class="sq-cell${ch !== '.' ? ' sq-' + ch : ''}" data-r="${r}" data-c="${c}" aria-label="${label[ch] || '복도'}">${label[ch] ? `<b>${label[ch]}</b>` : ''}</button>`).join('')).join('');
+  const F = elFrame(el, `<div class="el-fit sq-smoke"><div class="sq-grid" style="--cols:${CN};--rows:${RN}">${cells}</div><div class="sq-me" id="me">${person('#f59e0b')}</div>
+      <div class="sq-legend" aria-hidden="true"><span class="l1">옅은 연기</span><span class="l2">짙은 연기</span></div></div>`, '');
+  const A = arcade(F, { lives: 3 });
+  F.left.insertAdjacentHTML('beforeend', '<span class="el-chip" id="mv">이동 0</span>');
+  F.act.innerHTML = '<button class="sq-tg" id="tLow" aria-pressed="false">몸 낮추기</button><button class="sq-tg" id="tTow" aria-pressed="false">젖은 수건</button>';
+  const paint = () => {
+    el.querySelectorAll('.sq-cell[data-r]').forEach(b => {
+      const r = +b.dataset.r, c = +b.dataset.c, s = lvAt(r, c);
+      b.classList.toggle('s1', s === 1); b.classList.toggle('s2', s === 2);
+      b.classList.toggle('nb', !over && Math.abs(r - pr) + Math.abs(c - pc) === 1);
+      b.classList.toggle('here', r === pr && c === pc);
+      b.setAttribute('aria-label', `${label[at(r, c)] || '복도'}${s === 2 ? ', 짙은 연기' : s === 1 ? ', 옅은 연기' : ''}${r === pr && c === pc ? ', 내 위치' : ''}`);
+    });
+    const me = el.querySelector('#me'); me.style.left = ((pc + .5) / CN * 100) + '%'; me.style.top = ((pr + .5) / RN * 100) + '%';
+    me.classList.toggle('low', low);
+    el.querySelector('#mv').textContent = `이동 ${moved}`;
+  };
+  const tg = (id, set, msg) => { el.querySelector(id).onclick = e => { if (over) return; const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); set(on); paint(); F.say(on ? msg : '다시 풀었어요. 연기 속에서는 켜 둬요', on ? true : undefined); }; };
+  tg('#tLow', v => { low = v; }, '몸을 낮췄어요. 연기는 위로 올라가서 아래쪽 공기가 비교적 맑아요');
+  tg('#tTow', v => { towel = v; }, '젖은 수건으로 코와 입을 막았어요');
+  const hurt = msg => { const l = A.miss(); F.say(msg, false); if (l <= 0 && !over) stuck('하트를 모두 잃었어요'); };
+  const trapped = () => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dr, dc]) => { const r = pr + dr, c = pc + dc; return !open(r, c) || at(r, c) === 'V' || lvAt(r, c) === 2; });
+  const move = (r, c) => {
+    if (over) return;
+    if (Math.abs(r - pr) + Math.abs(c - pc) !== 1) { F.say('바로 옆 칸만 갈 수 있어요', false); return; }
+    if (!open(r, c)) return;
+    const ch = at(r, c);
+    if (ch === 'V') { if (!elev) { elev = true; wrong.push('elev'); } buzz(false); hurt('불이 나면 엘리베이터는 타지 않아요. 멈추거나 연기가 들어와 갇힐 수 있어요'); return; }
+    const s = lvAt(r, c);
+    if (s === 2) { if (!wrong.includes('dense')) wrong.push('dense'); buzz(false); hurt('짙은 연기예요! 들어가지 말고 다른 길을 찾아요'); return; }
+    if (prep === null) { prep = low && towel; if (!prep) wrong.push('prep'); }
+    pr = r; pc = c; t++; moved++;
+    paint();
+    if (s === 1 && !(low && towel)) { if (!wrong.includes('bare')) wrong.push('bare'); buzz(false); hurt('연기를 마셨어요! "몸 낮추기"와 "젖은 수건"을 켜고 움직여요'); if (over) return; }
+    else buzz(true);
+    if (ch === 'S' || ch === 'E') return arrive(ch);
+    if (lvAt(pr, pc) === 2) { hurt('내가 있는 곳까지 연기가 짙어졌어요. 서둘러요'); if (over) return; }
+    if (t >= MAXT) return stuck('너무 오래 걸려 연기가 복도를 가득 채웠어요');
+    if (trapped()) return stuck('사방이 짙은 연기로 막혔어요');
+    if (!(s === 1 && !(low && towel))) F.say(s === 1 ? '옅은 연기 속이에요. 낮게, 벽을 짚고 계속 가요' : ch === 'M' ? '교실로 돌아왔어요. 그사이 연기가 퍼져요' : '좋아요. 다음 칸을 골라요');
+  };
+  el.querySelectorAll('.sq-cell[data-r]').forEach(b => b.onclick = () => move(+b.dataset.r, +b.dataset.c));
+  arKeys(el, e => { const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (d && !over) { e.preventDefault(); move(pr + d[0], pc + d[1]); } });
+  const arrive = ch => {
+    over = true; A.stop(); paint(); F.act.innerHTML = '';
+    const west = ch === 'S';
+    if (!west) wrong.push('east');
+    F.say(west ? '서쪽 계단에 닿았어요! 낮은 자세 그대로 1층까지 내려가 운동장으로 가요' : '동쪽 계단에 닿았어요. 불과 가까운 쪽이라 연기가 차기 쉬워요. 불에서 먼 계단이 더 안전해요', west);
+    later(el, 1600, () => wave(west ? 3 : 2));
+  };
+  const stuck = msg => {
+    if (over) return; over = true; A.stop(); paint(); F.act.innerHTML = '';
+    F.say(msg, false);
+    later(el, 900, () => sqAsk(F, el.querySelector('.sq-smoke'), '더 나아갈 수 없어요. 어떻게 할까요?', [
+      { t: '연기가 없는 방에 들어가 문을 닫고, 문틈을 젖은 천으로 막은 뒤 119에 내 위치를 알려요', ok: true, why: '아래로 갈 수 없으면 연기를 막고 위치를 알려 구조를 기다려요. 창밖으로 옷을 흔들어 알릴 수도 있어요' },
+      { t: '창문에서 뛰어내려요', why: '뛰어내리면 크게 다쳐요. 위치를 알리고 구조를 기다려요' },
+      { t: '숨을 참고 짙은 연기 속을 달려요', why: '짙은 연기는 몇 번만 마셔도 쓰러질 수 있어요' },
+    ], first => { if (!first) wrong.push('rescue'); wave(first ? 1 : 0); }));
+  };
+  const wave = base => {
+    const sc0 = base + A.lives + (prep ? 1 : 0) + (elev ? 0 : 1), max0 = 8;
+    F.say('');
+    caseWave(F, { title: '대피하는 동안', skin: 'paper', sub: '밖으로 나가는 길에 생기는 일이에요. 알맞은 행동을 골라요.', cases: SAFETY_ROUTE_CASES.filter(c => c.id !== 'r1' && c.id !== 'r4e') }, w => {
+      wrong.push(...w.wrong);
+      const score = sc0 + w.score, max = max0 + w.max;
+      keyCard(F, {
+        title: '연기 속 대피 길',
+        points: [
+          { i: '먼저 자세', t: '나가기 전에 몸을 낮추고 젖은 수건으로 코와 입을 막아요', miss: wrong.includes('prep') || wrong.includes('bare') },
+          { i: '길 고르기', t: '짙은 연기와 불에서 먼 계단으로. 엘리베이터는 절대 타지 않아요', miss: wrong.includes('elev') || wrong.includes('east') || wrong.includes('dense') },
+          { i: '막히면', t: '연기 없는 방에서 문을 닫고 문틈을 막은 뒤 119에 위치를 알려요', miss: wrong.includes('rescue') || w.wrong.includes('r4') },
+          { i: '나온 뒤', t: '초록 유도등을 따라 질서 있게, 나온 뒤엔 다시 들어가지 않아요', miss: w.wrong.some(x => /^r[235]$/.test(x)) },
+        ],
+        note: `점수 ${score} / ${max} · ${moved}번 이동`, next: '문손잡이 확인으로',
+      }, () => done({ score, max, wrong, skipEnd: true }));
+    });
+  };
+  paint();
+  F.say('과학실에 불이 났어요! "몸 낮추기"와 "젖은 수건"을 먼저 켜고, 옆 칸을 눌러 계단까지 가요. 한 칸 갈 때마다 연기가 퍼져요');
+}
+
+// 문 그림. rev 이면 손잡이 온도를 보여 줘요.
+function sqDoorArt(d, rev) {
+  const K = '#1f1b4d', hot = rev && d.hot;
+  return `<svg viewBox="0 0 160 190" class="sq-dsvg" aria-hidden="true"><rect width="160" height="190" fill="#e2e8f0"/><rect y="172" width="160" height="18" fill="#cbd5e1"/><path d="M0 172h160" stroke="${K}" stroke-width="2.5"/>
+    <rect x="30" y="16" width="100" height="156" fill="${K}"/><rect x="36" y="22" width="88" height="148" fill="${d.fire ? '#94a3b8' : '#c08457'}" stroke="${K}" stroke-width="2.5"/>
+    ${d.fire ? '<text x="80" y="50" text-anchor="middle" font-family="Jua" font-size="12" fill="#fff">방화문</text>' : '<rect x="48" y="34" width="64" height="40" rx="3" fill="#bae6fd" stroke="#1f1b4d" stroke-width="2"/>'}
+    ${hot ? '<path d="M50 96 q6 -8 0 -16 M70 92 q6 -8 0 -16 M90 96 q6 -8 0 -16" stroke="#f97316" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="108" cy="104" r="16" fill="#fb923c" opacity=".55"/>' : ''}
+    <rect x="98" y="100" width="22" height="7" rx="3.5" fill="${hot ? '#ef4444' : rev ? '#60a5fa' : '#facc15'}" stroke="${K}" stroke-width="2"/><circle cx="102" cy="103.5" r="5" fill="${hot ? '#ef4444' : rev ? '#60a5fa' : '#facc15'}" stroke="${K}" stroke-width="2"/>
+    <rect x="36" y="168" width="88" height="4" fill="#0f172a"/>
+    ${d.smoke ? '<g fill="#64748b" opacity=".8"><ellipse cx="52" cy="168" rx="14" ry="6"/><ellipse cx="80" cy="164" rx="18" ry="7"/><ellipse cx="110" cy="168" rx="14" ry="6"/><ellipse cx="66" cy="156" rx="10" ry="5" opacity=".7"/><ellipse cx="96" cy="152" rx="11" ry="5" opacity=".6"/></g>' : ''}
+  </svg>`;
+}
+
+// 스테이지 2. 문손잡이: 문마다 먼저 손등으로 손잡이를 대 보고(1단계), 열지 다른 길로 갈지 정해요(2단계). 시간 막대가 다 줄면 하트가 줄어요. 키보드 1·2.
+function sqDoor(el, done, ctx) {
+  const list = shuffle(pickLv([
+    { id: 'd1', n: '교실 뒷문', hot: 0, smoke: 0 },
+    { id: 'd2', n: '동쪽 계단 문', hot: 1, smoke: 0 },
+    { id: 'd3', n: '음악실 문', hot: 0, smoke: 1 },
+    { id: 'd4', n: '서쪽 계단 방화문', hot: 0, smoke: 0, fire: 1 },
+    { id: 'd5', n: '과학실 문', hot: 1, smoke: 1 },
+    { id: 'd6', n: '도서실 문', hot: 0, smoke: 0, lv: 'mh' },
+    { id: 'd7', n: '화장실 문', hot: 1, smoke: 0, lv: 'mh' },
+  ]));
+  const SEC = byLv({ e: 14, m: 10, h: 8 });
+  let i = 0, ph = 0, score = 0, ended = false, cur = []; const wrong = [], miss = new Set();
+  const F = elFrame(el, `<div class="el-fit sq-doors"><div class="sq-dwrap"><p class="sq-dn" id="dn"></p><div class="sq-door" id="dr"></div>
+      <div class="sq-therm" id="th" hidden><i></i><b></b></div></div><div class="sq-dbtn" id="db"></div></div>`, '');
+  const A = arcade(F, { lives: 3 });
+  F.left.insertAdjacentHTML('beforeend', `<span class="el-chip" id="dc">문 1 / ${list.length}</span>`);
+  const btns = arr => {
+    cur = arr; const db = el.querySelector('#db');
+    db.innerHTML = arr.map((b, k) => `<button class="sq-db" data-k="${k}"><b aria-hidden="true">${k + 1}</b>${esc(b.t)}</button>`).join('');
+    db.querySelectorAll('button').forEach(x => x.onclick = () => { const f = cur[+x.dataset.k]; if (f) f.fn(); });
+  };
+  const clear = () => { cur = []; el.querySelector('#db').innerHTML = ''; };
+  arKeys(el, e => { const n = keyNum(e); if (n && cur[n - 1] && !ended) { e.preventDefault(); cur[n - 1].fn(); } });
+  const reveal = d => {
+    el.querySelector('#dr').innerHTML = sqDoorArt(d, true);
+    const th = el.querySelector('#th'); th.hidden = false; th.className = 'sq-therm ' + (d.hot ? 'hot' : 'cool'); th.querySelector('b').textContent = d.hot ? '뜨거워요' : '차가워요';
+  };
+  const show = () => {
+    if (ended) return;
+    if (i >= list.length) return end();
+    const d = list[i]; ph = 1;
+    el.querySelector('#dn').textContent = d.n;
+    el.querySelector('#dr').className = 'sq-door';
+    el.querySelector('#dr').innerHTML = sqDoorArt(d, false);
+    el.querySelector('#th').hidden = true;
+    el.querySelector('#dc').textContent = `문 ${i + 1} / ${list.length}`;
+    F.say('문을 열기 전에 먼저 어떻게 할까요?');
+    btns(shuffle([{ t: '손등으로 손잡이를 살짝 대 보기', fn: () => check(true) }, { t: '손바닥으로 손잡이를 꽉 잡고 열기', fn: () => check(false) }]));
+    A.timer(SEC, timeout);
+  };
+  const check = good => {
+    if (ph !== 1) return; ph = 2; const d = list[i];
+    reveal(d);
+    if (!good) {
+      wrong.push('palm'); miss.add('palm');
+      if (d.hot) { buzz(false); A.stop(); clear(); return burn('앗, 뜨거워요! 손바닥을 데었어요. 손잡이는 손등으로 먼저 살짝 대 봐요'); }
+      buzz(false); F.say('이번엔 괜찮았지만, 손잡이는 손등으로 먼저 대 봐요. 이제 정해요', false);
+    } else { score++; buzz(true); F.say(d.hot ? '손잡이가 뜨거워요! 이제 정해요' : d.smoke ? '손잡이는 차가워요. 그런데 문틈을 봐요! 이제 정해요' : '손잡이가 차가워요. 문틈도 살피고 정해요', true); }
+    btns(shuffle([{ t: '조심히 열고 지나가기', fn: () => pass(true) }, { t: '열지 않고 다른 길로 가기', fn: () => pass(false) }]));
+  };
+  const pass = open => {
+    if (ph !== 2) return; ph = 3; A.stop(); clear();
+    const d = list[i], bad = !!(d.hot || d.smoke), ok = open !== bad;
+    if (ok) {
+      score++; A.hit(); buzz(true);
+      el.querySelector('#dr').classList.add(open ? 'sq-opened' : 'sq-skip');
+      F.say(open ? (d.fire ? '안전해요. 지나간 뒤 방화문은 다시 닫혀 있어야 연기를 막아요' : '문 너머가 안전해요. 조심히 지나가요') : d.hot ? '맞아요. 손잡이가 뜨거우면 문 너머에 불이 있을 수 있어요' : '맞아요. 문틈으로 연기가 새어 나오면 그쪽은 연기가 차 있어요', true);
+      return next(1500);
+    }
+    wrong.push(d.id); buzz(false);
+    if (open) {
+      miss.add(d.hot ? 'hot' : 'smoke');
+      const l = A.miss();
+      F.say(d.hot ? '문을 열자 뜨거운 연기와 불길이 밀려와요! 뜨거운 문은 열지 않아요' : '문을 열자 연기가 쏟아져 들어와요! 문틈 연기도 위험 신호예요', false);
+      if (l <= 0) return gameOver();
+    } else { miss.add('skip'); A.soft(); F.say('이 문은 손잡이도 차갑고 연기도 없어요. 안전한 길을 놓치면 대피가 늦어져요', false); }
+    next(2600);
+  };
+  const next = n => { i++; later(el, n, show); };
+  const burn = msg => { ph = 3; const l = A.miss(); F.say(msg, false); if (l <= 0) return gameOver(); next(2600); };
+  const timeout = () => {
+    if (ph === 3 || ended) return; ph = 3; clear();
+    wrong.push('slow'); miss.add('slow'); reveal(list[i]);
+    const l = A.miss(); F.say('망설이는 사이 연기가 짙어졌어요. 확인하고 빨리 정해요', false);
+    if (l <= 0) return gameOver();
+    next(2400);
+  };
+  const gameOver = () => { ended = true; A.stop(); clear(); F.say('하트를 모두 잃었어요. 남은 문은 다시 도전에서 연습해요', false); later(el, 1700, end); };
+  const end = () => {
+    ended = true; clear(); F.say('');
+    const max = list.length * 2;
+    keyCard(F, {
+      title: '문 앞에서',
+      points: [
+        { i: '손등으로', t: '문을 열기 전에 손등으로 손잡이를 살짝 대 봐요', miss: miss.has('palm') },
+        { i: '뜨거우면', t: '문 너머에 불이 있을 수 있어요. 열지 말고 다른 길로', miss: miss.has('hot') },
+        { i: '문틈 연기', t: '손잡이가 차가워도 문틈으로 연기가 나오면 열지 않아요', miss: miss.has('smoke') },
+        { i: '빠르게', t: '차갑고 연기가 없으면 조심히 열고 지나가요. 망설이면 연기가 차요', miss: miss.has('skip') || miss.has('slow') },
+      ],
+      note: `점수 ${score} / ${max}`, next: '스테이지 결과로',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+  startPad(F, '이 문, 열어도 될까?', byLv({ e: '문이 하나씩 나와요. 먼저 손등으로 손잡이를 대 보고, 열지 다른 길로 갈지 골라요.', m: '문이 하나씩 나와요. 시간 막대가 줄기 전에 손잡이를 확인하고, 열지 다른 길로 갈지 정해요. 숫자 키 1, 2도 돼요.' }), show);
+}
+
+// 비상 배낭 물건 그림 (작은 아이콘)
+function sqIcon(id) {
+  const K = '#1f1b4d', s = (inner, c = '#fff') => `<svg viewBox="0 0 48 48" class="sq-ic" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="10" fill="${c}"/>${inner}</svg>`;
+  const I = {
+    water: s(`<rect x="17" y="12" width="14" height="28" rx="5" fill="#7dd3fc" stroke="${K}" stroke-width="2.5"/><rect x="20" y="7" width="8" height="6" rx="1.5" fill="#2563eb" stroke="${K}" stroke-width="2"/><path d="M17 22h14" stroke="#fff" stroke-width="2"/>`, '#e0f2fe'),
+    food: s(`<rect x="10" y="18" width="16" height="20" rx="2" fill="#fbbf24" stroke="${K}" stroke-width="2.5"/><path d="M10 24h16" stroke="${K}" stroke-width="2"/><rect x="26" y="14" width="13" height="24" rx="2" fill="#fde68a" stroke="${K}" stroke-width="2.5"/><circle cx="30" cy="20" r="1.4" fill="${K}"/><circle cx="35" cy="26" r="1.4" fill="${K}"/><circle cx="30" cy="31" r="1.4" fill="${K}"/>`, '#fef3c7'),
+    light: s(`<rect x="10" y="20" width="20" height="9" rx="3" fill="#475569" stroke="${K}" stroke-width="2.5"/><path d="M30 18 l8 -4 v20 l-8 -4z" fill="#facc15" stroke="${K}" stroke-width="2.5"/><path d="M40 20 l4 -2 M40 28 l4 2" stroke="#eab308" stroke-width="2.5"/>`, '#f1f5f9'),
+    radio: s(`<rect x="8" y="16" width="32" height="22" rx="4" fill="#f97316" stroke="${K}" stroke-width="2.5"/><circle cx="18" cy="27" r="6" fill="#fff" stroke="${K}" stroke-width="2"/><rect x="27" y="21" width="9" height="4" rx="1" fill="#fff" stroke="${K}" stroke-width="1.5"/><path d="M14 16 l14 -9" stroke="${K}" stroke-width="2.5"/>`, '#ffedd5'),
+    aid: s(`<rect x="9" y="14" width="30" height="24" rx="4" fill="#fff" stroke="${K}" stroke-width="2.5"/><rect x="19" y="10" width="10" height="5" rx="1.5" fill="none" stroke="${K}" stroke-width="2"/><path d="M24 19v14M17 26h14" stroke="#ef4444" stroke-width="5"/>`, '#fee2e2'),
+    batt: s(`<rect x="9" y="17" width="26" height="14" rx="3" fill="#22c55e" stroke="${K}" stroke-width="2.5"/><rect x="35" y="21" width="4" height="6" rx="1" fill="${K}"/><path d="M20 20 l-3 5 h6 l-3 5" stroke="#fff" stroke-width="2" fill="none"/>`, '#dcfce7'),
+    card: s(`<rect x="8" y="13" width="32" height="22" rx="3" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M13 20h16M13 25h20M13 30h12" stroke="#94a3b8" stroke-width="2.2"/><circle cx="34" cy="19" r="2.5" fill="#ef4444"/>`, '#ede9fe'),
+    whistle: s(`<path d="M10 22 h20 a8 8 0 1 1 -8 8 h-12z" fill="#facc15" stroke="${K}" stroke-width="2.5"/><circle cx="30" cy="30" r="3" fill="#fff" stroke="${K}" stroke-width="1.5"/><path d="M10 22 l-3 -6" stroke="${K}" stroke-width="2"/>`, '#fef9c3'),
+    mask: s(`<path d="M12 18 q12 -6 24 0 v10 q-12 10 -24 0z" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M12 20 q-6 2 -4 8 M36 20 q6 2 4 8" stroke="${K}" stroke-width="2" fill="none"/><path d="M16 22h16M16 26h16" stroke="#cbd5e1" stroke-width="1.8"/>`, '#e0f2fe'),
+    blanket: s(`<path d="M10 14 h28 l-4 22 h-20z" fill="#cbd5e1" stroke="${K}" stroke-width="2.5"/><path d="M14 20 l20 4 M13 27 l21 4" stroke="#fff" stroke-width="2"/>`, '#f8fafc'),
+    clothes: s(`<path d="M16 12 l-8 6 l4 6 l4 -2 v16 h16 v-16 l4 2 l4 -6 l-8 -6 q-4 4 -8 0z" fill="#60a5fa" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`, '#dbeafe'),
+    copy: s(`<rect x="12" y="9" width="22" height="30" rx="2" fill="#fff" stroke="${K}" stroke-width="2.5"/><rect x="16" y="13" width="22" height="28" rx="2" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M20 21h13M20 26h13M20 31h9" stroke="#94a3b8" stroke-width="2"/>`, '#f1f5f9'),
+    meds: s(`<rect x="13" y="16" width="22" height="22" rx="4" fill="#fff" stroke="${K}" stroke-width="2.5"/><rect x="11" y="10" width="26" height="7" rx="2" fill="#a855f7" stroke="${K}" stroke-width="2.5"/><path d="M19 27h10" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>`, '#f3e8ff'),
+    game: s(`<rect x="7" y="16" width="34" height="18" rx="8" fill="#334155" stroke="${K}" stroke-width="2.5"/><path d="M15 21v8M11 25h8" stroke="#fff" stroke-width="2.5"/><circle cx="31" cy="23" r="2" fill="#f87171"/><circle cx="35" cy="27" r="2" fill="#60a5fa"/>`, '#e2e8f0'),
+    pot: s(`<path d="M9 20 h30 v12 q0 6 -6 6 h-18 q-6 0 -6 -6z" fill="#94a3b8" stroke="${K}" stroke-width="2.5"/><path d="M5 22h4M39 22h4" stroke="${K}" stroke-width="3"/><path d="M16 20 q8 -8 16 0" fill="#cbd5e1" stroke="${K}" stroke-width="2.5"/>`, '#f1f5f9'),
+    doll: s(`<circle cx="24" cy="28" r="11" fill="#d4a373" stroke="${K}" stroke-width="2.5"/><circle cx="15" cy="15" r="5" fill="#d4a373" stroke="${K}" stroke-width="2.5"/><circle cx="33" cy="15" r="5" fill="#d4a373" stroke="${K}" stroke-width="2.5"/><circle cx="24" cy="18" r="8" fill="#d4a373" stroke="${K}" stroke-width="2.5"/><circle cx="21" cy="17" r="1.3" fill="${K}"/><circle cx="27" cy="17" r="1.3" fill="${K}"/>`, '#fef3c7'),
+    glass: s(`<path d="M20 8 h8 v8 q6 4 6 10 v14 h-20 v-14 q0 -6 6 -10z" fill="#86efac" stroke="${K}" stroke-width="2.5" opacity=".9"/><path d="M19 26 h10" stroke="#fff" stroke-width="2"/>`, '#dcfce7'),
+    laptop: s(`<rect x="11" y="12" width="26" height="18" rx="2" fill="#93c5fd" stroke="${K}" stroke-width="2.5"/><path d="M6 34 h36 l-3 4 h-30z" fill="#94a3b8" stroke="${K}" stroke-width="2.5"/>`, '#e0f2fe'),
+    books: s(`<rect x="9" y="30" width="30" height="7" rx="1.5" fill="#ef4444" stroke="${K}" stroke-width="2.2"/><rect x="11" y="23" width="28" height="7" rx="1.5" fill="#3b82f6" stroke="${K}" stroke-width="2.2"/><rect x="9" y="16" width="27" height="7" rx="1.5" fill="#22c55e" stroke="${K}" stroke-width="2.2"/>`, '#f1f5f9'),
+    sack: `<svg viewBox="0 0 80 80" class="sq-sackart" aria-hidden="true"><path d="M26 18 q14 -14 28 0" fill="none" stroke="${K}" stroke-width="4"/><path d="M14 30 q0 -12 14 -12 h24 q14 0 14 12 v34 q0 8 -8 8 h-36 q-8 0 -8 -8z" fill="#f97316" stroke="${K}" stroke-width="3.5"/><rect x="24" y="40" width="32" height="20" rx="5" fill="#fdba74" stroke="${K}" stroke-width="3"/><path d="M24 48h32" stroke="${K}" stroke-width="2.5"/><text x="40" y="34" text-anchor="middle" font-family="Jua" font-size="9" fill="#fff">비상</text></svg>`,
+  };
+  return I[id] || s('');
+}
+
+// 스테이지 4. 비상 배낭: 배낭에 무게 칸이 정해져 있어요. 물건을 눌러 넣고 빼요. 꼭 필요한 것만 담으면 딱 맞아요.
+function sqBag(el, done, ctx) {
+  const items = pickLv([
+    { id: 'water', n: '생수', w: 3, ok: true },
+    { id: 'food', n: '비상식량', w: 2, ok: true },
+    { id: 'light', n: '손전등', w: 1, ok: true },
+    { id: 'radio', n: '휴대용 라디오', w: 1, ok: true },
+    { id: 'aid', n: '구급약', w: 1, ok: true },
+    { id: 'batt', n: '건전지·보조배터리', w: 1, ok: true },
+    { id: 'card', n: '비상연락처 카드', w: 1, ok: true },
+    { id: 'whistle', n: '호루라기', w: 1, ok: true, lv: 'mh' },
+    { id: 'mask', n: '마스크', w: 1, ok: true, lv: 'mh' },
+    { id: 'blanket', n: '은박 담요', w: 1, ok: true, lv: 'mh' },
+    { id: 'clothes', n: '여벌 옷·양말', w: 2, ok: true, lv: 'h' },
+    { id: 'meds', n: '평소 먹는 약', w: 1, ok: true, lv: 'h' },
+    { id: 'copy', n: '중요 서류 사본', w: 1, ok: true, lv: 'h' },
+    { id: 'game', n: '게임기', w: 2, why: '게임기는 재난 때 꼭 필요한 물건이 아니에요' },
+    { id: 'pot', n: '큰 냄비', w: 4, why: '큰 냄비는 무겁고 자리만 차지해요' },
+    { id: 'doll', n: '커다란 인형', w: 3, why: '큰 인형은 무거워요. 아끼는 물건은 작고 가벼운 것 하나면 충분해요', lv: 'e' },
+    { id: 'glass', n: '유리병 음료', w: 3, why: '유리병은 깨질 수 있고 무거워요. 물은 생수로 챙겨요' },
+    { id: 'laptop', n: '노트북', w: 3, why: '노트북은 무겁고 꼭 필요하지 않아요', lv: 'mh' },
+    { id: 'books', n: '참고서 묶음', w: 3, why: '책 묶음은 무겁고 재난 때 쓰지 않아요', lv: 'mh' },
+  ]);
+  const ess = items.filter(x => x.ok), cap = ess.reduce((a, x) => a + x.w, 0) + 1;
+  const inBag = new Set(); let finished = false; const wrong = [];
+  const used = () => [...inBag].reduce((a, id) => a + items.find(x => x.id === id).w, 0);
+  const F = elFrame(el, `<div class="el-fit sq-bag">
+      <div class="sq-shelf">${shuffle(items).map(x => `<button class="sq-item" data-id="${x.id}" aria-pressed="false" aria-label="${esc(x.n)}, 무게 ${x.w}">${sqIcon(x.id)}<b>${esc(x.n)}</b><span class="sq-w" aria-hidden="true">${'<i></i>'.repeat(x.w)}</span></button>`).join('')}</div>
+      <div class="sq-pack">${sqIcon('sack')}<p class="sq-bl" id="bl">비어 있어요</p><div class="sq-cap"><span>무게</span><div class="sq-cells" id="bc">${'<i></i>'.repeat(cap)}</div><em id="bn">0 / ${cap}</em></div></div>
+    </div>`, '<span class="el-chip">눌러서 넣고 빼요</span>');
+  const upd = () => {
+    const u = used();
+    el.querySelectorAll('#bc i').forEach((c, k) => c.classList.toggle('on', k < u));
+    el.querySelector('#bn').textContent = `${u} / ${cap}`;
+    el.querySelector('#bl').textContent = inBag.size ? `${inBag.size}개 담았어요` : '비어 있어요';
+    if (finished) return;
+    F.act.innerHTML = '';
+    if (inBag.size) F.button('배낭 다 쌌어요', check);
+  };
+  el.querySelectorAll('.sq-item').forEach(b => b.onclick = () => {
+    if (finished) return;
+    const x = items.find(z => z.id === b.dataset.id);
+    if (inBag.has(x.id)) { inBag.delete(x.id); b.setAttribute('aria-pressed', 'false'); F.say(`뺐어요: ${x.n}`); }
+    else {
+      if (used() + x.w > cap) { buzz(false); F.say('배낭이 너무 무거워요. 꼭 필요하지 않은 것을 빼요', false); b.classList.remove('sq-nope'); void b.offsetWidth; b.classList.add('sq-nope'); return; }
+      inBag.add(x.id); b.setAttribute('aria-pressed', 'true'); SFX.card(); F.say(`넣었어요: ${x.n}`);
+    }
+    upd();
+  });
+  const check = () => {
+    if (finished) return; finished = true; F.act.innerHTML = '';
+    const got = ess.filter(x => inBag.has(x.id)), lack = ess.filter(x => !inBag.has(x.id)), junk = items.filter(x => !x.ok && inBag.has(x.id));
+    lack.forEach(x => wrong.push('no-' + x.id)); junk.forEach(x => wrong.push('junk-' + x.id));
+    el.querySelectorAll('.sq-item').forEach(b => { const x = items.find(z => z.id === b.dataset.id); b.disabled = true; if (x.ok && inBag.has(x.id)) b.classList.add('right'); else if (x.ok) b.classList.add('sq-need'); else if (inBag.has(x.id)) b.classList.add('miss'); });
+    let score = Math.max(0, got.length - junk.length);
+    const perfect = !junk.length && !lack.length;
+    F.say(perfect ? '꼭 필요한 것만 딱 맞게 담았어요!' : junk.length ? junk[0].why : `빠진 것: ${lack.map(x => x.n).join(', ')}`, perfect);
+    later(el, junk.length || lack.length ? 2600 : 1500, () => sqAsk(F, el.querySelector('.sq-bag'), '다 싼 배낭은 어디에 둘까요?', [
+      { t: '현관 가까이, 바로 들고 나갈 수 있는 곳', ok: true, why: '급할 때 바로 들고 나가도록 현관처럼 가지고 나가기 쉬운 곳에 둬요' },
+      { t: '옷장 맨 안쪽 깊은 곳', why: '급할 때 꺼내기 어려워요. 가지고 나가기 쉬운 곳에 둬요' },
+      { t: '지하 창고', why: '재난 때 가지러 가기 어렵고 위험할 수 있어요' },
+    ], first => {
+      if (first) score++; else wrong.push('place');
+      const max = ess.length + 1, has = id => !lack.some(x => x.id === id);
+      F.say('');
+      keyCard(F, {
+        title: '우리 집 비상 배낭',
+        points: pickLv([
+          { i: '물·먹을거리', t: '물과 바로 먹을 수 있는 음식, 3일(72시간)분', miss: !has('water') || !has('food') },
+          { i: '빛과 소식', t: '손전등, 휴대용 라디오, 건전지와 보조배터리', miss: !has('light') || !has('radio') || !has('batt') },
+          { i: '몸과 연락', t: byLv({ e: '구급약과 비상연락처 카드', m: '구급약, 비상연락처 카드, 호루라기, 마스크, 은박 담요', h: '구급약과 평소 먹는 약, 비상연락처, 호루라기, 중요 서류 사본' }), miss: lack.some(x => !['water', 'food', 'light', 'radio', 'batt'].includes(x.id)) },
+          { i: '빼요', t: '게임기, 큰 냄비처럼 무겁고 꼭 필요하지 않은 것', miss: junk.length > 0 },
+          { i: '두는 곳', t: '현관처럼 들고 나가기 쉬운 곳에, 가족 수만큼', miss: !first },
+        ]),
+        note: `점수 ${score} / ${max}`, next: '다음 라운드로',
+      }, () => done({ score, max, wrong, skipEnd: true }));
+    }));
+  };
+  upd();
+  F.say(`배낭 무게는 ${cap}칸까지예요. 재난 때 꼭 필요한 것을 눌러 담아요`);
+}
+
+// 동네 지도 그림
+function sqTownArt() {
+  const K = '#1f1b4d';
+  return `<svg viewBox="0 0 400 250" class="sq-map" role="img" aria-label="우리 동네 지도"><rect width="400" height="250" fill="#e7e5e4"/>
+    <path d="M0 124 h400 M200 0 v250" stroke="#a8a29e" stroke-width="22"/><path d="M0 124 h400 M200 0 v250" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+    <rect x="14" y="12" width="128" height="96" rx="10" fill="#86efac" stroke="${K}" stroke-width="3"/>${[[40, 40], [70, 70], [110, 38], [118, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#22c55e" stroke="${K}" stroke-width="2.5"/><rect x="${x - 2}" y="${y + 9}" width="4" height="8" fill="#92400e"/>`).join('')}
+    <rect x="154" y="10" width="34" height="100" fill="#d6d3d1"/><path d="M154 14 v94" stroke="#78716c" stroke-width="9"/>${[0, 1, 2, 3, 4].map(k => `<path d="M150 ${20 + k * 18} h8" stroke="${K}" stroke-width="1.5"/>`).join('')}
+    <rect x="212" y="12" width="172" height="96" fill="#fde68a" stroke="${K}" stroke-width="3"/>${[0, 1, 2].map(k => `<rect x="${222 + k * 54}" y="22" width="46" height="18" rx="3" fill="${['#f472b6', '#60a5fa', '#f97316'][k]}" stroke="${K}" stroke-width="2.5"/><rect x="${226 + k * 54}" y="52" width="38" height="46" fill="#bae6fd" stroke="${K}" stroke-width="2"/>`).join('')}
+    <rect x="14" y="140" width="108" height="98" fill="#d6d3d1" stroke="${K}" stroke-width="3"/><path d="M38 238 v-42 h60 v42" fill="#57534e" stroke="${K}" stroke-width="3"/><path d="M44 206 h48 M44 216 h48 M44 226 h48" stroke="#a8a29e" stroke-width="3"/><text x="68" y="168" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">지하상가</text>
+    <rect x="132" y="140" width="56" height="98" fill="#bfdbfe" stroke="${K}" stroke-width="3"/>${[0, 1, 2, 3].map(k => `<path d="M132 ${160 + k * 20} h56" stroke="#fff" stroke-width="2"/>`).join('')}<path d="M160 140 v98" stroke="#fff" stroke-width="2"/>
+    <rect x="212" y="140" width="172" height="98" rx="8" fill="#fcd34d" stroke="${K}" stroke-width="3"/><rect x="232" y="158" width="132" height="62" rx="30" fill="none" stroke="#fff" stroke-width="3"/><rect x="342" y="146" width="34" height="22" fill="#fff" stroke="${K}" stroke-width="2"/>
+    <g transform="translate(176 104)"><path d="M0 14 l24 -18 l24 18 v20 h-48z" fill="#fff" stroke="${K}" stroke-width="3"/><rect x="18" y="20" width="12" height="14" fill="#f97316" stroke="${K}" stroke-width="2"/></g>
+  </svg>`;
+}
+
+// 스테이지 4. 만날 장소: 동네 지도에서 가족이 만날 곳 두 곳을 고르고, 비상연락 카드를 채우고, 불 끄는 순서를 익혀요.
+function sqTown(el, done, ctx) {
+  const spots = pickLv([
+    { id: 'park', n: '넓은 공원', ok: true, x: 3.5, y: 5, w: 32, h: 38, why: '건물과 떨어진 넓은 곳이라 만나기 좋아요' },
+    { id: 'wall', n: '담장 옆 골목', x: 37.5, y: 4, w: 10, h: 40, why: '지진 때 담장이 무너질 수 있어요. 담장 옆은 피해요' },
+    { id: 'sign', n: '간판 많은 상가 앞', x: 53, y: 5, w: 43, h: 38, why: '간판과 유리창이 떨어질 수 있어요' },
+    { id: 'under', n: '지하상가', x: 3.5, y: 56, w: 27, h: 39, why: '지하나 건물 안보다 바깥의 넓은 곳이 만나기 좋아요' },
+    { id: 'glass', n: '유리 건물 앞', x: 33, y: 56, w: 14, h: 39, why: '깨진 유리가 떨어질 수 있어요', lv: 'mh' },
+    { id: 'field', n: '학교 운동장', ok: true, x: 53, y: 56, w: 43, h: 39, why: '넓고 가족 모두가 아는 곳이라 만나기 좋아요' },
+  ]);
+  const card = pickLv([
+    { id: 'fam', t: '가족 휴대폰 번호', ok: true },
+    { id: 'far', t: '다른 지역에 사는 친척 번호', ok: true, lv: 'mh' },
+    { id: 'meet', t: '만날 장소', ok: true },
+    { id: 'emg', t: '119 · 112', ok: true },
+    { id: 'pw', t: '휴대폰 잠금 비밀번호' },
+    { id: 'game', t: '게임 아이디와 비밀번호' },
+    { id: 'door', t: '우리 집 현관 비밀번호', lv: 'mh' },
+  ]);
+  const kid = lv() === 'e';
+  const steps = [{ id: 'pin', t: '안전핀 뽑기' }, { id: 'aim', t: '호스를 불 쪽으로 향하기' }, { id: 'grip', t: '손잡이를 꽉 쥐기' }, { id: 'sweep', t: '빗자루로 쓸듯이 뿌리기' }];
+  let s1 = 0, bad1 = 0, got = 0, s2 = 0, s3 = 0, ph = 1; const wrong = [], miss = new Set(), picked = [];
+  const F = elFrame(el, `<div class="el-fit sq-town">${sqTownArt()}
+      ${spots.map(p => `<button class="sq-spot" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><b>${esc(p.n)}</b></button>`).join('')}
+      <span class="sq-home" aria-hidden="true">우리 집</span>
+      <div class="sq-panel" id="pn" hidden></div></div>`, elDots(2));
+  F.say('지진이 나서 가족이 흩어졌어요. 다시 만날 장소로 알맞은 곳 두 곳을 눌러요');
+  el.querySelectorAll('.sq-spot').forEach(b => b.onclick = () => {
+    if (ph !== 1 || b.disabled) return;
+    const p = spots.find(x => x.id === b.dataset.id); b.disabled = true; buzz(!!p.ok);
+    if (p.ok) { got++; picked.push(p.n); b.classList.add('right'); elFill(F, got); F.say(p.why, true); if (got >= 2) { ph = 0; later(el, 1300, cardPhase); } }
+    else { bad1++; wrong.push(p.id); miss.add('meet'); b.classList.add('miss'); F.say(p.why, false); }
+  });
+  const pn = el.querySelector('#pn');
+  const cardPhase = () => {
+    ph = 2; s1 = Math.max(0, 2 - bad1);
+    F.left.innerHTML = '<span class="el-chip">비상연락 카드</span>';
+    pn.hidden = false;
+    pn.innerHTML = `<p class="sq-ph"><b>우리 가족 비상연락 카드</b>지갑이나 가방에 넣고 다닐 카드예요. 적을 것만 눌러 켜요.</p>
+      <div class="sq-chips">${shuffle(card).map(c => `<button class="sq-chip" data-id="${c.id}" aria-pressed="false">${esc(c.id === 'meet' ? `만날 장소: ${picked[0] || '넓은 공원'}` : c.t)}</button>`).join('')}</div>`;
+    pn.querySelectorAll('.sq-chip').forEach(b => b.onclick = () => { if (ph === 2) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+    F.say('카드에 적어 둘 것만 골라요. 다 고르면 "카드 완성"을 눌러요');
+    F.button('카드 완성', () => {
+      if (ph !== 2) return; ph = 0; F.act.innerHTML = '';
+      pn.querySelectorAll('.sq-chip').forEach(b => {
+        const c = card.find(x => x.id === b.dataset.id), on = b.getAttribute('aria-pressed') === 'true', r = on === !!c.ok;
+        b.disabled = true; b.classList.add(r ? 'right' : 'miss');
+        if (r) s2++; else { wrong.push('card-' + c.id); miss.add(c.ok ? 'cardlack' : 'cardpw'); }
+      });
+      const ok = s2 === card.length; buzz(ok);
+      F.say(ok ? '딱 맞아요. 연락처와 만날 장소는 적고, 비밀번호는 적지 않아요' : miss.has('cardpw') ? '비밀번호는 잃어버리면 위험해서 카드에 적지 않아요' : '다른 지역 친척 번호처럼 연락이 닿을 번호와 만날 장소는 꼭 적어요', ok);
+      later(el, ok ? 1500 : 2600, firePhase);
+    });
+  };
+  const firePhase = () => {
+    pn.innerHTML = '';
+    if (kid) {
+      F.left.innerHTML = '<span class="el-chip">집에서 불이 나면</span>';
+      pn.hidden = true;
+      return sqAsk(F, el.querySelector('.sq-town'), '집에서 작은 불이 났어요. 어린이는 어떻게 할까요?', [
+        { t: '"불이야!" 외치고 어른에게 알린 뒤 밖으로 대피해요', ok: true, why: '어린이는 소화기로 끄려 하지 말고 알리고 대피해요' },
+        { t: '혼자 소화기로 끝까지 꺼요', why: '어린이는 소화기를 쓰지 말고 알리고 대피해요' },
+        { t: '무서우니 내 방 옷장에 숨어요', why: '숨으면 구조대가 찾기 어려워요. 밖으로 대피해요' },
+      ], first => { if (first) s3 = 1; else { wrong.push('kid'); miss.add('fire'); } end(); });
+    }
+    ph = 3; let k = 0, err = false;
+    F.left.innerHTML = '<span class="el-chip">소화기 순서</span>';
+    pn.innerHTML = `<p class="sq-ph"><b>부엌에서 작은 불이 났어요</b>불이 천장에 닿기 전이에요. 소화기 쓰는 순서대로 눌러요.</p>
+      <div class="sq-steps">${shuffle(steps).map(s => `<button class="sf-pt" data-s="${s.id}">${esc(s.t)}</button>`).join('')}</div><ol class="sq-ord" id="od"></ol>`;
+    F.say('소화기 쓰는 순서대로 눌러요');
+    pn.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+      if (ph !== 3 || b.disabled) return;
+      const ok = b.dataset.s === steps[k].id; buzz(ok);
+      if (!ok) { if (!err) { err = true; wrong.push('ext-' + steps[k].id); miss.add('fire'); } b.classList.remove('shake-it'); void b.offsetWidth; b.classList.add('shake-it'); F.say(k === 0 ? '안전핀부터 뽑아야 손잡이가 눌려요' : '순서가 달라요. 다음 차례를 생각해요', false); return; }
+      if (!err) s3++; err = false;
+      b.disabled = true; b.classList.add('right'); pn.querySelector('#od').insertAdjacentHTML('beforeend', `<li>${esc(steps[k].t)}</li>`); k++;
+      if (k >= steps.length) { ph = 0; F.say('작은 불을 껐어요! 불이 천장까지 번지면 끄지 말고 바로 대피해요', true); later(el, 1500, end); }
+    });
+  };
+  const end = () => {
+    F.say('');
+    const score = s1 + s2 + s3, max = 2 + card.length + (kid ? 1 : steps.length);
+    keyCard(F, {
+      title: '우리 가족 대피 계획',
+      points: pickLv([
+        { i: '만날 장소', t: '공원, 운동장처럼 넓은 곳. 담장, 간판, 유리 건물 옆은 피해요', miss: miss.has('meet') },
+        { i: '연락 카드', t: byLv({ e: '가족 번호와 만날 장소를 적어요. 비밀번호는 적지 않아요', m: '가족 번호, 다른 지역 친척 번호, 만날 장소를 적어요. 비밀번호는 적지 않아요' }), miss: miss.has('cardlack') || miss.has('cardpw') },
+        { i: '집에서 불', t: '"불이야!" 외치고 어른에게 알린 뒤 대피해요. 어린이는 소화기를 쓰지 않아요', miss: miss.has('fire'), lv: 'e' },
+        { i: '소화기', t: byLv({ m: '안전핀 → 호스를 불 쪽으로 → 손잡이 꽉 → 쓸듯이. 천장까지 번지면 대피', h: '안전핀 → 호스 → 손잡이 → 쓸듯이. 실내에서는 대피할 문을 등지고 서요. 천장까지 번지면 대피' }), miss: miss.has('fire'), lv: 'mh' },
+        { i: '함께 정하기', t: byLv({ e: '가족과 함께 대피 길과 만날 곳을 미리 정해요', m: '가족 회의로 대피 길과 만날 곳을 미리 정하고 함께 걸어 봐요', h: '아파트라면 불이 난 곳과 연기를 살펴서 대피해요. 우리 집 대피 길을 가족이 함께 정해요' }) },
+      ]),
+      note: `점수 ${score} / ${max}`, next: '결정의 순간으로',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+}
+
+// 스테이지 장면 그림 (320×180)
+function sqQuestArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const floor = c => `<rect y="138" width="320" height="42" fill="${c}"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>`;
+  // 몸을 웅크린 사람. towel 이면 코와 입을 수건으로 막고 앞으로 가요, 아니면 두 손으로 머리를 감싸요.
+  const crouch = (x, y, c, towel) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="10" fill="${c}" stroke="${K}" stroke-width="2.5"/><circle cx="${x + (towel ? 14 : 0)}" cy="${y - 12}" r="8.5" fill="#ffe0c2" stroke="${K}" stroke-width="2.5"/><path d="M${x + (towel ? 7 : -8)} ${y - 18} q${towel ? 7 : 8} -7 ${towel ? 15 : 16} 0" fill="#2b2140" stroke="${K}" stroke-width="2"/>${towel ? `<rect x="${x + 15}" y="${y - 12}" width="11" height="7" rx="2" fill="#7dd3fc" stroke="${K}" stroke-width="1.8"/>` : `<path d="M${x - 9} ${y - 10} q9 -16 18 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`}`;
+  const exitSign = (x, y) => `<rect x="${x}" y="${y}" width="52" height="18" rx="3" fill="#16a34a" stroke="${K}" stroke-width="2.5"/><circle cx="${x + 11}" cy="${y + 6}" r="2.4" fill="#fff"/><path d="M${x + 11} ${y + 9} l-2 5 l-3 2 M${x + 9} ${y + 14} l4 3" stroke="#fff" stroke-width="1.8" fill="none"/><text x="${x + 34}" y="${y + 13}" text-anchor="middle" font-family="Jua" font-size="9" fill="#fff">비상구</text>`;
+  if (id === 'q1') return wrap('#fef3c7', `${floor('#e7c9a0')}
+    <rect x="20" y="30" width="70" height="108" fill="#94a3b8" stroke="${K}" stroke-width="3"/><path d="M55 30v108" stroke="${K}" stroke-width="2"/><text x="55" y="52" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">방화문</text>
+    ${exitSign(208, 16)}<rect x="210" y="40" width="48" height="98" fill="#e2e8f0" stroke="${K}" stroke-width="3"/>
+    <rect x="112" y="86" width="20" height="44" rx="7" fill="#dc2626" stroke="${K}" stroke-width="2.5"/><circle cx="122" cy="96" r="4" fill="#fff" stroke="${K}" stroke-width="1.5"/><path d="M116 86 v-6 h12 v6" fill="#94a3b8" stroke="${K}" stroke-width="2"/>
+    <circle cx="290" cy="40" r="14" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M290 32v8l5 4" stroke="${K}" stroke-width="2" fill="none"/>
+    ${P('#f59e0b', 'paper', 140, 50, .86)}<rect x="152" y="86" width="20" height="7" rx="2" fill="#facc15" stroke="${K}" stroke-width="1.5"/><text x="162" y="92" text-anchor="middle" font-family="Jua" font-size="5.5" fill="${K}">안전</text>
+    ${P('#0ea5e9', '', 262, 62, .74)}`, '아침 점검 순찰: 안전 지휘관이 점검표를 들고 방화문, 소화기, 비상구를 살펴요');
+  if (id === 'q2') return wrap('#e2e8f0', `${floor('#cbd5e1')}
+    <path d="M0 0 h320 v58 q-40 14 -80 4 q-40 -12 -80 2 q-40 12 -80 0 q-40 -10 -80 4z" fill="#64748b" opacity=".55"/><path d="M0 0 h320 v36 q-50 10 -100 0 q-60 -10 -120 4 q-50 8 -100 -2z" fill="#475569" opacity=".5"/>
+    ${exitSign(30, 66)}<path d="M60 92 h40 l-8 -6 M100 92 l-8 6" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M282 60 q12 -24 4 -44 q18 14 14 40 q10 -8 8 -22 q14 20 0 40z" fill="#f97316" stroke="${K}" stroke-width="2.5"/><path d="M288 60 q4 -14 0 -24 q10 10 6 24z" fill="#fde047"/>
+    <rect x="270" y="60" width="44" height="78" fill="#a16207" stroke="${K}" stroke-width="3"/>
+    ${crouch(70, 128, '#f59e0b', 1)}${crouch(120, 129, '#ef4444', 1)}${crouch(166, 128, '#22c55e', 1)}${crouch(212, 129, '#3b82f6', 1)}`, '화재 대피 훈련: 연기 아래로 몸을 낮추고 코와 입을 막은 친구들이 초록 비상구 쪽으로 나가요');
+  if (id === 'q3') return wrap('#fef9c3', `${floor('#d6b48a')}
+    <rect x="96" y="14" width="128" height="50" rx="3" fill="#166534" stroke="${K}" stroke-width="3"/><text x="160" y="44" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">지진 대피 훈련</text>
+    <rect x="252" y="20" width="52" height="48" fill="#bfdbfe" stroke="#8a5a2b" stroke-width="4"/><path d="M278 20v48" stroke="#8a5a2b" stroke-width="3"/>
+    ${crouch(72, 128, '#ef4444')}${crouch(172, 128, '#f59e0b')}${crouch(272, 128, '#22c55e')}
+    ${[40, 140, 240].map(x => `<rect x="${x}" y="104" width="64" height="10" rx="2" fill="#c08457" stroke="${K}" stroke-width="2.5"/><path d="M${x + 6} 114 v24 M${x + 58} 114 v24" stroke="${K}" stroke-width="4"/>`).join('')}
+    <path d="M14 70 q6 -6 0 -12 M24 74 q8 -8 0 -18 M306 96 q-6 -6 0 -12 M296 100 q-8 -8 0 -18" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`, '지진 대피 훈련: 흔들리는 교실에서 친구들이 책상 아래에 들어가 머리를 보호해요');
+  return wrap('#1e1b4b', `<circle cx="276" cy="32" r="16" fill="#fef9c3"/><circle cx="268" cy="28" r="14" fill="#1e1b4b"/>${[[40, 20], [120, 34], [200, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#fef9c3"/>`).join('')}
+    <rect y="138" width="320" height="42" fill="#78716c"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>
+    <path d="M60 140 v-62 l70 -42 l70 42 v62z" fill="#fde68a" stroke="${K}" stroke-width="3"/><rect x="112" y="92" width="36" height="48" fill="#a16207" stroke="${K}" stroke-width="3"/><rect x="74" y="88" width="28" height="24" fill="#fef08a" stroke="${K}" stroke-width="2.5"/><rect x="160" y="88" width="28" height="24" fill="#fef08a" stroke="${K}" stroke-width="2.5"/>
+    <g transform="translate(150 106) scale(.42)">${sqIcon('sack').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+    <rect x="222" y="74" width="80" height="56" rx="4" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M230 120 q20 -30 40 -10 q14 10 26 -16" stroke="#16a34a" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="292" cy="92" r="6" fill="#ef4444" stroke="${K}" stroke-width="2"/><text x="262" y="86" text-anchor="middle" font-family="Jua" font-size="8" fill="${K}">만날 곳</text>
+    ${P('#f59e0b', '', 18, 70, .72)}${P('#64748b', 'paper', 196, 64, .78)}`, '우리 집 대비: 저녁에 가족이 비상 배낭과 동네 대피 지도를 준비해요');
+}
+
+// 스테이지 3. 하굣길 지진: 위에서 내려다본 동네 길. 흔들림이 멈춘 뒤 가방으로 머리를 보호하고 공원까지 걸어가요.
+// 유리 건물, 간판, 담장 옆은 피해요. 가는 도중 여진이 한 번 와요. 방향키로도 움직여요.
+function sqStreet(el, done, ctx) {
+  const MAP = ['S..GG..', 'WW..G.#', '##.##.#', 'NN....Y', '###N.YY'];
+  const RN = MAP.length, CN = MAP[0].length, LIMIT = 30;
+  const at = (r, c) => (MAP[r] || '')[c];
+  const HZ = { W: '유리 건물 앞이에요. 깨진 유리가 떨어질 수 있어요', N: '간판이 떨어질 수 있어요. 간판 아래는 피해요', G: '담장은 무너질 수 있어요. 담장 옆은 피해요' };
+  const label = { S: '학교 정문', W: '유리 건물', N: '간판', G: '담장', Y: '공원' };
+  let pr = 0, pc = 0, head = false, headFirst = null, moved = 0, tries = 0, over = false, after = false, afterOk = false, busy = false;
+  const wrong = [], hit = new Set();
+  const cells = MAP.map((row, r) => [...row].map((ch, c) => ch === '#' ? '<div class="sq-wall sq-bld" aria-hidden="true"></div>'
+    : `<button class="sq-cell sq-t-${ch === '.' ? 'road' : ch}" data-r="${r}" data-c="${c}" aria-label="${label[ch] || '길'}">${label[ch] ? `<b>${label[ch]}</b>` : ''}</button>`).join('')).join('');
+  const F = elFrame(el, `<div class="el-fit sq-smoke sq-street"><div class="sq-grid" style="--cols:${CN};--rows:${RN}">${cells}</div><div class="sq-me" id="me">${person('#f59e0b')}</div></div>`, '<span class="el-chip" id="mv">이동 0</span>');
+  F.act.innerHTML = '<button class="sq-tg" id="tHead" aria-pressed="false">가방으로 머리 보호</button>';
+  const paint = () => {
+    el.querySelectorAll('.sq-cell[data-r]').forEach(b => {
+      const r = +b.dataset.r, c = +b.dataset.c;
+      b.classList.toggle('nb', !over && Math.abs(r - pr) + Math.abs(c - pc) === 1);
+      b.classList.toggle('here', r === pr && c === pc);
+    });
+    const me = el.querySelector('#me'); me.style.left = ((pc + .5) / CN * 100) + '%'; me.style.top = ((pr + .5) / RN * 100) + '%';
+    me.classList.toggle('head', head);
+    el.querySelector('#mv').textContent = `이동 ${moved}`;
+  };
+  el.querySelector('#tHead').onclick = e => { if (over) return; const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); head = on; paint(); F.say(on ? '가방으로 머리를 보호했어요. 떨어지는 물건에서 머리를 지켜요' : '머리 보호를 풀었어요. 공원까지는 계속 보호해요', on ? true : undefined); };
+  const move = (r, c) => {
+    if (over || busy) return;
+    if (Math.abs(r - pr) + Math.abs(c - pc) !== 1) { F.say('바로 옆 칸만 갈 수 있어요', false); return; }
+    const ch = at(r, c); if (!ch || ch === '#') return;
+    if (HZ[ch]) { tries++; if (!hit.has(ch)) { hit.add(ch); wrong.push('hz-' + ch); } buzz(false); const b = el.querySelector(`.sq-cell[data-r="${r}"][data-c="${c}"]`); if (b) { b.classList.remove('sq-warn'); void b.offsetWidth; b.classList.add('sq-warn'); } F.say(HZ[ch], false); return; }
+    if (headFirst === null) { headFirst = head; if (!head) wrong.push('head'); }
+    pr = r; pc = c; moved++; buzz(true); paint();
+    if (ch === 'Y') return finish(true);
+    if (!head) F.say('머리 위에서 물건이 떨어질 수 있어요. "가방으로 머리 보호"를 켜요', false);
+    else F.say('좋아요. 넓은 길 가운데로 가요');
+    if (moved === 4 && !after) aftershock();
+    else if (moved >= LIMIT) finish(false);
+  };
+  const aftershock = () => {
+    after = true; busy = true;
+    el.querySelector('.sq-street').classList.add('sq-shake');
+    F.say('다시 흔들려요! 여진이에요', false);
+    later(el, 700, () => sqAsk(F, el.querySelector('.sq-street'), '길 위에서 여진이 와요. 어떻게 할까요?', [
+      { t: '가방으로 머리를 보호하고, 건물과 담장에서 떨어진 채 흔들림이 멈추길 기다려요', ok: true, why: '밖에서는 머리를 보호하고 떨어지거나 무너질 것에서 멀리 있어요. 멈추면 다시 넓은 곳으로 가요' },
+      { t: '가까운 건물 안으로 뛰어 들어가요', why: '흔들리는 동안 뛰면 넘어지고, 건물 쪽에서는 유리와 간판이 떨어질 수 있어요' },
+      { t: '담장에 기대어 몸을 지탱해요', why: '담장은 지진 때 무너지기 쉬워요' },
+    ], first => { afterOk = first; if (!first) wrong.push('after'); el.querySelector('.sq-street').classList.remove('sq-shake'); busy = false; F.say('흔들림이 멈췄어요. 공원까지 계속 가요'); }));
+  };
+  const finish = reached => {
+    over = true; busy = true; paint(); F.act.innerHTML = '';
+    if (!reached) wrong.push('lost');
+    F.say(reached ? '공원에 도착했어요! 넓은 곳에서 가족에게 연락하고 재난문자와 안내를 확인해요' : '길을 오래 헤맸어요. 어른의 안내를 받아 공원에 도착했어요', reached);
+    const score = (headFirst ? 1 : 0) + Math.max(0, 3 - tries) + (afterOk ? 1 : 0) + (reached ? 2 : 1), max = 7;
+    later(el, 1500, () => {
+      F.say('');
+      keyCard(F, {
+        title: '밖에서 지진을 만나면',
+        points: [
+          { i: '머리 보호', t: '가방이나 손으로 머리를 보호하며 걸어요', miss: wrong.includes('head') },
+          { i: '피할 곳', t: '유리 건물, 간판, 담장 옆에서 떨어져 걸어요', miss: tries > 0 },
+          { i: '여진', t: '다시 흔들리면 그 자리에서 머리를 보호하고 멈출 때까지 기다려요', miss: wrong.includes('after') },
+          { i: '갈 곳', t: '공원, 운동장 같은 넓은 곳으로 가요', miss: !reached },
+        ],
+        note: `점수 ${score} / ${max} · ${moved}번 이동`, next: '때 맞추기로',
+      }, () => done({ score, max, wrong, skipEnd: true }));
+    });
+  };
+  el.querySelectorAll('.sq-cell[data-r]').forEach(b => b.onclick = () => move(+b.dataset.r, +b.dataset.c));
+  arKeys(el, e => { const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (d && !over) { e.preventDefault(); move(pr + d[0], pc + d[1]); } });
+  paint();
+  F.say('하굣길에 땅이 흔들렸다가 멈췄어요. 먼저 머리를 보호하고, 위험한 곳을 피해 공원까지 가요');
 }
