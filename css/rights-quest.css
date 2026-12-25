@@ -93,7 +93,7 @@
 .rq-desk{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1cqi;min-height:0;padding:1.4cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#a16207 linear-gradient(#b45309,#92400e);box-shadow:var(--sh-sm)}
 .rq-dh{margin:0;color:#fff;font-family:Jua;font-size:clamp(14px,2cqi,20px)}
 .rq-dh small{font-family:Pretendard;font-weight:700;font-size:.7em;opacity:.85}
-.rq-list{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:.8cqi;min-height:0}
+.rq-list{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:.8cqi;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .rq-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8cqi;padding:.4cqi .8cqi;border:3px solid var(--ink);border-radius:10px;background:#fffdf5}
 .rq-li.sel{background:#fef08a;outline:3px dashed var(--ink);outline-offset:-6px}
 .rq-li.right{background:var(--okbg);border-color:var(--ok)}

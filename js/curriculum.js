@@ -21,7 +21,7 @@ const CURRICULUM = [
   { edu: '소방·재난 대피훈련', min: '연 1회 이상', basis: '화재예방법 제37조, 재난안전법', place: '창체', ev: '법정', lv: 'emh', hall: 'safety' },
   { edu: '심폐소생술 등 응급처치', min: '매 학년도', basis: '학교보건법 제9조의2', place: '체육·보건 + 창체', ev: '법정', lv: 'emh', hall: 'cpr' },
   { edu: '아동학대 예방', min: '6개월에 1회', basis: '아동복지법 제31조', place: '창체', ev: '법정', lv: 'e', note: '초등만 법정', hall: 'family' },
-  { edu: '학생인권교육', min: '학기당 2시간 이상, 근로권 내용 포함', basis: '경기도 학생인권 조례 제30조', place: '창체, 도덕·사회', ev: '조례-확인', lv: 'emh', hall: 'rights' },
+  { edu: '학생인권교육', min: '학기당 2시간 이상, 근로권 내용 포함', basis: '경기도 학생인권 조례 제30조에 적힌 기준 (조례의 현행 효력은 확인 필요)', place: '창체, 도덕·사회', ev: '조례-확인', lv: 'emh', hall: 'rights' },
   { edu: '독도교육', min: '연간 반영', basis: '경기도교육청 독도교육 조례', place: '역사·사회 + 창체', ev: '조례', lv: 'emh' },
   { edu: '성교육', min: '연 15차시 이상', basis: '교육부 지침, 경기도 양성평등교육 계획', place: '보건·기술가정 + 창체', ev: '지침', lv: 'emh' },
   { edu: '정보통신윤리·사이버 중독', min: '연간 실시', basis: '지능정보화기본법', place: '정보 + 창체', ev: '지침', lv: 'emh', hall: 'cyber' },

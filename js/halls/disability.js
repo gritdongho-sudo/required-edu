@@ -538,7 +538,7 @@ function disabilityPoster(el, done) {
 // ---- 2. 배치도: 도구 상자에서 편의시설을 골라 막힌 곳에 놓아요. 코인을 아껴요 ----
 function disabilityBuild(el, done, ctx) {
   const SP = pickLv([
-    { id: 'hall2', n: '2층 체험관', p: '"계단으로 오세요" 안내뿐', need: 'lift', ic: '2F' },
+    { id: 'hall2', n: '2층 체험관', p: '"계단으로 오세요" 안내뿐', need: 'lift', ic: '2층' },
     { id: 'screen', n: '강당 안내 방송', p: '소리로만 안내해요', need: 'caption', ic: '방송' },
     { id: 'stage', n: '야외 무대', p: '계단 세 칸뿐이에요', need: 'ramp', ic: '무대' },
     { id: 'gate', n: '정문 길', p: '점자블록이 중간에 끊겨요', need: 'block', ic: '정문' },
@@ -584,7 +584,7 @@ function disabilityBuild(el, done, ctx) {
     el.querySelector('#fx').textContent = fixed.size;
     F.say(t.why + (extra ? ' (예산이 모자라 학생회에 더 요청했어요)' : ''), true);
     if (fixed.size === SP.length) later(el, 900, walk);
-  }, () => F.say('먼저 오른쪽 도구 상자에서 도구를 골라요', false));
+  }, sb => { const s = SP.find(x => x.id === sb.dataset.s); F.say(`${s.n}: ${s.p}. 도구 상자에서 맞는 도구를 먼저 골라요`, false); });
   const walk = () => {
     F.say('서윤, 도현, 하린이와 함께 축제장을 한 바퀴 점검해요', true);
     const sp = [...el.querySelectorAll('.dq-spot')];
