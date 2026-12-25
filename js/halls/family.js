@@ -88,9 +88,9 @@ HALLS.push({
 function familyHunt(el, done, ctx) {
   const K = '#1f1b4d';
   const bg = `<rect width="400" height="250" fill="#fdf2f8"/><rect y="0" width="400" height="150" fill="#fef3c7"/><rect x="250" y="18" width="120" height="76" rx="4" fill="#bae6fd" stroke="${K}" stroke-width="3"/><path d="M310 18v76M250 56h120" stroke="${K}" stroke-width="2.5"/>
-    <g fill="#e0f2fe" stroke="${K}" stroke-width="1.5"><path d="M262 34l6 8M276 30l5 9M330 32l6 8"/></g><text x="310" y="110" text-anchor="middle" font-family="Jua" font-size="9" fill="#64748b">창밖엔 눈이 와요</text>
+    <g fill="#e0f2fe" stroke="${K}" stroke-width="1.5"><path d="M262 34l6 8M276 30l5 9M330 32l6 8"/></g><text x="310" y="110" text-anchor="middle" font-family="Jua" font-size="9" fill="#64748b">꽃샘추위에 눈이 날려요</text>
     <rect y="150" width="400" height="100" fill="#d6b48a"/><path d="M0 150h400" stroke="#92400e" stroke-width="3"/>
-    <rect x="18" y="20" width="96" height="60" rx="4" fill="#166534" stroke="${K}" stroke-width="3"/><text x="66" y="54" text-anchor="middle" font-family="Jua" font-size="11" fill="#fff">오늘의 날씨: 영하 5도</text>`;
+    <rect x="18" y="20" width="96" height="60" rx="4" fill="#166534" stroke="${K}" stroke-width="3"/><text x="66" y="44" text-anchor="middle" font-family="Jua" font-size="10" fill="#fff">오늘 날씨</text><text x="66" y="62" text-anchor="middle" font-family="Jua" font-size="10" fill="#fff">꽃샘추위 영하 2도</text>`;
   const O = [
     { x: 120, y: 120, w: 160, h: 60, art: `<rect x="120" y="140" width="160" height="16" rx="3" fill="#a16207" stroke="${K}" stroke-width="3"/><path d="M134 156v40M266 156v40" stroke="${K}" stroke-width="5"/>` },
     { id: 'coat', x: 150, y: 54, w: 90, h: 96, label: '하린이 옷차림', art: `<g>${huFig('#ec4899', 'sad', 160, 54, 1.4)}<text x="214" y="70" font-family="Jua" font-size="8" fill="${K}">반팔 차림</text></g>` },
@@ -124,7 +124,7 @@ function familySort(el, done, ctx) {
     cls: 'sr-family', bins: ['어른에게 알려요', '지켜도 돼요'], btns: ['알려요', '지켜요'],
     head: '친구가 "비밀이야" 하고 말한 것',
     items: [
-      { from: '하린', t: '아빠가 때려서 생긴 멍이야. 아무한테도 말하지 마', left: true, tag: 'hurt', why: '몸을 다치게 하는 일은 꼭 어른에게 알려야 하는 비밀이에요' },
+      { from: '하린', t: '집에서 맞아서 생긴 멍이야. 아무한테도 말하지 마', left: true, tag: 'hurt', why: '몸을 다치게 하는 일은 꼭 어른에게 알려야 하는 비밀이에요' },
       { from: '친구', t: '엄마 생일에 깜짝 파티 준비하고 있어', left: false, why: '모두를 기쁘게 하는 비밀은 지켜도 돼요' },
       { from: '친구', t: '며칠째 집에 어른이 없고 밥을 못 먹었어', left: true, tag: 'neglect', why: '돌봄을 받지 못하는 것도 학대예요. 어른에게 알려요' },
       { from: '친구', t: '나 사실 아이돌 ○○ 좋아해', left: false, why: '좋아하는 것은 지켜 줘도 되는 비밀이에요' },
@@ -216,7 +216,7 @@ const FAMILY_NOTE_CASES = [
     { t: '하린이 몰래 다른 반에도 말해요', why: '소문은 하린이를 더 외롭게 해요.' },
   ] },
   { id: 'n3', tag: '상담실', who: '담임 선생님', q: '"말해 줘서 고마워. 이제 선생님이 도울게. 다른 친구들에게는 말하지 말아 줄래?"', opts: [
-    { t: '비밀을 지키고, 평소처럼 하린이와 지내요', ok: true, why: '선생님은 아동학대를 알게 되면 신고해야 하는 어른이에요. 나는 소문내지 않고 좋은 친구로 곁에 있으면 돼요.' },
+    { t: '다른 친구들에게 퍼뜨리지 않고, 평소처럼 하린이와 지내요', ok: true, why: '선생님은 아동학대를 알게 되면 신고해야 하는 어른이에요. 나는 소문내지 않고 좋은 친구로 곁에 있으면 돼요.' },
     { t: '어떻게 됐는지 매일 하린이에게 캐물어요', why: '자꾸 물으면 하린이가 부담스러워요. 하린이가 말하고 싶을 때 들어 줘요.' },
     { t: '선생님이 늦을까 봐 하린이 부모님께 직접 전화해요', why: '직접 나서면 하린이가 더 위험해질 수 있어요.' },
   ] },
@@ -359,7 +359,7 @@ function fqCode(el, done, ctx) {
     mind: { w: '정서학대', clue: '"넌 필요 없어"처럼 겁주고 무시하는 말로 마음을 계속 다치게 하는 것', why: '보이지 않아도 마음의 상처는 오래가요' },
     care: { w: '방임', clue: '밥, 옷, 씻기, 병원, 보살핌을 주지 않고 내버려 두는 것', why: '돌봄을 받는 것은 아이의 권리예요' },
     bound: { w: '경계', clue: '내 몸은 나의 것! 다른 사람이 내 몸을 함부로 만지거나 보여 달라고 하면 안 되는 선을 "몸의 ○○"라고 해요', why: '싫다고 말하고, 믿을 어른에게 알려요' },
-    sex: { w: '성학대', clue: '몸의 경계를 넘어 원하지 않게 몸을 만지거나, 몸 사진을 보내 달라고 하는 것', why: '"비밀로 하자"고 해도 믿을 어른에게 알려요' },
+    sex: { w: '성학대', clue: '어른이나 다른 사람이 아이의 몸을 함부로 만지거나, 몸 사진을 보내 달라고 하는 것. 몸의 경계를 넘는 일이에요', why: '"비밀로 하자"고 해도 믿을 어른에게 알려요' },
     seen: { w: '목격', clue: '집에서 어른끼리 폭력을 쓰는 것을 아이가 보고 듣는 것도 상처예요. 가정폭력 ○○', why: '집안 폭력을 보고 듣게 하는 것도 정서학대로 봐요' },
     report: { w: '신고', clue: '아동학대가 의심되면 확신이 없어도 112에 ○○해요', why: '확인은 경찰과 아동보호 기관이 해요' },
   };
@@ -436,7 +436,7 @@ function fqCode(el, done, ctx) {
         { i: '마음', t: '겁주고 무시하는 말을 계속하는 것(정서학대)', miss: m('mind') },
         { i: '돌봄', t: '밥, 옷, 병원, 보살핌을 주지 않는 것(방임)', miss: m('care') },
         { i: '몸의 경계', t: '내 몸은 나의 것. 함부로 만지거나 보여 달라고 하면 싫다고 하고 알려요', miss: m('bound'), lv: 'e' },
-        { i: '몸의 경계', t: '원하지 않는 접촉이나 몸 사진 요구(성학대). 비밀로 하자고 해도 알려요', miss: m('sex'), lv: 'mh' },
+        { i: '몸의 경계', t: '함부로 몸을 만지거나 몸 사진을 요구하는 것(성학대). 비밀로 하자고 해도 알려요', miss: m('sex'), lv: 'mh' },
         { i: '보고 듣기', t: '집안 폭력을 보고 듣게 하는 것도 아이 마음을 다치게 해요', miss: m('seen'), lv: 'mh' },
       ]),
       note: `처음에 푼 암호 ${score} / ${order.length}`, next: '하린이 자리 살피기',
@@ -463,10 +463,12 @@ function fqFeel(el, done, ctx) {
       <div class="fq-col fq-tgs">${right.map(f => `<button class="fq-tg" data-id="${f.id}" style="--fc:${f.c}"><i aria-hidden="true"></i><b>${esc(f.tag)}</b></button>`).join('')}</div>
     </div>`, `<span class="el-chip">이은 줄 <b id="pn">0</b> / ${FEEL.length}</span>`);
   const fit = el.querySelector('.fq-feel'), svg = el.querySelector('.fq-lines');
-  const mid = x => { const r = x.getBoundingClientRect(), R = fit.getBoundingClientRect(); return [r.left - R.left + r.width / 2, r.top - R.top + r.height / 2]; };
+  // 폰에서는 상자 안이 스크롤되므로, 스크롤 위치까지 더해 줄의 좌표를 구해요.
+  const mid = x => { const r = x.getBoundingClientRect(), R = fit.getBoundingClientRect(); return [r.left - R.left - fit.clientLeft + fit.scrollLeft + r.width / 2, r.top - R.top - fit.clientTop + fit.scrollTop + r.height / 2]; };
   const draw = (x, y, cls) => {
     const R = fit.getBoundingClientRect(); if (!R.width) return null;
-    svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+    const W = fit.clientWidth || R.width, H = Math.max(fit.scrollHeight, fit.clientHeight) || R.height;
+    svg.style.height = H + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const [x1, y1] = mid(x), [x2, y2] = mid(y);
     const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     p.setAttribute('d', `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`); p.setAttribute('class', cls);
@@ -500,7 +502,7 @@ function fqFeel(el, done, ctx) {
   el.querySelectorAll('.fq-lt').forEach(x => x.onclick = () => pick(x, 'l'));
   el.querySelectorAll('.fq-tg').forEach(x => x.onclick = () => pick(x, 'r'));
   const end = () => {
-    F.say('');
+    F.say(''); window.removeEventListener('resize', redraw);
     keyCard(F, {
       title: '마음에 이름 붙이기',
       points: [
@@ -521,7 +523,7 @@ function fqCircle(el, done, ctx) {
     { id: 'wee', n: '상담 선생님', s: 'school', c: '#22c55e', d: { e: '상담실에서 내 걱정을 차분히 들어 줘요', m: '상담실(Wee클래스)에서 이야기를 듣고, 내가 위험하면 지키려고 다른 어른과 함께 도와요' } },
     { id: 'nurse', n: '보건 선생님', s: 'school', c: '#f472b6', d: '다친 곳을 살피고, 걱정되는 일을 다른 선생님과 함께 도와요', lv: 'mh' },
     { id: 'aunt', n: '이모', s: 'home', c: '#a855f7', d: '평소 나를 아껴 주고, 힘든 일을 말하면 들어 줘요' },
-    { id: 'center', n: { e: '돌봄교실 선생님', m: '지역아동센터 선생님' }, s: 'home', c: '#0ea5e9', d: '방과 후에 나를 돌봐 주고 이야기를 들어 줘요' },
+    { id: 'center', n: { e: '동네 돌봄센터 선생님', m: '지역아동센터 선생님' }, s: 'home', c: '#0ea5e9', d: '방과 후에 나를 돌봐 주고 이야기를 들어 줘요' },
     { id: '1388', n: '청소년상담 1388', s: 'call', c: '#16a34a', it: 'phone', d: '24시간 전화와 문자로 이야기를 들어 줘요' },
     { id: '112', n: '경찰 112', s: 'call', c: '#2563eb', it: 'phone', d: '지금 위험할 때 바로 와요. 아동학대 신고도 받아요' },
     { id: '1366', n: '여성긴급전화 1366', s: 'call', c: '#db2777', it: 'phone', d: '가족 안의 폭력을 365일 24시간 상담해요', lv: 'mh' },
@@ -563,7 +565,7 @@ function fqCircle(el, done, ctx) {
     if (ok) { score++; token(p.s, p, 'ok'); F.say(p.s === 'out' ? p.why : `${nm(p)}: ${SEC[p.s]} 칸의 믿을 어른이에요`, true); card.classList.add('go'); }
     else {
       wrong.push(p.id); missS.add(p.s); token(p.s, p, 'fix'); card.classList.add('no');
-      F.say(p.s === 'out' ? p.why : s === 'out' ? `${nm(p)}은(는) 믿을 수 있는 곳이에요. ${SEC[p.s]} 칸에 놓을게요` : `믿을 어른은 맞아요. ${nm(p)}은(는) ${SEC[p.s]} 칸이에요`, false);
+      F.say(p.s === 'out' ? p.why : s === 'out' ? `${nm(p)}은(는) 믿고 도움을 청할 수 있어요. ${SEC[p.s]} 칸에 놓을게요` : `믿을 어른은 맞아요. ${nm(p)}은(는) ${SEC[p.s]} 칸이에요`, false);
     }
     el.querySelector(`[data-s="${p.s}"]`).classList.add('flash');
     later(el, ok ? 1300 : 2100, () => { el.querySelectorAll('.flash').forEach(x => x.classList.remove('flash')); k++; k < P.length ? show() : end(); });

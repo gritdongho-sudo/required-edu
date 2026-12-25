@@ -54,7 +54,7 @@
 .fq-sec.s-home{left:3%;bottom:8%;border-top:8px solid #a855f7}
 .fq-sec.s-call{right:3%;bottom:8%;border-top:8px solid #16a34a}
 .fq-toks{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
-.fq-toks i{padding:0 6px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#dcfce7;font-style:normal;font-weight:800;font-size:clamp(10px,1.35cqi,13px);line-height:1.5;white-space:nowrap}
+.fq-toks i{padding:0 6px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#dcfce7;font-style:normal;font-weight:800;font-size:clamp(10px,1.35cqi,13px);line-height:1.5;word-break:keep-all}
 .fq-toks i.fix{background:#fef3c7;border-style:dashed}
 .fq-sec.flash,.fq-out.flash{outline:4px solid var(--ok);outline-offset:2px}
 .fq-side{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.4cqi;min-height:0}
@@ -137,10 +137,11 @@
 @container elscene (max-aspect-ratio:1/1){
   .el-fit.fq-code,.el-fit.fq-feel,.el-fit.fq-circle,.el-fit.fq-mail,.el-fit.fq-env{aspect-ratio:3/4;width:min(100cqw,75cqh)}
   .fq-code{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-  .fq-code,.fq-env{overflow-y:auto}
-  .fq-clue{grid-column:1;grid-row:1}.fq-grid{grid-column:1;grid-row:2;justify-self:center;height:auto;width:min(100%,52cqh)}.fq-got{grid-column:1;grid-row:3}
+  .fq-code,.fq-env,.fq-feel,.fq-circle,.fq-mail{overflow-y:auto}
+  .fq-clue{grid-column:1;grid-row:1}.fq-grid{grid-column:1;grid-row:2;justify-self:center;height:auto;width:min(100%,64cqh)}.fq-got{grid-column:1;grid-row:3}
   .fq-ct{font-size:clamp(14px,3.8cqi,20px)}.fq-cell{font-size:clamp(16px,5.4cqi,28px)}.fq-cno{font-size:clamp(13px,3.4cqi,17px)}
-  .fq-feel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6cqi}
+  .fq-feel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:6cqi}
+  .fq-feel .fq-col{grid-auto-rows:auto}
   .fq-tgs{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto}.fq-tg{padding:.6cqi 1cqi;border-radius:var(--r-md)}.fq-stamp{display:none}
   .fq-lt{font-size:clamp(12px,3.4cqi,16px)}.fq-tg b{font-size:clamp(13px,3.8cqi,18px)}
   .fq-circle{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
