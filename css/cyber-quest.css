@@ -102,7 +102,7 @@
   .cq-tools{grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr}
   .cq-tl-h{display:none}
   .cq-tbtns{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .el-fit .cq-tool{flex-direction:column;justify-content:center;gap:2px;padding:4px;font-size:12px;text-align:center;line-height:1.2}
+  .el-fit .cq-tool{flex-direction:column;justify-content:center;gap:2px;padding:4px;font-size:13px;text-align:center;line-height:1.2}
   .el-fit.cq-bench{aspect-ratio:3/4;width:min(100cqw,75cqh)}
   .cq-desk{grid-template-columns:1fr;justify-items:center;padding:3cqi}
   .cq-bot{position:absolute;left:2%;bottom:2%;width:16cqi;margin:0}

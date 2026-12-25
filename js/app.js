@@ -509,7 +509,7 @@ function watch(sel) {
       </div>
     </article>
 ${admin ? adminPanel(h, v) : ''}
-    <div class="row-end">${admin ? '<button class="btn ghost" id="aout">관리자 모드 끝내기</button>' : '<button class="btn ghost" id="ain">관리자</button>'}<a class="btn ghost" href="#teacher">선생님용 안내</a><a class="btn ghost" href="#">체험관 목록</a></div>
+    <div class="row-end">${admin ? '<button class="btn ghost" id="aout">관리자 모드 끝내기</button>' : '<button class="btn ghost" id="ain">관리자</button>'}<a class="btn ghost" href="#teacher">선생님 화면</a><a class="btn ghost" href="#">체험관 목록</a></div>
   </section>`;
   app.querySelector('#play').onclick = () => {
     SFX.card();

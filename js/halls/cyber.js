@@ -520,7 +520,7 @@ function cyLock(el, done, ctx) {
   const R = pickLv([
     { id: 'scope', t: '게시물 공개 범위', bad: '전체 공개', good: '친구만', on: 'bad' },
     { id: 'geo', t: '사진 위치 자동 표시', bad: '켜짐', good: '꺼짐', on: 'bad' },
-    { id: 'tag', t: '나를 태그할 때 승인 받기', bad: '꺼짐', good: '켜짐', on: 'good', safe0: true },
+    { id: 'tag', t: '나를 태그할 때 승인받기', bad: '꺼짐', good: '켜짐', on: 'good', safe0: true },
     { id: 'dm', t: { e: '모르는 사람이 보내는 메시지', m: '모르는 사람 메시지' }, bad: '허용', good: '막기', on: 'bad' },
     { id: 'tfa', t: '2단계 인증', bad: '꺼짐', good: '켜짐', on: 'good', lv: 'mh' },
     { id: 'pc', t: '학교 컴퓨터 로그인 유지', bad: '켜짐', good: '꺼짐', on: 'bad' },
@@ -732,7 +732,7 @@ function cyFake(el, done, ctx) {
 function cyAiLab(el, done, ctx) {
   const ST = [{ id: 'ok', n: '써도 돼요', c: '#16a34a' }, { id: 'mark', n: '확인·표시하고 써요', c: '#d97706' }, { id: 'no', n: '안 돼요', c: '#dc2626' }];
   const items = shuffle(pickLv([
-    { s: 'ok', who: '방송부 하은', t: '자막 맞춤법을 AI로 검사해도 될까?', why: '내가 쓴 자막을 다듬는 데 돕는 도구로 쓰는 좋은 예예요' },
+    { s: 'ok', who: '방송부 하은', t: '자막 맞춤법을 AI로 검사해도 될까?', why: { e: '내가 쓴 자막을 다듬는 데 돕는 도구로 쓰는 좋은 예예요. AI 도구는 선생님이나 보호자와 함께 써요', m: '내가 쓴 자막을 다듬는 데 돕는 도구로 쓰는 좋은 예예요' } },
     { s: 'ok', who: '방송부 도윤', t: '영상 아이디어를 AI와 함께 떠올려도 될까?', why: '아이디어를 얻는 건 괜찮아요. 다만 AI 답에 틀린 사실이 섞일 수 있으니 확인해요' },
     { s: 'ok', who: '방송부 서진', t: '내가 짠 촬영 순서표를 AI에게 다듬어 달라고 할까?', why: '내 계획을 정리하는 데 돕는 도구로 쓰면 괜찮아요', lv: 'h' },
     { s: 'mark', id: 'art', who: '방송부 민재', t: 'AI로 학교 배경 그림을 만들어 영상에 넣을까?', why: 'AI로 만들었다고 밝히고, 그 도구의 이용 조건을 확인한 뒤 써요' },
@@ -777,7 +777,7 @@ function cyAiLab(el, done, ctx) {
     keyCard(F, {
       title: 'AI를 쓰는 약속', four: true,
       points: [
-        { i: '돕는 도구', t: '맞춤법, 아이디어, 정리처럼 내 작업을 돕는 데 써요', miss: miss.has('ok') },
+        { i: '돕는 도구', t: byLv({ e: '맞춤법, 아이디어처럼 내 작업을 돕는 데 써요. 선생님이나 보호자와 함께 써요', m: '맞춤법, 아이디어, 정리처럼 내 작업을 돕는 데 써요' }), miss: miss.has('ok') },
         { i: '사실 확인', t: 'AI 답은 그럴듯하게 틀릴 수 있어요. 믿을 만한 출처로 확인해요', miss: miss.has('fact') || miss.has('copy') },
         { i: 'AI 표시', t: 'AI로 만든 그림이나 글은 AI로 만들었다고 밝히고, 도구의 이용 조건을 지켜요', miss: miss.has('art') || miss.has('mark') },
         { i: '안 돼요', t: '남의 얼굴·목소리 흉내, 남의 개인정보 넣기, AI가 쓴 글을 내 것처럼 내기', miss: miss.has('no') },
