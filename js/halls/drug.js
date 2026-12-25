@@ -489,7 +489,7 @@ const BQ_BOX = [
   { id: 'eff', h: '효능·효과', t: { e: '감기 때문에 나는 콧물, 기침, 열을 누그러뜨려요', m: '감기로 인한 콧물, 코막힘, 기침, 열을 누그러뜨려요' } },
   { id: 'dose', h: '용법·용량', t: { e: '한 번에 1포씩, 하루 3번, 밥 먹고 30분 뒤에 물과 함께 먹어요', m: '1회 1포, 하루 3번, 식후 30분에 물과 함께 먹어요. 먹는 사이는 4시간 이상 띄워요' } },
   { id: 'warn', h: '사용상의 주의사항', t: { e: '다른 감기약과 같이 먹지 마세요. 먹고 나서 졸릴 수 있어요. 두드러기가 나면 먹지 말고 어른께 알려요', m: '다른 감기약·해열진통제와 함께 먹지 마세요. 졸릴 수 있으니 자전거·운전·기계 다루기를 조심해요. 술과 함께 먹지 마세요. 두드러기, 숨참이 생기면 먹지 말고 의사·약사와 상의해요' } },
-  { id: 'store', h: '저장 방법', t: { e: '서늘한 실온에, 햇빛을 피해, 어린이 손이 닿지 않는 곳에 두어요', m: '실온(1~30℃)에, 햇빛을 피해, 어린이 손이 닿지 않는 곳에 보관해요' } },
+  { id: 'store', h: '저장 방법', t: { e: '실온에, 햇빛을 피해, 어린이 손이 닿지 않는 곳에 두어요', m: '실온(1~30℃)에, 햇빛을 피해, 어린이 손이 닿지 않는 곳에 보관해요' } },
   { id: 'exp', h: '사용기한', t: '2026. 11. 30. 까지 (뜯기 전 기준)' },
   { id: 'open', h: '개봉일', t: '처음 뜯은 날: 직접 적어요 ( 월 일 )', lv: 'mh' },
 ];
@@ -569,7 +569,7 @@ function bqLabel(el, done, ctx) {
         { i: '사용기한', t: lv() === 'e' ? '언제까지 먹는지 보고, 지난 약은 수거함으로' : '뜯기 전 기준이에요. 지난 약은 먹지 않고 수거함으로', miss: has('exp') || has('open') },
         { i: '용법·용량', t: '적힌 양과 때를 지켜요. 많이 먹어도 빨리 낫지 않아요', miss: has('dose') || has('name') },
         { i: '주의사항', t: lv() === 'e' ? '같이 먹으면 안 되는 약, 조심할 점을 읽어요' : '같이 먹으면 안 되는 약, 졸림, 술 금지를 확인해요', miss: has('warn') },
-        { i: '보관·효능', t: '서늘한 실온에 두고, 맞는 증상에만 먹어요', miss: has('store') || has('eff') },
+        { i: '보관·효능', t: '실온에, 햇빛을 피해 두고, 맞는 증상에만 먹어요', miss: has('store') || has('eff') },
       ],
       note: `점수 ${score} / ${max} · 헷갈리면 약사에게 물어요`, next: '약 시간표로', four: true,
     }, () => done({ score, max, wrong, skipEnd: true }));
@@ -586,7 +586,7 @@ const BQ_MAPS = [
 ];
 const BQ_FACT = {
   S: { e: ['담배 연기를 마셨어요. 니코틴은 끊기 어렵게 만들어요', '연기 속 일산화탄소는 몸에 산소가 덜 가게 해요', '담배 연기에는 해로운 물질이 아주 많아요'],
-    m: ['니코틴: 중독을 만들고 심장을 빨리 뛰게 해요', '일산화탄소: 산소보다 먼저 피에 붙어 산소를 덜 나르게 해요', '타르와 발암물질: 피를 타고 온몸에 퍼져요', '옆 사람 담배 연기(간접흡연)에는 발암물질이 더 짙어요'] },
+    m: ['니코틴: 중독을 만들고 심장을 빨리 뛰게 해요', '일산화탄소: 산소보다 100배쯤 잘 피에 달라붙어 산소를 덜 나르게 해요', '타르와 발암물질: 피를 타고 온몸에 퍼져요', '담배 끝에서 필터 없이 피어나는 연기도 간접흡연이에요. 옆 사람 연기도 내 폐로 들어와요'] },
   V: { e: ['전자담배 연기는 잘 안 보여도 해로운 물질이 있어요', '전자담배에도 니코틴이 들어 있어요'],
     m: ['전자담배 에어로졸: 니코틴, 포름알데히드가 들어 있어요', '전자담배 에어로졸: 중금속과 초미세먼지도 섞여 있어요', '냄새가 덜하고 잘 안 보여도 전자담배 연기는 해로워요'] },
 };
@@ -626,7 +626,7 @@ function bqLung(el, done, ctx) {
       const r = +b.dataset.r, c = +b.dataset.c, s = smoky(r, c);
       b.classList.toggle('smk', s.kind === 'S'); b.classList.toggle('vap', s.kind === 'V'); b.classList.toggle('pre', !s.kind && s.pre);
       b.classList.toggle('me', me[0] === r && me[1] === c);
-      b.classList.toggle('nb', live && Math.abs(me[0] - r) + Math.abs(me[1] - c) === 1 && !/[#SV]/.test(g[r][c]));
+      b.classList.toggle('nb', live && Math.abs(me[0] - r) + Math.abs(me[1] - c) === 1 && !/[#TSV]/.test(g[r][c]));
     });
   };
   const load = () => {
@@ -636,7 +636,7 @@ function bqLung(el, done, ctx) {
       if (ch === 'S' || ch === 'V') emit.push({ r, c, k: ch, ph: emit.length * 2 + 1 });
     }));
     const cell = (ch, r, c) => {
-      const lab = { '#': '건물', T: '나무', S: '담배 피우는 사람', V: '전자담배 피우는 사람', H: '출발', G: '도착' }[ch] || '길';
+      const lab = { '#': '건물(못 지나가요)', T: '나무(못 지나가요)', S: '담배 피우는 사람', V: '전자담배 피우는 사람', H: '출발', G: '도착' }[ch] || '길';
       const art = ch === 'S' || ch === 'V' ? `<span class="bq-smoker">${person(ch === 'S' ? '#64748b' : '#7c3aed')}<em>${ch === 'S' ? '담배' : '전자담배'}</em></span>` : ch === 'G' ? `<em class="bq-gl">${lvK === 'e' && m.id === 'park' ? '놀이터' : m.id === 'bus' ? '학교' : m.id === 'park' ? '공원' : '학원'}</em>` : ch === 'H' ? '<em class="bq-gl h">출발</em>' : '';
       return `<button class="bq-sq t-${ch === '.' ? 'r' : ch === '#' ? 'w' : ch.toLowerCase()}" data-r="${r}" data-c="${c}" aria-label="${r + 1}줄 ${c + 1}칸 ${lab}">${art}<span class="bq-pl" aria-hidden="true">${person('#65a30d')}</span><i class="bq-cloud" aria-hidden="true"></i></button>`;
     };
@@ -668,7 +668,7 @@ function bqLung(el, done, ctx) {
     if (!live) return;
     if (Math.abs(me[0] - r) + Math.abs(me[1] - c) !== 1) { F.say('바로 옆 칸(위, 아래, 왼쪽, 오른쪽)으로 한 칸씩 가요'); return; }
     const ch = g[r][c];
-    if (ch === '#') { F.say('건물이라 지나갈 수 없어요'); return; }
+    if (ch === '#' || ch === 'T') { F.say(ch === 'T' ? '나무가 있어 지나갈 수 없어요' : '건물이라 지나갈 수 없어요'); return; }
     if (ch === 'S' || ch === 'V') { F.say('피우는 사람 쪽으로 가지 말고 돌아가요', false); return; }
     me = [r, c]; SFX.card && SFX.card(); draw();
     if (r === goal[0] && c === goal[1]) finish(true);
@@ -902,7 +902,7 @@ function bqLure(el, done, ctx) {
       points: [
         { i: '과장', t: '"먹기만 하면", "효과 보장", "키가 쑥쑥"은 지나친 말이에요', miss: has('ex', 'mood') },
         { i: lv() === 'e' ? '모르는 것' : '처방 없이', t: lv() === 'e' ? '모르는 사람이 주는 사탕, 젤리, 음료는 먹지 않아요' : '처방이 필요한 약을 처방 없이, 성분을 숨기고 파는 것은 위험해요', miss: has('rx', 'unk', 'free', 'l1', 'l4') },
-        { i: '비밀·서두름', t: '"비밀로 해", "오늘만", "한 번은 괜찮아"는 위험 신호예요', miss: has('secret', 'rush', 'once', 'info', 'l5') },
+        { i: '비밀·서두름', t: lv() === 'h' ? '"비밀로 해", "코인으로만", "대화방 자동 삭제"는 불법 거래의 위험 신호예요' : '"비밀로 해", "오늘만", "한 번은 괜찮아"는 위험 신호예요', miss: has('secret', 'rush', 'once', 'info', 'l5') },
         { i: '도움', t: lv() === 'e' ? '먹고 어지러우면 바로 어른과 119' : '마약류 상담 1342(24시간), 위급하면 119, 수상한 판매는 112', miss: has('l2', 'l3') },
       ],
       note: `점수 ${score} / ${max + extra}`, next: '결정의 순간으로', four: true,
