@@ -144,7 +144,7 @@ function roleUI() {
   const r = S.role === 'student' || S.role === 'teacher' ? S.role : '';
   if (r) document.body.dataset.role = r; else delete document.body.dataset.role;
   const b = document.getElementById('rolesw');
-  if (b) { b.hidden = !r; b.textContent = r === 'teacher' ? '선생님 · 역할 바꾸기' : '학생 · 역할 바꾸기'; b.setAttribute('aria-label', `지금은 ${r === 'teacher' ? '선생님' : '학생'} 화면이에요. 역할 바꾸기`); }
+  if (b) { b.hidden = !r; b.innerHTML = `<span class="tl-x">${r === 'teacher' ? '선생님' : '학생'} · </span>역할 바꾸기`; b.setAttribute('aria-label', `지금은 ${r === 'teacher' ? '선생님' : '학생'} 화면이에요. 역할 바꾸기`); }
 }
 function switchRole() {
   delete S.role; save(); roleUI();
@@ -227,7 +227,11 @@ function hallRun(h) {
       sp.onclick = go; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
       later(sp, 2600, go);
     } else run();
-    function run() { RETRY = () => stage(i); st.run(g0, out => {
+    function run() {
+      RETRY = () => stage(i);
+      // 라운드 안에서 쓰는 정보: 지금 라운드 id(개인 최고 기록 자리), 끝 카드 단추 글자(결정의 순간 등)
+      ctx.round = st.id; ctx.nextLabel = i + 1 < cur.length ? '다음으로' : Q ? '스테이지 결과 보기' : '생각 정리로';
+      st.run(g0, out => {
       RETRY = null;
       ctx.results.push(Object.assign({ id: st.id || `S${i + 1}` }, out));
       const pct = out.max ? out.score / out.max : 1;
@@ -624,6 +628,6 @@ route();
 // 위쪽 소리 단추
 (() => {
   const b = document.getElementById('mute'); if (!b) return;
-  const show = () => { b.textContent = SFX.muted ? '소리 꺼짐' : '소리 켜짐'; b.setAttribute('aria-pressed', String(SFX.muted)); };
+  const show = () => { const t = SFX.muted ? '소리 꺼짐' : '소리 켜짐'; b.innerHTML = `<i class="tl-ic" aria-hidden="true">${SFX.muted ? '🔇' : '🔊'}</i><span class="tl-x">${t}</span>`; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', String(SFX.muted)); };
   b.onclick = () => { SFX.toggle(); show(); }; show();
 })();

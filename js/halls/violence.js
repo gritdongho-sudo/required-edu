@@ -630,8 +630,11 @@ function vqDrag(card, sel, onDrop) {
     if (!on) return; const was = moved; reset();
     if (!was) return;
     card.dataset.dragged = '1'; later(card, 0, () => { delete card.dataset.dragged; });
+    // 끌던 카드가 손가락 밑을 가리지 않게 잠깐 숨기고 봐요
+    card.style.visibility = 'hidden';
     const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY);
-    const t = hit && hit.closest(sel); if (t) onDrop(t);
+    card.style.visibility = '';
+    const t = hit && hit.closest && hit.closest(sel); if (t) onDrop(t);
   });
   card.addEventListener('pointercancel', reset);
 }

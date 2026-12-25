@@ -4,8 +4,18 @@
 body[data-role="student"] .t-only{display:none}
 .top{flex-wrap:wrap;gap:var(--sp-2)}
 .top-r{flex-wrap:wrap;justify-content:flex-end}
-.top-link.role-sw{border:2px solid var(--ink);background:var(--sun);font:inherit;font-weight:700;font-size:var(--fs-xs);cursor:pointer;min-height:36px}
+.top-link.role-sw{border:2px solid var(--ink);background:var(--sun);font:inherit;font-weight:700;font-size:var(--fs-xs);cursor:pointer;min-height:var(--tap)}
 .top-link.role-sw[hidden]{display:none}
+.top-link .tl-ic{display:none;font-style:normal}
+/* 휴대폰(360px 등): 위쪽 줄이 두 줄을 넘지 않게 글자를 줄여요. 화면 읽기 프로그램에는 aria-label 로 다 읽혀요 */
+@media (max-width:480px){
+  .top{gap:6px var(--sp-2)}
+  .top-r{gap:4px}
+  .top-r .tl-x{display:none}
+  .top-link{padding:6px 10px;min-height:var(--tap);min-width:var(--tap);justify-content:center}
+  .top-link.mute .tl-ic{display:inline;font-size:18px;line-height:1}
+  .top-link.mute,.top-link.role-sw{font-size:var(--fs-xs)}
+}
 
 /* 역할 고르기 */
 .en-role{min-height:calc(100vh - 220px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--sp-5) 0}

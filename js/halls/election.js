@@ -98,13 +98,20 @@ const ELX = {
 function dragTo(card, sel, onDrop) {
   let sx = 0, sy = 0, on = false;
   card.style.touchAction = 'none';
+  // 끌어 놓은 뒤 따라오는 click 은 누르기로 치지 않아요
+  card.addEventListener('click', e => { if (card._noClick) { card._noClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   const reset = () => { on = false; card.classList.remove('dragging'); card.style.transform = ''; };
   card.addEventListener('pointerdown', e => { on = true; sx = e.clientX; sy = e.clientY; card.classList.add('dragging'); try { card.setPointerCapture(e.pointerId); } catch (x) {} });
   card.addEventListener('pointermove', e => { if (on) card.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px) rotate(-3deg)`; });
   card.addEventListener('pointerup', e => {
-    if (!on) return; reset();
+    if (!on) return;
+    // 끌고 있는 카드가 손가락 바로 밑에 있으니, 끌었을 때는 잠깐 숨기고 그 아래를 봐요 (누르기는 예전 그대로)
+    const moved = Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 8;
+    if (moved) card.style.visibility = 'hidden';
     const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY);
-    const t = hit && hit.closest(sel); if (t) onDrop(t);
+    if (moved) { card.style.visibility = ''; card._noClick = true; later(card, 0, () => { card._noClick = false; }); }
+    reset();
+    const t = hit && hit.closest && hit.closest(sel); if (t) onDrop(t);
   });
   card.addEventListener('pointercancel', reset);
 }

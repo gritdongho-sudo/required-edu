@@ -423,13 +423,20 @@ const cqNum = n => ['', '열', '스물', '서른', '마흔'][Math.floor(n / 10) 
 function cqDrag(tok, sel, onDrop) {
   let sx = 0, sy = 0, on = false;
   tok.style.touchAction = 'none';
+  // 끌어 놓은 뒤 따라오는 click 은 누르기로 치지 않아요
+  tok.addEventListener('click', e => { if (tok._noClick) { tok._noClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   const reset = () => { on = false; tok.classList.remove('cpq-dragging'); tok.style.transform = ''; };
   tok.addEventListener('pointerdown', e => { if (tok.disabled) return; on = true; sx = e.clientX; sy = e.clientY; tok.classList.add('cpq-dragging'); try { tok.setPointerCapture(e.pointerId); } catch (x) {} });
   tok.addEventListener('pointermove', e => { if (on) tok.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`; });
   tok.addEventListener('pointerup', e => {
-    if (!on) return; reset();
+    if (!on) return;
+    // 끌고 있는 조각이 손가락 바로 밑에 있으니, 끌었을 때는 잠깐 숨기고 그 아래를 봐요 (누르기는 예전 그대로)
+    const moved = Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 8;
+    if (moved) tok.style.visibility = 'hidden';
     const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY);
-    const t = hit && hit.closest(sel); if (t) onDrop(t);
+    if (moved) { tok.style.visibility = ''; tok._noClick = true; later(tok, 0, () => { tok._noClick = false; }); }
+    reset();
+    const t = hit && hit.closest && hit.closest(sel); if (t) onDrop(t);
   });
   tok.addEventListener('pointercancel', reset);
 }
