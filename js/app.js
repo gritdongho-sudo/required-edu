@@ -67,7 +67,7 @@ function hubState(h, d, best) {
 function hub() {
   document.getElementById('helpbar').hidden = true;
   const hs = halls(), n = hs.filter(h => S.done[h.id]).length, bests = hubBests(S.level);
-  app.innerHTML = hubStrip(hs, n) + `
+  app.innerHTML = (S.role === 'teacher' ? `<p class="en-tbar"><span>선생님으로 체험관을 둘러보고 있어요.</span><a href="#teacher">선생님 화면으로</a></p>` : '') + hubStrip(hs, n) + `
   <section class="hero">
     <div class="hero-copy">
       <h1>학교 필수교육 체험관</h1>
@@ -92,13 +92,63 @@ function hub() {
     <div class="steps-line">${['관마다 다른 이야기', '직접 움직이는 체험', '선택이 바꾸는 결말', '생각 정리', '배지'].map((s, k) => `<div><b>${k + 1}</b>${s}</div>`).join('')}</div>
     <div class="band-row">
       ${n === hs.length && hs.length ? '<a class="btn primary big" href="#cert">이수증 받기</a>' : `<p class="hint">모든 체험관을 마치면 이수증 버튼이 열려요.</p>`}
-      <a class="btn ghost" href="#watch">교사용 영상 시청관</a>
-      <a class="btn ghost" href="#teacher">선생님용 안내와 편성 기준표</a>
+      ${S.role === 'teacher' ? '<a class="btn ghost" href="#watch">교사용 영상 시청관</a><a class="btn ghost" href="#teacher">선생님 화면</a>' : ''}
       <button class="btn ghost" id="reset">처음부터 다시</button>
     </div>
   </section>`;
   bindLevel();
-  app.querySelector('#reset').onclick = () => confirmBox('이 기기에 저장된 진행 기록을 모두 지울까요?', () => { S = { level: S.level, done: {}, name: '' }; save(); route(); });
+  app.querySelector('#reset').onclick = () => confirmBox('이 기기에 저장된 진행 기록을 모두 지울까요?', () => { S = { level: S.level, role: S.role, done: {}, name: '' }; save(); route(); });
+}
+
+// 첫 화면: 역할 고르기(학생/선생님). 고른 값은 S.role 에 저장해요. #hall-… 같은 바로가기 주소는 이 화면 없이 바로 열려요.
+const ROLE_ART = {
+  student: `<svg viewBox="0 0 200 150" class="en-art" aria-hidden="true">
+    <circle cx="100" cy="82" r="58" fill="#fff" stroke="#1f1b4d" stroke-width="4"/>
+    <path d="M30 40 l6 -12 l6 12 l-12 -7 h12z" fill="#ffd23f" stroke="#1f1b4d" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M160 30 l5 -10 l5 10 l-10 -6 h10z" fill="#ffd23f" stroke="#1f1b4d" stroke-width="2.5" stroke-linejoin="round"/>
+    <g transform="translate(140 72)"><circle r="17" fill="#ffd23f" stroke="#1f1b4d" stroke-width="3.5"/><path d="M0 -9 l3 6 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1z" fill="#fff" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/><path d="M-8 15 l-4 14 l8 -4 l4 8 l4 -14" fill="#ff7a59" stroke="#1f1b4d" stroke-width="2.5" stroke-linejoin="round"/></g>
+    <rect x="48" y="96" width="30" height="34" rx="8" fill="#ff7a59" stroke="#1f1b4d" stroke-width="3.5"/><path d="M53 96 q10 -14 20 0" fill="none" stroke="#1f1b4d" stroke-width="3.5"/>
+    __FIG__
+  </svg>`,
+  teacher: `<svg viewBox="0 0 200 150" class="en-art" aria-hidden="true">
+    <circle cx="100" cy="82" r="58" fill="#fff" stroke="#1f1b4d" stroke-width="4"/>
+    <rect x="122" y="38" width="52" height="38" rx="6" fill="#1f8a5b" stroke="#1f1b4d" stroke-width="3.5"/><path d="M131 52 h22 M131 62 h32" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(36 96)"><rect width="34" height="40" rx="5" fill="#fff" stroke="#1f1b4d" stroke-width="3.5"/><rect x="10" y="-5" width="14" height="9" rx="3" fill="#ffd23f" stroke="#1f1b4d" stroke-width="2.5"/><path d="M7 13 l4 4 l7 -8 M7 27 l4 4 l7 -8" fill="none" stroke="#2f55e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 15 h6 M22 29 h6" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/></g>
+    __FIG__
+  </svg>`,
+};
+function roleArt(k) {
+  const fig = typeof person === 'function' ? person(k === 'teacher' ? '#2f55e0' : '#ff9f1c', k === 'teacher' ? 'paper' : 'phone').replace('<svg ', '<svg x="68" y="34" width="64" height="96" ') : '';
+  return ROLE_ART[k].replace('__FIG__', fig);
+}
+function roleScreen() {
+  document.getElementById('helpbar').hidden = true;
+  roleUI();
+  app.innerHTML = `<section class="en-role" aria-labelledby="enh">
+    <p class="en-kicker">학교 필수교육 체험관</p>
+    <h1 id="enh">누가 들어왔나요?</h1>
+    <div class="en-cards">
+      <button type="button" class="en-card en-stu" data-role="student">${roleArt('student')}<strong>학생</strong><span>체험관을 돌며 게임으로 배우고 배지를 모아요.</span></button>
+      <button type="button" class="en-card en-tch" data-role="teacher">${roleArt('teacher')}<strong>선생님</strong><span>코드를 만들어 학생 기록을 받고, 수업 영상을 틀어요.</span></button>
+    </div>
+    <p class="hint en-hint">나중에 맨 위 ‘역할 바꾸기’로 언제든 바꿀 수 있어요.</p>
+  </section>`;
+  app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => {
+    S.role = b.dataset.role; save(); roleUI();
+    if (S.role === 'teacher') { if (location.hash === '#teacher') route(); else location.hash = 'teacher'; }
+    else route();
+  });
+}
+// 위쪽 줄: 학생에게는 선생님용 바로가기를 숨기고, 역할 바꾸기 단추를 보여요.
+function roleUI() {
+  const r = S.role === 'student' || S.role === 'teacher' ? S.role : '';
+  if (r) document.body.dataset.role = r; else delete document.body.dataset.role;
+  const b = document.getElementById('rolesw');
+  if (b) { b.hidden = !r; b.textContent = r === 'teacher' ? '선생님 · 역할 바꾸기' : '학생 · 역할 바꾸기'; b.setAttribute('aria-label', `지금은 ${r === 'teacher' ? '선생님' : '학생'} 화면이에요. 역할 바꾸기`); }
+}
+function switchRole() {
+  delete S.role; save(); roleUI();
+  if (location.hash && location.hash !== '#') location.hash = ''; else route();
 }
 
 function confirmBox(msg, yes) {
@@ -366,48 +416,57 @@ function hallRun(h) {
   intro();
 }
 
+// 선생님 화면: 3단계 설명, 등록·로그인, 영상·체험관 단추만 보이고 나머지 안내는 접어 둬요.
+const EV_BADGE = ev => `<span class="ev ${EVIDENCE[ev].tone}">${esc(EVIDENCE[ev].label)}</span>`;
+function planTable(tlv) {
+  const rows = CURRICULUM.filter(r => r.lv.includes(tlv));
+  return `<div class="seg" role="radiogroup" aria-label="기준표 학교급">${Object.entries(LEVELS).map(([k, v]) => `<button role="radio" aria-checked="${tlv === k}" class="${tlv === k ? 'on' : ''}" data-tlv="${k}">${v.name}</button>`).join('')}</div>
+    <table class="stack"><thead><tr><th>교육</th><th>최소 기준</th><th>근거</th><th>주 편성</th><th>근거 수준</th></tr></thead><tbody>
+    ${rows.map(r => `<tr${r.hall ? ' class="has-hall"' : ''}><td><b>${esc(r.edu)}</b>${r.hall ? '<br><small>체험관 있음</small>' : ''}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td><td>${esc(r.min)}</td><td>${esc(r.basis)}</td><td>${esc(r.place)}</td><td>${EV_BADGE(r.ev)}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="hint">2026 초·중등 학교교육과정 설계 안내 자료와 법령을 바탕으로 정리한 표예요. 원문 PDF로 다시 확인하지 못한 줄은 '확인 필요'로 남겨 두었어요.</p>`;
+}
+const more = (id, title, sub, body) => `<details class="en-more" id="${id}"><summary><span class="en-sum-t">${title}</span><small>${sub}</small></summary><div class="en-in">${body}</div></details>`;
 function teacher() {
   document.getElementById('helpbar').hidden = true;
-  const tlv = S.tlv || S.level;
-  const badge = ev => `<span class="ev ${EVIDENCE[ev].tone}">${esc(EVIDENCE[ev].label)}</span>`;
-  const rows = CURRICULUM.filter(r => r.lv.includes(tlv));
+  const tlv = S.tlv || S.level, on = REC.on();
+  const badge = EV_BADGE;
   const todo = CURRICULUM.filter(r => ['확인 필요', '법정-확인', '조례-확인'].includes(r.ev));
   const holes = Object.values(HELP).filter(x => x.tel === null);
-  app.innerHTML = `<section class="doc-page">
-    <h1>선생님용 안내</h1>
-    <p class="lead">체험관 하나는 한 차시(40~45분) 분량이에요. 학교는 <code>js/config.js</code>에서 필요한 관만 켜고, 기본 학교급을 정해요. 아래 인정 차시는 제안이고, 최종 편성은 학교 교육과정위원회가 정해요.</p>
-    <a class="rec-cta" href="#records"><b>교사 대시보드</b><span>${CONFIG.API_BASE ? '선생님 코드를 만들어 학생 기록을 바로 받고, 표와 CSV로 정리해 창체 특기사항 초안을 만들어요. 이수 코드도 함께 정리할 수 있어요.' : '학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.'}</span></a>
-    <nav class="scroll toc"><a href="#watch">영상 시청관</a><a href="#records">교사 대시보드</a><a href="#teacher" data-go="t0">학습 목표</a><a href="#teacher" data-go="t1">체험관과 편성</a><a href="#teacher" data-go="t2">전체 편성 기준표</a><a href="#teacher" data-go="t3">배포 전 확인할 것</a><a href="#teacher" data-go="t4">도움 연락처 출처</a></nav>
+  app.innerHTML = `<section class="doc-page en-page en-teacher">
+    <h1>선생님 화면</h1>
+    <p class="lead">세 단계면 돼요. 체험관 하나는 한 차시(40~45분) 분량이에요.</p>
+    ${REC.steps()}
+    ${REC.privLine('tpriv')}
+    ${on ? '<div id="tsrv" class="tsrv"></div>' : `<a class="rec-cta" href="#records"><b>교사 대시보드</b><span>학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.</span></a>`}
+    <div class="en-go"><a class="btn primary big" href="#watch">영상 시청관</a><a class="btn big" href="#">체험관 해 보기</a>${on ? '<a class="btn ghost" href="#records">교사 대시보드 (이수 코드 정리)</a>' : ''}</div>
 
-    <h2 id="t0">체험관별 학습 목표</h2>
-    <p>체험관 시작 화면에 학생용 목표가 나오고, 배지 화면에서 스스로 다시 확인해요. 생각 정리 칸 아래에는 관마다 생각 도우미 질문이 나와요.</p>
-    <div class="goal-grid">${HALLS.map(h => GOALS[h.id] ? `<article class="goal-card p-${h.id}" style="--c:${h.color};--cs:${h.cs}"><h3>${esc(h.title)}<small>${esc(h.topic)}</small></h3><ul>${GOALS[h.id].goals.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p></article>` : '').join('')}</div>
-
-    <h2 id="t1">체험관을 이렇게 편성할 수 있어요</h2>
-    <table class="stack"><thead><tr><th>체험관</th><th>관련 교육</th><th>근거 수준</th><th>인정 차시 제안</th><th>운영 메모</th></tr></thead><tbody>
-    ${HALLS.map(h => { const c = HALL_CREDIT[h.id], cr = CURRICULUM.find(r => r.hall === h.id); return `<tr><td><b>${esc(h.title)}</b>${CONFIG.HALLS[h.id] === false ? ' (꺼짐)' : ''}<br><small>${esc(h.genre)}</small></td><td>${esc(c.edu)}<br><small>${esc(cr.basis)}</small></td><td>${badge(cr.ev)}</td><td>${esc(c.credit)}</td><td>${esc(c.fit)}</td></tr>`; }).join('')}
-    </tbody></table>
-
-    <h2 id="t2">전체 편성 기준표 (경기도, ${LEVELS[tlv].name} 기준)</h2>
-    <div class="seg" role="radiogroup" aria-label="기준표 학교급">${Object.entries(LEVELS).map(([k, v]) => `<button role="radio" aria-checked="${tlv === k}" class="${tlv === k ? 'on' : ''}" data-tlv="${k}">${v.name}</button>`).join('')}</div>
-    <table class="stack"><thead><tr><th>교육</th><th>최소 기준</th><th>근거</th><th>주 편성</th><th>근거 수준</th></tr></thead><tbody>
-    ${rows.map(r => `<tr${r.hall ? ' class="has-hall"' : ''}><td><b>${esc(r.edu)}</b>${r.hall ? '<br><small>체험관 있음</small>' : ''}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td><td>${esc(r.min)}</td><td>${esc(r.basis)}</td><td>${esc(r.place)}</td><td>${badge(r.ev)}</td></tr>`).join('')}
-    </tbody></table>
-    <p class="hint">2026 초·중등 학교교육과정 설계 안내 자료와 법령을 바탕으로 정리한 표예요. 원문 PDF로 다시 확인하지 못한 줄은 '확인 필요'로 남겨 두었어요.</p>
-
-    <h2 id="t3">배포 전 확인할 것</h2>
-    <ul class="checks">${todo.map(r => `<li>${badge(r.ev)} <b>${esc(r.edu)}</b>: ${esc(r.min)} (${esc(r.basis)})</li>`).join('')}
-    ${holes.map(x => `<li><span class="ev warn">번호 비어 있음</span> <b>${esc(x.name)}</b>: 공식 출처에서 번호를 확인한 뒤 <code>js/help.js</code>에 넣어요. 그 전까지 학생 화면에 나오지 않아요.</li>`).join('')}</ul>
-
-    <h2 id="t4">학생 화면에 나오는 도움 연락처</h2>
-    <ul class="checks">${Object.values(HELP).filter(x => x.tel).map(x => `<li><b>${esc(x.name)} ${esc(x.tel)}</b> ${esc(x.note)}<br><small>출처: ${esc(x.verified)}</small></li>`).join('')}</ul>
-
-    <h2>틀린 문항 기록</h2>
-    <p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-shoot-wage</code>는 권리 나침반의 불공정 격추 라운드에서 놓친 임금 카드)으로 저장돼요. 라운드 id와 문항 id·태그는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>
+    <h2 class="en-more-h">더 알아보기</h2>
+    <div class="en-mores">
+    ${more('d-op', '운영 방법', '차시, 체험관 켜고 끄기, 대시보드 안내', `<p>체험관 하나는 한 차시(40~45분) 분량이에요. 학교는 <code>js/config.js</code>에서 필요한 관만 켜고, 기본 학교급을 정해요. 아래 인정 차시는 제안이고, 최종 편성은 학교 교육과정위원회가 정해요.</p>
+      <a class="rec-cta" href="#records"><b>교사 대시보드</b><span>${on ? '선생님 코드를 만들어 학생 기록을 바로 받고, 표와 CSV로 정리해 창체 특기사항 초안을 만들어요. 이수 코드도 함께 정리할 수 있어요.' : '학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.'}</span></a>`)}
+    ${more('d-t0', '<span id="t0">체험관별 학습 목표</span>', '관마다 목표와 생각 도우미 질문', `<p>체험관 시작 화면에 학생용 목표가 나오고, 배지 화면에서 스스로 다시 확인해요. 생각 정리 칸 아래에는 관마다 생각 도우미 질문이 나와요.</p>
+      <div class="goal-grid">${HALLS.map(h => GOALS[h.id] ? `<article class="goal-card p-${h.id}" style="--c:${h.color};--cs:${h.cs}"><h3>${esc(h.title)}<small>${esc(h.topic)}</small></h3><ul>${GOALS[h.id].goals.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p></article>` : '').join('')}</div>`)}
+    ${more('d-t1', '<span id="t1">체험관을 이렇게 편성할 수 있어요</span>', '관련 교육, 근거 수준, 인정 차시 제안', `<table class="stack"><thead><tr><th>체험관</th><th>관련 교육</th><th>근거 수준</th><th>인정 차시 제안</th><th>운영 메모</th></tr></thead><tbody>
+      ${HALLS.map(h => { const c = HALL_CREDIT[h.id], cr = CURRICULUM.find(r => r.hall === h.id); return `<tr><td><b>${esc(h.title)}</b>${CONFIG.HALLS[h.id] === false ? ' (꺼짐)' : ''}<br><small>${esc(h.genre)}</small></td><td>${esc(c.edu)}<br><small>${esc(cr.basis)}</small></td><td>${badge(cr.ev)}</td><td>${esc(c.credit)}</td><td>${esc(c.fit)}</td></tr>`; }).join('')}
+      </tbody></table>`)}
+    ${more('d-t2', `<span id="t2">전체 편성 기준표 (경기도, <span id="t2lv">${LEVELS[tlv].name}</span> 기준)</span>`, '교육별 최소 기준과 주 편성', `<div id="t2box">${planTable(tlv)}</div>`)}
+    ${more('d-t3', '<span id="t3">배포 전 확인할 것</span>', '확인이 더 필요한 줄과 비어 있는 번호', `<ul class="checks">${todo.map(r => `<li>${badge(r.ev)} <b>${esc(r.edu)}</b>: ${esc(r.min)} (${esc(r.basis)})</li>`).join('')}
+      ${holes.map(x => `<li><span class="ev warn">번호 비어 있음</span> <b>${esc(x.name)}</b>: 공식 출처에서 번호를 확인한 뒤 <code>js/help.js</code>에 넣어요. 그 전까지 학생 화면에 나오지 않아요.</li>`).join('')}</ul>`)}
+    ${more('d-t4', '<span id="t4">학생 화면에 나오는 도움 연락처</span>', '번호와 확인한 출처', `<ul class="checks">${Object.values(HELP).filter(x => x.tel).map(x => `<li><b>${esc(x.name)} ${esc(x.tel)}</b> ${esc(x.note)}<br><small>출처: ${esc(x.verified)}</small></li>`).join('')}</ul>`)}
+    ${more('d-t5', '틀린 문항 기록', '학생 기기에 남는 틀린 문항 표시', `<p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-shoot-wage</code>는 권리 나침반의 불공정 격추 라운드에서 놓친 임금 카드)으로 저장돼요. 라운드 id와 문항 id·태그는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>`)}
+    ${REC.privDetails('tpriv')}
+    </div>
     <div class="row-end"><a class="btn ghost" href="#">체험관 목록</a></div>
   </section>`;
-  app.querySelectorAll('[data-tlv]').forEach(b => b.onclick = () => { S.tlv = b.dataset.tlv; save(); teacher(); document.getElementById('t2').scrollIntoView(); });
-  app.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); });
+  const bindTlv = () => app.querySelectorAll('[data-tlv]').forEach(b => b.onclick = () => {
+    S.tlv = b.dataset.tlv; save();
+    app.querySelector('#t2box').innerHTML = planTable(S.tlv); app.querySelector('#t2lv').textContent = LEVELS[S.tlv].name; bindTlv();
+    const nb = app.querySelector(`[data-tlv="${S.tlv}"]`); if (nb) nb.focus();
+  });
+  bindTlv();
+  REC.bindOpen(app);
+  if (on) REC.mount(app.querySelector('#tsrv'));
 }
 
 // 교사용 영상 시청관: 주제를 고르고 영상을 튼 뒤, 학생 체험관으로 넘어가요.
@@ -552,12 +611,14 @@ function cert() {
 }
 
 function route() {
+  roleUI();
   const h = location.hash.slice(1);
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
-  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else hub();
+  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else if (!S.role) roleScreen(); else hub();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+{ const b = document.getElementById('rolesw'); if (b) b.onclick = switchRole; }
 route();
 
 // 위쪽 소리 단추

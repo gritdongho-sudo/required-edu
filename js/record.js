@@ -407,27 +407,64 @@ const REC = (() => {
   }
 
   let fileCodes = [];
+  // 선생님 화면과 교사 대시보드가 함께 쓰는 짧은 조각: 3단계, 개인정보 한 줄, 접어 둔 개인정보 안내
+  function steps() {
+    return apiBase()
+      ? `<ol class="en-steps" aria-label="선생님이 할 일 3단계">
+        <li><b>1</b><strong>선생님 코드 만들기</strong><span>아래에서 등록하면 6자리 코드가 나와요.</span></li>
+        <li><b>2</b><strong>학생에게 코드 알려 주기</strong><span>학생은 배지나 이수증 화면에서 코드를 넣고 기록을 보내요.</span></li>
+        <li><b>3</b><strong>받은 기록 보기</strong><span>로그인하면 표, CSV, 특기사항 초안이 나와요.</span></li>
+      </ol>`
+      : '<div class="rec-steps"><div><b>1</b>학생이 배지나 이수증 화면에서 <em>이수 코드</em>를 만들어 내요</div><div><b>2</b>여기에 코드를 붙여 넣거나 파일을 골라요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>';
+  }
+  function privLine(id) {
+    const d = keepDays();
+    const head = apiBase() ? (d ? `학생 기록은 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : '학생 기록은 선생님이 지울 때까지 서버에 남아요.') : '이수 코드 정리는 이 브라우저 안에서만 해요.';
+    return `<p class="en-priv" role="note">${head} 만 14세 미만 학생은 보호자 동의가 필요할 수 있어요. <button type="button" class="en-open" data-open="${id}">자세히 보기</button></p>`;
+  }
+  function privDetails(id) {
+    const on = !!apiBase();
+    return `<details class="en-more" id="${id}"><summary><span class="en-sum-t">개인정보 · 보관 기간 · 만 14세 미만</span><small>서버에 남는 것, 지워지는 때, 보호자 동의</small></summary>
+      <div class="rec-warn en-in" role="note"><ul>
+        ${on
+          ? '<li>학생이 보낸 기록은 서버에 저장되고, 선생님 코드와 비밀번호로 로그인해야 볼 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>' + (keepDays() ? `<li><b>받은 기록은 학생이 보낸 날부터 ${keepDays()}일이 지나면 서버에서 저절로 지워져요.</b> 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요.</li>` : '') + '<li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)의 기록을 받기 전에, 보호자 동의가 필요한지 학교 개인정보 보호 담당자와 확인해 주세요. 동의가 필요하면 만 14세 미만은 보호자(법정대리인) 동의를 받아야 해요(개인정보 보호법 제22조의2). 가정통신문에 이 사이트 이용을 함께 안내하는 방법이 있어요.</li><li>붙여 넣은 이수 코드는 이 브라우저 안에서만 정리해요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'
+          : '<li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'}
+      </ul></div></details>`;
+  }
+  function nisDetails() {
+    return `<details class="en-more" id="rnis"><summary><span class="en-sum-t">생활기록부에 옮기기 전에 꼭 확인해 주세요</span><small>초안은 출발점, 점수는 적지 않기, 글자 수</small></summary>
+      <div class="rec-warn en-in" role="note"><ul>
+        <li>특기사항 초안은 학생이 이수한 체험관과 학생 생각 정리에 담긴 다짐을 생활기록부 문체로 바꾼 <b>출발점</b>이에요. 학생 글을 그대로 옮기지 않아요. 선생님이 수업에서 직접 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요.</li>
+        <li>체험 점수와 별은 수업 참고용이에요. 생활기록부에는 점수나 순위를 적지 않아요.</li>
+        <li>학교급별 글자 수 제한과 기재 요령에 맞는지 함께 확인해 주세요.</li>
+      </ul></div></details>`;
+  }
+  // [data-open] 단추: 접힌 상자를 펴고 그 자리로 가요.
+  function bindOpen(root) {
+    root.querySelectorAll('[data-open]').forEach(b => b.onclick = e => {
+      e.preventDefault();
+      const d = root.querySelector('#' + b.dataset.open); if (!d) return;
+      d.open = true; try { d.scrollIntoView({ block: 'start' }); } catch (x) {}
+      const s = d.querySelector('summary'); if (s && s.focus) s.focus();
+    });
+  }
   function page(app) {
     document.getElementById('helpbar').hidden = true;
     fileCodes = []; // 다시 들어오면 빈 화면이므로 예전에 고른 파일의 코드도 비워요
     const on = !!apiBase();
-    app.innerHTML = `<section class="doc-page records">
-      <p class="crumb"><a href="#teacher">선생님용 안내</a> › 교사 대시보드</p>
+    app.innerHTML = `<section class="doc-page records en-page">
+      <p class="crumb"><a href="#teacher">선생님 화면</a> › 교사 대시보드</p>
       <h1>교사 대시보드</h1>
-      <p class="lead">${on ? '선생님 코드를 만들어 학생에게 알려 주면, 학생이 체험관을 마친 뒤 기록을 바로 보내요. 받은 기록을 한 표로 보고, CSV와 창의적 체험활동 특기사항 초안으로 정리해요.' : '학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.'}</p>
-      ${on
-        ? '<div class="rec-steps"><div><b>1</b>여기서 등록하고 받은 <em>선생님 코드</em>를 학생에게 알려 줘요</div><div><b>2</b>학생이 배지나 이수증 화면에서 코드를 넣고 바로 보내요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>'
-        : '<div class="rec-steps"><div><b>1</b>학생이 배지나 이수증 화면에서 <em>이수 코드</em>를 만들어 내요</div><div><b>2</b>여기에 코드를 붙여 넣거나 파일을 골라요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>'}
-      <div class="rec-warn" role="note"><b>생활기록부에 옮기기 전에 꼭 확인해 주세요</b><ul>
-        <li>특기사항 초안은 학생이 이수한 체험관과 학생 생각 정리에 담긴 다짐을 생활기록부 문체로 바꾼 <b>출발점</b>이에요. 학생 글을 그대로 옮기지 않아요. 선생님이 수업에서 직접 관찰한 내용으로 확인하고 고쳐 쓴 뒤 NEIS에 입력해 주세요.</li>
-        <li>체험 점수와 별은 수업 참고용이에요. 생활기록부에는 점수나 순위를 적지 않아요.</li>
-        <li>학교급별 글자 수 제한과 기재 요령에 맞는지 함께 확인해 주세요.</li>
-        ${on
-          ? '<li>학생이 보낸 기록은 서버에 저장되고, 선생님 코드와 비밀번호로 로그인해야 볼 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>' + (keepDays() ? `<li><b>받은 기록은 학생이 보낸 날부터 ${keepDays()}일이 지나면 서버에서 저절로 지워져요.</b> 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요.</li>` : '') + '<li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)의 기록을 받기 전에, 보호자 동의가 필요한지 학교 개인정보 보호 담당자와 확인해 주세요. 동의가 필요하면 만 14세 미만은 보호자(법정대리인) 동의를 받아야 해요(개인정보 보호법 제22조의2). 가정통신문에 이 사이트 이용을 함께 안내하는 방법이 있어요.</li><li>붙여 넣은 이수 코드는 이 브라우저 안에서만 정리해요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'
-          : '<li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'}
-      </ul></div>
+      <p class="lead">${on ? '선생님 코드로 학생 기록을 받아 표, CSV, 특기사항 초안으로 정리해요.' : '학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.'}</p>
+      ${steps()}
+      ${privLine('rpriv')}
       ${on ? '<div id="tsrv" class="tsrv"></div>' : ''}
-      <section class="rec-offline" aria-labelledby="roffh">
+      <div class="en-go"><a class="btn" href="#watch">영상 시청관</a><a class="btn" href="#">체험관 해 보기</a><a class="btn ghost" href="#teacher">선생님 화면</a></div>
+      <div class="en-mores">
+      ${nisDetails()}
+      ${privDetails('rpriv')}
+      <details class="en-more" id="roffd"${on ? '' : ' open'}><summary><span class="en-sum-t">학생이 낸 이수 코드 붙여 넣기</span><small>${on ? '인터넷이 안 되거나 선생님 코드가 없을 때' : '코드나 파일을 모아 표로 정리해요'}</small></summary>
+      <section class="rec-offline en-in" aria-labelledby="roffh">
         <h2 id="roffh">학생이 낸 이수 코드 붙여 넣기</h2>
         ${on ? '<p class="hint">인터넷이 안 되거나 선생님 코드 없이 학생이 이수 코드나 파일을 냈을 때 여기서 정리해요. 이 표는 서버로 가지 않고 이 브라우저 안에서만 만들어져요.</p>' : ''}
         <label class="q" for="rin">이수 코드 붙여 넣기 (한 줄에 하나)</label>
@@ -437,9 +474,11 @@ const REC = (() => {
         <p class="hint" id="rfmsg" role="status"></p>
         <div class="row-end"><button type="button" class="btn ghost" id="rclr">모두 비우기</button><button type="button" class="btn primary" id="rgo">정리하기</button></div>
         <div id="rres" aria-live="polite"></div>
-      </section>
-      <div class="row-end"><a class="btn ghost" href="#teacher">선생님용 안내</a><a class="btn ghost" href="#">체험관 목록</a></div>
+      </section></details>
+      </div>
+      <div class="row-end"><a class="btn ghost" href="#teacher">선생님 화면</a><a class="btn ghost" href="#">체험관 목록</a></div>
     </section>`;
+    bindOpen(app);
     const run = () => render(app);
     app.querySelector('#rgo').onclick = run;
     app.querySelector('#rclr').onclick = () => { fileCodes = []; app.querySelector('#rin').value = ''; app.querySelector('#rfile').value = ''; app.querySelector('#rfmsg').textContent = ''; app.querySelector('#rres').innerHTML = ''; };
@@ -661,5 +700,5 @@ const REC = (() => {
     };
   }
 
-  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, traits, csv, draftsCsv, neisBytes, panel, bindPanel, page, collect, sidProblem, fromRow };
+  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, traits, csv, draftsCsv, neisBytes, panel, bindPanel, page, collect, sidProblem, fromRow, steps, privLine, privDetails, bindOpen, mount: server, on: () => !!apiBase() };
 })();

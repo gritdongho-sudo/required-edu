@@ -1,0 +1,78 @@
+/* 첫 화면 역할 고르기, 선생님 화면·교사 대시보드 간단 보기 (prefix en-) */
+
+/* 위쪽 줄: 학생에게는 선생님용 바로가기를 숨겨요 */
+body[data-role="student"] .t-only{display:none}
+.top{flex-wrap:wrap;gap:var(--sp-2)}
+.top-r{flex-wrap:wrap;justify-content:flex-end}
+.top-link.role-sw{border:2px solid var(--ink);background:var(--sun);font:inherit;font-weight:700;font-size:var(--fs-xs);cursor:pointer;min-height:36px}
+.top-link.role-sw[hidden]{display:none}
+
+/* 역할 고르기 */
+.en-role{min-height:calc(100vh - 220px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--sp-5) 0}
+.en-kicker{margin:0 0 var(--sp-2);font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:var(--r-pill);padding:4px 16px;box-shadow:var(--sh-sm)}
+.en-role h1{font-size:clamp(34px,6vw,56px);margin:var(--sp-2) 0 var(--sp-5);text-shadow:0 3px 0 #fff}
+.en-cards{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:var(--sp-5);justify-content:center;width:100%}
+.en-card{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-5) var(--sp-4) var(--sp-5);border:3px solid var(--ink);border-radius:var(--r-xl);box-shadow:var(--sh-lg);cursor:pointer;font:inherit;color:var(--ink);transition:transform .15s var(--ease)}
+.en-card.en-stu{background:#ffc93c}
+.en-card.en-tch{background:#7fd3a8}
+.en-card strong{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:clamp(34px,5vw,44px);line-height:1;color:#fff;text-shadow:var(--ts-ink)}
+.en-card span{font-weight:700;font-size:var(--fs-lg);line-height:1.45;background:#fff;border:2px solid var(--ink);border-radius:var(--r-md);padding:8px 12px}
+.en-art{width:min(220px,100%);height:auto;display:block}
+.en-card:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+.en-card:focus-visible{outline:4px solid var(--brand);outline-offset:4px}
+@media (hover:hover){.en-card:hover{transform:translateY(-4px) rotate(-1deg)}.en-tch:hover{transform:translateY(-4px) rotate(1deg)}}
+.en-hint{margin-top:var(--sp-5)}
+@media (max-width:560px){
+  .en-role{min-height:0;padding:var(--sp-3) 0}
+  .en-role h1{margin-bottom:var(--sp-4)}
+  .en-cards{grid-template-columns:minmax(0,1fr);gap:var(--sp-4)}
+  .en-card{flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:left;padding:var(--sp-4)}
+  .en-art{width:120px}
+  .en-card span{flex:1 1 100%;text-align:center}
+}
+
+/* 선생님이 체험관을 둘러볼 때 허브 위 한 줄 */
+.en-tbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2);margin:0 0 var(--sp-3);padding:8px 14px;border:3px solid var(--ink);border-radius:var(--r-md);background:#d8f5e6;font-weight:700}
+.en-tbar a{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:var(--fs-lg);min-height:var(--tap);display:inline-flex;align-items:center}
+.en-tbar a::after{content:" →"}
+
+/* 선생님 화면, 교사 대시보드: 3단계 */
+.en-steps{list-style:none;margin:var(--sp-4) 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3);counter-reset:none}
+.en-steps li{position:relative;display:grid;gap:4px;align-content:start;padding:var(--sp-4);border:3px solid var(--ink);border-radius:var(--r-lg);background:#f3f7ff;box-shadow:var(--sh-sm)}
+.en-steps li:nth-child(2){background:#fff4c7}
+.en-steps li:nth-child(3){background:#dcf7ea}
+.en-steps li:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);z-index:1;font-family:Jua,Pretendard,sans-serif;font-size:24px;color:var(--ink)}
+.en-steps b{display:grid;place-items:center;width:36px;height:36px;border:3px solid var(--ink);border-radius:50%;background:var(--sun);font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:var(--fs-xl)}
+.en-steps strong{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:var(--fs-2xl);line-height:1.2}
+.en-steps span{font-size:var(--fs-sm);line-height:1.45;color:var(--sub);font-weight:600}
+@media (max-width:720px){
+  .en-steps{grid-template-columns:minmax(0,1fr)}
+  .en-steps li{grid-template-columns:auto 1fr;column-gap:var(--sp-3)}
+  .en-steps li b{grid-row:span 2}
+  .en-steps li:not(:last-child)::after{content:"↓";right:auto;left:26px;top:auto;bottom:-24px;transform:none}
+}
+
+/* 개인정보 한 줄 */
+.en-priv{margin:var(--sp-2) 0 var(--sp-3);padding:8px 12px;border:2px dashed var(--ink);border-radius:var(--r-sm);background:#fffdf3;font-size:var(--fs-sm);line-height:1.5}
+.en-open{border:0;background:none;padding:0 2px;font:inherit;font-weight:800;color:var(--brand);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+
+/* 바로 가기 단추 줄 */
+.en-go{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin:var(--sp-4) 0 var(--sp-5)}
+@media (max-width:480px){.en-go .btn{flex:1 1 100%}}
+
+/* 접어 둔 안내 */
+.en-more-h{font-size:var(--fs-2xl);margin:var(--sp-5) 0 var(--sp-2)}
+.en-mores{display:grid;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.en-more{border:3px solid var(--ink);border-radius:var(--r-md);background:#fff}
+.en-more>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--sp-3);min-height:var(--tap);padding:10px 44px 10px 14px;position:relative;cursor:pointer}
+.en-more>summary::-webkit-details-marker{display:none}
+.en-more>summary::after{content:"+";position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;background:var(--sun);font-weight:800;line-height:1}
+.en-more[open]>summary::after{content:"−"}
+.en-more[open]>summary{border-bottom:2px dashed #c9cfdc}
+.en-sum-t{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:var(--fs-xl);line-height:1.25}
+.en-more>summary small{color:var(--sub);font-weight:600;font-size:var(--fs-sm)}
+.en-in{padding:var(--sp-3) var(--sp-4) var(--sp-4)}
+.en-more .rec-warn.en-in{margin:0;border:0;border-radius:0 0 var(--r-md) var(--r-md)}
+.en-more .rec-offline.en-in{margin:0;border-top:0}
+.en-more .rec-offline h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.en-more .goal-grid{margin-top:var(--sp-2)}
