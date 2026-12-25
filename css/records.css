@@ -115,6 +115,11 @@
 .rec-gender input:checked+span{background:var(--sun)}
 .rec-gender input:checked+span::before{content:"✓ "}
 .rec-gender input:focus-visible+span{outline:3px solid var(--brand);outline-offset:3px}
+.rec-privacy{margin:var(--sp-2) 0 0;font-size:var(--fs-sm);line-height:1.55}
+.rec-privacy summary{cursor:pointer;font-weight:700;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.rec-privacy ul{margin:4px 0 0;padding:10px 14px 10px 30px;border:1px dashed var(--ink);border-radius:var(--r-sm);background:#fffdf3}
+.rec-privacy li{margin:3px 0}
+.rec-privacy li b{display:inline-block;min-width:6.5em;margin-right:4px}
 .rec-notice{margin:var(--sp-3) 0 0;padding:10px 14px;border:2px solid var(--ink);border-radius:var(--r-sm);background:#eef4ff;font-size:var(--fs-sm);font-weight:600;line-height:1.5}
 .rec-msg.ok{color:var(--ok)}
 .rec-msg.err{color:var(--no)}

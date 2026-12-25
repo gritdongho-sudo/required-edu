@@ -25,6 +25,8 @@ const CONFIG = {
   // 주소를 넣으면 학생은 배지·이수증 화면에서 선생님 코드로 기록을 바로 보내고, 선생님은 교사 대시보드에서 로그인해 받아요.
   // 비워 두면('') 서버 기능은 화면에 나오지 않고, 지금처럼 이수 코드와 파일로만 기록을 내요.
   API_BASE: 'https://required-edu-api.gritdongho.workers.dev',
+  // 학생 기록 보관 기간(일). 서버 worker/wrangler.toml 의 RETENTION_DAYS 와 같은 숫자로 맞춰요. 0이면 자동으로 지우지 않아요.
+  RETENTION_DAYS: 30,
   // 이수증 제목
   CERT_TITLE: '학교 필수교육 체험 이수증',
 };

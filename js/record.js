@@ -162,6 +162,23 @@ const REC = (() => {
   const apiBase = () => String((typeof CONFIG !== 'undefined' && CONFIG.API_BASE) || '').trim().replace(/\/+$/, '');
   const NET = '서버에 닿지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 해 주세요.';
   const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // 개인정보 안내(초안: 학교 개인정보 보호 담당자와 확인한 뒤 고쳐 써요). 보관 기간은 CONFIG.RETENTION_DAYS 를 따라요.
+  function keepDays() { const d = Number((typeof CONFIG !== 'undefined' && CONFIG.RETENTION_DAYS) || 0); return d > 0 ? d : 0; }
+  function keepLine() { const d = keepDays(); return d ? ` 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : ''; }
+  function privacyBox() {
+    const d = keepDays();
+    return `<details class="rec-privacy">
+            <summary>개인정보 안내 · 만 14세 미만 학생은 꼭 읽어요</summary>
+            <ul>
+              <li><b>보내는 것</b> 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리</li>
+              <li><b>쓰는 곳</b> 선생님이 필수교육을 마쳤는지 확인하고, 생활기록부를 쓸 때 참고해요. 다른 데에는 쓰지 않아요.</li>
+              <li><b>볼 수 있는 사람</b> 이 선생님 코드를 만든 선생님만 비밀번호로 봐요.</li>
+              <li><b>보관 기간</b> ${d ? `보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 선생님은 그 전에도 지울 수 있어요.` : '선생님이 다 쓰고 지울 때까지 서버에 남아요.'}</li>
+              <li><b>만 14세 미만이라면</b> 보호자 동의가 필요할 수 있어요. 보내기 전에 선생님께 동의를 받았는지 먼저 물어봐요.</li>
+              <li><b>보내지 않아도 돼요</b> 서버로 보내고 싶지 않으면 아래 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 선생님께 직접 내요. 이 코드는 서버로 가지 않아요.</li>
+            </ul>
+          </details>`;
+  }
   // 학번 5자리: 학년(1~3) + 반(01~20) + 번호(01~50)
   function sidProblem(sid) {
     if (!sid) return '학번을 써 주세요.';
@@ -258,7 +275,8 @@ const REC = (() => {
           </div>
           ${scope}
           <p class="hint rec-sent" id="rsent"${status ? '' : ' hidden'}>${status}</p>
-          <p class="rec-notice" id="rnote">학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리가 이 코드를 만든 선생님에게 전해져요. 선생님만 비밀번호로 볼 수 있어요.</p>
+          <p class="rec-notice" id="rnote">학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리가 이 코드를 만든 선생님에게 전해져요. 선생님만 비밀번호로 볼 수 있어요.${keepLine()}</p>
+          ${privacyBox()}
           <div class="row-end"><button type="button" class="btn primary" id="rsend" aria-describedby="rnote">${was ? '다시 보내기' : '선생님께 보내기'}</button></div>
           <p class="rec-msg" id="rsmsg" role="status"></p>
         </section>
@@ -405,7 +423,7 @@ const REC = (() => {
         <li>체험 점수와 별은 수업 참고용이에요. 생활기록부에는 점수나 순위를 적지 않아요.</li>
         <li>학교급별 글자 수 제한과 기재 요령에 맞는지 함께 확인해 주세요.</li>
         ${on
-          ? '<li>학생이 보낸 기록은 서버에 저장되고, 선생님 코드와 비밀번호로 로그인해야 볼 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li><li>붙여 넣은 이수 코드는 이 브라우저 안에서만 정리해요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'
+          ? '<li>학생이 보낸 기록은 서버에 저장되고, 선생님 코드와 비밀번호로 로그인해야 볼 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>' + (keepDays() ? `<li><b>받은 기록은 학생이 보낸 날부터 ${keepDays()}일이 지나면 서버에서 저절로 지워져요.</b> 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요.</li>` : '') + '<li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)의 기록을 받기 전에, 보호자 동의가 필요한지 학교 개인정보 보호 담당자와 확인해 주세요. 동의가 필요하면 만 14세 미만은 보호자(법정대리인) 동의를 받아야 해요(개인정보 보호법 제22조의2). 가정통신문에 이 사이트 이용을 함께 안내하는 방법이 있어요.</li><li>붙여 넣은 이수 코드는 이 브라우저 안에서만 정리해요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'
           : '<li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'}
       </ul></div>
       ${on ? '<div id="tsrv" class="tsrv"></div>' : ''}
@@ -484,7 +502,7 @@ const REC = (() => {
     box.innerHTML = `${note ? `<p class="rec-msg ${kind || 'err'}" role="status">${esc(note)}</p>` : ''}<div class="tauth">
       <form class="tcard" id="treg" novalidate>
         <h2>처음이에요: 등록하기</h2>
-        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.</p>
+        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.${keepDays() ? ` 학생 기록은 보낸 날부터 ${keepDays()}일 뒤 저절로 지워져요.` : ''}</p>
         <div class="rec-form one">
           <label>학교 이름<input id="tsch" maxlength="40" autocomplete="organization"></label>
           <label>선생님 이름<input id="ttn" maxlength="20" autocomplete="name"></label>
