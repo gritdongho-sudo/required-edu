@@ -1,15 +1,50 @@
-// 도박 예방관: 코인 기계 실험 -> 불법 도박 광고 걸러내기 -> 빚 눈덩이 멈추기. 한 화면 무대와 단계별 핵심 카드.
-// 근거: 문화체육관광부 청소년 도박 예방 안내(1336, 찾아가는 예방교육), 국민콜 110 「도박문제 상담 1336」 안내(한국도박문제예방치유원). 모든 인물과 장소는 가상입니다.
+// 도박 예방관: 확률 실험실. 실험 노트 네 장(확률·광고 해부·빚 그래프·멈춤)을 차례로 해요. 넷을 다 통과해야 배지예요.
+// 근거: 문화체육관광부 청소년 도박 예방 안내(1336, 찾아가는 예방교육), 국민콜 110 「도박문제 상담 1336」 안내(한국도박문제예방치유원),
+// 법제처 찾기쉬운생활법령(이자제한법 최고 이자율 연 20%), 정책브리핑 「확률형 아이템 정보 공개 의무화」(게임산업법 시행령, 2024.3.22 시행).
+// 모든 인물, 게임, 광고, 장소는 가상입니다. 도박하는 방법은 다루지 않아요.
 HALLS.push({
   id: 'gamble', title: '확률 실험실', topic: '도박 예방', color: '#ca8a04', cs: '#854d0e', mark: '확',
-  genre: '비법 카드와 6라운드: 코인 기계, 광고 돋보기, 알림 방어전, 빚 멈추기, 멈춤 타이머, 결정의 순간',
-  summary: '실험용 코인으로 기계를 돌려 결과를 그래프로 보고, 휴대폰에 오는 불법 도박 광고를 걸러 내고, 불어나는 빚을 멈춰요.',
+  genre: '확률 실험실: 실험 노트 4장 11라운드 (확률, 광고 해부, 빚 그래프, 멈춤)',
+  summary: '확률 연구원이 되어 실험 노트 네 장을 채워요. 코인 기계와 시뮬레이터, 뽑기 확률, 광고 해부, 빚 그래프, 멈춤 버튼까지.',
+  concept: { e: '오늘 나는 과학실의 꼬마 확률 연구원이에요', m: '오늘 나는 확률 실험실 연구원이에요', h: '오늘 나는 확률 실험실 연구원이에요' },
   story: {
-    e: '가상초등학교 과학실에 "돌리면 코인이 두 배!"라는 기계가 들어왔어요. 진짜 돈 대신 실험용 코인으로, 이 기계가 누구 편인지 밝혀 봐요.',
-    m: '가상중학교 과학실에 실험용 코인 기계가 들어왔어요. 요즘 반 친구들 휴대폰에 "쉽게 돈 버는 게임" 광고가 자주 온대요. 확률 탐정이 되어 속임수를 밝혀요.',
-    h: '가상고등학교 동아리실에 실험용 코인 기계가 들어왔어요. 온라인 도박 광고와 대리입금이 친구들 사이로 번지고 있어요. 확률과 구조로 함정을 밝혀요.',
+    e: '가상초등학교 과학실에 "돌리면 두 배!" 기계가 들어왔어요. 진짜 돈 대신 실험용 코인으로 실험 네 개를 해요. 실험 노트 네 장에 확인 도장을 받으면 배지를 받아요.',
+    m: '가상중학교 과학실에 실험용 코인 기계가 들어왔어요. 요즘 친구들 휴대폰에는 "쉽게 돈 버는 게임" 광고와 대리입금 글이 자주 와요. 확률, 광고, 빚, 멈춤까지 실험 네 개로 속임수를 밝혀요.',
+    h: '가상고등학교 과학실에 실험용 코인 기계가 들어왔어요. 불법 온라인 도박 광고와 대리입금이 친구들 사이로 번지고 있어요. 하우스 엣지부터 빚 그래프까지 실험 네 개로 구조를 밝혀요.',
   },
-  go: '실험실로',
+  go: '실험 1 시작',
+  questPass: 0.6,
+  questArt: id => gqQuestArt(id),
+  quest: [
+    { id: 'q1', tag: '확률', day: '실험 1', art: 'q1', title: '확률 실험: 기계는 누구 편?', what: '기계를 돌리고, 20명을 시뮬레이션하고, 뽑기 확률을 계산해요',
+      story: { e: '실험용 코인으로 기계를 돌려 봐요. 친구 20명이 함께 하면 어떻게 될까요? 게임 뽑기 상자의 확률도 들여다봐요.', m: '실험용 코인으로 기계를 돌린 뒤, 20명이 몇백 판씩 하면 어떻게 되는지 시뮬레이터로 확인해요. 게임 뽑기 확률도 계산해요.' },
+      clear: '실험 1 확인 도장! 오래 할수록 운영하는 쪽이 이긴다는 것을 그래프로 봤어요.',
+      cards: [
+        { t: '기계는 누구 편?', b: '도박 기계와 사이트는 오래 할수록 운영하는 쪽이 돈을 벌도록 짜여 있어요. 짧게는 따는 사람도 나오지만, 그것이 미끼예요.' },
+        { t: { e: '확률은 기억하지 않아요', m: '확률은 기억하지 않아요', h: '하우스 엣지' }, b: { e: '열 번 꽝이 나와도 다음 판 확률은 그대로예요. "이번엔 꼭!"은 확률을 바꾸지 않아요.', m: '열 번 꽝이 나와도 다음 판 확률은 그대로예요. "이번엔 꼭!"은 확률을 바꾸지 않아요.', h: '건 돈 가운데 평균적으로 운영자 몫이 되는 비율이에요. 판이 쌓일수록 실제 결과가 이 비율에 가까워져요.' } },
+      ], rounds: ['machine', 'sim', 'loot'] },
+    { id: 'q2', tag: '해부', day: '실험 2', art: 'q2', title: '광고 해부', what: '광고에 이름표를 붙여 해부하고, 숨은 문구를 찾고, 알림을 걸러요',
+      story: '실험대 위에 SNS 광고, 대리입금 글, 게임 내기방 화면이 올라왔어요. 어떤 장치로 사람을 끌어들이는지 해부해요.',
+      clear: '실험 2 확인 도장! 미끼, 거짓 약속, 숨긴 조건, 재촉을 가려냈어요.',
+      cards: [
+        { t: '광고 속 네 장치', b: '공짜·보너스 미끼, "무조건 수익" 같은 거짓 약속, 작은 글씨에 숨긴 조건, "오늘만!" 재촉. 하나라도 보이면 멈춰요.' },
+        { t: '청소년과 도박', b: { e: '청소년은 돈을 거는 어떤 도박에도 참여할 수 없어요. "누구나 가입", "상품권 충전" 광고는 불법 사이트의 신호예요.', m: '허가 없는 온라인 도박 사이트는 불법이고, 청소년은 복권이나 스포츠 베팅처럼 허가된 것도 할 수 없어요. "학생도 가입", "상품권 충전"은 불법 사이트 신호예요.', h: '허가 없는 온라인 도박 사이트는 불법이고, 운영자뿐 아니라 이용한 사람도 처벌받을 수 있어요. 청소년은 복권이나 스포츠 베팅처럼 허가된 것도 할 수 없어요.' } },
+      ], rounds: ['dissect', 'hunt', 'ads'] },
+    { id: 'q3', tag: '빚', day: '실험 3', art: 'q3', title: '빚 그래프', what: '대리입금 빚 그래프를 그리고, 불어나는 빚 눈덩이를 멈춰요',
+      story: { e: '민재가 "조금만 더 갚으면 돼"라는 말에 돈을 빌렸어요. 빚이 어떻게 커지는지 막대그래프로 그려 보고 멈출 방법을 찾아요.', m: '민재가 SNS 대리입금으로 5만 원을 빌렸어요. 날마다 빚이 얼마가 되는지 그래프로 그려 보고, 눈덩이를 멈출 사람을 찾아요.' },
+      clear: '실험 3 확인 도장! 빚은 혼자 끌어안지 않고 털어놓아야 멈춘다는 것을 알았어요.',
+      cards: [
+        { t: '대리입금이란?', b: { e: '돈을 대신 넣어 주고 짧은 기간 뒤 훨씬 많이 갚으라는 거예요. 늦으면 돈이 더 붙고 겁주는 연락이 오기도 해요.', m: '돈을 대신 보내 주고 며칠 뒤 큰 "수고비"를 붙여 받는 거예요. 법이 정한 최고 이자(1년에 20%)를 훨씬 넘는 불법 사채예요.' } },
+        { t: '돌려막기', b: '빚을 갚으려고 다른 곳에서 또 빌리면 빚이 빚을 낳아요. 혼자 막으려 하지 말고 어른에게 털어놓아요.' },
+      ], rounds: ['graph', 'debt'] },
+    { id: 'q4', tag: '멈춤', day: '실험 4', art: 'q4', title: '멈춤 실험', what: '도박 문제 신호에 브레이크를 밟고, 멈출 때를 잡고, 마지막 결정을 내려요',
+      story: '마지막 실험이에요. 친구 도윤이의 하루하루에서 위험 신호를 잡아 멈추고, "한 판만 더"를 이기는 방법을 찾아요.',
+      clear: '실험 4 확인 도장! 실험 노트 네 장을 모두 채웠어요.',
+      cards: [
+        { t: '도박 문제 신호', b: '잃은 돈을 되찾으려 또 하기, 점점 더 많이 걸기, 숨기거나 거짓말하기, 돈 빌리기, 안 하면 짜증 나기, 잠과 공부 놓치기.' },
+        { t: '본전 생각과 도움', b: { e: '잃은 돈을 되찾고 싶을 때가 바로 멈출 때예요. 부모님, 선생님, 1336(무료 상담)에 털어놓아요.', m: '잃은 돈을 되찾으려 더 걸 때가 멈출 때예요. 어른과 1336(무료, 9~22시)에 털어놓으면 함께 멈출 방법을 찾아요.' } },
+      ], rounds: ['brake', 'stop', 'decide'] },
+  ],
   badge: '확률 탐정',
   help: ['1336', '1388', '112'],
   cards: [
@@ -21,21 +56,31 @@ HALLS.push({
   stages: [
     { id: 'machine', label: '코인 기계', title: '기계를 10번 돌려 봐요', what: '기계를 돌리고, 100번 뒤 코인을 막대로 예상한 다음, 화면에 번쩍이는 미끼를 잡아요.',
       run(el, done, ctx) { gbMachine(el, done, ctx); } },
+    { id: 'sim', label: '20명 시뮬레이터', title: '20명 확률 시뮬레이터', what: '판 수를 바꿔 가며 20명의 코인 그래프를 돌려 보고, 결과를 읽어요.',
+      run(el, done, ctx) { gqSim(el, done, ctx); } },
+    { id: 'loot', label: '뽑기 상자', title: '뽑기 상자 확률 실험', what: '뽑기 상자를 열어 보고, 확률표를 확인하고, 100명 가운데 몇 명이 전설을 얻을지 계산해요.',
+      run(el, done, ctx) { gqLoot(el, done, ctx); } },
+    { id: 'dissect', label: '광고 해부', title: '광고 해부대', what: '이름표(미끼, 거짓 약속, 숨긴 조건, 재촉, 끌어들이기)를 끌어다 광고의 알맞은 곳에 붙여요.',
+      run(el, done, ctx) { gqDissect(el, done, ctx); } },
     { id: 'hunt', label: '광고 돋보기', title: '광고 돋보기: 웹툰 속 도박 광고', what: '웹툰을 보다 뜬 광고에서 도박으로 끌어들이는 수상한 문구를 시간 안에 찾아 눌러요.',
       run(el, done, ctx) { gbHunt(el, done, ctx); } },
     { id: 'ads', label: '알림 방어전', title: '밤마다 오는 알림 방어전', what: '시간 안에 불법 도박 광고는 왼쪽으로 차단, 괜찮은 알림은 오른쪽으로 보내요.',
       run(el, done, ctx) { gbAds(el, done, ctx); } },
+    { id: 'graph', label: '빚 그래프', title: '빚 그래프 그리기', what: '대리입금 조건을 읽고 날짜별 빚 막대를 올려 그래프를 완성해요.',
+      run(el, done, ctx) { gqGraph(el, done, ctx); } },
     { id: 'debt', label: '빚 멈추기', title: '불어나는 빚 눈덩이', what: '굴러오는 빚 눈덩이가 커지기 전에 사람을 누르거나 번호를 눌러 도움을 청해요.',
       run(el, done, ctx) { gbDebt(el, done, ctx); } },
+    { id: 'brake', label: '멈춤 브레이크', title: '멈춤 브레이크 실험', what: '도윤이의 하루가 길 위 표지판으로 다가와요. 도박 문제 신호가 브레이크 칸에 오면 멈춤을 눌러요.',
+      run(el, done, ctx) { gqBrake(el, done, ctx); } },
     { id: 'stop', label: '멈춤 타이머', title: '충동 멈춤 타이머', what: '"한 판만 더" 생각이 커지는 시간이 흘러가요. 알맞은 때에 멈추고, 차단하고, 도움을 청해요.',
       run(el, done, ctx) { gbStop(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 친구가 보낸 링크', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, GAMBLE_DC); } },
   ],
   reflect: {
-    e: '"돌리면 코인이 두 배!" 같은 말을 들으면 어떻게 할까요? 오늘 실험에서 알게 된 것과 함께 써 보세요.',
-    m: '처음에 몇 번 따게 해 주고 "거의 맞을 뻔"을 보여 주는 까닭이 무엇인지, 오늘 본 그래프와 함께 써 보세요.',
-    h: '청소년 도박이 불법 온라인 광고와 대리입금으로 번지는 구조를 설명하고, 친구가 빠졌을 때 내가 할 수 있는 일을 써 보세요.',
+    e: '네 실험 가운데 하나를 골라요. 그 실험에서 알게 된 것과, "돌리면 두 배!" 같은 말을 들으면 할 행동을 써 보세요.',
+    m: '네 실험(확률, 광고 해부, 빚 그래프, 멈춤) 가운데 하나를 골라, 그래프나 광고에서 본 근거를 들어 내가 도박을 멀리할 까닭과 행동 한 가지를 써 보세요.',
+    h: '네 실험 가운데 하나를 근거로, 청소년이 불법 도박과 대리입금에 빠지는 구조를 설명하고 나나 친구가 멈추기 위해 할 수 있는 일을 써 보세요.',
   },
 });
 
@@ -170,7 +215,7 @@ function gbMachine(el, done, ctx) {
             { i: '오래 할수록', t: '오르내려도 결국 잃어요. "본전 찾기"는 더 큰 손해로 가요', miss: wrong.includes('far') },
             { i: '미끼', t: '첫판 당첨, "아깝다!", "행운 타임"은 멈추지 못하게 하는 장치예요', miss: wrong.includes('bait') },
           ],
-          note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: '광고 돋보기로',
+          note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: '시뮬레이터로',
         }, () => done({ score, max, wrong, skipEnd: true }));
       });
     };
@@ -242,7 +287,7 @@ function gbAds(el, done, ctx) {
         { i: '할 일', t: '열지 말고 차단·신고, 어른에게 알려요' },
         ...(lv() === 'e' ? [] : [{ i: '대리입금', t: '돈을 빌려준다는 광고는 불법 사채일 수 있어요' }]),
       ],
-      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: '빚 눈덩이 보기',
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: '다음 라운드로',
     }, () => done({ score, max: items.length, wrong, skipEnd: true })));
   };
   startPad(F, '알림 방어전', '밤마다 알림이 와요. 시간 안에 불법 도박 광고는 왼쪽(차단·신고), 괜찮은 알림은 오른쪽으로 보내요. 카드를 손가락으로 밀어도 돼요.', show);
@@ -563,4 +608,556 @@ function gbStop(el, done, ctx) {
     },
     next: '결정의 순간으로',
   });
+}
+
+// ===================== 4스테이지 확률 실험실 (gq-) =====================
+// 같은 씨앗이면 늘 같은 결과가 나오는 난수. 실험을 다시 해도 그래프가 같아서 질문의 정답이 흔들리지 않아요.
+function gqRng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32; }
+
+// 미션 질문 상자. o = { q, opts:[{t, ok, why}], keep(순서 그대로), next, onPick(ok) }. 처음 고른 답으로 채점하고 까닭을 보여요.
+function gqAsk(F, box, o, cb) {
+  const list = o.keep ? o.opts.slice() : shuffle(o.opts);
+  box.hidden = false;
+  box.innerHTML = `<p class="gq-q">${esc(o.q)}</p><div class="gq-ops${o.keep ? ' row' : ''}">${list.map((x, i) => `<button class="gq-op" data-i="${i}">${esc(x.t)}</button>`).join('')}</div><p class="gq-why" hidden></p><div class="gq-nx"></div>`;
+  F.say(o.say || '알맞은 답을 골라요');
+  let over = false;
+  box.querySelectorAll('.gq-op').forEach(b => b.onclick = () => {
+    if (over) return; over = true;
+    const x = list[+b.dataset.i], ok = !!x.ok, right = list.find(z => z.ok);
+    buzz(ok);
+    box.querySelectorAll('.gq-op').forEach((c, j) => { c.disabled = true; if (list[j].ok) c.classList.add('right'); else if (c === b) c.classList.add('miss'); });
+    const w = box.querySelector('.gq-why'); w.hidden = false; w.className = 'gq-why ' + (ok ? 'good' : 'bad');
+    w.textContent = (ok ? '' : `${x.why ? x.why + ' ' : ''}정답은 "${right.t}". `) + (right.why || '');
+    F.say(ok ? '맞아요!' : '정답과 까닭을 읽어 봐요', ok);
+    if (o.onPick) o.onPick(ok);
+    const nb = document.createElement('button'); nb.className = 'btn primary'; nb.textContent = o.next || '다음';
+    nb.onclick = () => cb(ok); box.querySelector('.gq-nx').appendChild(nb); nb.focus({ preventScroll: true });
+  });
+}
+
+// ---- 실험 1-2. 20명 확률 시뮬레이터: 판 수 막대를 바꿔 돌리고, 그래프를 읽어요 ----
+function gqSim(el, done, ctx) {
+  const P = 20, MAX = 500, START = 100, WIN = .45;
+  let paths = [];
+  const up = n => paths.filter(p => p[n] > START).length;
+  const avg = n => paths.reduce((a, p) => a + p[n], 0) / P;
+  for (let sd = 1; sd < 400; sd++) {
+    const R = gqRng(sd * 7919 + 13);
+    paths = Array.from({ length: P }, () => { let c = START; const a = [c]; for (let i = 0; i < MAX; i++) { if (c > 0) c += R() < WIN ? 1 : -1; a.push(c); } return a; });
+    if (up(10) >= 3 && up(10) <= 8 && up(500) <= 1 && up(100) < up(10) && avg(100) < START - 3) break;
+  }
+  const vault = n => P * START - paths.reduce((a, p) => a + p[n], 0);
+  const n10 = up(10), n500 = up(500), v500 = vault(500);
+  const rule = byLv({
+    e: '20명이 실험용 코인 100개씩 들고 시작해요. 한 판에 1코인을 걸고, 이기면 2코인을 받아요. 이길 확률은 100번에 45번이에요.',
+    m: '20명이 100코인씩 들고 시작해요. 한 판에 1코인, 이기면 건 코인의 두 배를 받아요. 이길 확률은 45%, 절반보다 조금 낮게 짜여 있어요.',
+  });
+  const S = [
+    { run: 10, tip: '판 수를 10판으로 맞추고 "실험 시작"을 눌러요' },
+    { tag: 'up10', q: '20명 가운데 코인이 처음(100)보다 늘어난 사람은 몇 명인가요? 그래프 아래 숫자를 봐요', opts: [{ t: `${n10}명`, ok: true, why: '짧게 하면 따는 사람도 나와요. 이 모습이 "나도 딸 수 있다"는 미끼가 돼요.' }, { t: '0명' }, { t: '20명 모두' }] },
+    { run: 100, tip: '이번엔 판 수를 100판으로 바꿔 돌려요' },
+    { tag: 'avg', q: '굵은 빨간 선(20명 평균)은 어떻게 움직였나요?', opts: [{ t: '시작선보다 아래로 내려갔어요', ok: true, why: '판이 쌓일수록 평균은 아래로 내려가요. 이길 확률이 절반보다 낮게 짜여 있기 때문이에요.' }, { t: '시작선보다 위로 올라갔어요' }, { t: '시작선 그대로예요' }] },
+    { tag: 'predict', q: '판 수를 500판으로 늘리면, 코인이 늘어난 사람은 어떻게 될까요? 먼저 예상해요', opts: [{ t: '거의 없어져요', ok: true, why: '오래 할수록 거의 모두 잃어요. 실험으로 확인해 봐요.' }, { t: '더 많아져요', why: '오래 하면 따는 사람이 늘 것 같지만 반대예요.' }, { t: '그대로예요' }], next: '500판 실험하러' },
+    { run: 500, tip: '판 수를 500판으로 맞추고 돌려 예상을 확인해요' },
+    { tag: 'up500', q: '500판 뒤 코인이 늘어난 사람은 몇 명인가요?', opts: [{ t: `${n500}명`, ok: true, why: `10판일 때는 ${n10}명이었는데, 500판 뒤에는 ${n500}명이에요. 오래 할수록 거의 모두 잃어요.` }, { t: `${n10}명` }, { t: '20명 모두' }] },
+    { tag: 'vault', q: '500판 뒤 운영자 금고는 어떻게 됐나요?', opts: [{ t: `${v500}코인 늘었어요`, ok: true, why: '20명이 잃은 코인이 모두 운영자 금고로 가요. 그래서 운영하는 쪽은 결국 이겨요.' }, { t: '줄었어요' }, { t: '그대로예요' }] },
+    lv() === 'e'
+      ? { tag: 'ev', q: '이렇게 짜인 게임을 오래 하면 결국 누가 이길까요?', opts: [{ t: '운영하는 쪽', ok: true, why: '운영하는 쪽은 처음부터 이기도록 확률을 짜 놓아요.' }, { t: '운이 좋은 사람' }, { t: '끝까지 버틴 사람' }] }
+      : { tag: 'ev', q: '이 게임은 10코인을 걸면 평균 9코인이 돌아오게 짜여 있어요. 100코인을 걸면 평균 몇 코인을 잃을까요?', opts: [{ t: '10코인', ok: true, why: '걸 때마다 평균 10%를 잃어요. 이렇게 평균을 내다보는 값을 기댓값이라고 해요.' }, { t: '0코인' }, { t: '50코인' }] },
+  ];
+  if (lv() === 'h') S.push({ tag: 'edge', q: '건 돈의 평균 10%가 운영자 몫이 되는 것을 하우스 엣지라고 해요. 20명이 1코인씩 500판 하면 운영자 몫은 대략?', opts: [{ t: '약 1,000코인', ok: true, why: `20명 × 500판 = 1만 코인을 걸었고, 그 10%예요. 실제 금고 ${v500}코인과 비교해 봐요.` }, { t: '약 100코인' }, { t: '0코인' }] });
+  const QN = S.filter(s => !s.run).length;
+  const F = elFrame(el, `<div class="el-fit gq-sim">
+      <div class="gq-board">
+        <p class="gq-bh"><b>20명 코인 그래프</b><span id="gn">아직 돌리지 않았어요</span></p>
+        <div class="gq-plot"><svg id="gp" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"></svg><i class="gq-cur" id="gc" hidden></i>
+          <span class="gq-key"><i class="p"></i>한 사람 <i class="a"></i>20명 평균 <i class="s"></i>시작 100</span></div>
+        <div class="gq-stats"><span class="gq-st"><small>늘어난 사람</small><b id="su">-</b></span><span class="gq-st"><small>평균 코인</small><b id="sa">-</b></span><span class="gq-st vault"><small>운영자 금고</small><b id="sv">-</b></span></div>
+      </div>
+      <div class="gq-ctl">
+        <p class="gq-rule">${esc(rule)}</p>
+        <div class="gq-n"><p>판 수 <b id="nv">10</b>판</p><input type="range" id="nr" min="10" max="500" step="10" value="10" aria-label="판 수">
+          <div class="gq-pre">${[10, 100, 500].map(n => `<button class="gq-pb" data-n="${n}">${n}판</button>`).join('')}</div></div>
+        <button class="gq-run" id="run">실험 시작</button>
+        <div class="gq-ms" id="ms" aria-live="polite"></div>
+      </div></div>`, `<span class="gb-count" id="ct">미션 1 / ${S.length}</span>`);
+  const $ = s => el.querySelector(s), ms = $('#ms'), runB = $('#run'), nr = $('#nr'), nv = $('#nv'), pbs = [...el.querySelectorAll('.gq-pb')];
+  let k = 0, N = 10, busy = false, score = 0; const wrong = [];
+  const setN = n => { N = Math.max(10, Math.min(MAX, Math.round(n / 10) * 10)); nv.textContent = N; nr.value = N; pbs.forEach(b => b.classList.toggle('on', +b.dataset.n === N)); };
+  setN(10);
+  nr.oninput = () => { if (!busy) setN(+nr.value); };
+  pbs.forEach(b => b.onclick = () => { if (!busy) { setN(+b.dataset.n); SFX.mid(); } });
+  const COL = ['#f59e0b', '#38bdf8', '#a78bfa', '#34d399', '#f472b6'];
+  const draw = n => {
+    const st = Math.max(1, Math.floor(n / 100)), idx = []; for (let i = 0; i <= n; i += st) idx.push(i); if (idx[idx.length - 1] !== n) idx.push(n);
+    let lo = START, hi = START; paths.forEach(p => idx.forEach(i => { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); }));
+    lo -= 4; hi += 4;
+    const y = v => (58 - (v - lo) / (hi - lo) * 54).toFixed(1), x = i => (i / n * 100).toFixed(1);
+    const line = (p, a) => `<polyline points="${idx.map(i => `${x(i)},${y(p[i])}`).join(' ')}" ${a}/>`;
+    const av = idx.map(i => avg(i)), avP = `<polyline points="${idx.map((i, j) => `${x(i)},${y(av[j])}`).join(' ')}" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    $('#gp').innerHTML = `<line x1="0" x2="100" y1="${y(START)}" y2="${y(START)}" stroke="#1f1b4d" stroke-width="1.4" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+      ${paths.map((p, j) => line(p, `fill="none" stroke="${COL[j % COL.length]}" stroke-width="1.2" opacity=".75" vector-effect="non-scaling-stroke"`)).join('')}${avP}`;
+    const c = $('#gc'); c.hidden = false; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
+  };
+  const stats = n => {
+    const v = vault(n);
+    $('#su').textContent = `${up(n)} / ${P}명`; $('#sa').textContent = `${Math.round(avg(n))}코인`;
+    $('#sv').textContent = `${v >= 0 ? '+' : ''}${v}코인`; $('#sv').parentNode.classList.toggle('up', v > 0);
+    $('#gn').textContent = `${n}판 돌린 결과`;
+  };
+  runB.onclick = () => {
+    if (busy) return; const s = S[k];
+    if (!s || !s.run) { F.say('오른쪽 아래 미션 질문에 먼저 답해요', false); return; }
+    if (N !== s.run) { F.say(`판 수를 ${s.run}판으로 맞춰요`, false); return; }
+    busy = true; runB.disabled = true; runB.classList.remove('go'); SFX.mid(); el.querySelector('.gq-sim').classList.add('ran');
+    ['#su', '#sa', '#sv'].forEach(q => { $(q).textContent = '…'; });
+    draw(N); F.say(`${N}판을 돌리는 중이에요`);
+    later(el, 1500, () => { busy = false; runB.disabled = false; stats(N); SFX.card(); k++; step(); });
+  };
+  const step = () => {
+    const s = S[k]; $('#ct').textContent = `미션 ${Math.min(k + 1, S.length)} / ${S.length}`;
+    if (!s) return end();
+    const box = el.querySelector('.gq-sim'); box.classList.toggle('asking', !s.run);
+    if (s.run) { ms.innerHTML = `<p class="gq-tip">${esc(s.tip)}</p>`; runB.classList.add('go'); F.say(s.tip); return; }
+    gqAsk(F, ms, s, ok => { if (ok) score++; else wrong.push(s.tag); k++; step(); });
+  };
+  const end = () => {
+    ms.innerHTML = ''; F.say(''); el.querySelector('.gq-sim').classList.remove('asking');
+    const has = t => wrong.includes(t);
+    keyCard(F, {
+      title: '20명 실험 결과', four: true,
+      points: [
+        { i: '짧게는', t: '따는 사람도 나와요. 그 모습이 "나도 딸 수 있다"는 미끼예요', miss: has('up10') },
+        { i: '오래 할수록', t: '평균선은 아래로, 늘어난 사람은 거의 없어져요', miss: has('avg') || has('predict') || has('up500') },
+        { i: '운영자 금고', t: '모두가 잃은 코인이 운영하는 쪽으로 쌓여요', miss: has('vault') },
+        { i: lv() === 'h' ? '하우스 엣지' : '기댓값', t: lv() === 'h' ? '건 돈의 일정 비율이 처음부터 운영자 몫으로 짜여 있어요' : '걸 때마다 평균적으로 잃게 짜여 있어요', miss: has('ev') || has('edge') },
+      ],
+      note: `점수 ${score} / ${QN}`, next: '다음 라운드로',
+    }, () => done({ score, max: QN, wrong, skipEnd: true }));
+  };
+  step();
+}
+
+// ---- 실험 1-3. 뽑기 상자: 직접 열어 보고, 확률표를 보고, 친구 100명 판으로 계산해요 ----
+const gqChest = '<svg viewBox="0 0 80 64" aria-hidden="true"><rect x="6" y="26" width="68" height="34" rx="5" fill="#a16207" stroke="#1f1b4d" stroke-width="3.5"/><path d="M6 30q0-22 34-22t34 22z" fill="#ca8a04" stroke="#1f1b4d" stroke-width="3.5"/><rect x="34" y="24" width="12" height="16" rx="3" fill="#fde047" stroke="#1f1b4d" stroke-width="3"/><path d="M6 44h68" stroke="#1f1b4d" stroke-width="3"/></svg>';
+function gqLoot(el, done, ctx) {
+  const SEQ = ['c', 'r', 'c', 'c', 'c', 'n', 'c', 'r', 'c', 'c'];
+  const RES = { c: ['일반 칼', 'common'], r: ['희귀 방패', 'rare'], n: ['일반 모자', 'near'] };
+  const T = pickLv([
+    { p: 1, k: 10 }, { p: 1, k: 100 }, { p: 3, k: 30 }, { p: .5, k: 100, lv: 'h' },
+  ]).map(t => Object.assign(t, { n: Math.round(100 * (1 - Math.pow(1 - t.p / 100, t.k))) }));
+  const BK = [[0, 20], [21, 40], [41, 60], [61, 80], [81, 100]];
+  const F = elFrame(el, `<div class="el-fit gq-loot">
+      <div class="gq-game">
+        <p class="gq-gt"><b>가상 히어로즈</b><span>보석 <i id="gem">100</i></span></p>
+        <p class="gq-hype" id="hy">전설 확률 UP! 이번엔 꼭!</p>
+        <button class="gq-chest" id="ch">${gqChest}<span>상자 열기 · 보석 10</span></button>
+        <p class="gq-got" id="got" aria-live="polite">상자를 10번 열어 봐요</p>
+        <button class="gq-odds" id="od">확률 보기</button>
+        <div class="gq-table" id="tb" hidden><p>확률 공개</p><ul><li class="lg"><b>전설</b>1%</li><li><b>희귀</b>20%</li><li><b>일반</b>79%</li></ul></div>
+      </div>
+      <div class="gq-lab">
+        <p class="gq-gl" id="gl">친구 100명 실험판</p>
+        <div class="gq-grid" id="gd" aria-hidden="true">${'<i></i>'.repeat(100)}</div>
+        <div class="gq-ms" id="ms" hidden></div>
+      </div></div>`, `<span class="gb-count" id="ct">상자 0 / 10</span>`);
+  const $ = s => el.querySelector(s), ms = $('#ms'), dots = [...el.querySelectorAll('.gq-grid i')];
+  let opened = 0, gem = 100, score = 0, max = 0, oddsSeen = false, wantOdds = false; const wrong = [];
+  const ask = (o, tag, cb) => { max++; gqAsk(F, ms, o, ok => { if (ok) score++; else wrong.push(tag); cb(); }); };
+  F.say('상자 열기를 눌러요. 무엇이 나오는지 봐요');
+  $('#ch').onclick = () => {
+    if (opened >= 10) return;
+    const r = SEQ[opened++], [name, cls] = RES[r]; gem -= 10; SFX.mid();
+    $('#gem').textContent = gem; $('#ct').textContent = `상자 ${opened} / 10`;
+    const g = $('#got'); g.className = 'gq-got ' + cls;
+    g.textContent = r === 'n' ? `획득: ${name}… 앗! 전설 바로 옆 칸에서 멈췄어요` : `획득: ${name}`;
+    const ch = $('#ch'); ch.classList.remove('shk'); void ch.offsetWidth; ch.classList.add('shk');
+    $('#hy').textContent = opened >= 7 ? '거의 다 왔어요! 다음엔 꼭 전설!' : '전설 확률 UP! 이번엔 꼭!';
+    F.say(r === 'n' ? '"아깝다!"가 또 나왔어요' : `${opened}번 열었어요`);
+    if (opened >= 10) { $('#ch').disabled = true; later(el, 700, () => { el.querySelector('.gq-loot').classList.add('done'); fall(); }); }
+  };
+  const fall = () => ask({
+    q: '10번 열었는데 전설이 안 나왔어요. 11번째에 전설이 나올 확률은?',
+    opts: [{ t: '그대로예요', ok: true, why: '상자는 앞의 결과를 기억하지 않아요. 몇 번째든 확률은 같아요. "이번엔 꼭!"은 확률을 바꾸지 않아요.' }, { t: '안 나온 만큼 훨씬 높아져요', why: '그렇게 느껴지지만 착각이에요.' }, { t: '거의 100%예요' }],
+  }, 'fall', odds);
+  const odds = () => {
+    ms.innerHTML = '<p class="gq-tip">왼쪽 아래 "확률 보기"를 눌러 진짜 확률을 확인해요</p>'; ms.hidden = false;
+    wantOdds = true; $('#od').classList.add('go'); F.say('"확률 보기"를 눌러요');
+    if (oddsSeen) later(el, 300, oddQ);
+  };
+  $('#od').onclick = () => {
+    $('#tb').hidden = false; $('#od').classList.remove('go'); SFX.card();
+    if (!oddsSeen) { oddsSeen = true; if (wantOdds) later(el, 400, oddQ); }
+  };
+  const oddQ = () => ask(lv() === 'e' ? {
+    q: '"전설 확률 UP!"이라는 글을 봤어요. 뽑기 전에 먼저 확인할 것은?',
+    opts: [{ t: '확률표에 적힌 진짜 확률', ok: true, why: '큰 글씨 광고 대신 확률표를 봐요. 전설은 100번에 1번뿐이에요.' }, { t: '"이번엔 꼭!" 글자' }, { t: '친구가 뽑은 화면' }],
+  } : {
+    q: '우리나라에서 게임 뽑기(확률형 아이템) 확률은 어떻게 해야 할까요?',
+    opts: [{ t: '게임 안, 누리집, 광고에 알아보기 쉽게 공개해야 해요', ok: true, why: '2024년 3월 22일부터 게임 회사는 뽑기 확률을 알아보기 쉽게 공개해야 해요. 뽑기 전에 확률부터 확인해요.' }, { t: '회사 비밀이라 숨겨도 돼요' }, { t: '돈을 많이 쓴 사람에게만 알려 줘요' }],
+  }, 'odds', () => trial(0));
+  const fill = n => {
+    dots.forEach(d => d.className = '');
+    const ord = shuffle(dots.map((d, i) => i)).slice(0, n); let j = 0;
+    const go = () => { const end = Math.min(n, j + 8); for (; j < end; j++) dots[ord[j]].className = 'on'; if (j < n) later(el, 40, go); else dots.forEach(d => { if (!d.className) d.className = 'no'; }); };
+    go();
+  };
+  const trial = t => {
+    if (t >= T.length) return cost();
+    const x = T[t], P = String(x.p);
+    dots.forEach(d => d.className = '');
+    $('#gl').textContent = `실험 ${t + 1}: 전설 ${P}% · 100명이 ${x.k}번씩`;
+    const why = `계산하면 약 ${x.n}명이에요. 100명 가운데 ${100 - x.n}명은 ${x.k}번을 뽑고도 전설을 못 얻어요.` + (lv() === 'h' ? ` (1 − ${(1 - x.p / 100).toFixed(3).replace(/0+$/, '')}^${x.k} ≈ ${(x.n / 100).toFixed(2)})` : '');
+    ask({
+      q: `전설 확률 ${P}%. 친구 100명이 각자 ${x.k}번씩 뽑으면, 전설을 하나라도 얻는 친구는 몇 명쯤일까요?`, keep: true,
+      opts: BK.map(([a, b]) => { const ok = x.n >= a && x.n <= b; return { t: `${a}~${b}명`, ok, why: ok ? why : undefined }; }),
+      onPick: () => fill(x.n), next: t + 1 < T.length ? '다음 실험' : '다음',
+    }, 'odds' + t, () => trial(t + 1));
+  };
+  const cost = () => {
+    const x = T.find(z => z.k === 100);
+    dots.forEach(d => d.className = '');
+    $('#gl').textContent = '뽑기에 드는 돈';
+    ask({
+      q: `한 번 뽑는 데 1,000원이라면, 100번 뽑는 데 드는 돈은? (그래도 100명 가운데 ${100 - x.n}명은 전설을 못 얻어요)`,
+      opts: [{ t: '10만 원', ok: true, why: '1,000원 × 100번 = 10만 원이에요. 확률이 낮은 뽑기는 큰돈을 써도 못 얻을 수 있어요. 빌려서 뽑지 않고, 쓸 돈과 횟수를 미리 정해요.' }, { t: '1만 원' }, { t: '1천 원' }],
+    }, 'cost', end);
+  };
+  const end = () => {
+    ms.hidden = true; F.say('');
+    const has = t => wrong.some(w => w.startsWith(t));
+    keyCard(F, {
+      title: '뽑기 상자의 비밀', four: true,
+      points: [
+        { i: '기억 못 해요', t: '열 번 꽝이어도 다음 판 확률은 그대로예요. "이번엔 꼭!"은 미끼예요', miss: has('fall') },
+        { i: '확률표 먼저', t: lv() === 'e' ? '큰 글씨 광고 말고 확률표의 숫자를 봐요' : '뽑기 확률은 공개해야 해요. 뽑기 전에 확률표를 확인해요', miss: wrong.includes('odds') },
+        { i: '낮은 확률', t: '100번을 뽑아도 못 얻는 사람이 많아요', miss: wrong.some(w => /^odds\d/.test(w)) },
+        { i: '돈 계산', t: '돈을 내고 운에 맡기는 뽑기는 도박과 닮았어요. 빌려서 뽑지 않아요', miss: has('cost') },
+      ],
+      note: `점수 ${score} / ${max}`, next: '실험 1 결과 보기',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+}
+
+// ---- 실험 2-1. 광고 해부대: 이름표를 끌어다(또는 골라 눌러) 광고의 알맞은 곳에 붙여요 ----
+const GQ_LABELS = [
+  { id: 'bait', n: '미끼', d: { e: '공짜·보너스로 꾀어요', m: '공짜·보너스로 끌어들여요' }, c: '#f59e0b' },
+  { id: 'lie', n: '거짓 약속', d: '"무조건", "보장"은 거짓말', c: '#ef4444' },
+  { id: 'hide', n: '숨긴 조건', d: '작은 글씨 속 진짜 조건', c: '#8b5cf6' },
+  { id: 'rush', n: '재촉', d: '생각할 틈을 안 줘요', c: '#0ea5e9' },
+  { id: 'pull', n: '끌어들이기', d: '친구까지 데려오게 해요', c: '#22c55e' },
+];
+const GQ_ADS = [
+  { id: 'a1', skin: 'sns', who: '가상캐시_공식', sub: '광고 · 추천 게시물', title: '가상캐시 스포츠 맞히기', zones: [
+    { id: 'bait', t: '가입만 해도 3만 포인트!', cls: 'big', why: '공짜 포인트로 가입하게 만드는 미끼예요' },
+    { id: 'lie', t: { e: '이기는 방법 공개 · 절대 안 잃어요', m: '이기는 공식 공개 · 원금 100% 보장' }, why: '도박에 "보장"은 없어요. 거짓 약속이에요' },
+    { id: 'hide', t: '※ 포인트는 10만 원을 충전한 뒤에만 쓸 수 있어요', cls: 'tiny', why: '진짜 조건은 작은 글씨에 숨겨 둬요' },
+    { id: 'rush', t: '오늘 밤 12시 마감!', cls: 'chip', why: '생각할 틈 없이 누르게 재촉해요' },
+  ] },
+  { id: 'a2', skin: 'dm', lv: 'mh', who: '모르는 계정', sub: '메시지 요청', title: '학생 대리입금', zones: [
+    { id: 'bait', t: '용돈 급할 때 10분 안에 바로 입금!', cls: 'big', why: '급한 마음을 노린 미끼예요' },
+    { id: 'hide', t: '※ 하루 늦을 때마다 1만 원씩 더', cls: 'tiny', why: '늦으면 빚이 불어나는 조건을 작게 숨겼어요' },
+    { id: 'pull', t: '친구 소개하면 수고비 깎아 줌', why: '친구까지 빚으로 끌어들이게 해요' },
+  ] },
+  { id: 'a3', skin: 'chat', who: '가상 히어로즈', sub: '아이템 내기방', title: '아이템 걸고 한 판', zones: [
+    { id: 'bait', t: '레어 아이템 걸고 이기면 두 배!', cls: 'big', why: '두 배로 불어난다는 말로 걸게 만드는 미끼예요' },
+    { id: 'pull', t: '친구 3명 데려오면 입장 공짜', why: '친구까지 끌어들이게 해요' },
+    { id: 'rush', t: '3자리 남음! 곧 시작', cls: 'chip', lv: 'e', why: '서두르게 만들어 생각할 틈을 없애요' },
+    { id: 'hide', t: '※ 진 아이템은 돌려받을 수 없어요', cls: 'tiny', why: '잃으면 끝이라는 조건을 작게 숨겼어요' },
+  ] },
+];
+// 끌어다 놓기와 누르기를 함께 받아요. 조금이라도 끌면 누르기로 치지 않아요.
+function gqDrag(btn, sel, onDrop) {
+  let sx = 0, sy = 0, on = false;
+  btn.style.touchAction = 'none';
+  const reset = () => { on = false; btn.classList.remove('dragging'); btn.style.transform = ''; };
+  btn.addEventListener('pointerdown', e => { on = true; btn._moved = false; sx = e.clientX; sy = e.clientY; try { btn.setPointerCapture(e.pointerId); } catch (x) {} });
+  btn.addEventListener('pointermove', e => {
+    if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) + Math.abs(dy) > 8) { btn._moved = true; btn.classList.add('dragging'); btn.style.transform = `translate(${dx}px, ${dy}px) rotate(-3deg)`; }
+  });
+  btn.addEventListener('pointerup', e => {
+    if (!on) return; const moved = btn._moved; if (!moved) { reset(); return; }
+    // 끌고 있는 이름표가 손가락 바로 밑에 있으니, 잠깐 숨기고 그 아래 무엇이 있는지 봐요
+    btn.style.visibility = 'hidden';
+    const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY);
+    btn.style.visibility = ''; reset();
+    const t = hit && hit.closest && hit.closest(sel); if (t) onDrop(t);
+  });
+  btn.addEventListener('pointercancel', reset);
+}
+function gqDissect(el, done, ctx) {
+  const ads = pickLv(GQ_ADS).map(a => Object.assign({}, a, { zones: pickLv(a.zones) }));
+  const L = GQ_LABELS, total = ads.reduce((n, a) => n + a.zones.length, 0);
+  let ai = 0, sel = null, score = 0, left = 0, over = false; const wrong = [], Z = {};
+  const F = elFrame(el, `<div class="el-fit gq-dis">
+      <div class="gq-table2"><p class="gq-th"><b id="an">광고 1 / ${ads.length}</b><span>해부대</span></p><div class="gq-spec" id="sp"></div></div>
+      <div class="gq-tray"><p class="gq-trh">이름표</p><div class="gq-lbs">${L.map(l => `<button class="gq-lb" data-l="${l.id}" style="--lc:${l.c}"><b>${l.n}</b><small>${esc(byLv(l.d))}</small></button>`).join('')}</div>
+        <p class="gq-hint">이름표를 끌어다 광고에 놓거나, 이름표를 누른 뒤 광고의 그 부분을 눌러요</p></div>
+    </div>`, `<span class="gb-count" id="ct">0 / ${total}</span>`);
+  const sp = el.querySelector('#sp'), lbs = [...el.querySelectorAll('.gq-lb')];
+  let fixed = 0;
+  const pickL = id => { sel = sel === id ? null : id; lbs.forEach(b => b.classList.toggle('sel', b.dataset.l === sel)); if (sel) { SFX.mid(); F.say(`"${L.find(l => l.id === sel).n}" 이름표를 들었어요. 광고에서 붙일 곳을 눌러요`); } };
+  const show = () => {
+    const a = ads[ai]; left = a.zones.length;
+    el.querySelector('#an').textContent = `광고 ${ai + 1} / ${ads.length}`;
+    const zb = z => `<button class="gq-zn ${z.cls || ''}" data-z="${a.id}-${z.id}">${esc(byLv(z.t))}</button>`;
+    const head = `<p class="gq-sh"><i aria-hidden="true"></i><span><b>${esc(a.who)}</b><small>${esc(a.sub)}</small></span></p>`;
+    sp.className = 'gq-spec sk-' + a.skin; sp.innerHTML = `${head}<p class="gq-st2">${esc(a.title)}</p><div class="gq-zns">${a.zones.map(zb).join('')}</div>`;
+    a.zones.forEach(z => { Z[`${a.id}-${z.id}`] = { z, tries: 0, done: false }; });
+    sp.querySelectorAll('.gq-zn').forEach(b => b.onclick = () => { if (!sel) { F.say('먼저 오른쪽 이름표를 골라요'); return; } place(b, sel); });
+    F.say('이 광고는 어떤 장치로 끌어들일까요? 이름표를 붙여요');
+  };
+  const place = (b, lid) => {
+    if (over) return;
+    const st = Z[b.dataset.z]; if (!st || st.done) return;
+    const lab = L.find(l => l.id === lid), right = L.find(l => l.id === st.z.id);
+    pickL(null); sel = null; lbs.forEach(x => x.classList.remove('sel'));
+    if (lid === st.z.id) {
+      st.done = true; if (!st.tries) score++; buzz(true);
+      b.classList.add('stuck'); b.style.setProperty('--lc', lab.c); b.insertAdjacentHTML('afterbegin', `<b class="gq-tag">${lab.n}</b>`);
+      F.say(`${lab.n}: ${st.z.why}`, true);
+    } else {
+      st.tries++; if (st.tries === 1) wrong.push(b.dataset.z); buzz(false);
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+      if (st.tries >= 2) {
+        st.done = true; b.classList.add('stuck', 'shown'); b.style.setProperty('--lc', right.c); b.insertAdjacentHTML('afterbegin', `<b class="gq-tag">${right.n}</b>`);
+        F.say(`이곳은 "${right.n}"이에요. ${st.z.why}`, false);
+      } else { F.say(`"${lab.n}" 이름표는 여기에 맞지 않아요. 다시 살펴봐요`, false); return; }
+    }
+    fixed++; el.querySelector('#ct').textContent = `${fixed} / ${total}`;
+    if (--left <= 0) { ai++; later(el, 1300, () => ai < ads.length ? show() : end()); }
+  };
+  lbs.forEach(b => {
+    b.onclick = () => { if (b._moved) { b._moved = false; return; } pickL(b.dataset.l); };
+    gqDrag(b, '.gq-zn', t => place(t, b.dataset.l));
+  });
+  const end = () => {
+    if (over) return; over = true; F.say('');
+    const has = id => wrong.some(w => w.endsWith('-' + id));
+    keyCard(F, {
+      title: '광고 해부 결과', four: true,
+      points: [
+        { i: '미끼', t: '공짜 포인트, 두 배, 바로 입금은 끌어들이는 미끼예요', miss: has('bait') },
+        { i: '거짓 약속', t: '"무조건", "보장", "절대 안 잃어요"는 거짓말이에요', miss: has('lie') },
+        { i: '숨긴 조건', t: '진짜 조건은 작은 글씨에 있어요. 끝까지 읽어요', miss: has('hide') },
+        { i: '재촉·끌어들이기', t: '"오늘만", "친구 데려오면"은 생각을 막고 친구까지 끌어들여요', miss: has('rush') || has('pull') },
+      ],
+      note: `처음에 맞힌 곳 ${score} / ${total}`, next: '광고 돋보기로',
+    }, () => done({ score, max: total, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// ---- 실험 3-1. 빚 그래프: 조건을 읽고 날짜별 빚 막대를 올려 그래프를 완성해요 ----
+function gqGraph(el, done, ctx) {
+  const E = lv() === 'e', TOP = E ? 15 : 25;
+  const B = E ? [
+    { d: '빌린 날', v: 1, fixed: true },
+    { d: '7일째', s: '갚기로 한 날', v: 2, how: '일주일 뒤 두 배, 2만 원' },
+    { d: '10일째', s: '3일 늦음', v: 5, how: '2만 원 + 3일 × 1만 원 = 5만 원' },
+    { d: '14일째', s: '7일 늦음', v: 9, how: '2만 원 + 7일 × 1만 원 = 9만 원' },
+    { d: '21일째', s: '또 빌려 갚음', v: 12, how: '9만 원을 또 빌려 갚았더니 일주일 뒤 3만 원이 붙어 12만 원' },
+  ] : [
+    { d: '빌린 날', v: 5, fixed: true },
+    { d: '7일째', s: '갚기로 한 날', v: 7, how: '5만 원 + 수고비 2만 원 = 7만 원' },
+    { d: '10일째', s: '3일 늦음', v: 10, how: '7만 원 + 3일 × 1만 원 = 10만 원' },
+    { d: '14일째', s: '7일 늦음', v: 14, how: '7만 원 + 7일 × 1만 원 = 14만 원' },
+    { d: '21일째', s: '또 빌려 갚음', v: 20, how: '14만 원을 또 빌려 갚았더니 일주일 뒤 수고비 6만 원이 붙어 20만 원' },
+  ];
+  const rules = E
+    ? ['게임 채팅에서 모르는 사람에게 1만 원을 빌렸어요', '7일째에 두 배인 2만 원을 갚기로 했어요', '늦으면 하루에 1만 원씩 더 붙어요', '14일째, 갚으려고 다른 사람에게 9만 원을 또 빌렸어요. 거기는 일주일 뒤 3만 원을 더 받아요']
+    : ['SNS 대리입금으로 5만 원을 빌렸어요', '7일째에 수고비 2만 원을 붙여 7만 원을 갚기로 했어요', '늦으면 하루에 1만 원씩 더 붙어요', '14일째, 갚으려고 다른 곳에서 14만 원을 또 빌렸어요. 거기는 일주일 뒤 수고비 6만 원을 받아요'];
+  const val = B.map(b => b.fixed ? b.v : B[0].v);
+  let score = 0, max = 0, checked = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit gq-graph">
+      <div class="gq-led"><p class="gq-lh">${E ? '민재의 빚 장부' : '민재의 대리입금 장부'}</p><div class="gq-ms" id="ms" hidden></div><ol class="gq-rules">${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
+      <div class="gq-chart"><p class="gq-ch"><b>빚 그래프</b><small>단위: 만 원</small></p>
+        <div class="gq-cols">${B.map((b, i) => `<div class="gq-col${b.fixed ? ' fixed' : ''}" data-i="${i}">
+          <div class="gq-trk" data-i="${i}"><i class="gq-lw" hidden style="bottom:${(5 / TOP * 100).toFixed(1)}%"></i><i class="gq-ans" hidden></i><span class="gq-bar"><b class="gq-v"></b></span></div>
+          <p class="gq-d"><b>${b.d}</b>${b.s ? `<small>${b.s}</small>` : ''}</p>
+          ${b.fixed ? '<p class="gq-fx">처음</p>' : `<div class="gq-ud"><button class="gq-u" data-i="${i}" data-d="1" aria-label="${b.d} 1만 원 올리기">▲</button><button class="gq-u" data-i="${i}" data-d="-1" aria-label="${b.d} 1만 원 내리기">▼</button></div>`}
+        </div>`).join('')}</div>
+        <p class="gq-law" id="law" hidden><i></i>법정 최고 이자(1년 20%)로 셈하면 21일 뒤에도 약 5만 1천 원</p>
+        <button class="btn primary gq-chk" id="ck">그래프 맞춰 보기</button>
+      </div></div>`, `<span class="gb-count">막대 ${B.length - 1}개</span>`);
+  const $ = s => el.querySelector(s), ms = $('#ms');
+  const paint = () => B.forEach((b, i) => {
+    const c = el.querySelector(`.gq-col[data-i="${i}"]`);
+    c.querySelector('.gq-bar').style.height = (val[i] / TOP * 100) + '%';
+    c.querySelector('.gq-v').textContent = val[i];
+  });
+  const set = (i, v) => { if (checked || B[i].fixed) return; val[i] = Math.max(0, Math.min(TOP, v)); paint(); SFX.mid(); };
+  el.querySelectorAll('.gq-u').forEach(b => b.onclick = () => set(+b.dataset.i, val[+b.dataset.i] + +b.dataset.d));
+  el.querySelectorAll('.gq-trk').forEach(t => t.addEventListener('pointerdown', e => {
+    const i = +t.dataset.i, r = t.getBoundingClientRect(); if (!r.height || B[i].fixed) return;
+    set(i, Math.round((1 - (e.clientY - r.top) / r.height) * TOP));
+  }));
+  paint();
+  F.say('장부를 읽고 ▲▼로 날짜별 빚 막대를 맞춰요. 막대를 눌러도 높이가 바뀌어요');
+  $('#ck').onclick = () => {
+    if (checked) return; checked = true; $('#ck').hidden = true;
+    let ok = 0;
+    B.forEach((b, i) => {
+      if (b.fixed) return; max++;
+      const c = el.querySelector(`.gq-col[data-i="${i}"]`), hit = val[i] === b.v;
+      c.classList.add(hit ? 'ok' : 'no'); if (hit) { ok++; score++; } else wrong.push('bar' + i);
+      const a = c.querySelector('.gq-ans'); a.hidden = false; a.style.bottom = (b.v / TOP * 100) + '%'; a.textContent = `${b.v}`;
+      val[i] = b.v;
+    });
+    paint(); buzz(ok === max);
+    $('.gq-rules').innerHTML = B.filter(b => !b.fixed).map(b => `<li><b>${b.d}</b> ${esc(b.how)}</li>`).join('');
+    F.say(`막대 ${max}개 가운데 ${ok}개를 맞혔어요. 빚이 ${B[0].v}만 원에서 ${B[B.length - 1].v}만 원이 됐어요`, ok === max);
+    if (!E) { $('#law').hidden = false; el.querySelectorAll('.gq-lw').forEach(w => { w.hidden = false; }); }
+    later(el, 900, q1);
+  };
+  const ask = (o, tag, cb) => { max++; gqAsk(F, ms, o, ok => { if (ok) score++; else wrong.push(tag); cb(); }); };
+  const q1 = () => ask(E ? {
+    q: '빚이 날마다 커질 때 가장 먼저 할 일은?',
+    opts: [{ t: '부모님이나 선생님께 털어놓기', ok: true, why: '혼자 끌어안을수록 빚은 커져요. 어른과 함께 멈출 방법을 찾아요.' }, { t: '몰래 다른 데서 빌려 갚기' }, { t: '게임으로 따서 갚기' }],
+  } : {
+    q: '같은 5만 원을 1년 동안 빌려도, 법이 허락하는 이자는 최대 얼마일까요?',
+    opts: [{ t: '1만 원 (1년에 20%)', ok: true, why: '이자제한법은 1년에 20%가 넘는 이자를 받지 못하게 해요. 대리입금은 일주일 만에 40%를 붙여, 법이 정한 최고 이자를 훨씬 넘어요. 점선이 그 차이예요.' }, { t: '2만 원 (일주일에 40%)' }, { t: '정해진 것이 없어요' }],
+  }, E ? 'first' : 'legal', q2);
+  const q2 = () => ask({
+    q: '21일째 막대를 봐요. 빚을 갚으려고 또 빌리는 "돌려막기"를 하면 어떻게 되나요?',
+    opts: [{ t: '빚이 더 커져요', ok: true, why: '빌린 곳만 바뀌고 수고비가 또 붙어요. 빚이 빚을 낳아요.' }, { t: '빚이 사라져요' }, { t: '빚이 그대로예요' }],
+  }, 'roll', end);
+  const end = () => {
+    ms.hidden = true; F.say('');
+    const has = t => wrong.includes(t);
+    keyCard(F, {
+      title: '빚 그래프가 알려 준 것', four: true,
+      points: [
+        { i: '수고비', t: E ? '빌린 것보다 훨씬 많이 갚아야 해요' : '일주일에 40%, 법이 정한 최고 이자(1년 20%)를 훨씬 넘어요', miss: has('bar1') || has('legal') },
+        { i: '늦으면', t: '하루하루 돈이 붙어 빚이 금방 불어나요', miss: has('bar2') || has('bar3') },
+        { i: '돌려막기', t: '또 빌려 갚으면 빚이 빚을 낳아요', miss: has('bar4') || has('roll') },
+        { i: '털어놓기', t: '혼자 갚으려 하지 말고 어른에게 말해요. 겁주는 연락은 112에 신고해요', miss: has('first') },
+      ],
+      note: `점수 ${score} / ${max}`, next: '빚 눈덩이 멈추러',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+}
+
+// ---- 실험 4-1. 멈춤 브레이크: 길 위 표지판 가운데 도박 문제 신호가 브레이크 칸에 오면 멈춤을 눌러요 ----
+function gqBrake(el, done, ctx) {
+  const SIG = pickLv([
+    { id: 'chase', t: '잃은 돈 찾으려고 또 했어', why: '잃은 돈을 되찾으려 또 하는 것, 대표적인 신호예요' },
+    { id: 'more', t: { e: '처음엔 코인 1개, 오늘은 10개 걸었어', m: '처음엔 천 원, 오늘은 만 원 걸었어' }, why: '점점 더 많이 거는 것도 신호예요' },
+    { id: 'hide', t: '부모님께 문제집 산다고 하고 돈 받았어', why: '숨기고 거짓말하는 것도 신호예요' },
+    { id: 'borrow', t: '친구한테 돈 빌려서 했어', why: '돈을 빌려서 하는 것도 신호예요' },
+    { id: 'crave', t: '안 하니까 짜증 나고 계속 생각나', why: '안 하면 짜증 나고 자꾸 생각나는 것도 신호예요', lv: 'mh' },
+    { id: 'life', t: '새벽까지 하다가 지각했어', why: '잠과 공부를 놓치는 것도 신호예요' },
+    { id: 'ctrl', t: '그만하려 했는데 또 했어', why: '멈추려 해도 못 멈추는 것도 신호예요', lv: 'h' },
+  ]).map(x => Object.assign({ sig: true }, x));
+  const OK = pickLv([
+    { id: 'ok1', t: '점심시간에 축구했어' }, { id: 'ok2', t: '수학 숙제 끝냈어' }, { id: 'ok3', t: '가족이랑 저녁 먹었어' },
+    { id: 'ok4', t: '축구 경기 결과 뉴스 봤어' }, { id: 'ok5', t: '게임 정한 시간이 돼서 껐어' }, { id: 'ok6', t: '내기 대신 응원가 부르기로 했어', lv: 'mh' },
+  ]);
+  const first = OK[0], Q = [first, ...shuffle([...SIG, ...OK.slice(1)])];
+  const DUR = byLv({ e: 5600, m: 4600, h: 3900 }), ZA = 14, ZB = 40, END = -20;
+  let k = 0, x = 110, cur = null, sign = null, answered = false, over = false, score = 0, fast = 1; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit gq-road">
+      <div class="gq-sky" aria-hidden="true"><i></i><i></i></div>
+      <p class="gq-rh">도윤이의 하루하루 <small id="ix"></small></p>
+      <div class="gq-lane"><span class="gq-zone" aria-hidden="true"><b>브레이크 칸</b></span>
+        <span class="gq-car" aria-hidden="true"><svg viewBox="0 0 80 46"><rect x="4" y="16" width="70" height="20" rx="8" fill="#ca8a04" stroke="#1f1b4d" stroke-width="3.5"/><path d="M16 16l8-12h26l10 12z" fill="#fde68a" stroke="#1f1b4d" stroke-width="3.5" stroke-linejoin="round"/><circle cx="20" cy="38" r="7" fill="#1f1b4d"/><circle cx="58" cy="38" r="7" fill="#1f1b4d"/><circle cx="70" cy="24" r="3" fill="#fff"/></svg></span>
+        <div class="gq-signs" id="sg"></div></div>
+      <button class="gq-brk" id="bk"><span>멈춤</span>${kbFine() ? '<kbd>Space</kbd>' : ''}</button>
+    </div>`);
+  const A = arcade(F, { lives: 3 }), lane = el.querySelector('#sg');
+  const spawn = () => {
+    if (over) return;
+    cur = Q[k]; answered = false; x = 110;
+    el.querySelector('#ix').textContent = `${k + 1} / ${Q.length}`;
+    sign = document.createElement('button'); sign.className = 'gq-sign'; sign.type = 'button';
+    sign.innerHTML = `<span>${esc(byLv(cur.t))}</span>`; sign.style.left = x + '%';
+    sign.onclick = brake; lane.appendChild(sign);
+    tick();
+  };
+  const tick = () => {
+    if (over || !sign) return;
+    x -= 130 * 60 / DUR * fast * (answered ? 3 : 1);
+    sign.style.left = x + '%'; sign.classList.toggle('in', !answered && x <= ZB && x >= ZA);
+    if (!answered && x < ZA) pass();
+    if (x < END) { sign.remove(); sign = null; k++; if (k < Q.length && A.lives) later(el, 250, spawn); else fin(); return; }
+    later(el, 60, tick);
+  };
+  const pass = () => {
+    answered = true;
+    if (cur.sig) { wrong.push(cur.id); A.soft(); SFX.bad(); sign.classList.add('missed'); F.say(`놓쳤어요! "${byLv(cur.t)}" ${cur.why}`, false); fast = Math.min(1.5, fast + .08); }
+    else { score++; sign.classList.add('pass'); F.say('그건 괜찮은 일이에요. 잘 지나 보냈어요', true); }
+  };
+  const brake = () => {
+    if (over || !sign || answered) return;
+    if (x > ZB) { F.say(cur.sig ? '조금 더 가까이 오면 눌러요' : '브레이크 칸에 온 표지판만 살펴요'); return; }
+    answered = true;
+    if (cur.sig) { score++; A.hit(); buzz(true); sign.classList.add('stop'); F.say(`멈춤! ${cur.why}`, true); }
+    else { wrong.push('over'); buzz(false); sign.classList.add('oops'); F.say('그건 괜찮은 일이에요. 멈출 신호가 아니에요', false); if (!A.miss()) { over = true; later(el, 900, fin); } }
+  };
+  el.querySelector('#bk').onclick = brake;
+  arKeys(el, e => { if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); brake(); } });
+  let finned = false;
+  const fin = () => {
+    if (finned) return; finned = true; over = true; A.stop(); lane.innerHTML = ''; F.say('');
+    for (let j = k + (sign ? 1 : 0); j < Q.length; j++) if (Q[j].sig) wrong.push(Q[j].id);
+    const has = (...t) => t.some(z => wrong.includes(z));
+    keyCard(F, {
+      title: '도박 문제 신호', four: true,
+      points: [
+        { i: '본전 생각', t: '잃은 돈을 되찾으려 또 할 때가 바로 멈출 때예요', miss: has('chase') },
+        { i: '점점 더', t: '더 많이, 더 오래, 멈추려 해도 못 멈추면 신호예요', miss: has('more', 'crave', 'ctrl') },
+        { i: '숨기기·빌리기', t: '거짓말하거나 돈을 빌려서 하면 혼자 멈추기 어려워요', miss: has('hide', 'borrow') },
+        { i: '도움', t: byLv({ e: '신호가 보이면 부모님, 선생님께 말해요. 1336도 있어요', m: '신호가 보이면 어른과 1336(무료, 9~22시)에 털어놓아요' }), miss: has('life', 'over') },
+      ],
+      note: `점수 ${score} / ${Q.length} · 최고 ${A.best} 콤보`, next: '다음 라운드로',
+    }, () => done({ score, max: Q.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '멈춤 브레이크', '도윤이의 하루가 표지판으로 다가와요. 도박 문제 신호가 브레이크 칸에 들어오면 멈춤을 눌러요. 괜찮은 일은 그냥 지나가게 둬요.', spawn);
+}
+
+// 스테이지 장면 그림 (호박·노랑 팔레트). 실험 1 코인 기계와 내려가는 그래프, 실험 2 광고 해부대, 실험 3 빚 막대그래프, 실험 4 멈춤 버튼.
+function gqQuestArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const desk = c => `<rect y="132" width="320" height="48" fill="${c}"/><path d="M0 132h320" stroke="${K}" stroke-width="2.5"/>`;
+  const note = (x, y, n) => `<g transform="translate(${x} ${y}) rotate(-5)"><rect width="58" height="40" rx="3" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M0 0v40" stroke="#ca8a04" stroke-width="6"/><path d="M12 26h38M12 32h30" stroke="#cbd5e1" stroke-width="2"/><text x="31" y="19" text-anchor="middle" font-size="11" font-family="Jua" fill="${K}">실험 ${n}</text></g>`;
+  if (id === 'q1') return wrap('#fef9c3', `${desk('#e7c98f')}
+    <rect x="150" y="16" width="150" height="96" rx="6" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M160 100h130M160 26v74" stroke="${K}" stroke-width="2"/>
+    <path d="M160 46h130" stroke="${K}" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polyline points="160,46 176,38 190,50 204,44 218,60 232,56 246,72 262,70 276,86 290,92" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+    <text x="226" y="34" text-anchor="middle" font-size="11" font-family="Jua" fill="${K}">오래 할수록</text>
+    <g transform="translate(40 42)"><rect width="70" height="90" rx="12" fill="#facc15" stroke="${K}" stroke-width="3.5"/><rect x="8" y="22" width="54" height="26" rx="4" fill="#fff" stroke="${K}" stroke-width="2.5"/>
+      <path d="M26 22v26M44 22v26" stroke="${K}" stroke-width="2"/><circle cx="17" cy="35" r="5" fill="#f43f5e"/><circle cx="35" cy="35" r="5" fill="#38bdf8"/><circle cx="53" cy="35" r="5" fill="#f43f5e"/>
+      <rect x="14" y="58" width="42" height="12" rx="6" fill="#fde68a" stroke="${K}" stroke-width="2"/><text x="35" y="15" text-anchor="middle" font-size="10" font-family="Jua" fill="${K}">두 배!</text>
+      <path d="M70 30h8v-14" fill="none" stroke="${K}" stroke-width="3"/><circle cx="78" cy="12" r="5" fill="#ef4444" stroke="${K}" stroke-width="2.5"/></g>
+    <g transform="translate(126 104)"><path d="M0 0h16v8l8 20H-8l8-20z" fill="#bae6fd" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/></g>
+    ${note(8, 8, 1)}${P('#ca8a04', 'paper', 240, 96, .6)}`, '실험 1: 코인 기계 옆 칠판에 아래로 내려가는 그래프');
+  if (id === 'q2') return wrap('#fef3c7', `${desk('#d6c3a1')}
+    <rect x="70" y="18" width="130" height="112" rx="6" fill="#fff" stroke="${K}" stroke-width="3"/>
+    <rect x="80" y="28" width="110" height="26" rx="4" fill="#fde047" stroke="${K}" stroke-width="2"/><text x="135" y="46" text-anchor="middle" font-size="13" font-family="Jua" fill="#b91c1c">3만 포인트!</text>
+    <rect x="80" y="62" width="110" height="16" rx="3" fill="#fee2e2"/><text x="135" y="74" text-anchor="middle" font-size="9" font-family="Jua" fill="${K}">무조건 수익 보장</text>
+    <rect x="80" y="86" width="56" height="14" rx="7" fill="#0ea5e9"/><text x="108" y="96" text-anchor="middle" font-size="8" font-family="Jua" fill="#fff">오늘만!</text>
+    <path d="M82 114h104" stroke="#94a3b8" stroke-width="2" stroke-dasharray="2 2"/>
+    ${[[70, 18], [200, 18], [70, 130], [200, 130]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#ef4444" stroke="${K}" stroke-width="2"/>`).join('')}
+    <g font-family="Jua" font-size="10" fill="${K}"><path d="M190 40l40-14M190 70l40 4M186 114l44 10" stroke="${K}" stroke-width="1.6"/>
+      <rect x="230" y="16" width="52" height="20" rx="5" fill="#f59e0b" stroke="${K}" stroke-width="2"/><text x="256" y="30" text-anchor="middle">미끼</text>
+      <rect x="230" y="64" width="60" height="20" rx="5" fill="#fca5a5" stroke="${K}" stroke-width="2"/><text x="260" y="78" text-anchor="middle">거짓 약속</text>
+      <rect x="230" y="114" width="60" height="20" rx="5" fill="#c4b5fd" stroke="${K}" stroke-width="2"/><text x="260" y="128" text-anchor="middle">숨긴 조건</text></g>
+    <g transform="translate(120 98)"><circle r="18" fill="rgba(255,255,255,.4)" stroke="${K}" stroke-width="4"/><path d="M13 13l16 16" stroke="${K}" stroke-width="6" stroke-linecap="round"/></g>
+    ${note(6, 10, 2)}${P('#ca8a04', '', 8, 82, .6)}`, '실험 2: 광고를 해부대에 고정하고 이름표를 붙인 모습');
+  if (id === 'q3') return wrap('#fffbeb', `${desk('#e7c98f')}
+    <rect x="96" y="14" width="200" height="112" rx="6" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M110 112h176M110 22v90" stroke="${K}" stroke-width="2"/>
+    ${[[5, '#fcd34d'], [7, '#fb923c'], [10, '#f97316'], [14, '#ef4444'], [20, '#b91c1c']].map(([v, c], i) => `<rect x="${120 + i * 34}" y="${112 - v * 4.2}" width="22" height="${v * 4.2}" fill="${c}" stroke="${K}" stroke-width="2"/><text x="${131 + i * 34}" y="${108 - v * 4.2}" text-anchor="middle" font-size="10" font-family="Jua" fill="${K}">${v}</text>`).join('')}
+    <path d="M110 90h176" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 3"/>
+    <circle cx="60" cy="114" r="22" fill="#fff" stroke="${K}" stroke-width="3"/><text x="60" y="119" text-anchor="middle" font-size="12" font-family="Jua" fill="#b91c1c">빚</text>
+    <path d="M40 140q-10 6-24 2" stroke="${K}" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+    ${note(10, 10, 3)}${P('#ca8a04', 'sad', 20, 60, .55)}`, '실험 3: 날짜별로 커지는 빚 막대그래프와 빚 눈덩이');
+  return wrap('#fef9c3', `${desk('#e7c98f')}
+    <path d="M0 150h320" stroke="#94a3b8" stroke-width="10"/><path d="M10 150h300" stroke="#fff" stroke-width="2" stroke-dasharray="14 10"/>
+    <g transform="translate(150 28)"><path d="M30 0h40l30 30v40l-30 30H30L0 70V30z" fill="#dc2626" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><text x="50" y="58" text-anchor="middle" font-size="22" font-family="Jua" fill="#fff">멈춤</text></g>
+    <rect x="197" y="128" width="6" height="0" fill="${K}"/>
+    <g transform="translate(262 70)"><rect width="38" height="62" rx="7" fill="#1e293b" stroke="${K}" stroke-width="3"/><rect x="4" y="6" width="30" height="44" rx="3" fill="#fef08a"/><text x="19" y="32" text-anchor="middle" font-size="10" font-family="Jua" fill="${K}">1336</text></g>
+    <g transform="translate(70 96)"><rect width="74" height="22" rx="11" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="37" y="15" text-anchor="middle" font-size="10" font-family="Jua" fill="${K}">한 판만 더?</text><path d="M4 2l66 18" stroke="#dc2626" stroke-width="3"/></g>
+    ${note(8, 10, 4)}${P('#ca8a04', 'phone', 20, 70, .6)}`, '실험 4: 커다란 멈춤 표지판과 1336이 뜬 휴대폰');
 }
