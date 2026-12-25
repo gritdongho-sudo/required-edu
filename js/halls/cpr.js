@@ -391,7 +391,7 @@ const CPR_AED_CASES = [
     { t: '패드를 떼고 새로 붙여요', why: '패드는 구급대가 올 때까지 붙인 채로 둬요.' },
   ] },
   { id: 'a4', tag: '패드 붙이기 전', lv: 'mh', q: '쓰러진 분이 여성이에요. 패드를 붙여야 해요.', opts: [
-    { t: '브래지어를 풀거나 벗기지 않고, 위치만 옮겨 맨살에 그림대로 붙여요', ok: true, why: '2025년 한국 심폐소생술 가이드라인은 브래지어를 풀거나 벗기지 않고 위치만 옮겨 패드를 붙이도록 제안해요. 망설이지 말고 바로 붙여요.' },
+    { t: '브래지어를 풀거나 벗기지 않고, 위치만 옮긴 뒤 패드를 맨살에 그림대로 붙여요', ok: true, why: '2025년 한국 심폐소생술 가이드라인은 브래지어를 풀거나 벗기지 않고 위치만 옮겨, 가슴 조직을 피해 맨가슴에 패드를 붙이도록 안내해요. 망설이지 말고 바로 붙여요.' },
     { t: '여성이니 패드는 붙이지 않고 기다려요', why: '자동심장충격기는 누구에게나 필요해요. 망설이는 사이 시간이 흘러요.' },
     { t: '옷 위에 패드를 붙여요', why: '패드는 맨살에 붙여야 전기가 제대로 전달돼요.' },
   ] },
@@ -441,7 +441,8 @@ function cqDrag(tok, sel, onDrop) {
 function cqBeat(el, done, ctx) {
   const SPD = FAST ? 0.02 : 1, B = 60000 / 110 * SPD;
   const N = lv() === 'e' ? 24 : 30, SW = N / 2;
-  const okW = 0.36 * B, perfW = 0.2 * B, dLo = 0.16 * B, dHi = 0.6 * B;
+  // 깊이 판정: 누르고 있던 시간이 약 65ms(박자의 12%)보다 짧으면 얕음, 약 330ms(60%)보다 길면 너무 길게. 휴대폰에서 일부러 꾹 누르면 보통 넘는 값이에요.
+  const okW = 0.36 * B, perfW = 0.2 * B, dLo = 0.12 * B, dHi = 0.6 * B;
   const T = new Array(N).fill(0), J = new Array(N).fill(null), downs = [], wrong = [];
   let seg = null, running = false, ended = false, downAt = null, downBeat = -1, lastPtr = -1e9, cnt = 0, swapOk = false, nextRing = 0;
   const now = () => performance.now();
@@ -897,7 +898,7 @@ function cqTriage(el, done, ctx) {
 }
 
 // ---- 스테이지 4. 목에 걸렸어요! (기도 막힘) ----
-// 2025 가이드라인: 1세 이상은 등 두드리기 5회, 효과가 없으면 복부 밀어내기(하임리히법) 5회를 나올 때까지 반복. 의식이 없어지면 심폐소생술.
+// 2025 가이드라인: 1세 이상은 (앞으로 숙이게 하고 손꿈치로 등 위쪽 날개뼈 부분을, 정책브리핑 2026.1.29 시연) 등 두드리기 5회, 효과가 없으면 복부 밀어내기(하임리히법) 5회를 나올 때까지 반복. 의식이 없어지면 심폐소생술.
 // 1세 미만 영아는 복부 밀어내기를 하지 않고 등 두드리기 5회와 가슴 밀어내기 5회를 번갈아요(중·고등 퀴즈로만 나와요).
 // 정확히 5번 세고 바꾸는 것이 이 판의 핵심이에요. 몸 그림의 알맞은 곳을 눌러 세요.
 function cqChokeArt(view) {
@@ -929,7 +930,7 @@ function cqChoke(el, done, ctx) {
   const bub = t => { cb.hidden = !t; cb.textContent = t || ''; };
   const step = n => el.querySelectorAll('#st li').forEach((li, i) => li.className = i < n ? 'done' : i === n ? 'now' : '');
   const mark = (tag, ok) => { if (ok) score++; else { miss.add(tag); if (!wrong.includes(tag)) wrong.push(tag); } };
-  const BACK = [{ id: 'neck', n: '목', x: 50, y: 20, why: '목을 치면 위험해요. 등 위쪽, 양 어깨뼈 사이예요' }, { id: 'blade', n: '등 위쪽 양 어깨뼈 사이', x: 50, y: 38, ok: true }, { id: 'low', n: '허리', x: 50, y: 64, why: '허리가 아니라 등 위쪽, 양 어깨뼈 사이예요' }];
+  const BACK = [{ id: 'neck', n: '목', x: 50, y: 20, why: '목을 치면 위험해요. 등 위쪽 날개뼈(어깨뼈) 부분이에요' }, { id: 'blade', n: '등 위쪽 날개뼈(어깨뼈) 부분', x: 50, y: 38, ok: true }, { id: 'low', n: '허리', x: 50, y: 64, why: '허리가 아니라 등 위쪽 날개뼈(어깨뼈) 부분이에요' }];
   const BELLY = [{ id: 'chest', n: '가슴 한가운데', x: 50, y: 37, why: '거기는 가슴압박 자리예요. 배 밀어내기는 명치와 배꼽 사이예요' }, { id: 'mid', n: '명치와 배꼽 사이', x: 50, y: 46, ok: true }, { id: 'under', n: '배꼽 아래', x: 50, y: 64, why: '배꼽 아래가 아니라 명치와 배꼽 사이예요' }];
   // 몸 그림과 누를 곳. kind: back(등 두드리기), belly(배 밀어내기). onDone(): 5번 세고 바꾸기 단추를 눌렀을 때.
   const body = (kind, onDone, stopAt) => {
@@ -938,7 +939,7 @@ function cqChoke(el, done, ctx) {
     cf.className = 'cpq-cfig ' + kind;
     cf.innerHTML = cqChokeArt(kind === 'back' ? 'back' : 'front') + S.map(s => `<button class="cpq-cspot" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="${name} 할 곳 후보: ${s.n}"></button>`).join('');
     cc.hidden = false; cn.textContent = '0'; cs.textContent = '/ 5 ' + name;
-    F.say(kind === 'back' ? '몸을 앞으로 숙이게 하고, 손바닥 아래쪽으로 등을 5번 세게 두드려요. 어디일까요?' : '뒤에서 감싸 안고, 주먹을 쥐어 배를 위로 5번 세게 밀어 올려요. 어디일까요?');
+    F.say(kind === 'back' ? '몸을 앞으로 숙이게 하고, 손꿈치(손바닥 아래쪽)로 등을 5번 세게 두드려요. 어디일까요?' : '뒤에서 감싸 안고, 주먹을 쥐어 배를 위로 5번 세게 밀어 올려요. 어디일까요?');
     F.button(kind === 'back' ? '배 밀어내기로 바꾸기' : (stopAt === 'loop' ? '다시 등 두드리기로' : '다 했어요'), () => {
       if (cnt < 5) { if (!countMiss) { countMiss = true; } buzz(false); return F.say(`아직 ${cnt}번이에요. 5번을 다 채우고 바꿔요`, false); }
       F.act.innerHTML = ''; cc.hidden = true; onDone({ spotMiss, countMiss });
@@ -1031,7 +1032,7 @@ function cqChoke(el, done, ctx) {
       points: pickLv([
         { i: '기침', t: '세게 기침하면 "계속 기침해!" 하고 지켜봐요', miss: miss.has('askA') || miss.has('cough') },
         { i: '119', t: '말도 기침도 못 하면 콕 집어 119를 부탁하고 바로 시작', miss: miss.has('callA') },
-        { i: '등 5번', t: '몸을 숙이게 하고 등 위쪽, 양 어깨뼈 사이를 5번', miss: miss.has('bspot') || miss.has('bcount') },
+        { i: '등 5번', t: '몸을 앞으로 숙이게 하고 손바닥 아래쪽(손꿈치)으로 등 위쪽 날개뼈 부분을 5번', miss: miss.has('bspot') || miss.has('bcount') },
         { i: '배 5번', t: '뒤에서 감싸 안고 명치와 배꼽 사이를 위로 5번', miss: miss.has('aspot') || miss.has('acount') },
         { i: '반복', t: '나올 때까지 번갈아. 반응이 없어지면 눕히고 가슴압박', miss: miss.has('repeat') || miss.has('limp') },
         { i: '아기', t: '1세 미만은 배 대신 등 5번과 가슴 5번', miss: miss.has('baby'), lv: 'mh' },
