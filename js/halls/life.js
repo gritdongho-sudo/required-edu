@@ -1,33 +1,77 @@
-// 생명존중(자살예방)관: 알림 속 신호 보기 -> 운동장 벤치에서 듣기 -> 믿을 어른에게 잇기. 한 화면 무대와 단계별 핵심 카드.
-// 방법이나 장소는 다루지 않고, 신호 알아채기와 들어 주기, 어른과 상담 창구로 잇기만 다룹니다. 모든 인물과 학교는 가상입니다.
+// 생명존중(자살예방)관: 마음 별자리 밤. 꺼진 별자리 네 개(보기, 듣기, 말하기, 나 돌보기)를 다시 밝히는 4스테이지예요. 넷을 다 통과해야 배지예요.
+// 근거: 한국생명존중희망재단 자살예방 생명지킴이 「보고듣고말하기 2.0」(중학생용, 고등학생용)의 보기(말·행동·상황 신호), 듣기(직접 묻고 경청), 말하기(안전 확인 뒤 도움 연결).
+// 방법, 수단, 장소, 계획은 어떤 형태로도 다루지 않아요(틀린 답으로도). 신호 알아채기, 들어 주기, 어른과 상담 창구로 잇기, 나 돌보기만 다뤄요. 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'life', title: '마음 신호 잇기', topic: '생명존중 (자살예방)', color: '#22c55e', cs: '#15803d', mark: '잇',
-  genre: '비법 카드와 6라운드: 자리 돋보기, 듣기, 힘이 되는 말 보내기, 잇기, 곁에 있어 주기, 결정의 순간',
-  summary: '친구의 알림 속 마음 신호를 알아채고, 끝까지 들어 주고, 믿을 수 있는 어른에게 함께 가요.',
+  genre: '마음 별자리 밤: 4스테이지 10라운드 (보기, 듣기, 말하기, 나 돌보기)',
+  summary: '꺼진 마음 별자리 네 개를 다시 밝혀요. 신호 별 잇기, 기다려 듣기, 도움 지도 만들기, 나 돌보기 계획표까지.',
+  concept: { e: '오늘 밤 나는 꺼진 마음 별자리를 다시 밝히는 별지기예요', m: '오늘 밤 나는 꺼진 마음 별자리를 다시 밝히는 별지기예요' },
   story: {
-    e: '가상초등학교 5학년 도윤이가 요즘 말이 줄었어요. 도윤이 마음이 보내는 신호를 알아채요. 이야기를 끝까지 들어 주고, 믿을 수 있는 어른에게 함께 가요.',
-    m: '가상중학교 2학년 도윤이의 SNS 알림이 요즘 마음에 걸려요. 마음이 보내는 신호를 알아채고, 끝까지 들어 주고, 믿을 수 있는 어른과 상담 창구로 이어 줘요.',
+    e: '친구 도윤이가 요즘 말이 줄었어요. 밤하늘의 마음 별자리 네 개도 꺼져 있어요. 보기, 듣기, 말하기, 나 돌보기 별자리를 하나씩 다시 밝히면 배지를 받아요.',
+    m: '친구 도윤이가 요즘 힘들어 보여요. 밤하늘의 마음 별자리 네 개도 꺼져 있어요. 신호를 보고, 끝까지 듣고, 믿을 어른에게 말하고, 나도 돌보는 별자리를 하나씩 다시 밝히면 배지를 받아요.',
+    h: '친구 도윤이가 요즘 힘들어 보여요. 밤하늘의 마음 별자리 네 개도 꺼져 있어요. 생명지킴이의 보기, 듣기, 말하기에 나 돌보기를 더한 네 별자리를 하나씩 다시 밝히면 배지를 받아요.',
   },
-  go: '도윤이 자리 보러 가기',
+  go: '첫째 별자리로',
+  questPass: 0.6,
+  // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/life/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
+  questArt: id => lfqArt(id),
+  quest: [
+    { id: 'q1', tag: '보기', day: '첫째 별자리', art: 'q1', title: '보기 별자리: 마음 신호', what: '신호 별을 이어 별자리를 밝히고, 도윤이 자리에서 신호를 찾아요',
+      story: { e: '첫째 별자리는 "보기"예요. 도윤이의 말과 행동, 요즘 겪는 일 속에 숨은 마음 신호를 찾아 별을 이어요.', m: '첫째 별자리는 "보기"예요. 도윤이의 말, 행동, 요즘 겪는 일 속에서 마음이 보내는 신호를 찾아 별을 이어요.' },
+      clear: '보기 별자리가 다시 빛나요! 신호를 알아챘으니 이제 도윤이 이야기를 들으러 가요.',
+      cards: [
+        { t: '마음 신호 세 갈래', b: { e: '말("나는 쓸모없어"), 행동(아끼던 물건 나눠 주기, 잠과 밥이 달라짐), 생활의 큰 변화(따돌림, 이별, 전학)를 살펴요.', m: '말("사라지고 싶다", "나는 쓸모없어"), 행동(아끼던 물건 나눠 주기, 잠과 식사의 변화, 혼자 지내기), 상황(따돌림, 이별, 큰 실패)으로 신호가 나타나요.' } },
+        { t: '신호는 낙인이 아니에요', b: '신호 하나로 친구를 판단하지 않아요. 평소와 다른 모습이 이어지는지 관심을 갖고, 걱정되면 다가가 물어봐요.' },
+      ], rounds: ['stars', 'hunt'] },
+    { id: 'q2', tag: '듣기', day: '둘째 별자리', art: 'q2', title: '듣기 별자리: 운동장 벤치', what: '말을 끊지 않고 기다려 듣고, 대답을 고르고, 힘이 되는 말을 보내요',
+      story: '둘째 별자리는 "듣기"예요. 점심시간, 도윤이가 벤치에 혼자 앉아 있어요. 서두르지 말고 도윤이의 속도에 맞춰 들어요.',
+      clear: '듣기 별자리가 다시 빛나요! 도윤이가 마음을 꺼냈어요. 이제 믿을 어른에게 함께 가요.',
+      cards: [
+        { t: '끝까지 듣기', b: '말을 막거나 충고부터 하지 않아요. "그랬구나" 하고 친구의 속도에 맞춰 기다려요. 내 이야기는 나중에 해요.' },
+        { t: '솔직하게 묻기', b: { e: '걱정되면 "많이 힘들어?" 하고 다정하게 물어봐요. 그리고 "선생님께 같이 가자"고 말해요.', m: '걱정될 때는 차분하게 "혹시 죽고 싶다는 생각까지 해?" 하고 직접 물어봐도 돼요. 물어본다고 그런 생각이 생기거나 커지지 않아요.' } },
+      ], rounds: ['wait', 'listen', 'pop'] },
+    { id: 'q3', tag: '말하기', day: '셋째 별자리', art: 'q3', title: '말하기 별자리: 도움 지도', what: '도움 지도를 만들고, 도윤이와 함께 어른에게 가고, 그날 할 일을 때맞춰 해요',
+      story: { e: '셋째 별자리는 "말하기"예요. 도윤이를 도와줄 어른과 전화번호를 지도에 이어요. 그리고 도윤이와 함께 선생님께 가요.', m: '셋째 별자리는 "말하기"예요. 도움 지도에 믿을 어른과 상담 창구를 잇고, 도윤이와 함께 어른에게 가요. 비밀 부탁을 받아도 혼자 지키지 않아요.' },
+      clear: '말하기 별자리가 다시 빛나요! 도윤이 곁에 이제 어른들이 함께 있어요. 마지막으로 내 마음을 돌봐요.',
+      cards: [
+        { t: '혼자 지키지 않는 비밀', b: '목숨과 안전이 걸린 비밀은 "비밀로 해 줘"라고 해도 약속하지 않아요. 친구들에게 퍼뜨리지 않고, 믿을 어른에게 함께 가요.' },
+        { t: '도움 창구', b: { e: '지금 위험하면 112, 119. 마음이 힘들 때는 109(24시간), 1388. 학교에서는 담임·상담 선생님께 가요.', m: '지금 위험하면 112, 119. 자살예방 상담전화 109(24시간, 문자도 109), 청소년상담 1388, 학교 Wee클래스가 있어요.' } },
+      ], rounds: ['map', 'link', 'stay'] },
+    { id: 'q4', tag: '돌보기', day: '넷째 별자리', art: 'q4', title: '나 돌보기 별자리: 내 마음 배터리', what: '지친 내 마음을 채우는 계획표를 짜고, 도윤이와의 일주일을 결정해요',
+      story: '넷째 별자리는 "나 돌보기"예요. 도윤이를 도운 뒤로 내 마음도 무거워졌어요. 도운 친구도 힘들 수 있어요. 내 마음 배터리를 다시 채워요.',
+      clear: '네 별자리가 모두 다시 빛나요! 보고, 듣고, 말하고, 나도 돌보는 사람이 되었어요.',
+      cards: [
+        { t: '도운 나도 소중해요', b: '힘든 이야기를 들은 나도 마음이 무거울 수 있어요. 보호자나 상담 선생님께 내 마음도 이야기해요. 1388에 이야기해도 돼요.' },
+        { t: '나를 돌보는 습관', b: '잘 자고, 잘 먹고, 몸을 움직이고, 믿는 사람과 이야기해요. 친구를 지키는 일은 어른들과 함께 나눠요.' },
+      ], rounds: ['care', 'decide'] },
+  ],
   badge: '마음 잇는 사람',
   help: ['109', '1388', 'wee', '112'],
   cards: [
     { t: '마음 신호', b: { e: '"사라지고 싶다"는 말은 마음이 보내는 신호예요. 아끼던 물건을 나눠 주거나 작별 같은 인사를 하는 것도 신호예요. 잘 못 자고 못 먹거나, 혼자만 지내려 할 때도 살펴봐요.', m: '"사라지고 싶다"는 말, 물건 나눠 주기, 작별 같은 인사, 잠과 식사의 변화, 혼자 지내기는 마음이 보내는 신호예요.' } },
     { t: '끝까지 듣기', b: '판단하거나 말을 막지 말고 끝까지 들어요. 걱정되면 솔직하게 "많이 힘들어?" 하고 물어봐도 돼요.' },
     { t: '혼자 지키지 않는 비밀', b: '목숨과 관련된 비밀은 "비밀로 해 줘"라고 해도 믿을 어른에게 알려요. 친구들에게 퍼뜨리지는 않아요.' },
-    { t: '도움 창구', b: { e: '지금 위험하면 112, 119. 이야기할 곳은 1388, 학교에서는 담임·상담 선생님이에요.', m: '지금 위험하면 112, 119. 자살예방상담 109(24시간), 청소년상담 1388, 학교 Wee클래스가 있어요.' } },
+    { t: '도움 창구', b: { e: '지금 위험하면 112, 119. 이야기할 곳은 109(24시간), 1388, 학교에서는 담임·상담 선생님이에요.', m: '지금 위험하면 112, 119. 자살예방상담 109(24시간), 청소년상담 1388, 학교 Wee클래스가 있어요.' } },
   ],
   stages: [
-    { id: 'hunt', label: '자리 돋보기', title: '도윤이 자리 돋보기', what: '도윤이 자리에서 마음 신호를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+    { id: 'stars', label: '신호 별 잇기', title: '보기 별자리: 신호 별 잇기', what: '밤하늘의 별 가운데 마음 신호 별만 골라 이어요. 말, 행동, 상황 별자리를 차례로 밝혀요. 시간 제한은 없어요.',
+      run(el, done, ctx) { lifeStars(el, done, ctx); } },
+    { id: 'hunt', label: '자리 돋보기', title: '도윤이 자리 돋보기', what: '도윤이 자리에서 마음 신호를 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
       run(el, done, ctx) { lifeHunt(el, done, ctx); } },
-    { id: 'listen', label: '듣기', title: '운동장 벤치에서', what: '도윤이 말을 듣고 내 대답을 골라요. 마음의 문이 얼마나 열리는지 봐요.',
+    { id: 'wait', label: '기다려 듣기', title: '듣기 별자리: 기다려 듣기', what: '도윤이가 말하는 동안은 기다리고, 말이 멈추면 마음을 받아 주는 대답을 눌러요.',
+      run(el, done, ctx) { lifeWait(el, done, ctx); } },
+    { id: 'listen', label: '벤치 대화', title: '운동장 벤치에서', what: '도윤이 말을 듣고 내 대답을 골라요. 마음의 문이 얼마나 열리는지 봐요.',
       run(el, done, ctx) { lifeListen(el, done, ctx); } },
-    { id: 'pop', label: '힘 되는 말', title: '힘이 되는 말 보내기', what: '떠오르는 말 가운데 힘이 되는 말만 시간 안에 눌러 보내요. 상처 주는 말을 누르면 하트가 줄어요.',
+    { id: 'pop', label: '힘 되는 말', title: '힘이 되는 말 보내기', what: '떠오르는 말 가운데 힘이 되는 말만 눌러 보내요. 상처 주는 말을 누르면 하트가 줄어요.',
       run(el, done, ctx) { lifePop(el, done, ctx); } },
-    { id: 'link', label: '잇기', title: '함께 가는 복도', what: '도윤이와 함께 복도를 걸으며 도움을 줄 어른이 있는 문을 골라요.',
+    { id: 'map', label: '도움 지도', title: '말하기 별자리: 도움 지도 만들기', what: '도움 카드를 골라 알맞은 자리에 놓아 나만의 도움 지도를 완성해요.',
+      run(el, done, ctx) { lifeMap(el, done, ctx); } },
+    { id: 'link', label: '함께 가기', title: '함께 가는 복도', what: '도윤이와 함께 복도를 걸으며 도움을 줄 어른이 있는 문을 골라요.',
       run(el, done, ctx) { lifeLink(el, done, ctx); } },
-    { id: 'stay', label: '곁에 있기', title: '곁에 있어 주기', what: '시간이 흘러가요. 알맞은 때에 도윤이 곁에서 할 일을 순서대로 눌러요.',
+    { id: 'stay', label: '곁에 있기', title: '곁에 있어 주기', what: '시간이 천천히 흘러가요. 알맞은 때에 도윤이 곁에서 할 일을 순서대로 눌러요.',
       run(el, done, ctx) { lifeStay(el, done, ctx); } },
+    { id: 'care', label: '마음 배터리', title: '나 돌보기 별자리: 내 마음 배터리', what: '나를 돌보는 일은 알맞은 때에 계획표에 넣고, 무거운 짐은 내려놓아요.',
+      run(el, done, ctx) { lifeCare(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 도윤이와 일주일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, LIFE_DC); } },
   ],
@@ -124,9 +168,9 @@ function lifeListen(el, done, ctx) {
       { t: '그렇게 느꼈구나. 나는 네 얘기 듣는 게 귀찮지 않아', ok: true, why: '느낌을 그대로 받아 주고, 곁에 있다는 걸 알려 주면 혼자가 아니라고 느껴요' },
       { t: '네가 너무 예민해서 그래', ok: false, why: '탓하는 말은 "역시 말하지 말걸" 하는 마음을 만들어요' },
       { t: '나도 요즘 힘들어. 내 얘기 들어 볼래?', ok: false, why: '내 이야기는 나중에. 지금은 도윤이 이야기를 끝까지 들어 줄 때예요' } ] },
-    { say: '요즘은 밤에 잠도 안 오고… 그냥 다 끝내고 싶다는 생각이 들어.', ask: '걱정되는 말을 들었어요. 나는?', o: [
+    { say: lv() === 'e' ? '요즘은 밤에 잠도 안 오고… 다 너무 힘들어.' : '요즘은 밤에 잠도 안 오고… 그냥 다 끝내고 싶다는 생각이 들어.', ask: '걱정되는 말을 들었어요. 나는?', o: [
       lv() === 'e'
-        ? { t: '말해 줘서 고마워. 혹시 너 스스로를 다치게 하고 싶은 마음까지 드는 거야?', ok: true, why: '걱정될 때 솔직하게 물어보는 것은 괜찮아요. 물어본다고 그런 생각이 생기지 않고, 친구는 진지하게 들어 준다고 느껴요' }
+        ? { t: '말해 줘서 고마워. 많이 힘들어? 선생님께 같이 가자', ok: true, why: '걱정될 때는 다정하게 물어보고, 혼자 두지 않고 함께 어른에게 가요' }
         : { t: '말해 줘서 고마워. 혹시 죽고 싶다는 생각까지 드는 거야?', ok: true, why: '걱정될 때 분명하게 물어보는 것은 괜찮아요. 물어본다고 그런 생각이 생기지 않고, 친구는 진지하게 들어 준다고 느껴요' },
       { t: '그런 말 하면 무섭잖아. 다른 얘기 하자', ok: false, why: '말을 돌리면 도윤이는 다시 혼자 감당하게 돼요' },
       { t: '잠 못 자는 건 게임을 줄이면 나아', ok: false, why: '해결책부터 꺼내기보다 마음을 먼저 들어 줘요' } ] },
@@ -169,7 +213,7 @@ function lifeListen(el, done, ctx) {
         { i: '받아 주기', t: '"그렇게 느꼈구나" 느낌을 받아 주고, 걱정되면 솔직하게 물어봐요', miss: !picks[2] || !picks[3] },
         { i: '비밀 대신', t: '안전이 걸린 비밀은 약속하지 않고 함께 어른에게 가요', miss: !picks[4] },
       ],
-      note: `점수 ${score} / ${turns.length} · 마음의 문 ${Math.round(door / turns.length * 100)}%`, next: '힘이 되는 말로',
+      note: `점수 ${score} / ${turns.length} · 마음의 문 ${Math.round(door / turns.length * 100)}%`, next: '다음 라운드로',
     }, () => done({ score, max: turns.length, wrong, skipEnd: true }));
   };
   turn();
@@ -294,7 +338,7 @@ function lifePop(el, done, ctx) {
         { i: '퍼뜨리지 않기', t: '친구들 말고 믿을 어른에게 알려요', miss: 'gossip' },
       ],
     },
-    next: '함께 걸어가기',
+    next: '듣기 별자리 마치기',
   });
 }
 
@@ -459,6 +503,348 @@ function lifeStay(el, done, ctx) {
         { i: '나도 돌보기', t: '걱정되는 내 마음도 어른에게 이야기해도 돼요' },
       ],
     },
-    next: '결정의 순간으로',
+    next: '말하기 별자리 마치기',
   });
+}
+
+// ==== 4스테이지(마음 별자리 밤)에 새로 넣은 라운드: 신호 별 잇기, 기다려 듣기, 도움 지도, 내 마음 배터리 ====
+// 모두 시간 압박 없이 차분하게 해요(기다려 듣기만 부드러운 타이밍). 방법, 수단, 장소, 계획은 다루지 않아요.
+const LFQ_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.8 3.3 1.5-6.4L2.8 9.1l6.5-.6z"/></svg>';
+
+const LFQ_IC = {
+  now: '<svg viewBox="0 0 24 24"><path d="M6 18v-6a6 6 0 0 1 12 0v6z" fill="#f87171" stroke="#1f1b4d" stroke-width="2"/><rect x="4" y="18" width="16" height="3" rx="1" fill="#1f1b4d"/><path d="M12 2v2M3 7l1.6 1M21 7l-1.6 1" stroke="#1f1b4d" stroke-width="2" stroke-linecap="round"/></svg>',
+  class: '<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6" fill="#f97316" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/><rect x="5" y="10" width="14" height="10" fill="#fde68a" stroke="#1f1b4d" stroke-width="2"/><rect x="10" y="14" width="4" height="6" fill="#fff" stroke="#1f1b4d" stroke-width="1.5"/></svg>',
+  wee: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="4" fill="#bbf7d0" stroke="#1f1b4d" stroke-width="2"/><path d="M8 17l-2 4 5-4" fill="#bbf7d0" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/><path d="M12 14s-4-2.4-4-5a2 2 0 0 1 4-.6A2 2 0 0 1 16 9c0 2.6-4 5-4 5z" fill="#f472b6"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7" fill="#0ea5e9" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="11" width="12" height="9" fill="#bfdbfe" stroke="#1f1b4d" stroke-width="2"/><rect x="10" y="14" width="4" height="6" fill="#fff" stroke="#1f1b4d" stroke-width="1.5"/></svg>',
+  night: '<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 13A7.5 7.5 0 0 1 15 3z" fill="#fde047" stroke="#1f1b4d" stroke-width="2"/><rect x="5" y="9" width="6" height="10" rx="1.5" fill="#1f1b4d"/><rect x="6.2" y="10.5" width="3.6" height="6" fill="#7dd3fc"/></svg>',
+  me: '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H10l-4 4v-4H4z" fill="#fde68a" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="#1f1b4d" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+
+// 선택해 둔 카드를 칸에 놓는 공통 손놀림: 카드를 누르고 칸을 누르거나, 카드를 끌어 칸에 놓아요(끌기는 dragTo 가 있을 때만).
+function lfqPick(root, cardSel, onPick) {
+  root.querySelectorAll(cardSel).forEach(b => {
+    b.onclick = () => { if (b.disabled) return; root.querySelectorAll(cardSel).forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); onPick(b); };
+  });
+}
+
+// ---- 1. 보기: 신호 별 잇기 ----
+function lifeStars(el, done, ctx) {
+  const E = lv() === 'e';
+  const groups = [
+    { id: 'word', n: '말 별자리', ask: '말로 보내는 신호', c: '#fde047' },
+    { id: 'act', n: '행동 별자리', ask: '행동으로 보내는 신호', c: '#6ee7b7' },
+    { id: 'life', n: E ? '큰 변화 별자리' : '상황 별자리', ask: E ? '생활의 큰 변화(힘든 일)' : '요즘 겪는 힘든 일(상황 신호)', c: '#93c5fd' },
+  ];
+  const stars = shuffle(pickLv([
+    { g: 'word', t: '"나는 쓸모없는 사람이야"', why: '나를 깎아내리는 말이 잦아지면 마음 신호예요' },
+    { g: 'word', t: '"나 같은 건 없어도 아무도 몰라"', lv: 'e', why: '내가 없어도 된다는 말은 꼭 마음을 물어봐야 할 신호예요' },
+    { g: 'word', t: '"그냥 사라지고 싶다"', lv: 'mh', why: '"사라지고 싶다"는 말은 장난으로 넘기지 않아요' },
+    { g: 'word', t: '"그동안 고마웠어, 다들 안녕"', lv: 'mh', why: '작별 인사 같은 말은 바로 믿을 어른에게 알릴 신호예요' },
+    { g: 'act', t: '아끼던 물건을 친구들에게 나눠 줘요', why: '아끼던 물건을 갑자기 나눠 주면 마음을 물어봐요' },
+    { g: 'act', t: '잠을 못 자고 밥을 거의 안 먹어요', why: '잠과 식사가 크게 달라지는 것도 신호예요' },
+    { g: 'act', t: '좋아하던 축구도 그만두고 혼자 지내요', lv: 'mh', why: '좋아하던 일을 그만두고 혼자 지내려 하면 살펴봐요' },
+    { g: 'life', t: '친한 친구들에게 따돌림을 당해요', why: '따돌림처럼 힘든 일을 겪는 친구에게 더 관심을 가져요' },
+    { g: 'life', t: '아끼던 반려견과 이별했어요', why: '소중한 것을 잃은 뒤에는 마음이 많이 힘들 수 있어요' },
+    { g: 'life', t: '부모님이 따로 살게 됐어요', lv: 'mh', why: '가족에게 큰 변화가 생기면 마음이 흔들릴 수 있어요' },
+    { g: null, t: '주말에 친구와 자전거 타기로 했어요', why: '즐거운 약속을 잡고 있어요' },
+    { g: null, t: '시험 망쳤다며 떡볶이 먹자고 해요', why: '속상해도 친구와 함께 풀고 있어요' },
+    { g: null, t: '새로 배운 노래를 흥얼거려요', why: '즐거운 일을 즐기고 있어요' },
+    { g: null, t: '동아리 발표를 열심히 준비해요', lv: 'mh', why: '힘들어도 하고 싶은 일을 하고 있어요' },
+  ]));
+  const need = gid => stars.filter(s => s.g === gid).length;
+  const max = stars.filter(s => s.g).length;
+  let gi = 0, found = 0, miss = 0; const wrong = [], hard = new Set();
+  const cons = g => { const n = need(g.id), pts = n === 2 ? [[10, 30], [50, 10]] : [[8, 32], [30, 10], [54, 26]];
+    return `<svg viewBox="0 0 62 40" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}" class="lfq-cl"/>${pts.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" class="lfq-cs" data-k="${k}"/>`).join('')}</svg>`; };
+  const F = elFrame(el, `<div class="el-fit lfq-stars">
+      <div class="lfq-cons">${groups.map((g, k) => `<div class="lfq-con${k === 0 ? ' now' : ''}" data-g="${g.id}" style="--gc:${g.c}">${cons(g)}<b>${esc(g.n)}</b></div>`).join('')}</div>
+      <div class="lfq-sky" role="group" aria-label="밤하늘의 별">${stars.map((s, k) => `<button class="lfq-star" data-k="${k}"><i>${LFQ_STAR}</i><span>${esc(s.t)}</span></button>`).join('')}</div>
+    </div>`, `<span class="el-chip">이은 별 <b id="lfn">0</b> / ${max}</span>`);
+  const ask = () => F.say(`${groups[gi].n}: ${groups[gi].ask} 별 ${need(groups[gi].id)}개를 찾아 이어요`);
+  ask();
+  el.querySelectorAll('.lfq-star').forEach(b => b.onclick = () => {
+    if (b.disabled || gi >= groups.length) return;
+    const s = stars[+b.dataset.k], g = groups[gi];
+    if (s.g === g.id) {
+      b.disabled = true; b.classList.add('lit'); b.style.setProperty('--gc', g.c); buzz(true);
+      const box = el.querySelector(`.lfq-con[data-g="${g.id}"]`), on = box.querySelectorAll('.lfq-cs.on').length;
+      box.querySelector(`.lfq-cs[data-k="${on}"]`).classList.add('on');
+      found++; el.querySelector('#lfn').textContent = found;
+      if (on + 1 >= need(g.id)) {
+        box.classList.remove('now'); box.classList.add('lit'); gi++;
+        if (gi < groups.length) { el.querySelector(`.lfq-con[data-g="${groups[gi].id}"]`).classList.add('now'); F.say(`${g.n}가 빛나요! ${s.why}`, true); later(el, 1600, () => { if (gi < groups.length) ask(); }); }
+        else { F.say(`세 별자리가 모두 빛나요! ${s.why}`, true); later(el, 1400, end); }
+      } else F.say(s.why, true);
+    } else if (s.g) {
+      miss++; wrong.push('grp-' + g.id); hard.add(g.id); buzz(false);
+      b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+      F.say(`그것도 마음 신호예요. 하지만 지금은 ${g.ask} 별을 찾아요. 이 별은 뒤에서 이어요`, false);
+    } else {
+      miss++; wrong.push('decoy'); hard.add(g.id); buzz(false);
+      b.disabled = true; b.classList.add('dim');
+      F.say(`${s.why}. 마음 신호 별이 아니에요`, false);
+    }
+  });
+  const end = () => {
+    F.say('');
+    const score = Math.max(0, max - miss);
+    keyCard(F, {
+      title: '보기: 마음 신호 별자리',
+      points: [
+        { i: '말', t: E ? '"나는 쓸모없어" 같은 말을 흘려듣지 않아요' : '"사라지고 싶다", 작별 같은 인사를 가볍게 넘기지 않아요', miss: hard.has('word') },
+        { i: '행동', t: '물건 나눠 주기, 잠과 밥의 변화, 혼자 지내기를 살펴요', miss: hard.has('act') },
+        { i: E ? '큰 변화' : '상황', t: '따돌림, 이별처럼 힘든 일을 겪는 친구에게 더 관심을 가져요', miss: hard.has('life') },
+        { i: '판단 대신', t: '신호 하나로 단정하지 않고, 걱정되면 다가가 물어봐요' },
+      ],
+      note: `점수 ${score} / ${max} · 잘못 이은 별 ${miss}개`, next: '다음 라운드로',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+}
+
+// ---- 2. 듣기: 기다려 듣기 (말이 끝날 때까지 기다렸다가 받아 주기) ----
+function lifeWait(el, done, ctx) {
+  const lines = pickLv([
+    { s: '요즘… 그냥 좀 피곤해.', good: '그랬구나. 요즘 많이 지쳤구나', bad: { t: '피곤하면 일찍 자면 되지', tag: 'fix', why: '해결책부터 말하면 이야기가 멈춰요. 먼저 마음을 받아 줘요' } },
+    { s: '집에서도 학교에서도 내 자리가 없는 것 같아.', good: '그렇게 느꼈구나. 조금 더 이야기해 줄래?', bad: { t: '에이, 네가 생각이 너무 많은 거야', tag: 'judge', why: '느낌을 틀렸다고 하면 마음을 닫아요. 그대로 받아 줘요' } },
+    { s: '친구들이랑 같이 있어도 혼자인 것 같아.', good: '혼자인 것 같아서 많이 외로웠겠다', bad: { t: '나도 그래! 나는 어제 말이야…', tag: 'me', why: '내 이야기는 나중에 해요. 지금은 도윤이 차례예요' } },
+    { s: '밤에 잠이 안 와서 계속 생각만 해.', good: '밤마다 그랬으면 정말 힘들었겠다', bad: { t: '휴대폰 좀 그만 봐', tag: 'fix', why: '충고보다 먼저, 힘들었던 마음을 들어 줘요' }, lv: 'mh' },
+    { s: '이런 얘기 해도 되나 모르겠다.', good: '응, 천천히 말해도 돼. 다 들을게', bad: { t: '빨리 말해, 쉬는 시간 끝나', tag: 'rush', why: '재촉하면 말하기 어려워요. 친구의 속도를 기다려 줘요' } },
+    { s: '나 같은 건 없어도 아무도 모를 것 같아.', good: '그런 생각까지 들 만큼 힘들었구나', bad: { t: '그런 소리 하지 마!', tag: 'cut', why: '말을 막으면 다시 꺼내기 어려워요. 놀라도 차분하게 받아 줘요' }, lv: 'mh' },
+    { s: '말하고 나니까 조금 낫다.', good: '말해 줘서 고마워. 선생님께도 같이 가 보자', bad: { t: '그럼 이제 괜찮은 거지? 다행이다', tag: 'end', why: '조금 나아져도 혼자 두지 않아요. 믿을 어른에게 함께 가요' } },
+  ]);
+  const speakMs = { e: 2600, m: 2300, h: 2000 }[lv()] || 2300, pauseMs = { e: 6000, m: 5000, h: 4200 }[lv()] || 5000;
+  let i = 0, phase = 'idle', tok = 0, cutThis = false, score = 0, ear = 0; const wrong = [], tags = new Set();
+  const F = elFrame(el, `<div class="el-fit lfq-wait">
+      <div class="lfq-wsky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="lfq-wfr"><div class="lfq-wp">${person('#22c55e', 'sad')}<b>도윤</b></div><p class="lfq-wb" id="wb">…</p></div>
+      <div class="lfq-wme"><div class="lfq-wp">${person('#3b82f6')}<b>나</b></div>
+        <div class="lfq-ear"><span>마음 귀</span><i><b id="er"></b></i></div></div>
+      <div class="lfq-wch" id="wc" role="group" aria-label="내 대답"><button class="lfq-wa" data-a="0"></button><button class="lfq-wa" data-a="1"></button></div>
+    </div>`, elDots(lines.length));
+  const wb = el.querySelector('#wb'), wc = el.querySelector('#wc'), btns = [...wc.querySelectorAll('.lfq-wa')], er = el.querySelector('#er');
+  let opts = [];
+  const setEar = () => er.style.transform = `scaleX(${ear / lines.length})`;
+  setEar();
+  const speak = () => {
+    if (i >= lines.length) return end();
+    const L = lines[i], me = ++tok, words = L.s.split(' ');
+    phase = 'speak'; cutThis = false;
+    opts = shuffle([{ t: L.good, ok: true }, Object.assign({ ok: false }, L.bad)]);
+    btns.forEach((b, k) => { b.textContent = opts[k].t; b.className = 'lfq-wa'; b.disabled = false; });
+    wc.classList.add('wait'); wc.classList.remove('go'); wb.classList.remove('cut', 'done');
+    F.say('도윤이가 말하고 있어요. 끝날 때까지 기다려요');
+    let k = 0;
+    const step = () => {
+      if (me !== tok) return;
+      k++; wb.textContent = words.slice(0, k).join(' ') + (k < words.length ? ' …' : '');
+      if (k < words.length) later(el, speakMs / words.length, step); else later(el, 350, () => { if (me === tok) pause(me); });
+    };
+    wb.textContent = '…'; later(el, 500, step);
+  };
+  const pause = me => {
+    phase = 'pause'; wc.classList.remove('wait'); wc.classList.add('go'); wb.classList.add('done');
+    F.say('말이 멈췄어요. 이제 마음을 받아 주는 대답을 눌러요');
+    later(el, pauseMs, () => { if (me === tok && phase === 'pause') late(); });
+  };
+  btns.forEach((b, k) => b.onclick = () => {
+    if (phase === 'speak') {
+      if (!cutThis) { cutThis = true; wrong.push('cut-in'); tags.add('cut-in'); }
+      buzz(false); wb.classList.remove('cut'); void wb.offsetWidth; wb.classList.add('cut');
+      F.say('도윤이 말이 아직 끝나지 않았어요. 끊지 말고 기다려 줘요', false);
+      return;
+    }
+    if (phase !== 'pause') return;
+    phase = 'answer'; tok++;
+    const o = opts[k];
+    btns.forEach(x => { x.disabled = true; if (x !== b) x.classList.add('off'); });
+    b.classList.add(o.ok ? 'right' : 'miss'); buzz(o.ok);
+    if (o.ok && !cutThis) { score++; ear++; } else if (o.ok) ear += .5; else { wrong.push(o.tag); tags.add(o.tag); }
+    setEar(); elFill(F, i + 1);
+    F.say(o.ok ? (cutThis ? '좋은 대답이에요. 다음엔 말이 끝날 때까지 기다려요' : '도윤이가 조금 더 이야기를 꺼내요') : o.why, o.ok && !cutThis);
+    i++; later(el, 1700, speak);
+  });
+  const late = () => {
+    phase = 'answer'; tok++; wrong.push('late'); tags.add('late');
+    btns.forEach(x => { x.disabled = true; x.classList.add('off'); });
+    F.say('도윤이가 "…듣고 있어?" 하고 물어요. 말이 멈추면 "그랬구나" 하고 받아 줘요', false);
+    elFill(F, i + 1); i++; later(el, 1900, speak);
+  };
+  const end = () => {
+    wc.hidden = true; wb.textContent = '…들어 줘서 고마워'; F.say('');
+    keyCard(F, {
+      title: '듣기: 기다리고, 받아 주기',
+      points: [
+        { i: '기다리기', t: '친구 말이 끝날 때까지 끊지 않고, 재촉하지 않아요', miss: tags.has('cut-in') || tags.has('rush') || tags.has('late') },
+        { i: '받아 주기', t: '"그랬구나" 하고 느낌을 그대로 받아 줘요', miss: tags.has('judge') || tags.has('cut') },
+        { i: '충고는 나중에', t: '해결책이나 내 이야기보다 친구 이야기를 먼저 들어요', miss: tags.has('fix') || tags.has('me') },
+        { i: '함께 가기', t: '들은 뒤에는 혼자 두지 않고 믿을 어른에게 함께 가요', miss: tags.has('end') },
+      ],
+      note: `점수 ${score} / ${lines.length} · 마음 귀 ${Math.round(ear / lines.length * 100)}%`, next: '다음 라운드로',
+    }, () => done({ score, max: lines.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '기다려 듣기', '도윤이가 말하는 동안은 기다려요. 말이 멈추면 마음을 받아 주는 대답을 눌러요. 서두르지 않아도 돼요.', speak);
+}
+
+// ---- 3. 말하기: 나의 도움 지도 ----
+function lifeMap(el, done, ctx) {
+  const E = lv() === 'e';
+  const T = {
+    t112: { n: '112 · 119', s: '긴급 신고' },
+    t109: { n: '109', s: E ? '자살예방 상담전화, 24시간' : '자살예방 상담전화, 24시간, 문자도 109' },
+    t1388: { n: '1388', s: '청소년상담, 24시간' },
+    tHr: { n: '담임 선생님', s: '우리 반 선생님' },
+    tWee: { n: E ? '상담 선생님' : 'Wee클래스', s: E ? '학교 상담실' : '학교 상담 선생님' },
+    tPar: { n: '보호자', s: '엄마, 아빠, 함께 사는 어른' },
+    dChat: { n: '반 단톡방', s: '친구들 모두', bad: '모두에게 알리면 소문이 나요. 친구 이야기는 믿을 어른에게만 해요' },
+    dNone: { n: '아무에게도 안 말하기', s: '나만 알고 있기', bad: '혼자 알고 있으면 도윤이를 도울 어른이 아무도 몰라요' },
+    dAnon: { n: '익명 게시판', s: '모르는 사람들', bad: '모르는 사람들의 댓글보다 믿을 어른과 상담 창구가 먼저예요', lv: 'mh' },
+  };
+  const slots = pickLv([
+    { id: 'now', ic: 'now', w: '지금 당장 위험해 보일 때', acc: ['t112'], hint: '지금 위험하면 바로 긴급 신고예요' },
+    { id: 'class', ic: 'class', w: '학교, 우리 반 교실에서', acc: ['tHr'], hint: '교실에서는 우리 반 선생님께 함께 가요' },
+    { id: 'wee', ic: 'wee', w: '학교 상담실 문 앞에서', acc: ['tWee'], hint: '상담실에는 상담 선생님이 계세요' },
+    { id: 'home', ic: 'home', w: '집에 돌아와서', acc: ['tPar'], hint: '집에서는 함께 사는 어른에게 알려요' },
+    { id: 'night', ic: 'night', w: '밤늦게, 이야기할 곳이 필요할 때', acc: ['t109', 't1388'], hint: '밤에도 24시간 받는 전화가 있어요' },
+    { id: 'me', ic: 'me', w: '친구 일로 나도 고민될 때', acc: ['t1388', 't109'], hint: '청소년 고민을 24시간 들어 주는 전화가 있어요', lv: 'mh' },
+  ]);
+  const toks = shuffle(Object.keys(T).filter(k => !T[k].lv || T[k].lv.includes(lv())).filter(k => T[k].bad || slots.some(s => s.acc.includes(k))));
+  let sel = null, filled = 0, miss = 0; const wrong = [], missSlot = new Set(); let decoyHit = false;
+  const F = elFrame(el, `<div class="el-fit lfq-map">
+      <div class="lfq-mgrid" style="--n:${slots.length}">${slots.map(s => `<button class="lfq-slot" data-s="${s.id}"><i aria-hidden="true">${LFQ_IC[s.ic]}</i><span class="lfq-sw">${esc(s.w)}</span><span class="lfq-sv">빈자리</span></button>`).join('')}</div>
+      <div class="lfq-tray" role="group" aria-label="도움 카드">${toks.map(k => `<button class="lfq-tok${T[k].bad ? ' dec' : ''}" data-t="${k}" aria-pressed="false"><b>${esc(T[k].n)}</b><small>${esc(T[k].s)}</small></button>`).join('')}</div>
+    </div>`, elDots(slots.length));
+  F.say('아래 도움 카드를 고르고, 알맞은 자리를 눌러 놓아요');
+  const place = (tb, sb) => {
+    const k = tb.dataset.t, t = T[k], s = slots.find(x => x.id === sb.dataset.s);
+    if (sb.classList.contains('ok') || tb.disabled) return;
+    if (t.bad) {
+      miss++; decoyHit = true; wrong.push('decoy-' + k); buzz(false);
+      tb.disabled = true; tb.classList.add('gone'); tb.classList.remove('sel'); sel = null;
+      F.say(t.bad, false); return;
+    }
+    if (!s.acc.includes(k)) {
+      miss++; missSlot.add(s.id); wrong.push('slot-' + s.id); buzz(false);
+      sb.classList.remove('nudge'); void sb.offsetWidth; sb.classList.add('nudge');
+      F.say(`${t.n}은(는) 다른 자리에 더 잘 맞아요. ${s.hint}`, false); return;
+    }
+    sb.classList.add('ok'); sb.querySelector('.lfq-sv').textContent = t.n; sb.setAttribute('aria-label', `${s.w}: ${t.n}`);
+    tb.disabled = true; tb.classList.add('used'); tb.classList.remove('sel'); sel = null;
+    filled++; elFill(F, filled); buzz(true);
+    F.say(`${s.w}, ${t.n}. 지도에 별이 하나 켜졌어요`, true);
+    if (filled >= slots.length) { el.querySelectorAll('.lfq-tok:not(:disabled)').forEach(b => { b.disabled = true; }); later(el, 1300, end); }
+  };
+  lfqPick(el, '.lfq-tok', b => { sel = b; F.say(`${T[b.dataset.t].n} 카드를 골랐어요. 놓을 자리를 눌러요`); });
+  el.querySelectorAll('.lfq-slot').forEach(sb => sb.onclick = () => {
+    if (sb.classList.contains('ok')) return;
+    if (!sel) { F.say('아래 도움 카드를 먼저 골라요'); return; }
+    place(sel, sb);
+  });
+  if (typeof dragTo === 'function') el.querySelectorAll('.lfq-tok').forEach(tb => dragTo(tb, '.lfq-slot', sb => { if (!tb.disabled) place(tb, sb); }));
+  const end = () => {
+    F.say('');
+    const score = Math.max(0, slots.length - miss);
+    keyCard(F, {
+      title: '말하기: 나의 도움 지도',
+      points: pickLv([
+        { i: '지금 위험하면', t: '기다리지 말고 바로 112, 119에 알려요', miss: missSlot.has('now') },
+        { i: '학교에서', t: E ? '담임 선생님, 상담 선생님께 함께 가요' : '담임 선생님, Wee클래스 상담 선생님께 함께 가요', miss: missSlot.has('class') || missSlot.has('wee') },
+        { i: '집에서', t: '보호자에게 바로 알려요', miss: missSlot.has('home') },
+        { i: '밤에도', t: E ? '109와 1388은 24시간 전화를 받아요' : '109는 24시간, 문자도 109. 1388도 24시간이에요', miss: missSlot.has('night') || missSlot.has('me') },
+        { i: '퍼뜨리지 않기', t: '단톡방이나 게시판이 아니라 믿을 어른에게만 알려요', miss: decoyHit },
+      ]),
+      note: `점수 ${score} / ${slots.length} · 잘못 놓은 카드 ${miss}장`, next: '다음 라운드로',
+    }, () => done({ score, max: slots.length, wrong, skipEnd: true }));
+  };
+}
+
+// ---- 4. 나 돌보기: 내 마음 배터리 계획표 ----
+function lifeCare(el, done, ctx) {
+  const times = [{ id: 'after', n: '방과 후' }, { id: 'eve', n: '저녁' }, { id: 'night', n: '잠들기 전' }, { id: 'morn', n: '내일 아침' }];
+  const cards = shuffle(pickLv([
+    { id: 'tch', t: '상담 선생님께 내 마음도 이야기하기', acc: ['after'], hint: '상담 선생님은 학교에 있을 때 만나요' },
+    { id: 'par', t: '보호자에게 오늘 있었던 일 이야기하기', acc: ['eve', 'night'], hint: '집에 돌아온 저녁에 이야기해요' },
+    { id: 'walk', t: '좋아하는 운동이나 산책으로 몸 풀기', acc: ['after', 'eve'], hint: '해가 있을 때 몸을 움직여요', lv: 'mh' },
+    { id: 'sleep', t: '휴대폰을 내려놓고 일찍 잠자리에 들기', acc: ['night'], hint: '잠들기 전에 휴대폰을 내려놓아요' },
+    { id: 'eat', t: '아침밥 챙겨 먹고 친구들과 인사하기', acc: ['morn'], hint: '아침을 든든히 시작해요' },
+    { id: 'wait', t: '밤새 도윤이 메시지를 기다리며 깨어 있기', bad: '이제 선생님과 보호자가 도윤이 곁에 있어요. 나는 푹 자도 괜찮아요' },
+    { id: 'all', t: '도윤이 일은 다 내 책임이라고 생각하기', bad: '도윤이를 지키는 일은 어른들과 함께 나눠요. 다 내 책임이 아니에요', lv: 'mh' },
+    { id: 'hold', t: '내 걱정은 아무에게도 말하지 않고 꾹 참기', bad: '참기만 하면 나도 지쳐요. 도운 나도 도움을 받아도 돼요' },
+  ]));
+  const max = cards.length;
+  let sel = null, left = max, score = 0, bat = 20; const wrong = [], tries = {}; let badErr = false, goodErr = false;
+  const F = elFrame(el, `<div class="el-fit lfq-care">
+      <div class="lfq-plan">${times.map(t => `<button class="lfq-tslot" data-s="${t.id}"><b>${esc(t.n)}</b><span class="lfq-tl"></span></button>`).join('')}
+        <button class="lfq-drop" data-s="drop"><b>짐 내려놓기</b><small>나를 지치게 하는 생각과 행동</small><span class="lfq-tl"></span></button></div>
+      <div class="lfq-side"><div class="lfq-bat" role="img" aria-label="내 마음 배터리 ${bat}%"><i id="bt"></i><em id="bp">${bat}%</em></div><p>내 마음 배터리</p></div>
+      <div class="lfq-ctray" role="group" aria-label="할 일 카드">${cards.map(c => `<button class="lfq-cc" data-c="${c.id}" aria-pressed="false">${esc(c.t)}</button>`).join('')}</div>
+    </div>`, `<span class="el-chip">남은 카드 <b id="cl">${max}</b></span>`);
+  const bt = el.querySelector('#bt'), bp = el.querySelector('#bp');
+  const setBat = () => { bt.style.transform = `scaleY(${bat / 100})`; bp.textContent = bat + '%'; el.querySelector('.lfq-bat').setAttribute('aria-label', `내 마음 배터리 ${bat}%`); el.querySelector('.lfq-bat').classList.toggle('full', bat >= 80); };
+  setBat();
+  F.say('카드를 골라, 나를 돌보는 일은 알맞은 때에 넣고 무거운 짐은 내려놓아요');
+  const resolve = (cb, c, slot, first) => {
+    cb.disabled = true; cb.classList.remove('sel'); cb.classList.add('used'); sel = null;
+    const box = el.querySelector(`[data-s="${slot}"] .lfq-tl`); box.insertAdjacentHTML('beforeend', `<i>${esc(c.t)}</i>`);
+    if (first) { score++; bat = Math.min(100, bat + Math.round(80 / max)); } else bat = Math.min(100, bat + 4);
+    setBat(); left--; el.querySelector('#cl').textContent = left;
+    if (left <= 0) later(el, 1400, end);
+  };
+  const place = (cb, sb) => {
+    if (cb.disabled) return;
+    const c = cards.find(x => x.id === cb.dataset.c), slot = sb.dataset.s, first = !tries[c.id];
+    tries[c.id] = (tries[c.id] || 0) + 1;
+    if (c.bad) {
+      if (slot === 'drop') { buzz(true); F.say(`내려놓았어요. ${c.bad}`, true); resolve(cb, c, 'drop', first); }
+      else { buzz(false); badErr = true; wrong.push('bad-' + c.id); F.say(`이건 나를 지치게 하는 짐이에요. ${c.bad}. 내려놓기 상자로 옮겼어요`, false); resolve(cb, c, 'drop', false); }
+      return;
+    }
+    if (slot === 'drop') { buzz(false); goodErr = true; if (first) wrong.push('drop-' + c.id); F.say('이건 나를 돌보는 일이에요. 계획표에 넣어요', false); return; }
+    if (!c.acc.includes(slot)) { buzz(false); goodErr = true; if (first) wrong.push('time-' + c.id); sb.classList.remove('nudge'); void sb.offsetWidth; sb.classList.add('nudge'); F.say(`좋은 일이에요. 다만 ${c.hint}`, false); return; }
+    buzz(true); F.say(first ? '배터리가 차올라요!' : '이제 알맞은 때에 넣었어요', first); resolve(cb, c, slot, first);
+  };
+  lfqPick(el, '.lfq-cc', b => { sel = b; F.say('넣을 때를 누르거나, 짐이면 내려놓기를 눌러요'); });
+  el.querySelectorAll('.lfq-tslot, .lfq-drop').forEach(sb => sb.onclick = () => { if (!sel) { F.say('아래 카드를 먼저 골라요'); return; } place(sel, sb); });
+  if (typeof dragTo === 'function') el.querySelectorAll('.lfq-cc').forEach(cb => dragTo(cb, '.lfq-tslot, .lfq-drop', sb => place(cb, sb)));
+  const end = () => {
+    F.say('');
+    keyCard(F, {
+      title: '나 돌보기: 내 마음 배터리',
+      points: [
+        { i: '이야기하기', t: '보호자, 상담 선생님께 내 마음도 이야기해요. 1388에 이야기해도 돼요' },
+        { i: '몸 돌보기', t: '잘 자고, 잘 먹고, 몸을 움직여요', miss: goodErr },
+        { i: '짐 내려놓기', t: '친구를 지키는 일은 어른들과 함께 나눠요. 다 내 책임이 아니에요', miss: badErr },
+        { i: '도운 나도', t: '도운 친구도 힘들 수 있어요. 지치면 언제든 도움을 받아도 돼요' },
+      ],
+      note: `점수 ${score} / ${max} · 내 마음 배터리 ${bat}%`, next: '다음 라운드로',
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+}
+
+// ---- 스테이지 장면 그림 (밤하늘 별자리) ----
+function lfqArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const dots = [[20, 18], [62, 40], [104, 12], [150, 30], [196, 14], [238, 44], [290, 20], [304, 64], [12, 70], [130, 60]];
+  const sky = `<rect width="320" height="180" fill="#1e1b4b"/><rect width="320" height="180" fill="#312e81" opacity=".45"/>${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#e0e7ff"/>`).join('')}`;
+  const star = (x, y, r = 5, c = '#fde047') => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0-10l2.6 6.3 6.9.5-5.3 4.4 1.7 6.7L0 4.3l-5.9 3.6 1.7-6.7-5.3-4.4 6.9-.5z" fill="${c}" stroke="${K}" stroke-width="2"/>`;
+  const con = (pts, c = '#fde047') => `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="1 0" opacity=".9"/>${pts.map(([x, y]) => star(x, y, 6, c)).join('')}`;
+  const label = (x, y, t) => `<rect x="${x - 34}" y="${y - 14}" width="68" height="22" rx="11" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="${x}" y="${y + 2}" text-anchor="middle" font-family="Jua" font-size="12" fill="${K}">${t}</text>`;
+  const wrap = (inner, lab) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${lab}">${sky}${inner}</svg>`;
+  const hill = c => `<path d="M0 150 Q80 122 160 140 T320 132 V180 H0z" fill="${c}" stroke="${K}" stroke-width="3"/>`;
+  if (id === 'q1') return wrap(`${con([[150, 30], [184, 22], [214, 38], [190, 56], [154, 52], [150, 30]])}<circle cx="182" cy="40" r="7" fill="#fde047" stroke="${K}" stroke-width="2"/>
+    ${hill('#166534')}${P('#3b82f6', '', 60, 92, .62)}${P('#22c55e', 'sad', 100, 96, .58)}
+    <path d="M82 110 l40 -40" stroke="#fde68a" stroke-width="2" stroke-dasharray="4 4"/>${label(262, 150, '보기')}`, '언덕 위 두 친구가 밤하늘의 눈 모양 별자리를 올려다봐요. 마음 신호를 알아채는 보기 별자리예요');
+  if (id === 'q2') return wrap(`${con([[226, 26], [250, 18], [272, 30], [270, 54], [250, 66]], '#6ee7b7')}
+    ${hill('#15803d')}<rect x="70" y="118" width="120" height="12" rx="3" fill="#a16207" stroke="${K}" stroke-width="2.5"/><path d="M80 130v18M180 130v18" stroke="${K}" stroke-width="4"/>
+    ${P('#3b82f6', '', 82, 70, .6)}${P('#22c55e', 'sad', 134, 70, .6)}
+    <rect x="150" y="40" width="56" height="24" rx="12" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="178" y="57" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">…</text>
+    ${label(270, 150, '듣기')}`, '별빛 아래 벤치에 두 친구가 나란히 앉아 있어요. 한 친구가 천천히 말하고, 다른 친구는 기다리며 들어요. 듣기 별자리예요');
+  if (id === 'q3') return wrap(`${hill('#14532d')}
+    <rect x="28" y="88" width="66" height="50" fill="#fde68a" stroke="${K}" stroke-width="3"/><path d="M22 90 L61 66 L100 90z" fill="#f97316" stroke="${K}" stroke-width="3"/><rect x="52" y="112" width="16" height="26" fill="#fff" stroke="${K}" stroke-width="2"/><text x="61" y="104" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">학교</text>
+    <rect x="220" y="100" width="48" height="38" fill="#bfdbfe" stroke="${K}" stroke-width="3"/><path d="M214 102 L244 80 L274 102z" fill="#0ea5e9" stroke="${K}" stroke-width="3"/><text x="244" y="124" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">우리 집</text>
+    <rect x="140" y="96" width="34" height="44" rx="6" fill="#fff" stroke="${K}" stroke-width="3"/><text x="157" y="122" text-anchor="middle" font-family="Jua" font-size="13" fill="#15803d">109</text>
+    ${con([[61, 56], [157, 76], [244, 64]], '#93c5fd')}${P('#3b82f6', '', 108, 106, .42)}${P('#22c55e', '', 184, 106, .42)}${label(282, 30, '말하기')}`, '학교, 상담 전화, 우리 집이 별빛 선으로 이어진 도움 지도예요. 두 친구가 함께 걸어가요. 말하기 별자리예요');
+  return wrap(`<rect x="40" y="40" width="130" height="100" rx="6" fill="#fef3c7" stroke="${K}" stroke-width="3"/><path d="M105 40v100M40 90h130" stroke="${K}" stroke-width="3"/>
+    ${con([[86, 64], [96, 56], [105, 64], [114, 56], [124, 64], [105, 84], [86, 64]], '#f9a8d4')}
+    <rect x="200" y="70" width="40" height="66" rx="6" fill="#fff" stroke="${K}" stroke-width="3"/><rect x="212" y="62" width="16" height="8" rx="2" fill="${K}"/><rect x="206" y="96" width="28" height="34" rx="3" fill="#22c55e"/>
+    <path d="M0 150h320v30H0z" fill="#3730a3" stroke="${K}" stroke-width="3"/>${P('#3b82f6', '', 250, 86, .6)}${label(108, 160, '나 돌보기')}`, '창문 너머 하트 별자리가 빛나고, 마음 배터리가 초록색으로 차올라요. 나 돌보기 별자리예요');
 }
