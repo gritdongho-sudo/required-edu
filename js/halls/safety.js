@@ -1,5 +1,5 @@
 // 안전·재난 대피관: 나는 우리 반 안전 지휘관. 재난 대비 훈련의 날 하루를 네 스테이지(점검·화재·지진·우리 집)로 지나요. 넷을 다 통과해야 배지예요.
-// 근거: 소방청 화재 대피 요령(2024 "불나면 대피 먼저", 문손잡이는 손등으로), 행정안전부 지진 국민행동요령, 소방청 소화기 점검(압력계 초록, 안전핀).
+// 근거: 소방청 화재 대피 요령("불나면 대피 먼저" 캠페인, 문손잡이는 손등으로), 행정안전부 지진 국민행동요령, 소방청 소화기 점검(압력계 초록, 안전핀).
 // 모든 인물, 학교, 동네는 가상입니다.
 HALLS.push({
   id: 'safety', title: '대피 작전 지도', topic: '안전교육·재난 대피 (화재·지진)', color: '#f59e0b', cs: '#b45309', mark: '대',
@@ -625,9 +625,9 @@ function sqPatrol(el, done, ctx) {
     i++; later(el, ok ? 1400 : 2600, show);
   };
   el.querySelectorAll('.sq-vbtn button').forEach(b => b.onclick = () => pick(b.dataset.v === '1'));
-  arKeys(el, e => { const n = keyNum(e); if (n === 1 || n === 2) { e.preventDefault(); pick(n === 1); } });
+  const offKeys = arKeys(el, e => { const n = keyNum(e); if (n === 1 || n === 2) { e.preventDefault(); pick(n === 1); } });
   const end = () => {
-    F.say('');
+    offKeys(); F.say('');
     keyCard(F, {
       title: '순찰에서 본 것',
       points: pickLv([
@@ -988,7 +988,7 @@ function sqTownArt() {
 function sqTown(el, done, ctx) {
   const spots = pickLv([
     { id: 'park', n: '넓은 공원', ok: true, x: 3.5, y: 5, w: 32, h: 38, why: '건물과 떨어진 넓은 곳이라 만나기 좋아요' },
-    { id: 'wall', n: '담장 옆 골목', x: 37.5, y: 4, w: 10, h: 40, why: '지진 때 담장이 무너질 수 있어요. 담장 옆은 피해요' },
+    { id: 'wall', n: '담장 옆길', x: 37.5, y: 4, w: 10, h: 40, why: '지진 때 담장이 무너질 수 있어요. 담장 옆은 피해요' },
     { id: 'sign', n: '간판 많은 상가 앞', x: 53, y: 5, w: 43, h: 38, why: '간판과 유리창이 떨어질 수 있어요' },
     { id: 'under', n: '지하상가', x: 3.5, y: 56, w: 27, h: 39, why: '지하나 건물 안보다 바깥의 넓은 곳이 만나기 좋아요' },
     { id: 'glass', n: '유리 건물 앞', x: 33, y: 56, w: 14, h: 39, why: '깨진 유리가 떨어질 수 있어요', lv: 'mh' },
@@ -1044,8 +1044,8 @@ function sqTown(el, done, ctx) {
       F.left.innerHTML = '<span class="el-chip">집에서 불이 나면</span>';
       pn.hidden = true;
       return sqAsk(F, el.querySelector('.sq-town'), '집에서 작은 불이 났어요. 어린이는 어떻게 할까요?', [
-        { t: '"불이야!" 외치고 어른에게 알린 뒤 밖으로 대피해요', ok: true, why: '어린이는 소화기로 끄려 하지 말고 알리고 대피해요' },
-        { t: '혼자 소화기로 끝까지 꺼요', why: '어린이는 소화기를 쓰지 말고 알리고 대피해요' },
+        { t: '"불이야!" 외치고 어른에게 알린 뒤 밖으로 대피해요', ok: true, why: '어린이는 혼자 불을 끄려 하지 말고, 알리고 대피해요' },
+        { t: '혼자 소화기로 끝까지 꺼요', why: '혼자 끄려다 대피가 늦어질 수 있어요. 어른에게 알리고 대피해요' },
         { t: '무서우니 내 방 옷장에 숨어요', why: '숨으면 구조대가 찾기 어려워요. 밖으로 대피해요' },
       ], first => { if (first) s3 = 1; else { wrong.push('kid'); miss.add('fire'); } end(); });
     }
@@ -1071,7 +1071,7 @@ function sqTown(el, done, ctx) {
       points: pickLv([
         { i: '만날 장소', t: '공원, 운동장처럼 넓은 곳. 담장, 간판, 유리 건물 옆은 피해요', miss: miss.has('meet') },
         { i: '연락 카드', t: byLv({ e: '가족 번호와 만날 장소를 적어요. 비밀번호는 적지 않아요', m: '가족 번호, 다른 지역 친척 번호, 만날 장소를 적어요. 비밀번호는 적지 않아요' }), miss: miss.has('cardlack') || miss.has('cardpw') },
-        { i: '집에서 불', t: '"불이야!" 외치고 어른에게 알린 뒤 대피해요. 어린이는 소화기를 쓰지 않아요', miss: miss.has('fire'), lv: 'e' },
+        { i: '집에서 불', t: '"불이야!" 외치고 어른에게 알린 뒤 대피해요. 혼자 불을 끄려 하지 않아요', miss: miss.has('fire'), lv: 'e' },
         { i: '소화기', t: byLv({ m: '안전핀 → 호스를 불 쪽으로 → 손잡이 꽉 → 쓸듯이. 천장까지 번지면 대피', h: '안전핀 → 호스 → 손잡이 → 쓸듯이. 실내에서는 대피할 문을 등지고 서요. 천장까지 번지면 대피' }), miss: miss.has('fire'), lv: 'mh' },
         { i: '함께 정하기', t: byLv({ e: '가족과 함께 대피 길과 만날 곳을 미리 정해요', m: '가족 회의로 대피 길과 만날 곳을 미리 정하고 함께 걸어 봐요', h: '아파트라면 불이 난 곳과 연기를 살펴서 대피해요. 우리 집 대피 길을 가족이 함께 정해요' }) },
       ]),
