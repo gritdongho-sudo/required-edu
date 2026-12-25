@@ -1,41 +1,82 @@
-// 정보통신윤리관: 사진 올리기 전 점검 -> 영상 재료와 저작권 -> 하루 시계(스마트폰 과의존 예방). 한 화면 무대와 단계별 핵심 카드.
-// 상담: 스마트쉼센터 1599-0075(한국지능정보사회진흥원 운영). 모든 인물과 장소는 가상입니다.
+// 정보통신윤리관: 디지털 시민 수사대. 사건 파일 네 건(지키기·가려내기·만들기·조절하기)을 해결해요. 넷을 다 통과해야 배지예요.
+// AI 시대 주제: 딥페이크 판별(cyFake), AI 작업대(cyAiLab). 상담: 스마트쉼센터 1599-0075, 사이버폭력 117. 모든 인물, 계정, 학교는 가상입니다.
 HALLS.push({
   id: 'cyber', title: '디지털 시민의 하루', topic: '정보통신윤리·사이버 중독 예방', color: '#0891b2', cs: '#155e75', mark: '넷',
-  genre: '비법 카드와 6라운드: 사진 올리기, 피드 돋보기, 영상 재료, 댓글창 지키기, 사기 문자 격추, 결정의 순간',
-  summary: '체험학습 사진을 올리기 전에 지킬 것을 찾고, 남의 저작물을 피해 영상을 만들고, 휴대폰 쓰는 하루를 설계해요.',
+  genre: '디지털 시민 수사대: 사건 파일 4건 10라운드 (지키기, 가려내기, 만들기, 조절하기)',
+  summary: '디지털 시민 수사대가 되어 사건 네 건을 풀어요. 사진과 계정 지키기, 딥페이크 가려내기, AI로 영상 만들기, 새벽 알림 조절하기.',
+  concept: { e: '오늘 나는 디지털 탐정단 대원이에요', m: '오늘 나는 디지털 시민 수사대 대원이에요', h: '오늘 나는 디지털 시민 수사대 대원이에요' },
   story: {
-    e: '가상초등학교 체험학습 날이에요. 친구들과 찍은 사진을 반 누리집에 올리고, 학교 소개 영상도 만들어요. 휴대폰과 함께 보내는 하루도 살펴봐요.',
-    m: '가상중학교 체험학습 날이에요. 단체 사진을 SNS에 올리고, 누구나 보는 영상 채널에 올릴 학교 소개 영상도 만들어요. 휴대폰과 함께 보내는 하루도 설계해요.',
-    h: '가상고등학교 방송부원이 되어 체험학습 사진과 학교 소개 영상을 공개 채널에 올려요. 초상권, 개인정보, 저작권을 지키고, 내 하루의 화면 시간도 설계해요.',
+    e: '가상초등학교에 디지털 사건 파일 네 건이 들어왔어요. 사진 사건, 가짜 영상 사건, AI 영상 사건, 새벽 알림 사건이에요. 네 건을 모두 풀면 탐정 수첩에 도장 네 개가 찍히고 배지를 받아요.',
+    m: '가상중학교에 디지털 사건 파일 네 건이 들어왔어요. 전체 공개 사진부터 딥페이크, AI로 만든 영상, 새벽 1시 알림까지. 네 건을 모두 해결하면 수사 수첩에 도장 네 개가 찍히고 배지를 받아요.',
+    h: '가상고등학교에 디지털 사건 파일 네 건이 들어왔어요. 전체 공개 사진부터 딥페이크, AI로 만든 영상, 새벽 1시 알림까지. 네 건을 모두 해결하면 수사 수첩에 도장 네 개가 찍히고 배지를 받아요. 딥페이크와 선거법 이야기도 나와요.',
   },
-  go: '편집실로',
+  go: '사건 1 열기',
+  questPass: 0.6,
+  questArt: id => cyQuestArt(id),
+  quest: [
+    { id: 'q1', tag: '지키기', day: '사건 1', art: 'q1', title: '전체 공개 사진 사건', what: '사진에서 고칠 곳을 찾고, 계정 설정을 잠가 공격을 막아요',
+      story: { e: '체험학습 단체 사진이 누구나 보는 곳에 올라가기 직전이에요. 사진과 계정 설정에 빈틈이 있어요.', m: '체험학습 단체 사진이 전체 공개로 올라가기 직전이에요. 사진에도, 계정 설정에도 빈틈이 있어요.' },
+      clear: '사건 1 해결! 사진과 계정을 지켰어요. 다음은 가짜 속보와 딥페이크 사건이에요.',
+      cards: [
+        { t: '공개 범위', b: '전체 공개는 모르는 사람도 보고 저장해요. 친구만 보기, 위치 끄기, 모르는 사람 메시지 막기로 바꿔요.' },
+        { t: '비밀번호 지키기', b: { e: '비밀번호는 길게, 앱마다 다르게 만들어요. 보호자 말고는 친한 친구에게도 알려 주지 않아요.', m: '비밀번호는 길게, 사이트마다 다르게. 2단계 인증을 켜면 비밀번호가 새어도 내 계정을 지킬 수 있어요.' } },
+      ], rounds: ['post', 'lock'] },
+    { id: 'q2', tag: '가려내기', day: '사건 2', art: 'q2', title: { e: '가짜 소식과 가짜 영상 사건', m: '가짜 속보와 딥페이크 사건' }, what: '피드를 수사하고, 딥페이크를 판별하고, 사기 문자를 격추해요',
+      story: { e: '"[속보]" 글과 유명한 사람이 나오는 광고 영상이 퍼지고 있어요. AI로 만든 가짜일 수도 있어요. 증거를 모아 판정해요.', m: '"[속보]" 글과 유명인 광고 영상이 퍼지고 있어요. AI로 만든 딥페이크일 수도 있어요. 증거를 모아 판정해요.' },
+      clear: '사건 2 해결! 화면만 믿지 않고 계정과 공식 출처를 확인했어요.',
+      cards: [
+        { t: { e: '가짜 영상이란?', m: '딥페이크란?' }, b: { e: 'AI로 얼굴이나 목소리를 바꿔 진짜처럼 만든 가짜 영상, 사진, 목소리예요. 눈으로만 보고는 알기 어려워요.', m: 'AI로 얼굴이나 목소리를 바꿔 진짜처럼 만든 영상, 사진, 음성이에요. 점점 정교해져서 눈으로만 보고는 가려내기 어려워요.' } },
+        { t: '가려내는 3단계', b: '① 화면 살피기 ② 계정과 날짜 보기 ③ 공식 출처에서 같은 내용 찾기. 확인하기 전에는 퍼뜨리지 않아요.' },
+      ], rounds: ['hunt', 'fake', 'shoot'] },
+    { id: 'q3', tag: '만들기', day: '사건 3', art: 'q3', title: 'AI로 만든 학교 소개 영상 사건', what: '써도 되는 재료를 고르고, AI 요청서에 도장을 찍고, 댓글창을 지켜요',
+      story: { e: '방송부가 AI 도구로 학교 소개 영상을 만들어요. 재료와 AI에게 하는 부탁 가운데 문제가 될 것을 가려내요.', m: '방송부가 AI 도구로 학교 소개 영상을 만들어요. 영상 재료와 AI 요청서 가운데 문제가 될 것을 가려내요.' },
+      clear: '사건 3 해결! 남의 권리를 지키며 AI를 똑똑하게 썼어요.',
+      cards: [
+        { t: '써도 되는 재료', b: '내가 만든 것, 허락받은 것, 자유 이용 표시가 있는 것을 써요. 출처를 적어요.' },
+        { t: 'AI를 쓸 때 약속', b: 'AI는 돕는 도구예요. 사실은 확인하고, AI로 만든 것은 밝히고, 남의 얼굴·목소리·개인정보는 넣지 않아요.' },
+      ], rounds: ['copy', 'ailab', 'pop'] },
+    { id: 'q4', tag: '조절하기', day: '사건 4', art: 'q4', title: '새벽 1시 알림 사건', what: '하루 시계를 설계하고, 결정의 순간에 정해요',
+      story: '새벽 1시, "지금 접속하면 한정 보상!" 알림이 울려요. 휴대폰과 함께하는 하루를 다시 설계하고 마지막 결정을 내려요.',
+      clear: '사건 4 해결! 사건 파일 네 건을 모두 풀었어요.',
+      cards: [
+        { t: '꺼 둘 때', b: '걸을 때, 수업, 숙제, 식사, 잠들기 전에는 휴대폰을 꺼 두거나 알림을 꺼요.' },
+        { t: { e: '빠져드는 신호와 도움', m: '과의존 신호와 도움' }, b: '못 쓰면 불안하고, 줄이려 해도 잘 안 되면 어른에게 말하고 스마트쉼센터 1599-0075에 물어요.' },
+      ], rounds: ['day', 'decide'] },
+  ],
   badge: '디지털 시민',
   help: ['1599-0075', '117', '1388'],
   cards: [
-    { t: '올리기 전 3초', b: '친구 얼굴, 이름, 학교, 위치가 보이는지 확인해요. 친구가 나온 사진은 허락받고 올려요.' },
-    { t: '만든 사람의 권리', b: '음악, 그림, 영상에는 만든 사람의 권리가 있어요. 써도 되는 재료를 고르고 출처를 적어요.' },
-    { t: '퍼뜨리기 전 확인', b: '출처 없는 소식, 수상한 링크, 악플은 멈춰요. 사이버폭력은 117, 신고하고 어른에게 알려요.' },
+    { t: '올리기 전 3초', b: '친구 얼굴, 이름, 학교, 위치가 보이는지 확인하고 허락받아요. 공개 범위와 위치 설정도 점검해요.' },
+    { t: { e: 'AI 가짜 가려내기', m: '딥페이크 가려내기' }, b: 'AI로 만든 가짜는 진짜처럼 보여요. 계정과 날짜를 보고 공식 출처에서 확인해요. 친구 합성 사진은 퍼뜨리지 말고 117에 신고해요.' },
+    { t: '만든 사람의 권리와 AI', b: '음악, 그림, 얼굴, 목소리는 그 사람의 것이에요. AI로 만든 것은 밝히고, AI가 알려 준 사실은 확인해요.' },
     { t: '화면 시간 지키기', b: '잠자는 시간과 공부 시간엔 알림을 꺼요. 스스로 조절이 어렵다면 스마트쉼센터 1599-0075에 물어요.' },
   ],
   stages: [
     { id: 'post', label: '사진 올리기', title: '올리기 전 3초', what: '사진과 글에서 친구 얼굴, 이름, 위치처럼 고쳐야 할 곳을 찾아 고쳐요.',
       run(el, done, ctx) { cyPost(el, done, ctx); } },
+    { id: 'lock', label: '계정 잠금', title: '계정 잠금 점검', what: '휴대폰 설정에서 위험한 것을 바꾸고, 공격 시뮬레이션으로 막히는지 확인해요.',
+      run(el, done, ctx) { cyLock(el, done, ctx); } },
     { id: 'hunt', label: '피드 돋보기', title: 'SNS 피드 돋보기', what: '피드에서 그냥 넘기면 안 되는 게시물을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
       run(el, done, ctx) { cyHunt(el, done, ctx); } },
-    { id: 'copy', label: '영상 재료', title: '학교 소개 영상 만들기', what: '음악, 사진, 그림 가운데 써도 되는 재료만 골라 영상을 채우고 출처를 적어요.',
-      run(el, done, ctx) { cyCopy(el, done, ctx); } },
-    { id: 'pop', label: '댓글창', title: '댓글창 지키기', what: '올린 영상에 달리는 댓글 가운데 나쁜 댓글만 시간 안에 눌러 가려요. 좋은 댓글을 누르면 하트가 줄어요.',
-      run(el, done, ctx) { cyPop(el, done, ctx); } },
+    { id: 'fake', label: 'AI 가짜 판별', title: { e: '가짜 영상 판별소', m: '딥페이크 판별소' }, what: '수사 도구 세 가지로 증거를 모은 뒤 진짜인지 가짜인지, 어떻게 할지 판정해요.',
+      run(el, done, ctx) { cyFake(el, done, ctx); } },
     { id: 'shoot', label: '문자 격추', title: '사기 문자 격추', what: '세 줄로 떨어지는 문자 가운데 사기 문자만 발사대를 눌러 맞혀요. 괜찮은 문자는 그냥 내려보내요.',
       run(el, done, ctx) { cyShoot(el, done, ctx); } },
+    { id: 'copy', label: '영상 재료', title: '학교 소개 영상 만들기', what: '음악, 사진, 그림 가운데 써도 되는 재료만 골라 영상을 채우고 출처를 적어요.',
+      run(el, done, ctx) { cyCopy(el, done, ctx); } },
+    { id: 'ailab', label: 'AI 작업대', title: 'AI 작업대', what: 'AI 요청서가 한 장씩 와요. 시간 안에 써도 돼요, 확인·표시하고 써요, 안 돼요 도장 가운데 하나를 찍어요.',
+      run(el, done, ctx) { cyAiLab(el, done, ctx); } },
+    { id: 'pop', label: '댓글창', title: '댓글창 지키기', what: '올린 영상에 달리는 댓글 가운데 나쁜 댓글만 시간 안에 눌러 가려요. 좋은 댓글을 누르면 하트가 줄어요.',
+      run(el, done, ctx) { cyPop(el, done, ctx); } },
+    { id: 'day', label: '하루 시계', title: '휴대폰과 함께하는 하루', what: '하루 가운데 휴대폰을 꺼 두면 좋을 때를 골라 바꾼 뒤 하루를 돌려 봐요.',
+      run(el, done, ctx) { cyDay(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 디지털 시민의 하루', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, CYBER_DC); } },
   ],
   reflect: {
-    e: '친구가 나온 사진을 올리기 전에 꼭 할 일과 그 까닭을 써 보세요.',
-    m: '사진을 올리거나 남이 만든 자료를 쓸 때 지킬 약속 두 가지를 오늘 체험과 함께 써 보세요.',
-    h: '공개된 곳에 올린 사진이나 영상이 나와 친구에게 오래 남는 까닭과, 내 하루의 화면 시간을 지키는 나만의 규칙을 써 보세요.',
+    e: '네 사건 가운데 하나를 골라요. 그때 내가 지킨 약속 한 가지와 그 까닭을 써 보세요.',
+    m: '네 사건 가운데 하나를 골라, 사진·가짜 영상·AI 사용·화면 시간 가운데 앞으로 내가 지킬 약속 한 가지와 그 까닭을 써 보세요.',
+    h: '네 사건 가운데 하나를 근거로, AI와 딥페이크가 흔한 시대에 디지털 시민으로서 내가 지킬 원칙과 그 까닭을 써 보세요.',
   },
 });
 
@@ -109,7 +150,7 @@ function cyPost(el, done, ctx) {
           { i: '말', t: '놀리는 글은 사이버폭력이 될 수 있어요. 받는 사람 마음으로 다시 읽어요', miss: rush },
           { i: '낯선 연락', t: '모르는 사람이 만나자고 하면 답하지 말고 차단·신고, 어른에게 알려요', miss: w.wrong.length > 0 },
         ],
-        four: true, note: `점수 ${score} / ${max}`, next: '피드 돋보기로',
+        four: true, note: `점수 ${score} / ${max}`, next: '다음 라운드로',
       }, () => done({ score, max, wrong, skipEnd: true }));
     }));
   };
@@ -164,7 +205,7 @@ function cyCopy(el, done, ctx) {
           { i: '출처', t: '자유 이용 자료도 표시된 조건대로 출처를 적어요', miss: wrong.includes('credit') },
           { i: '출처와 허락', t: '출처를 적는다고 허락이 생기지 않아요. 짧게 써도 마찬가지예요', miss: wrong.some(x => x.startsWith('wave-')) },
         ],
-        four: true, note: `점수 ${score} / ${4 + w.max}`, next: '댓글창으로',
+        four: true, note: `점수 ${score} / ${4 + w.max}`, next: '다음 라운드로',
       }, () => done({ score, max: 4 + w.max, wrong, skipEnd: true }));
     }));
   });
@@ -240,7 +281,7 @@ function cyDay(el, done, ctx) {
           { i: byLv({ e: '빠져드는 신호', m: '과의존 신호' }), t: '못 쓰면 불안하고, 줄이려 해도 안 되고, 잠과 공부가 줄어요' },
           { i: '도움', t: byLv({ e: '휴대폰 쓰는 고민은 스마트쉼센터 1599-0075에 물어볼 수 있어요', m: '스마트쉼센터 1599-0075에서 과의존 상담을 받을 수 있어요' }), miss: wrong.includes('help') },
         ],
-        note: `점수 ${score} / ${max}`, next: '결말 보기',
+        note: `점수 ${score} / ${max}`, next: '다음 라운드로',
       }, () => done(Object.assign({ score, max, wrong, skipEnd: true }, g)));
     });
   });
@@ -275,7 +316,7 @@ function cyHunt(el, done, ctx) {
     decoys: { weather: '공식 기관의 날씨 정보예요.', pup: '내 강아지 사진은 괜찮아요.', notice: '학교 가정통신문은 믿을 수 있는 안내예요.' },
     title: '피드 돋보기: 멈춰야 할 게시물',
     intro: '휴대폰 피드에 그냥 넘기면 안 되는 것 5가지가 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
-    say: '멈춰야 할 게시물을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '영상 만들기',
+    say: '멈춰야 할 게시물을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
   });
 }
 
@@ -466,6 +507,323 @@ function cyShoot(el, done, ctx) {
         { i: '계정 지키기', t: '아이디와 비밀번호를 달라는 곳은 사기예요', miss: 'pw' },
       ],
     },
-    next: '결정의 순간으로',
+    next: '사건 정리로',
   });
+}
+
+// ---- 4스테이지 수사대: 새 라운드 (계정 잠금, 딥페이크 판별소, AI 작업대) ----
+
+// 사건 1. 계정 잠금 점검: 휴대폰 설정 줄을 눌러 바꾼 뒤 공격 시뮬레이션을 돌려요. 내 설정에 따라 공격이 막히거나 뚫려요.
+// 이미 안전한 설정(태그 승인, 새 기기 알림)은 그대로 둬야 해요.
+function cyLock(el, done, ctx) {
+  // on: 스위치가 켜진 쪽으로 보이는 값이 위험한 값(bad)인지 안전한 값(good)인지. 스위치 위치만으로 답이 보이지 않게 섞여 있어요.
+  const R = pickLv([
+    { id: 'scope', t: '게시물 공개 범위', bad: '전체 공개', good: '친구만', on: 'bad' },
+    { id: 'geo', t: '사진 위치 자동 표시', bad: '켜짐', good: '꺼짐', on: 'bad' },
+    { id: 'tag', t: '나를 태그할 때 승인 받기', bad: '꺼짐', good: '켜짐', on: 'good', safe0: true },
+    { id: 'dm', t: { e: '모르는 사람이 보내는 메시지', m: '모르는 사람 메시지' }, bad: '허용', good: '막기', on: 'bad' },
+    { id: 'tfa', t: '2단계 인증', bad: '꺼짐', good: '켜짐', on: 'good', lv: 'mh' },
+    { id: 'pc', t: '학교 컴퓨터 로그인 유지', bad: '켜짐', good: '꺼짐', on: 'bad' },
+    { id: 'alert', t: '새 기기 로그인 알림', bad: '꺼짐', good: '켜짐', on: 'good', safe0: true, lv: 'mh' },
+    { id: 'bday', t: '생일·전화번호', bad: '공개', good: '숨김', on: 'bad', lv: 'mh' },
+  ]);
+  const has = id => R.some(r => r.id === id);
+  const s = {}; R.forEach(r => { s[r.id] = !!r.safe0; });
+  const AT = [
+    { id: 'dm', n: '낯선 메시지', t: '모르는 계정: "사진 봤어. 어느 학교야? 만나자"', ok: () => s.dm, yes: '모르는 사람 메시지를 막아 두어 닿지 않았어요', no: '낯선 사람 메시지가 그대로 들어왔어요' },
+    { id: 'scope', n: '사진 퍼 가기', t: '모르는 사람이 내 사진을 저장해 퍼 가려 해요', ok: () => s.scope, yes: '친구만 볼 수 있어 보이지 않았어요', no: '전체 공개라 누구나 저장했어요' },
+    { id: 'geo', n: '위치 추적', t: '사진에 붙은 위치로 내가 사는 동네를 찾으려 해요', ok: () => s.geo, yes: '위치가 붙지 않아 찾지 못했어요', no: '사진마다 붙은 위치로 동네가 드러났어요' },
+    { id: 'tag', n: '몰래 태그', t: '누가 나를 우스운 사진에 태그해요', ok: () => s.tag, yes: '내가 승인하기 전이라 내 계정에 보이지 않았어요', no: '승인 없이 내 친구들에게 그대로 보였어요' },
+    { id: 'pc', n: '공용 컴퓨터', t: '다음 시간에 같은 자리에 앉은 학생이 사이트를 열어요', ok: () => s.pc, yes: '로그아웃되어 있어 내 계정이 열리지 않았어요', no: '로그인이 남아 있어 내 계정이 열렸어요' },
+    { id: 'guess', n: '비밀번호 추측', t: '생일 같은 쉬운 숫자로 비밀번호를 맞혀 보려 해요', need: 'tfa', ok: () => s.tfa || s.bday, yes: () => (s.tfa ? '2단계 인증이 한 번 더 막았어요' : '생일을 숨겨 두어 추측이 빗나갔어요'), no: '공개된 생일로 비밀번호가 뚫렸어요' },
+    { id: 'device', n: '새 기기 로그인', t: '처음 보는 기기에서 내 계정에 로그인하려 해요', need: 'tfa', ok: () => s.tfa || s.alert, yes: () => (s.tfa ? '내 휴대폰 확인이 없어 막혔어요' : '알림을 보고 바로 비밀번호를 바꿨어요'), no: '아무 알림 없이 로그인됐어요' },
+  ].filter(a => !a.need || has(a.need));
+  const txt = v => (typeof v === 'function' ? v() : v);
+  let ran = false; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit cq-lock">
+      <div class="cq-phone"><p class="cq-ph-top"><b>설정</b><small>개인정보와 보안 · 나의 계정</small></p>
+        <div class="cq-rows">${R.map(r => `<button class="cq-row" data-id="${r.id}"><span class="cq-rt">${esc(byLv(r.t))}</span><span class="cq-rv"></span><i class="cq-sw" aria-hidden="true"></i></button>`).join('')}</div>
+      </div>
+      <div class="cq-atk"><p class="cq-atk-h"><i aria-hidden="true"></i>공격 시뮬레이터</p>
+        <ol class="cq-log" id="lg"><li class="cq-wait">설정을 바꾼 뒤 <b>공격 시뮬레이션</b>을 눌러요. 공격 ${AT.length}개가 차례로 들어와요.</li></ol></div>
+      <div class="cp-pick" id="pk" hidden></div>
+    </div>`, '<span class="el-chip">설정 점검</span>');
+  const pk = el.querySelector('#pk');
+  const paint = r => {
+    const b = el.querySelector(`.cq-row[data-id="${r.id}"]`), v = s[r.id] ? r.good : r.bad;
+    const on = s[r.id] ? r.on === 'good' : r.on === 'bad';
+    b.querySelector('.cq-rv').textContent = v; b.classList.toggle('on', on);
+    b.setAttribute('aria-label', `${byLv(r.t)}: 지금 ${v}. 눌러서 바꾸기`);
+  };
+  R.forEach(paint);
+  F.say(byLv({ e: '이 계정에는 빈틈이 있어요. 위험한 설정을 눌러 바꾼 뒤 공격 시뮬레이션을 눌러요', m: '설정에 빈틈이 있어요. 위험한 설정만 눌러 바꾸고, 이미 안전한 것은 그대로 둔 뒤 공격 시뮬레이션을 눌러요' }));
+  el.querySelectorAll('.cq-row').forEach(b => b.onclick = () => {
+    if (ran) return; const r = R.find(x => x.id === b.dataset.id);
+    s[r.id] = !s[r.id]; paint(r); SFX.card();
+  });
+  F.button('공격 시뮬레이션', () => {
+    if (ran) return; ran = true; F.act.innerHTML = '';
+    el.querySelectorAll('.cq-row').forEach(b => b.disabled = true);
+    el.querySelector('.cq-lock').classList.add('run');
+    const lg = el.querySelector('#lg'); lg.innerHTML = '';
+    let k = 0, blocked = 0;
+    const step = () => {
+      if (k >= AT.length) return later(el, 900, after);
+      const a = AT[k++], ok = a.ok(); if (ok) blocked++;
+      lg.insertAdjacentHTML('beforeend', `<li class="cq-ev2 ${ok ? 'ok' : 'no'}"><b class="cq-res">${ok ? '막힘' : '뚫림'}</b><span><em>${esc(a.n)}</em>${esc(a.t)}</span><small>${esc(txt(ok ? a.yes : a.no))}</small></li>`);
+      buzz(ok); F.say(`${a.n}: ${ok ? '막았어요' : '뚫렸어요'}`, ok);
+      later(el, 750, step);
+    };
+    const after = () => {
+      el.querySelector('.cq-lock').classList.add('fin');
+      R.forEach(r => { const b = el.querySelector(`.cq-row[data-id="${r.id}"]`); b.classList.add(s[r.id] ? 'right' : 'miss'); if (!s[r.id]) wrong.push(r.id); });
+      const bad = R.filter(r => !s[r.id]);
+      F.say(bad.length ? `공격 ${AT.length}개 가운데 ${blocked}개를 막았어요. 빨간 줄은 ${bad.map(r => byLv(r.t) + ' → ' + r.good).join(', ')}이 안전해요` : `공격 ${AT.length}개를 모두 막았어요!`, !bad.length);
+      later(el, bad.length ? 2600 : 1300, ask);
+    };
+    later(el, 300, step);
+  });
+  const ask = () => pickAsk(F, pk, '마지막으로 비밀번호를 새로 정해요. 가장 안전한 습관은?', [
+    { t: byLv({ e: '긴 낱말 여러 개를 이어 길게 만들고, 앱마다 다르게 정해요', m: '긴 문장처럼 길게 만들고, 사이트마다 다르게 정해요' }), ok: true, why: '길수록 맞히기 어렵고, 한 곳이 새어도 다른 계정은 안전해요' },
+    { t: '외우기 쉽게 내 생일 숫자로 정해요', why: '생일은 남이 알아내기 쉬운 숫자예요' },
+    { t: '헷갈리지 않게 모든 앱에 같은 비밀번호를 써요', why: '한 곳이 새면 모든 계정이 한꺼번에 뚫려요' },
+  ], first => {
+    if (!first) wrong.push('pw');
+    const okRows = R.filter(r => s[r.id]).length, score = okRows + (first ? 1 : 0), max = R.length + 1;
+    const miss = (...ids) => ids.some(id => wrong.includes(id));
+    later(el, 900, () => {
+      F.say('');
+      keyCard(F, {
+        title: '계정 잠금 점검',
+        points: [
+          { i: '공개 범위', t: '전체 공개 대신 친구만, 사진 위치 표시는 꺼요', miss: miss('scope', 'geo') },
+          { i: '낯선 연락', t: '모르는 사람 메시지는 막고, 나를 태그할 때는 승인받아요', miss: miss('dm', 'tag') },
+          { i: '로그인', t: byLv({ e: '학교 컴퓨터는 쓰고 나면 꼭 로그아웃해요', m: '공용 컴퓨터는 로그아웃하고, 2단계 인증과 새 기기 알림은 켜 둬요' }), miss: miss('pc', 'tfa', 'alert', 'bday') },
+          { i: '비밀번호', t: '길게, 사이트마다 다르게. 보호자 말고는 아무에게도 알려 주지 않아요', miss: miss('pw') },
+        ],
+        four: true, note: `점수 ${score} / ${max}`, next: '사건 정리로',
+      }, () => done({ score, max, wrong, skipEnd: true, summary: `안전한 설정 ${okRows} / ${R.length}` }));
+    });
+  });
+}
+
+// 사건 2. 딥페이크 판별소: 사건 카드마다 수사 도구 세 가지로 증거를 모으고 판정해요.
+// 점수: 판정을 한 번에 맞히면 +1, 판정 전에 공식 출처를 찾았으면 +1. AI 가짜는 완벽해 보일 수 있으니 출처 확인이 핵심이에요.
+// 근거: 공직선거법 제82조의8(선거일 전 90일부터 딥페이크 영상 등을 이용한 선거운동 금지, 2024년 시행),
+// 성폭력처벌법 제14조의2(허위영상물. 2024년 개정으로 소지·구입·저장·시청도 처벌). 성적 내용은 m/h 핵심 카드에서 한 줄로만, 그림 없이 다뤄요.
+function cyFake(el, done, ctx) {
+  const K = '#1f1b4d';
+  const face = (skin, hair, off) => `<circle cx="80" cy="40" r="22" fill="${skin}" stroke="${K}" stroke-width="2.5"/><path d="M58 36q4-22 22-22t22 22q-8-10-22-10t-22 10z" fill="${hair}" stroke="${K}" stroke-width="2"/>
+    <circle cx="72" cy="40" r="2.6" fill="${K}"/><circle cx="88" cy="40" r="2.6" fill="${K}"/><path d="M${72 + off} ${52 + off / 2}q8 ${off ? 2 : 5} 16 0" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  const video = (inner, label) => `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0f172a"/>${inner}<rect x="0" y="80" width="160" height="10" fill="#1e293b"/><rect x="4" y="84" width="70" height="3" rx="1.5" fill="#22d3ee"/><path d="M146 82l6 3.5-6 3.5z" fill="#fff"/>${label ? `<rect x="4" y="4" width="34" height="12" rx="3" fill="#facc15" stroke="${K}" stroke-width="1.5"/><text x="21" y="13" text-anchor="middle" font-size="8" font-family="Jua" fill="${K}">${label}</text>` : ''}</svg>`;
+  const ALL = [
+    { id: 'ad', kind: 'video', real: false, acct: '@돈버는앱_공식', time: '방금', col: '#f97316',
+      cap: { e: '"이 앱 깔면 1만 원 바로 줘요!" 유명 배우 광고', m: '"이 앱 깔면 바로 1만 원 지급!" 인기 배우가 직접 말하는 광고' },
+      media: video(`<rect x="40" y="10" width="80" height="70" fill="#334155"/>${face('#fcd9b6', '#7c2d12', 4)}<rect x="56" y="64" width="48" height="16" rx="4" fill="#334155"/><text x="80" y="76" text-anchor="middle" font-size="9" font-family="Jua" fill="#fde047">1만 원!</text>`, '광고'), look: [50, 52],
+      clue: { look: '입 모양이 목소리와 어긋나고, 눈을 거의 깜빡이지 않아요. 그래도 언뜻 보면 진짜 같아요', acct: '계정을 만든 지 이틀, 게시물은 이 영상 하나뿐이에요', src: '배우의 공식 채널과 소속사 공지에는 이런 광고가 없어요' },
+      src: '공식 채널: 이런 광고 없음',
+      opts: [
+        { t: '앱을 깔지 않고 광고를 신고해요', ok: true, why: '유명인 얼굴과 목소리를 AI로 합성한 사기 광고예요. 깔지 말고 신고해요' },
+        { t: '유명한 사람이 직접 말하니 믿고 앱을 깔아요', why: '얼굴과 목소리도 AI로 만들 수 있어요. 공식 출처에 없으면 믿지 않아요' },
+        { t: '친구들에게 먼저 보내 같이 받아요', why: '사기 광고를 퍼뜨리면 친구도 피해를 입어요' },
+      ] },
+    { id: 'voice', kind: 'voice', real: false, lv: 'mh', acct: '저장 안 된 번호', time: '밤 11:40', col: '#64748b',
+      cap: '"교장입니다. 내일 학교는 휴교합니다. 다른 학생들에게도 꼭 전달하세요."',
+      media: `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e0f2fe"/><rect x="14" y="22" width="132" height="46" rx="22" fill="#fff" stroke="${K}" stroke-width="2.5"/><circle cx="38" cy="45" r="13" fill="#0891b2" stroke="${K}" stroke-width="2"/><path d="M34 38l10 7-10 7z" fill="#fff"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const hh = [10, 18, 26, 14, 22, 30, 12, 24, 16, 28, 10, 18][k]; return `<rect x="${58 + k * 6}" y="${45 - hh / 2}" width="3.4" height="${hh}" rx="1.7" fill="#155e75"/>`; }).join('')}<text x="132" y="62" text-anchor="end" font-size="8" fill="#64748b">0:12</text><text x="80" y="16" text-anchor="middle" font-size="8.5" font-family="Jua" fill="#155e75">음성 메시지</text></svg>`, look: [55, 50],
+      clue: { look: '들어 보니 목소리는 꼭 닮았는데, 숨소리 없이 말투가 기계처럼 똑같이 이어져요', acct: '저장되지 않은 번호에서 밤 11시 40분에 왔어요', src: '학교 누리집과 학교 알림 앱에는 휴교 공지가 없어요' },
+      src: '학교 누리집: 휴교 공지 없음',
+      opts: [
+        { t: '퍼뜨리지 않고 학교 누리집과 공지를 확인해요', ok: true, why: '목소리도 AI로 흉내 낼 수 있어요. 학교 소식은 학교 공식 안내로 확인해요' },
+        { t: '교장 선생님 목소리니까 반 단톡에 바로 전달해요', why: '확인 없이 퍼뜨리면 많은 친구가 헷갈려요' },
+        { t: '그냥 내일 학교에 가지 않아요', why: '공식 공지가 없으면 평소대로 해요. 걱정되면 담임 선생님께 여쭤봐요' },
+      ] },
+    { id: 'storm', kind: 'post', real: true, acct: '@기상청_날씨', time: '오늘 오전 9:00', col: '#0891b2', badge: true,
+      cap: { e: '[태풍 특보] 내일 오후부터 강한 바람과 많은 비. 밖에 나가지 말고 창문을 닫아 두세요', m: '[태풍 특보] 내일 오후부터 강한 바람과 많은 비가 예상돼요. 외출을 줄이고 창문을 단단히 닫아 두세요' },
+      media: `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#bae6fd"/><path d="M96 0q-10 40 18 90H160V0z" fill="#86efac" stroke="${K}" stroke-width="2"/><g transform="translate(58 44)"><circle r="16" fill="#fff" stroke="${K}" stroke-width="2.5"/><path d="M0-16q16 0 14 14M0 16q-16 0-14-14" stroke="#0891b2" stroke-width="4" fill="none"/><circle r="4" fill="#0891b2"/></g><path d="M74 48q14-2 30-12" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/><text x="10" y="16" font-size="9" font-family="Jua" fill="#155e75">태풍 예상 경로</text></svg>`, look: [40, 50],
+      clue: { look: '지도와 글에 어색한 곳이 없어요', acct: '오래 운영한 공식 인증 계정이고, 오늘 아침에 올렸어요', src: '기상청 누리집에도 같은 태풍 특보가 있어요' },
+      src: '기상청 누리집: 같은 특보 있음',
+      opts: [
+        { t: '진짜 특보예요. 믿고 창문을 닫는 등 대비해요', ok: true, why: '모든 게 가짜는 아니에요. 공식 출처에 같은 내용이 있으면 믿고 따라요' },
+        { t: '요즘은 다 AI 가짜니까 무시해요', why: '무조건 의심하면 진짜 위험 안내도 놓쳐요. 공식 출처와 같으면 믿어요' },
+        { t: '더 무섭게 고쳐서 퍼뜨려요', why: '공식 안내를 바꾸면 가짜 뉴스가 돼요' },
+      ] },
+    { id: 'friend', kind: 'photo', real: false, acct: '익명 계정 (반 단톡방)', time: '오후 4:12', col: '#a855f7',
+      cap: { e: '"ㅋㅋㅋ 지우 진짜 웃기지?" 친구 얼굴을 이상하게 합성한 사진', m: '"ㅋㅋㅋ 이거 지우래" 친구 얼굴을 우스꽝스러운 몸에 붙여 놀리는 합성 사진' },
+      media: `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fef3c7"/><ellipse cx="80" cy="70" rx="30" ry="24" fill="#a3e635" stroke="${K}" stroke-width="2.5"/><path d="M52 66l-12 10M108 66l12 10" stroke="${K}" stroke-width="3" stroke-linecap="round"/><g transform="translate(80 34) rotate(-8)"><circle r="17" fill="#fcd9b6" stroke="${K}" stroke-width="2.5"/><path d="M-17-4q2-14 17-14t17 14q-8-6-17-6t-17 6z" fill="#3f3f46"/><circle cx="-6" cy="0" r="2.2" fill="${K}"/><circle cx="6" cy="0" r="2.2" fill="${K}"/><path d="M-6 8q6 4 12 0" stroke="${K}" stroke-width="2" fill="none"/><circle r="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 3"/></g><text x="14" y="20" font-size="10" font-family="Jua" fill="#dc2626">ㅋㅋㅋ</text><text x="118" y="26" font-size="10" font-family="Jua" fill="#dc2626">ㅋㅋ</text></svg>`, look: [50, 38],
+      clue: { look: '얼굴과 몸의 빛, 크기, 테두리가 맞지 않아요. 합성이에요', acct: '누가 만들었는지 모르는 익명 계정이 반 단톡방에 올렸어요', src: '지우는 이런 사진을 찍은 적이 없대요. 지우가 많이 속상해해요' },
+      src: '지우에게 확인: 찍은 적 없음',
+      opts: [
+        { t: '퍼뜨리지 않고 화면을 캡처해 증거를 남긴 뒤, 어른과 학교에 알리고 117에 신고해요', ok: true, why: '친구를 놀리는 합성 사진은 사이버폭력이에요. 증거를 남기고 어른과 함께 막아요' },
+        { t: '웃기니까 다른 단톡방에도 보내요', why: '퍼 나르는 사람도 사이버폭력에 함께하는 거예요' },
+        { t: '나랑 상관없으니 못 본 척 나가요', why: '지우가 상처받고 있어요. 혼자 맞서기 어렵다면 어른에게 알려요' },
+      ] },
+    { id: 'vote', kind: 'video', real: false, lv: 'h', acct: '@진실폭로_채널', time: '선거 사흘 전', col: '#dc2626',
+      cap: '"가상시장 후보 한누리: 청소년은 정치에 관심 꺼라" 후보 발언 영상',
+      media: video(`<rect x="0" y="0" width="160" height="80" fill="#1e3a8a"/><rect x="40" y="58" width="80" height="22" fill="#c08457" stroke="${K}" stroke-width="2"/>${face('#f5d0a9', '#1f2937', 5)}<rect x="62" y="60" width="36" height="8" rx="2" fill="#fff"/><text x="80" y="66.5" text-anchor="middle" font-size="6" fill="${K}">후보 연설</text>`, '속보'), look: [50, 52],
+      clue: { look: '입 모양이 말과 어긋나고, 얼굴 테두리가 가끔 흔들려요', acct: '처음 보는 계정이 선거 사흘 전에 올렸어요', src: '후보 공식 채널에는 이런 발언이 없고, 언론 팩트체크가 "조작 영상"이라고 밝혔어요' },
+      src: '팩트체크: 조작 영상',
+      opts: [
+        { t: '공식 출처와 팩트체크를 확인하고, 퍼뜨리지 않아요', ok: true, why: '선거 앞 딥페이크는 유권자의 판단을 흔들어요. 선거일 전 90일부터는 딥페이크 영상으로 선거운동을 하면 안 돼요(공직선거법)' },
+        { t: '선거가 코앞이니 빨리 공유해요', why: '확인 전에 퍼뜨리면 거짓이 선거를 흔들어요' },
+        { t: '싫어하는 후보니까 사실이든 아니든 퍼뜨려요', why: '사실인지 모르는 영상을 퍼뜨리면 나도 가짜 뉴스를 돕게 돼요' },
+      ] },
+  ];
+  const C = shuffle(pickLv(ALL));
+  const T = [{ id: 'look', n: '화면 살피기' }, { id: 'acct', n: '계정·날짜 보기' }, { id: 'src', n: '공식 출처 찾기' }];
+  const N = C.length; let i = 0, score = 0, seen = new Set(), lock = true; const wrong = [];
+  const F = elFrame(el, `<div class="el-fit cq-lab">
+      <div class="cq-ev"><p class="cq-ev-h"><b id="cn"></b><span>증거 화면</span></p><div class="cq-shot" id="sh"></div></div>
+      <div class="cq-tools"><p class="cq-tl-h"><i aria-hidden="true"></i>수사 도구</p>
+        <div class="cq-tbtns">${T.map(t => `<button class="cq-tool t-${t.id}" data-t="${t.id}"><i aria-hidden="true"></i><span>${t.n}</span></button>`).join('')}</div>
+        <ul class="cq-clues" id="cl" aria-live="polite"></ul></div>
+      <div class="cp-pick" id="pk" hidden></div>
+    </div>`, elDots(N));
+  const pk = el.querySelector('#pk'), sh = el.querySelector('#sh'), cl = el.querySelector('#cl'), tools = [...el.querySelectorAll('.cq-tool')];
+  let jb = null;
+  const show = () => {
+    const c = C[i]; seen = new Set(); lock = false;
+    el.querySelector('#cn').textContent = `사건 카드 ${i + 1} / ${N}`;
+    sh.className = 'cq-shot k-' + c.kind;
+    sh.innerHTML = `<div class="cq-post" style="--lx:${c.look[0]}%;--ly:${c.look[1]}%"><p class="cq-acct"><i style="background:${c.col}"></i><b>${esc(c.acct)}</b>${c.badge ? '<em class="cq-ok" title="공식 인증">✓</em>' : ''}<small>${esc(c.time)}</small></p>
+      <div class="cq-media">${c.media}<span class="cq-lens" aria-hidden="true"></span></div><p class="cq-cap">${esc(byLv(c.cap))}</p>
+      <div class="cq-srcbox ${c.real ? 'ok' : 'no'}"><b>${esc(c.src)}</b></div></div>`;
+    cl.innerHTML = '<li class="cq-hint">도구를 눌러 증거를 모아요</li>';
+    tools.forEach(b => { b.disabled = false; b.classList.remove('used'); });
+    F.say(i === 0 ? '도구로 증거를 모은 뒤 판정해요. 공식 출처까지 찾으면 더 확실해요' : '다음 사건 카드예요. 증거부터 모아요');
+    jb = F.button('판정하기', verdict); jb.disabled = true;
+  };
+  tools.forEach(b => b.onclick = () => {
+    if (lock) return; const t = b.dataset.t, c = C[i]; if (seen.has(t)) return;
+    seen.add(t); b.classList.add('used'); b.disabled = true; SFX.card();
+    sh.classList.add('z-' + t);
+    const h = cl.querySelector('.cq-hint'); if (h) h.remove();
+    cl.insertAdjacentHTML('beforeend', `<li class="c-${t}"><b>${esc(T.find(x => x.id === t).n)}</b>${esc(c.clue[t])}</li>`);
+    if (jb) jb.disabled = false;
+  });
+  const verdict = () => {
+    if (lock) return; lock = true; F.act.innerHTML = ''; tools.forEach(b => b.disabled = true);
+    const c = C[i], src = seen.has('src');
+    pickAsk(F, pk, byLv({ e: '판정해요. 어떻게 할까요?', m: '판정: 이 증거를 보고 어떻게 할까요?' }), c.opts, (first, o) => {
+      if (first) score++; else wrong.push('v-' + c.id);
+      if (src) score++; else wrong.push('src');
+      F.say(o.why + (src ? '' : ' · 공식 출처를 먼저 찾았다면 +1점'), true);
+      sh.insertAdjacentHTML('beforeend', `<b class="cq-verd ${c.real ? 'real' : 'fake'}">${c.real ? '진짜' : '가짜'}</b>`);
+      i++; elFill(F, i);
+      later(el, 2400, () => (i < N ? show() : end()));
+    });
+  };
+  const end = () => {
+    F.say(''); const max = N * 2, noSrc = wrong.filter(w => w === 'src').length;
+    keyCard(F, {
+      title: byLv({ e: '가짜 영상 가려내기', m: '딥페이크 가려내기' }),
+      points: [
+        { i: '눈만 믿지 않기', t: byLv({ e: 'AI로 만든 가짜는 진짜처럼 보이고 들려요. 화면만 보고 믿지 않아요', m: 'AI로 만든 가짜는 점점 완벽해져요. 화면이나 목소리만 보고 판단하지 않아요' }), miss: wrong.some(w => w === 'v-ad' || w === 'v-voice' || w === 'v-vote') },
+        { i: '출처 확인', t: '계정과 날짜를 보고, 공식 누리집이나 공식 채널에서 같은 내용을 찾아요', miss: noSrc > 0 },
+        { i: '진짜도 있어요', t: '공식 출처와 같으면 믿고 따라요. 무조건 의심하면 진짜 안내를 놓쳐요', miss: wrong.includes('v-storm') },
+        { i: '합성 피해', t: byLv({ e: '친구 합성 사진은 퍼뜨리지 않고, 캡처해 어른에게 알리고 117에 신고해요', m: '친구 합성 사진은 퍼뜨리지 말고 증거를 남겨 117에 신고해요. 성적인 딥페이크는 만들거나 퍼뜨리면 무거운 범죄이고, 갖고 있거나 보기만 해도 처벌받아요' }), miss: wrong.includes('v-friend') },
+      ],
+      four: true, note: `점수 ${score} / ${max}`, next: '다음 라운드로',
+    }, () => done({ score, max, wrong, skipEnd: true, summary: `판정 ${N - wrong.filter(w => w.startsWith('v-')).length} / ${N}, 출처 확인 ${N - noSrc} / ${N}` }));
+  };
+  show();
+}
+
+// 사건 3. AI 작업대: 방송부 AI 요청서가 한 장씩 와요. 시간 안에 도장 셋 가운데 하나를 찍어요. 키보드 1~3.
+function cyAiLab(el, done, ctx) {
+  const ST = [{ id: 'ok', n: '써도 돼요', c: '#16a34a' }, { id: 'mark', n: '확인·표시하고 써요', c: '#d97706' }, { id: 'no', n: '안 돼요', c: '#dc2626' }];
+  const items = shuffle(pickLv([
+    { s: 'ok', who: '방송부 하은', t: '자막 맞춤법을 AI로 검사해도 될까?', why: '내가 쓴 자막을 다듬는 데 돕는 도구로 쓰는 좋은 예예요' },
+    { s: 'ok', who: '방송부 도윤', t: '영상 아이디어를 AI와 함께 떠올려도 될까?', why: '아이디어를 얻는 건 괜찮아요. 다만 AI 답에 틀린 사실이 섞일 수 있으니 확인해요' },
+    { s: 'ok', who: '방송부 서진', t: '내가 짠 촬영 순서표를 AI에게 다듬어 달라고 할까?', why: '내 계획을 정리하는 데 돕는 도구로 쓰면 괜찮아요', lv: 'h' },
+    { s: 'mark', id: 'art', who: '방송부 민재', t: 'AI로 학교 배경 그림을 만들어 영상에 넣을까?', why: 'AI로 만들었다고 밝히고, 그 도구의 이용 조건을 확인한 뒤 써요' },
+    { s: 'mark', id: 'fact', who: '방송부 유나', t: { e: 'AI가 알려 준 우리 학교 학생 수를 영상에 넣을까?', m: 'AI가 알려 준 "우리 학교 학생 수" 통계를 영상에 넣을까?' }, why: 'AI는 그럴듯하게 틀릴 수 있어요. 학교 누리집 같은 출처로 확인하고 출처를 적어요' },
+    { s: 'mark', id: 'copy', who: '방송부 지호', t: 'AI가 써 준 학교 홍보 문구를 영상 첫 화면에 넣을까?', why: '내용이 사실인지 확인하고, AI 도움을 받았다고 밝혀요', lv: 'mh' },
+    { s: 'no', who: '방송부 하준', t: '친구 얼굴을 연예인 몸에 합성해서 넣자!', why: '얼굴은 그 사람의 것이에요. 허락 없는 합성은 놀림이고 사이버폭력이 될 수 있어요' },
+    { s: 'no', who: '방송부 나래', t: { e: '숙제 감상문을 AI가 다 써 주면 내 이름으로 낼까?', m: '수행평가 감상문을 AI가 통째로 쓰게 하고 내 이름으로 낼까?' }, why: { e: '선생님이 AI를 써도 된다고 정하지 않았다면 안 돼요. 내 생각은 내가 써요', m: '선생님이 정한 AI 사용 규칙이 없으면 안 돼요. 규칙이 허락해도 AI를 쓴 만큼 밝혀요' } },
+    { s: 'no', who: '방송부 태오', t: '유명 가수 목소리를 AI로 흉내 내서 학교 노래를 만들까?', why: '목소리도 그 사람의 것이에요. 허락 없이 흉내 내 쓰면 안 돼요' },
+    { s: 'no', who: '방송부 소율', t: '친구 이름과 전화번호를 AI에 넣어 생일 카드를 만들까?', why: '남의 개인정보는 AI에 넣지 않아요. 어디에 저장되고 쓰일지 몰라요' },
+  ]));
+  const SEC = byLv({ e: 12, m: 10, h: 8 });
+  let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set();
+  const F = elFrame(el, `<div class="el-fit cq-bench">
+      <div class="cq-desk"><div class="cq-bot" aria-hidden="true"><svg viewBox="0 0 60 70"><rect x="10" y="16" width="40" height="32" rx="10" fill="#cffafe" stroke="#1f1b4d" stroke-width="3"/><circle cx="23" cy="32" r="4" fill="#0891b2"/><circle cx="37" cy="32" r="4" fill="#0891b2"/><path d="M24 41q6 4 12 0" stroke="#1f1b4d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M30 16v-8" stroke="#1f1b4d" stroke-width="3"/><circle cx="30" cy="6" r="4" fill="#facc15" stroke="#1f1b4d" stroke-width="2"/><rect x="16" y="50" width="28" height="16" rx="5" fill="#0891b2" stroke="#1f1b4d" stroke-width="3"/><text x="30" y="62" text-anchor="middle" font-size="9" font-family="Jua" fill="#fff">AI</text></svg></div>
+        <div class="cq-tk" id="tk" aria-live="polite"></div><p class="cq-ix" id="ix"></p></div>
+      <div class="cq-stamps">${ST.map((s, k) => `<button class="cq-stamp" data-s="${s.id}" style="--sc:${s.c}" disabled><span class="cq-sink">${s.n}</span>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const tk = el.querySelector('#tk'), pads = [...el.querySelectorAll('.cq-stamp')];
+  const show = () => {
+    const it = items[i]; lock = false; pads.forEach(b => b.disabled = false);
+    tk.className = 'cq-tk in'; tk.innerHTML = `<p class="cq-tk-who">AI 요청서 #${i + 1} · ${esc(it.who)}</p><p class="cq-tk-q">${esc(byLv(it.t))}</p>`;
+    el.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
+    F.say('이 요청에 알맞은 도장을 찍어요');
+    A.timer(Math.max(5, SEC - i * .2), () => hit(null));
+  };
+  const hit = sid => {
+    if (lock || over) return; lock = true; A.stop(); pads.forEach(b => b.disabled = true);
+    const it = items[i], ok = sid === it.s, st = ST.find(x => x.id === it.s);
+    if (ok) { score++; A.hit(); buzz(true); F.say(`쾅! ${st.n}. ${byLv(it.why)}`, true); }
+    else { A.miss(); buzz(false); wrong.push('ai-' + it.s + (it.id ? '-' + it.id : '')); miss.add(it.id || it.s); F.say(`${sid === null ? '시간 초과! ' : ''}${st.n}: ${byLv(it.why)}`, false); }
+    tk.insertAdjacentHTML('beforeend', `<b class="cq-mark" style="--sc:${st.c}">${st.n}</b>`);
+    tk.classList.add(ok ? 'good' : 'bad');
+    i++; later(el, ok ? 1500 : 2600, () => (i < items.length && A.lives) ? show() : end());
+  };
+  pads.forEach(b => b.onclick = () => hit(b.dataset.s));
+  const off = arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= 3) { e.preventDefault(); hit(ST[n - 1].id); } });
+  const end = () => {
+    if (over) return; over = true; A.stop(); off();
+    for (let k = i; k < items.length; k++) { wrong.push('ai-' + items[k].s); miss.add(items[k].id || items[k].s); }
+    F.say('');
+    keyCard(F, {
+      title: 'AI를 쓰는 약속', four: true,
+      points: [
+        { i: '돕는 도구', t: '맞춤법, 아이디어, 정리처럼 내 작업을 돕는 데 써요', miss: miss.has('ok') },
+        { i: '사실 확인', t: 'AI 답은 그럴듯하게 틀릴 수 있어요. 믿을 만한 출처로 확인해요', miss: miss.has('fact') || miss.has('copy') },
+        { i: 'AI 표시', t: 'AI로 만든 그림이나 글은 AI로 만들었다고 밝히고, 도구의 이용 조건을 지켜요', miss: miss.has('art') || miss.has('mark') },
+        { i: '안 돼요', t: '남의 얼굴·목소리 흉내, 남의 개인정보 넣기, AI가 쓴 글을 내 것처럼 내기', miss: miss.has('no') },
+      ],
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보`, next: '다음 라운드로',
+    }, () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  startPad(F, 'AI 작업대', 'AI 요청서가 한 장씩 와요. 시간 안에 써도 돼요, 확인·표시하고 써요, 안 돼요 가운데 알맞은 도장을 눌러요. 틀리면 하트가 줄어요.', show);
+}
+
+// 스테이지 장면 그림 (청록 팔레트). 사건 1 사진과 자물쇠, 사건 2 돋보기와 딥페이크 화면, 사건 3 AI 편집실, 사건 4 새벽 1시 방.
+function cyQuestArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const floor = c => `<rect y="138" width="320" height="42" fill="${c}"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>`;
+  const file = (x, y, n) => `<g transform="translate(${x} ${y}) rotate(-6)"><path d="M0 6h22l6-6h34v44H0z" fill="#fde68a" stroke="${K}" stroke-width="2.5"/><text x="31" y="30" text-anchor="middle" font-size="11" font-family="Jua" fill="${K}">사건 ${n}</text></g>`;
+  if (id === 'q1') return wrap('#cffafe', `${floor('#a5f3fc')}
+    <rect x="118" y="14" width="84" height="128" rx="12" fill="#1e293b" stroke="${K}" stroke-width="3"/><rect x="124" y="24" width="72" height="104" rx="4" fill="#f8fafc"/>
+    <rect x="128" y="30" width="64" height="44" fill="#bae6fd" stroke="${K}" stroke-width="2"/><path d="M128 64q32-14 64 0v10h-64z" fill="#86efac"/>${[140, 158, 176].map((x, k) => `<circle cx="${x}" cy="52" r="6" fill="#fcd9b6" stroke="${K}" stroke-width="1.5"/><rect x="${x - 5}" y="58" width="10" height="10" rx="3" fill="${['#f97316', '#0891b2', '#8b5cf6'][k]}"/>`).join('')}
+    <rect x="128" y="80" width="40" height="7" rx="3" fill="#0891b2"/><rect x="128" y="92" width="58" height="5" rx="2" fill="#cbd5e1"/><rect x="128" y="102" width="50" height="5" rx="2" fill="#cbd5e1"/>
+    <rect x="160" y="112" width="30" height="12" rx="6" fill="#0891b2"/><circle cx="184" cy="118" r="5" fill="#fff"/>
+    <g transform="translate(214 46)"><rect x="0" y="26" width="52" height="42" rx="8" fill="#facc15" stroke="${K}" stroke-width="3"/><path d="M10 26v-10a16 16 0 0 1 32 0v10" fill="none" stroke="${K}" stroke-width="5"/><circle cx="26" cy="44" r="5" fill="${K}"/><rect x="24" y="46" width="4" height="12" fill="${K}"/></g>
+    ${file(22, 20, 1)}${P('#0891b2', 'phone', 46, 74, .78)}${P('#f97316', '', 252, 82, .66)}`, '사건 1: 전체 공개 사진과 계정 자물쇠');
+  if (id === 'q2') return wrap('#e0f2fe', `${floor('#bae6fd')}
+    <rect x="70" y="14" width="180" height="108" rx="8" fill="#0f172a" stroke="${K}" stroke-width="3"/><rect x="146" y="122" width="28" height="16" fill="#334155" stroke="${K}" stroke-width="2.5"/>
+    <clipPath id="cqq2"><rect x="80" y="22" width="160" height="92"/></clipPath><g clip-path="url(#cqq2)"><rect x="80" y="22" width="160" height="92" fill="#1e3a8a"/>
+    <circle cx="160" cy="66" r="30" fill="#fcd9b6" stroke="${K}" stroke-width="3"/><path d="M130 60q4-28 30-28t30 28q-12-12-30-12t-30 12z" fill="#7c2d12"/><circle cx="149" cy="64" r="3.5" fill="${K}"/><circle cx="171" cy="64" r="3.5" fill="${K}"/><path d="M152 82q10 5 18-1" stroke="${K}" stroke-width="3" fill="none"/>
+    ${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${160 + (k % 3) * 10}" y="${40 + Math.floor(k / 3) * 30}" width="10" height="10" fill="${['#22d3ee', '#a78bfa', '#f472b6'][k % 3]}" opacity=".75"/>`).join('')}<path d="M160 22v92" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 4"/></g>
+    <rect x="84" y="26" width="34" height="12" rx="3" fill="#facc15" stroke="${K}" stroke-width="1.5"/><text x="101" y="35" text-anchor="middle" font-size="8" font-family="Jua" fill="${K}">속보</text>
+    <g transform="translate(206 70)"><circle r="26" fill="rgba(255,255,255,.35)" stroke="${K}" stroke-width="5"/><path d="M18 18l22 22" stroke="${K}" stroke-width="8" stroke-linecap="round"/></g>
+    ${file(14, 22, 2)}${P('#0891b2', 'card', 22, 74, .76)}${P('#8b5cf6', 'phone', 262, 80, .66)}`, '사건 2: 돋보기로 딥페이크 화면을 살피는 장면');
+  if (id === 'q3') return wrap('#ecfeff', `${floor('#a5f3fc')}
+    <rect x="40" y="104" width="240" height="14" rx="5" fill="#c08457" stroke="${K}" stroke-width="3"/><rect x="58" y="118" width="8" height="20" fill="${K}"/><rect x="254" y="118" width="8" height="20" fill="${K}"/>
+    <rect x="96" y="40" width="112" height="64" rx="6" fill="#1e293b" stroke="${K}" stroke-width="3"/><rect x="102" y="46" width="100" height="40" fill="#bae6fd"/><path d="M102 76q50-20 100 0v10H102z" fill="#86efac"/><rect x="118" y="54" width="34" height="18" fill="#fde68a" stroke="${K}" stroke-width="1.5"/>
+    ${[0, 1, 2, 3].map(k => `<rect x="${104 + k * 24}" y="90" width="20" height="8" rx="2" fill="${['#f97316', '#22d3ee', '#a78bfa', '#4ade80'][k]}" stroke="${K}" stroke-width="1.2"/>`).join('')}
+    <g transform="translate(220 50)"><rect x="0" y="12" width="40" height="32" rx="10" fill="#cffafe" stroke="${K}" stroke-width="3"/><circle cx="13" cy="28" r="4" fill="#0891b2"/><circle cx="27" cy="28" r="4" fill="#0891b2"/><path d="M20 12v-8" stroke="${K}" stroke-width="3"/><circle cx="20" cy="3" r="4" fill="#facc15" stroke="${K}" stroke-width="2"/><rect x="6" y="44" width="28" height="12" rx="4" fill="#0891b2" stroke="${K}" stroke-width="2.5"/><text x="20" y="53.5" text-anchor="middle" font-size="8" font-family="Jua" fill="#fff">AI</text></g>
+    <g transform="translate(60 74) rotate(-10)"><rect width="30" height="22" rx="2" fill="#1f2937" stroke="${K}" stroke-width="2"/><path d="M0 0l30 0 0-8-30 0z" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M6-8l4 8M16-8l4 8" stroke="${K}" stroke-width="2"/></g>
+    ${file(14, 18, 3)}${P('#0891b2', '', 252, 82, .66)}${P('#f97316', 'paper', 6, 84, .62)}`, '사건 3: AI 도구로 학교 소개 영상을 만드는 편집실');
+  return wrap('#1e1b4b', `<rect y="138" width="320" height="42" fill="#312e81"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>
+    <rect x="28" y="18" width="70" height="56" rx="4" fill="#0f172a" stroke="#a5b4fc" stroke-width="3"/><path d="M63 18v56M28 46h70" stroke="#a5b4fc" stroke-width="2"/><circle cx="82" cy="32" r="9" fill="#fde68a"/><circle cx="86" cy="29" r="8" fill="#0f172a"/>
+    ${[[44, 30], [52, 60], [112, 24], [290, 30], [250, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')}
+    <rect x="120" y="96" width="140" height="42" rx="8" fill="#93c5fd" stroke="${K}" stroke-width="3"/><rect x="120" y="86" width="46" height="18" rx="8" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M160 104q30-14 96-6v40H160z" fill="#60a5fa" stroke="${K}" stroke-width="2.5"/>
+    <g transform="translate(132 76)"><circle r="11" fill="#fcd9b6" stroke="${K}" stroke-width="2.5"/><path d="M-6 0h4M2 0h4" stroke="${K}" stroke-width="2"/></g>
+    <rect x="270" y="108" width="36" height="30" rx="3" fill="#a16207" stroke="${K}" stroke-width="3"/>
+    <g transform="translate(276 84)"><rect width="22" height="30" rx="4" fill="#0f172a" stroke="${K}" stroke-width="2.5"/><rect x="3" y="4" width="16" height="20" rx="2" fill="#22d3ee"/></g>
+    <circle cx="287" cy="99" r="40" fill="#22d3ee" opacity=".14"/>
+    <g transform="translate(188 30)"><rect width="104" height="40" rx="10" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M84 40l6 10 4-10" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><text x="52" y="17" text-anchor="middle" font-size="11" font-family="Jua" fill="#dc2626">01:00</text><text x="52" y="32" text-anchor="middle" font-size="9" font-family="Jua" fill="${K}">한정 보상! 지금 접속</text></g>
+    ${file(14, 96, 4)}`, '사건 4: 새벽 1시 침대 옆에서 울리는 휴대폰 알림');
 }
