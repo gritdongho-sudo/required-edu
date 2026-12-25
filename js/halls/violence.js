@@ -1,13 +1,49 @@
-// 학교폭력 예방관: 단톡방 -> 다음 날 교실 -> 117 신고 연습. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
+// 학교폭력 예방관: 나는 우리 반 또래 지킴이(온도계 담당). 한 학기 네 스테이지(알아채기·멈추기·돕기·회복)를 지나요. 넷을 다 통과해야 배지예요.
+// 반 온도계(ctx.state.temp)가 네 스테이지 내내 이어져요. 모든 인물과 학교는 가상입니다.
+// 근거: 학교폭력예방 및 대책에 관한 법률 제2조(정의), 제13조의2(학교의 장의 자체해결), 제12조(심의위원회, 교육지원청), 117 학교폭력 신고센터.
 HALLS.push({
   id: 'violence', title: '우리 반 온도계', topic: '학교폭력 예방', color: '#ff7a59', cs: '#c2410c', mark: '온',
-  genre: '비법 카드와 6라운드: 단톡방 막기, 말 방패, 교실 돋보기, 신고 연습, 그 순간, 결정의 순간',
-  summary: '단톡방에서 일이 벌어져요. 멈추자고 말하고, 증거를 남기고, 다음 날 친구 곁에 서요.',
+  genre: '또래 지킴이 온도계: 4스테이지 10라운드 (알아채기, 멈추기, 돕기, 회복)',
+  summary: '한 학기 동안 우리 반 온도계를 맡아요. 3월에 괴롭힘을 알아채고, 체육대회에서 멈추고, 단톡방 일을 돕고 알리고, 학기 말에 관계를 되돌려요.',
+  concept: { e: '나는 5학년 2반 또래 지킴이, 우리 반 온도계 담당이에요', m: '나는 2학년 3반 또래 지킴이, 우리 반 온도계 담당이에요', h: '나는 2학년 3반 또래 지킴이, 우리 반 온도계 담당이에요' },
   story: {
-    e: '저녁 8시, 가상초등학교 5학년 2반 단톡방. 전학 온 지호의 사진이 올라오면서 분위기가 이상해져요. 내 말과 행동에 따라 반의 갈등 온도가 오르내려요.',
-    m: '밤 10시, 가상중학교 2학년 3반 단톡방. 전학 온 지호의 사진이 올라오면서 분위기가 이상해져요. 내 말과 행동에 따라 반의 갈등 온도가 오르내려요.',
+    e: '3월 새 학기부터 7월 학기 말까지, 반 친구들 사이의 온도를 지켜요. 전학 온 지호가 우리 반에 왔어요. 스테이지 네 개를 모두 통과하면 온도계에 눈금 스티커 네 장이 붙고 배지를 받아요.',
+    m: '3월 새 학기부터 7월 학기 말까지, 반의 갈등 온도를 지켜요. 전학 온 지호가 우리 반에 왔어요. 스테이지 네 개를 모두 통과하면 온도계에 눈금 스티커 네 장이 붙고 배지를 받아요.',
+    h: '3월 새 학기부터 7월 학기 말까지, 반의 갈등 온도를 지켜요. 전학 온 지호가 우리 반에 왔어요. 스테이지 네 개를 모두 통과하면 배지를 받아요. 학교가 사안을 다루는 절차도 조금 살펴봐요.',
   },
-  go: '단톡방 들어가기',
+  go: '스테이지 1 시작',
+  questPass: 0.6,
+  questArt: id => vqArt(id),
+  quest: [
+    { id: 'q1', tag: '알아채기', day: '3월', art: 'q1', title: '새 학기, 반 온도 재기', what: '괴롭힘의 흔적을 찾고, 어떤 학교폭력인지 이름을 붙여요',
+      story: { e: '또래 지킴이가 되어 반 온도계를 받았어요. 전학 온 지호 자리 둘레가 어쩐지 차가워요. 먼저 무엇이 학교폭력인지 알아채요.', m: '또래 지킴이로 뽑혀 반 온도계를 받았어요. 전학 온 지호 자리 둘레가 어쩐지 이상해요. 무엇이 학교폭력인지 알아채는 눈부터 길러요.' },
+      clear: '첫 눈금 스티커! 때리지 않아도, 말과 따돌림과 단톡방도 학교폭력이라는 걸 알아챘어요.',
+      cards: [
+        { t: '학교폭력이란?', b: { e: '학교 안이든 밖이든 학생에게 몸, 마음, 물건의 피해를 주는 행동이에요. 때리기뿐 아니라 놀리는 말, 따돌림, 억지 심부름, 단톡방 놀림도 들어가요.', m: '학교 안팎에서 학생에게 몸, 마음, 재산의 피해를 주는 행동이에요. 폭행, 모욕, 따돌림, 사이버 따돌림, 돈을 뜯는 것(공갈), 강제 심부름도 법에 적힌 학교폭력이에요.' } },
+        { t: '"장난이었어"라는 말', b: '장난인지는 받는 사람이 정해요. 상대가 싫어하거나 힘들어하면 장난이 아니에요. 여러 번이 아니어도 학교폭력이 될 수 있어요.' },
+      ], rounds: ['hunt', 'sort'] },
+    { id: 'q2', tag: '멈추기', day: '5월', art: 'q2', title: '체육대회 날', what: '뜨거워지는 곳을 식히고, 상처 주는 말을 막고, 그 순간 알맞게 움직여요',
+      story: '체육대회 날, 반 온도가 오르락내리락해요. 운동장 곳곳에서 일이 생겨요. 구경꾼이 아니라 멈추게 하는 사람이 되어 봐요.',
+      clear: '두 번째 눈금 스티커! 나를 지키면서 괴롭힘을 멈추는 방법을 익혔어요.',
+      cards: [
+        { t: '구경꾼이 바꾼다', b: '웃음, 좋아요, 침묵은 괴롭히는 쪽에 힘이 돼요. "그만하자" 한마디, 당한 친구 곁에 있기, 어른에게 알리기가 분위기를 바꿔요.' },
+        { t: '나를 지키며 돕기', b: '몸싸움에는 끼어들지 말고 바로 어른을 불러요. 말로 놀릴 땐 웃지 않고 "그만하자". 혼자 어려우면 다른 친구와 함께 움직여요.' },
+      ], rounds: ['map', 'class', 'moment'] },
+    { id: 'q3', tag: '돕기', day: '6월', art: 'q3', title: '밤 10시 단톡방', what: '증거를 남기고, 친구에게 힘이 되는 말을 보내고, 117에 알려요',
+      story: { e: '저녁 8시, 반 단톡방에 지호 사진이 올라왔어요. 증거를 남기고, 지호에게 힘이 되는 말을 보내고, 어른에게 알려요.', m: '밤 10시, 반 단톡방에 지호 사진이 올라왔어요. 증거를 남기고, 지호에게 힘이 되는 말을 보내고, 117에 알리는 것까지 해 봐요.' },
+      clear: '세 번째 눈금 스티커! 증거, 곁에 서기, 알리기를 모두 해냈어요.',
+      cards: [
+        { t: '사이버폭력', b: '단톡방 놀림, 사진이나 짤 퍼뜨리기, 일부러 초대하고 내보내기, 저격 글도 폭력이에요. 화면 밖이라 더 빨리, 더 멀리 퍼져요.' },
+        { t: '증거와 신고', b: '날짜와 이름이 보이게 캡처하고, 언제, 어디서, 누가, 무엇을 했는지 적어요. 117 전화나 문자 #0117, 담임 선생님, Wee클래스에 알려요.' },
+      ], rounds: ['chat', 'dm', 'call'] },
+    { id: 'q4', tag: '회복', day: '7월', art: 'q4', title: '학기 말, 다시 웃는 교실', what: '진짜 사과를 가려내고, 신고 뒤 일주일의 선택을 정해요',
+      story: '학기 말이 다가와요. 괴롭힘이 멈춘 뒤에도 할 일이 남았어요. 진짜 사과와 다시 안전한 교실을 함께 만들어요.',
+      clear: '네 번째 눈금 스티커! 알아채기부터 회복까지, 한 학기 온도를 지켜 냈어요.',
+      cards: [
+        { t: '진짜 사과', b: '무엇을 잘못했는지 분명히 말하고, 상대 마음을 알아주고, 피해를 되돌리고, 다시 하지 않겠다고 약속해요. 사과를 받을지는 피해 친구가 정해요.' },
+        { t: { e: '어른과 함께 마무리', m: '어른과 함께 마무리', h: '학교의 절차' }, b: { e: '학생끼리 몰래 없던 일로 하지 않아요. 선생님과 함께 마무리하고, 피해 친구가 다시 안전하게 지내는지 살펴요.', m: '학생끼리 몰래 합의하지 않아요. 선생님과 학교가 함께 사안을 살피고, 피해 친구의 안전과 마음을 가장 먼저 챙겨요.', h: '가벼운 사안은 피해 학생과 보호자가 심의위원회를 원하지 않을 때만 학교장이 스스로 해결할 수 있어요(2주 이상 진단서 없음, 재산 피해 없거나 복구, 지속 아님, 보복 아님). 그 밖에는 교육지원청 학교폭력대책심의위원회가 다뤄요.' } },
+      ], rounds: ['mend', 'decide'] },
+  ],
   badge: '온도 지킴이',
   help: ['117', '1388', 'wee', '112'],
   cards: [
@@ -17,23 +53,31 @@ HALLS.push({
     { t: '증거와 신고', b: '날짜와 이름이 보이게 캡처하고, 언제, 어디서, 누가, 무엇을 했는지 적어요. 117 전화나 문자 #0117, 담임 선생님, Wee클래스에 알려요.' },
   ],
   stages: [
-    { id: 'chat', label: '단톡방 막기', title: '단톡방 막기 게임', what: '놀리는 메시지가 퍼지기 전에 눌러 캡처해요. 세 번 잡으면 "그만하자!"를 보낼 수 있어요.',
-      run(el, done, ctx) { violenceChat(el, done, ctx); } },
-    { id: 'class', label: '말 방패', title: '다음 날 교실: 말 방패', what: '날아오는 말 가운데 상처 주는 말은 막고, 힘이 되는 말은 지호에게 닿게 둬요.',
-      run(el, done, ctx) { violenceClass(el, done, ctx); } },
     { id: 'hunt', label: '교실 돋보기', title: '교실 돋보기: 괴롭힘 흔적 찾기', what: '교실 그림에서 지호가 겪는 괴롭힘의 흔적을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
       run(el, done, ctx) { violenceHunt(el, done, ctx); } },
-    { id: 'call', label: '신고 연습', title: '117 신고 연습 (실제 전화가 아니에요)', what: '117을 누르고, 벨트로 지나가는 카드 가운데 꼭 필요한 말을 제때 눌러 신고 메모를 채워요.',
-      run(el, done, ctx) { violenceCall(el, done, ctx); } },
+    { id: 'sort', label: '유형 분류함', title: '학교폭력 유형 분류함', what: '사건 카드가 하나씩 와요. 시간 안에 알맞은 유형 칸으로 끌어다 놓거나 칸을 눌러요.',
+      run(el, done, ctx) { violenceSort(el, done, ctx); } },
+    { id: 'map', label: '온도 지도', title: '체육대회 온도 지도 식히기', what: '운동장 곳곳이 뜨거워져요. 빨개진 곳을 눌러 알맞은 행동을 골라 식혀요. 늦으면 온도가 올라가요.',
+      run(el, done, ctx) { violenceMap(el, done, ctx); } },
+    { id: 'class', label: '말 방패', title: '체육대회 다음 날: 말 방패', what: '날아오는 말 가운데 상처 주는 말은 막고, 힘이 되는 말은 지호에게 닿게 둬요.',
+      run(el, done, ctx) { violenceClass(el, done, ctx); } },
     { id: 'moment', label: '그 순간', title: '그 순간, 이렇게', what: '시간 막대가 흘러가요. 괴롭힘이 벌어지는 때와 멈춘 뒤에 할 일을 순서대로 눌러요.',
       run(el, done, ctx) { violenceTime(el, done, ctx); } },
-    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 일주일 뒤', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
+    { id: 'chat', label: '단톡방 막기', title: '단톡방 막기 게임', what: '놀리는 메시지가 퍼지기 전에 눌러 캡처해요. 세 번 잡으면 "그만하자!"를 보낼 수 있어요.',
+      run(el, done, ctx) { violenceChat(el, done, ctx); } },
+    { id: 'dm', label: '힘이 되는 메시지', title: '힘이 되는 메시지 만들기', what: '말 조각을 눌러 지호와 올린 친구에게 보낼 메시지를 칸마다 채워요. 상처 주는 조각은 피해요.',
+      run(el, done, ctx) { violenceDM(el, done, ctx); } },
+    { id: 'call', label: '신고 연습', title: '117 신고 연습 (실제 전화가 아니에요)', what: '117을 누르고, 벨트로 지나가는 카드 가운데 꼭 필요한 말을 제때 눌러 신고 메모를 채워요.',
+      run(el, done, ctx) { violenceCall(el, done, ctx); } },
+    { id: 'mend', label: '진짜 사과', title: '진짜 사과 고치기', what: '사과 편지에서 진짜 사과가 아닌 문장을 눌러 빼고, 지킬 수 있는 약속만 붙여요.',
+      run(el, done, ctx) { violenceMend(el, done, ctx); } },
+    { id: 'decide', label: '결정의 순간', title: '결정의 순간: 신고 일주일 뒤', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, VIOLENCE_DC); } },
   ],
   reflect: {
-    e: '친구가 단톡방에서 놀림을 받으면 나는 무엇을 할 수 있을지 한 가지 써 보세요.',
-    m: '단톡방에서 내가 한 선택 하나를 골라, 그 선택이 지호와 반에 어떤 영향을 줬을지 써 보세요.',
-    h: '보이지 않는 공간의 폭력에서 구경꾼이 할 수 있는 일과 그 한계를 오늘 체험을 예로 들어 써 보세요.',
+    e: '알아채기, 멈추기, 돕기, 회복 가운데 한 장면을 골라, 친구를 돕기 위해 내가 할 수 있는 행동 한 가지와 그 까닭을 써 보세요.',
+    m: '네 스테이지(알아채기, 멈추기, 돕기, 회복) 가운데 하나를 골라, 우리 반 온도를 낮추기 위해 내가 실제로 할 행동과 그 까닭을 써 보세요.',
+    h: '알아채기, 멈추기, 돕기, 회복 가운데 구경꾼이 가장 하기 어려운 단계를 골라, 그 까닭과 그 어려움을 넘을 방법을 오늘 체험을 예로 들어 써 보세요.',
   },
 });
 
@@ -64,15 +108,15 @@ function violenceChat(el, done, ctx) {
   const SPD = { e: [1900, 3600], m: [1500, 2900], h: [1150, 2300] }[lv()];
   let gap = SPD[0], live = 0, sent = 0, cap = 0, stopped = 0, okLeft = 0, charge = 0, over = false, hasStop = false;
   const total = q.length, wrong = [];
-  ctx.state.temp = 40;
+  vqTemp(ctx);
   const F = elFrame(el, `<div class="el-fit v-chat">
       <div class="v-phone"><div class="v-top"><b>${esc(room)} 단톡방</b><small>4명</small></div><div class="v-msgs" id="ms"></div>
         <div class="v-reply"><button class="v-stop" id="st" disabled><span>그만하자! 보내기</span><i id="sg"></i></button></div></div>
-      <div class="v-side"><div id="th">${VTHERMO(40)}</div><div class="v-cap"><span class="v-cam" aria-hidden="true"></span><b id="ev">0</b><small>캡처한 증거</small></div></div>
+      <div class="v-side"><div id="th">${VTHERMO(ctx.state.temp)}</div><div class="v-cap"><span class="v-cam" aria-hidden="true"></span><b id="ev">0</b><small>캡처한 증거</small></div></div>
     </div>`);
   const A = arcade(F, { lives: 3 });
   const box = el.querySelector('#ms'), stb = el.querySelector('#st'), sg = el.querySelector('#sg');
-  const temp = d => { ctx.state.temp = Math.max(0, Math.min(100, ctx.state.temp + d)); el.querySelector('#th').innerHTML = VTHERMO(ctx.state.temp); };
+  const temp = d => { vqTemp(ctx, d); el.querySelector('#th').innerHTML = VTHERMO(ctx.state.temp); };
   const gauge = () => { sg.style.transform = `scaleX(${Math.min(1, charge / 3)})`; stb.disabled = charge < 3 || over; stb.classList.toggle('ready', charge >= 3 && !over); };
   F.say('놀리는 메시지는 퍼지기 전에 눌러 캡처! 평범한 대화는 누르지 않아요');
   const add = (x) => {
@@ -132,7 +176,7 @@ function violenceChat(el, done, ctx) {
           { i: '멈추기', t: '"그만하자" 한마디가 다음 놀림을 막아요', miss: !hasStop },
           { i: '평범한 대화', t: '친구들의 일상 대화까지 캡처하지 않아요', miss: okLeft < OK.length },
         ],
-        note: `점수 ${sc} / ${max} · 최고 ${A.best} 콤보 · 갈등 온도 ${ctx.state.temp}도`, next: '다음 날 교실로',
+        note: `점수 ${sc} / ${max} · 최고 ${A.best} 콤보 · 갈등 온도 ${ctx.state.temp}도`, next: '다음 라운드로',
       }, () => done({ score: sc, max, wrong, skipEnd: true, summary: `증거 ${cap}개` }));
     });
   };
@@ -196,17 +240,17 @@ function violenceClass(el, done, ctx) {
   const end = () => {
     if (over) return; over = true; A.stop();
     for (let k = sent; k < q.length; k++) wrong.push('left-' + k);
-    ctx.state.temp = Math.max(0, Math.min(100, ctx.state.temp + Math.round((40 - mood) / 4)));
+    vqTemp(ctx, Math.round((40 - mood) / 4));
     later(el, 900, () => {
       F.say('');
       keyCard(F, {
-        title: '다음 날, 친구 곁에 서기',
+        title: '친구 곁에 서기',
         points: [
           { i: '막기', t: '놀림, 탓하는 말, "무시해"는 또 상처가 돼요', miss: wrong.some(w => w.startsWith('hurt')) },
           { i: '닿게 하기', t: '"괜찮아?" "같이 가자" 혼자가 아니라고 알려요', miss: wrong.some(w => w.startsWith('kind')) },
           { i: '함께 알리기', t: '"같이 선생님께 말씀드리자"' },
         ],
-        note: `점수 ${score} / ${q.length} · 최고 ${A.best} 콤보 · 지호 마음 ${mood}`, next: '교실 돋보기로',
+        note: `점수 ${score} / ${q.length} · 최고 ${A.best} 콤보 · 지호 마음 ${mood}`, next: '다음 라운드로',
       }, () => done({ score, max: q.length, wrong, skipEnd: true, summary: `지호 마음 ${mood}` }));
     });
   };
@@ -241,7 +285,16 @@ function violenceCall(el, done, ctx) {
   el.querySelector('#del').onclick = () => { if (phase !== 1) return; dial = dial.slice(0, -1); sc.textContent = dial || '번호를 눌러요'; };
   el.querySelector('#call').onclick = () => {
     if (phase !== 1) return;
-    if (dial !== '117') { tries++; buzz(false); F.say('다른 번호예요. 학교폭력 신고는 117이에요', false); dial = ''; sc.textContent = '번호를 눌러요'; return; }
+    if (dial !== '117') {
+      tries++; buzz(false); F.say('다른 번호예요. 학교폭력 신고는 117이에요', false); dial = ''; sc.textContent = '번호를 눌러요';
+      // 두 번 틀리면 117을 채워 주는 도움 단추가 나와요 (첫 번에 맞힌 점수는 없어요)
+      if (tries >= 2 && !el.querySelector('#hint117')) {
+        const hb = document.createElement('button'); hb.id = 'hint117'; hb.className = 'v-del'; hb.textContent = '117 채워 주기';
+        hb.onclick = () => { if (phase !== 1) return; dial = '117'; sc.textContent = dial; hb.remove(); F.say('117을 채웠어요. 통화를 눌러요'); };
+        el.querySelector('.v-dbtn').prepend(hb);
+      }
+      return;
+    }
     tries === 0 ? score++ : wrong.push('dial');
     phase = 2; buzz(true); sc.textContent = '117 연결됨 (연습)'; el.querySelector('.v-dialer').classList.add('on'); el.querySelector('.v-call').classList.add('called');
     el.querySelector('#ob').textContent = '언제, 어디서, 무슨 일이 있었는지 말해 줄래요?';
@@ -289,7 +342,7 @@ function violenceCall(el, done, ctx) {
     score += filled;
     const need = SLOTS.length;
     el.querySelector('#ob').textContent = '말해 줘서 고마워요. 지호와 함께 선생님께도 알려요';
-    ctx.state.temp = Math.max(0, ctx.state.temp - filled * 3);
+    vqTemp(ctx, -filled * 3);
     const t = ctx.state.temp, G = [{ grade: 'S', title: '온도를 지킨 친구' }, { grade: 'A', title: '곁에 선 친구' }, { grade: 'B', title: '머뭇거린 구경꾼' }, { grade: 'C', title: '다시 해 볼 단톡방' }];
     let a = score, b = need + 1; ctx.results.forEach(r => { a += r.score; b += r.max; });
     const pct = a / b, endg = G[Math.min(3, (t <= 20 ? 0 : t <= 35 ? 1 : t <= 50 ? 2 : 3) + (pct < .5 ? 2 : pct < .75 ? 1 : 0))];
@@ -411,8 +464,8 @@ function violenceHunt(el, done, ctx) {
     ],
     decoys: { window: '창밖 운동장 풍경은 평범해요.', board: '당번과 시간표를 적은 칠판은 평범한 교실 모습이에요.', plant: '교실 화분은 문제가 없어요.' },
     title: '교실 돋보기: 괴롭힘 흔적 찾기',
-    intro: { e: '다음 날 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.', m: '다음 날 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 하트가 줄어요.' },
-    say: '괴롭힘의 흔적을 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '신고 연습으로',
+    intro: { e: '3월 둘째 주 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.', m: '3월 둘째 주 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 하트가 줄어요.' },
+    say: '괴롭힘의 흔적을 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
   });
 }
 
@@ -547,6 +600,483 @@ function violenceTime(el, done, ctx) {
         { i: '도움', t: '117 전화나 문자 #0117, 담임 선생님, Wee클래스. 지금 위험하면 112' },
       ],
     },
-    next: '결정의 순간으로',
+    next: '다음 라운드로',
   });
+}
+
+// ==== 4스테이지 학교폭력 예방관: 새 라운드 (유형 분류함, 체육대회 온도 지도, 힘이 되는 메시지, 진짜 사과) ====
+// 반 온도계. 스테이지를 지나도 이어져요(통과한 스테이지의 값이 저장돼요). 처음엔 50도.
+// 받침에 따라 '이에요' / '예요'
+const vqIe = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '이에요' : '예요'; };
+function vqTemp(ctx, d = 0) {
+  const t = typeof ctx.state.temp === 'number' ? ctx.state.temp : 50;
+  ctx.state.temp = Math.max(0, Math.min(100, Math.round(t + d)));
+  return ctx.state.temp;
+}
+
+// 끌어다 놓기. 놓은 자리에 sel 대상이 있으면 onDrop(대상). 누르기로도 같은 일이 되게 따로 연결해요.
+function vqDrag(card, sel, onDrop) {
+  let sx = 0, sy = 0, on = false, moved = false;
+  card.style.touchAction = 'none';
+  const reset = () => { on = false; card.classList.remove('dragging'); card.style.transform = ''; };
+  card.addEventListener('pointerdown', e => { on = true; moved = false; sx = e.clientX; sy = e.clientY; try { card.setPointerCapture(e.pointerId); } catch (x) {} });
+  card.addEventListener('pointermove', e => {
+    if (!on) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+    moved = true; card.classList.add('dragging'); card.style.transform = `translate(${dx}px, ${dy}px) rotate(-3deg)`;
+  });
+  card.addEventListener('pointerup', e => {
+    if (!on) return; const was = moved; reset();
+    if (!was) return;
+    card.dataset.dragged = '1'; setTimeout(() => { delete card.dataset.dragged; }, 0);
+    const hit = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY);
+    const t = hit && hit.closest(sel); if (t) onDrop(t);
+  });
+  card.addEventListener('pointercancel', reset);
+}
+
+// 스테이지 장면 그림 (SVG). 오른쪽에 반 온도계가 늘 있어요. 모든 인물과 학교는 가상이에요.
+function vqArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const floor = c => `<rect y="138" width="320" height="42" fill="${c}"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>`;
+  const thermo = t => { const h = Math.round(96 * t / 100), hot = t >= 55; return `<g><rect x="286" y="16" width="20" height="110" rx="10" fill="#fff" stroke="${K}" stroke-width="3"/><rect x="291" y="${120 - h}" width="10" height="${h + 6}" rx="5" fill="${hot ? '#c8203f' : '#ff7a59'}"/><circle cx="296" cy="134" r="13" fill="${hot ? '#c8203f' : '#ff7a59'}" stroke="${K}" stroke-width="3"/>${[30, 54, 78, 102].map(y => `<path d="M286 ${y}h6" stroke="${K}" stroke-width="2"/>`).join('')}</g>`; };
+  if (id === 'q1') return wrap('#fef3c7', `${floor('#e7c9a0')}
+    <rect x="70" y="14" width="150" height="56" rx="4" fill="#2f5d50" stroke="#8a5a2b" stroke-width="5"/><text x="145" y="40" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">3월 새 학기</text><text x="145" y="58" text-anchor="middle" font-family="Jua" font-size="10" fill="#d1fae5">전학 온 친구를 환영해요</text>
+    ${[[150, 112], [214, 112]].map(([x, y]) => `<rect x="${x}" y="${y}" width="52" height="14" rx="3" fill="#c08457" stroke="${K}" stroke-width="2.5"/><path d="M${x + 6} ${y + 14}v12M${x + 46} ${y + 14}v12" stroke="${K}" stroke-width="2.5"/>`).join('')}
+    ${P('#f59e0b', 'sad', 18, 66, .72)}<rect x="12" y="104" width="16" height="22" rx="4" fill="#38bdf8" stroke="${K}" stroke-width="2.5"/>
+    ${P('#ef4444', '', 146, 58, .62)}${P('#0ea5e9', 'phone', 180, 60, .6)}${P('#a855f7', '', 222, 58, .62)}
+    <g transform="translate(176 42)"><rect width="40" height="18" rx="9" fill="#fff" stroke="${K}" stroke-width="2"/><text x="20" y="13" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">수군수군</text></g>
+    ${thermo(45)}`, '3월 교실, 혼자 서 있는 전학생과 수군거리는 친구들');
+  if (id === 'q2') return wrap('#dbeafe', `<rect y="98" width="320" height="82" fill="#86c96b"/><path d="M0 98h320" stroke="${K}" stroke-width="2.5"/>
+    <ellipse cx="140" cy="140" rx="130" ry="30" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M6 22 Q140 52 276 22" fill="none" stroke="${K}" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const x = 22 + k * 32, y = 22 + Math.sin(Math.PI * (k + .5) / 8) * 26; return `<path d="M${x - 7} ${y - 2}l7 14 7-14z" fill="${['#f97316', '#0ea5e9', '#22c55e', '#facc15'][k % 4]}" stroke="${K}" stroke-width="1.5"/>`; }).join('')}
+    <rect x="20" y="58" width="74" height="30" rx="4" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="57" y="78" text-anchor="middle" font-family="Jua" font-size="12" fill="${K}">체육대회</text>
+    ${P('#f59e0b', 'sad', 120, 92, .62)}${P('#ef4444', '', 168, 90, .64)}${P('#0ea5e9', '', 206, 92, .62)}${P('#22c55e', '', 60, 96, .58)}
+    <path d="M196 102 l-26 6" stroke="${K}" stroke-width="4" stroke-linecap="round"/><text x="176" y="88" font-family="Jua" font-size="12" fill="#c8203f">너 때문에!</text>
+    ${thermo(68)}`, '체육대회 운동장에서 한 친구를 몰아세우는 장면');
+  if (id === 'q3') return wrap('#312e81', `<rect y="138" width="320" height="42" fill="#4c1d95"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>
+    <rect x="18" y="16" width="70" height="56" rx="4" fill="#1e1b4b" stroke="#c7d2fe" stroke-width="3"/><circle cx="66" cy="34" r="9" fill="#fde68a"/><circle cx="62" cy="31" r="8" fill="#1e1b4b"/>${[[30, 30], [44, 52], [76, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')}
+    <rect x="120" y="10" width="96" height="150" rx="14" fill="${K}"/><rect x="127" y="22" width="82" height="124" rx="6" fill="#b2c7da"/>
+    <rect x="132" y="30" width="58" height="16" rx="6" fill="#fff" stroke="${K}" stroke-width="1.5"/><text x="136" y="41" font-family="Jua" font-size="8" fill="${K}">지호 사진 ㅋㅋ</text>
+    <rect x="132" y="52" width="44" height="32" rx="4" fill="#e2e8f0" stroke="${K}" stroke-width="1.5"/><path d="M134 82l12-14 10 10 8-6 10 10" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="148" y="92" width="56" height="16" rx="6" fill="#fee500" stroke="${K}" stroke-width="1.5"/><text x="152" y="103" font-family="Jua" font-size="8" fill="${K}">그만하자. 지우자</text>
+    <rect x="132" y="114" width="50" height="16" rx="6" fill="#fff" stroke="${K}" stroke-width="1.5"/><text x="136" y="125" font-family="Jua" font-size="8" fill="${K}">맞아 심했다</text>
+    ${P('#22c55e', 'phone', 222, 74, .72)}
+    ${thermo(78)}`, '밤에 반 단톡방을 보는 장면');
+  return wrap('#dcfce7', `${floor('#bbf7d0')}
+    <circle cx="36" cy="30" r="14" fill="#fde047" stroke="${K}" stroke-width="2.5"/>
+    <rect x="70" y="14" width="150" height="62" rx="4" fill="#fff" stroke="${K}" stroke-width="3"/><text x="145" y="32" text-anchor="middle" font-family="Jua" font-size="12" fill="${K}">우리 반 약속</text>
+    ${[0, 1, 2].map(k => `<rect x="82" y="${40 + k * 11}" width="8" height="8" rx="2" fill="#86efac" stroke="${K}" stroke-width="1.5"/><path d="M83 ${44 + k * 11}l2 2 4-5" stroke="${K}" stroke-width="1.5" fill="none"/><rect x="96" y="${42 + k * 11}" width="${100 - k * 18}" height="4" rx="2" fill="#cbd5e1"/>`).join('')}
+    ${P('#f59e0b', '', 96, 76, .66)}${P('#a855f7', '', 134, 78, .64)}${P('#0ea5e9', 'paper', 172, 76, .66)}${P('#22c55e', '', 210, 78, .64)}
+    <path d="M124 112h18" stroke="${K}" stroke-width="4" stroke-linecap="round"/>
+    ${thermo(25)}`, '학기 말 교실에서 함께 웃는 친구들');
+}
+
+// 스테이지 1. 학교폭력 유형 분류함: 사건 카드를 알맞은 유형 칸으로 보내요. 끌어다 놓거나 칸을 눌러요. 키보드 1~5.
+// 유형은 교육부 학교폭력 실태조사의 갈래(신체, 언어, 따돌림, 사이버, 금품갈취·강요)를 학생 말로 줄였어요.
+function violenceSort(el, done, ctx) {
+  const BINS = [
+    { id: 'body', n: byLv({ e: '몸', m: '신체 폭력' }), s: byLv({ e: '때리기, 가두기', m: '때리기, 밀기, 가두기' }), c: '#ef4444' },
+    { id: 'word', n: byLv({ e: '말', m: '언어폭력' }), s: byLv({ e: '놀림, 흉보기', m: '모욕, 놀림, 비웃기' }), c: '#f97316' },
+    { id: 'lone', n: '따돌림', s: byLv({ e: '혼자 빼기', m: '빼놓기, 다 같이 무시' }), c: '#a855f7' },
+    { id: 'cyber', n: byLv({ e: '사이버', m: '사이버폭력' }), s: byLv({ e: '단톡방, SNS', m: '단톡방, SNS, 사진' }), c: '#0ea5e9' },
+    { id: 'take', n: byLv({ e: '빼앗기·시키기', m: '갈취·강요' }), s: byLv({ e: '돈, 물건, 심부름', m: '돈, 물건, 강제 심부름' }), c: '#16a34a' },
+  ];
+  const items = shuffle(pickLv([
+    { b: 'body', t: '복도에서 지나갈 때마다 어깨를 세게 치고 가요', ex: '장난이래요', why: '몸에 힘을 쓰는 것은 신체 폭력이에요. 장난인지는 맞는 사람이 정해요' },
+    { b: 'body', t: '화장실 칸에 못 나오게 밖에서 문을 막아요', lv: 'h', why: '못 나가게 가두는 것도 신체 폭력(감금)이에요' },
+    { b: 'word', t: '"흘림이"라는 별명을 부르며 반 친구들 앞에서 놀려요', ex: '다들 부르는데?', why: '놀리는 별명과 모욕하는 말은 언어폭력이에요. 여럿이 부르면 더 아파요' },
+    { b: 'word', t: '지호의 말투와 생김새를 흉내 내며 비웃어요', lv: 'em', why: '흉내 내며 비웃는 것도 언어폭력이에요' },
+    { b: 'lone', t: '모둠을 짤 때마다 지호만 빼고 자리를 채워요', ex: '자리가 없었대요', why: '일부러 한 사람만 빼는 것은 따돌림이에요' },
+    { b: 'lone', t: '"쟤랑 말하면 너도 끝" 하며 다른 친구들이 지호와 말하지 못하게 해요', lv: 'mh', why: '다른 친구 사이까지 끊어 놓는 것도 따돌림이에요' },
+    { b: 'lone', t: '지호가 말을 걸면 다 같이 못 들은 척해요', lv: 'e', why: '여럿이 일부러 무시하는 것도 따돌림이에요' },
+    { b: 'cyber', t: '단톡방에 지호를 초대했다가 바로 내보내기를 되풀이해요', ex: '실수래요', why: '초대하고 내보내기를 되풀이하는 것은 사이버 따돌림이에요' },
+    { b: 'cyber', t: '허락 없이 찍은 지호 사진으로 놀리는 짤을 만들어 올려요', why: '허락 없는 사진으로 놀리는 것은 사이버폭력이에요. 한 번 퍼지면 지우기 어려워요' },
+    { b: 'cyber', t: '이름을 숨긴 계정으로 지호를 겨냥한 저격 글을 올려요', lv: 'h', why: '이름을 숨겨도 사이버폭력이에요' },
+    { b: 'take', t: '"빌려줘" 하고 돈을 가져가 안 갚고, 달라고 하면 겁을 줘요', ex: '빌린 거래요', why: '겁을 주며 돈을 가져가는 것은 갈취예요. 빌린다는 말로 가려도 같아요' },
+    { b: 'take', t: { e: '"네 돈으로 과자 사 와" 하고 억지로 심부름을 시켜요', m: '"매점 가서 빵 사 와. 네 돈으로" 하고 억지로 심부름을 시켜요' }, why: '싫다는데 억지로 시키는 심부름은 강요예요. 법에 적힌 학교폭력이에요' },
+    { b: 'take', t: '휴대폰 데이터를 켜서 나눠 달라고 매일 억지로 시켜요', lv: 'mh', why: '데이터나 게임 아이템을 억지로 내놓게 하는 것도 갈취·강요예요' },
+  ]));
+  const SEC = byLv({ e: 13, m: 10, h: 8 });
+  let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set(), cnt = {};
+  const F = elFrame(el, `<div class="el-fit vq-sort">
+      <div class="vq-top"><p class="vq-ix" id="ix"></p><div class="vq-slot" id="sc" aria-live="polite"></div><div class="vq-th" id="th">${VTHERMO(vqTemp(ctx))}</div></div>
+      <div class="vq-bins">${BINS.map((b, k) => `<button class="vq-bin" data-b="${b.id}" style="--bc:${b.c}" disabled><b>${esc(b.n)}</b><small>${esc(b.s)}</small><i class="vq-cnt" id="vc-${b.id}">0</i>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const sc = el.querySelector('#sc'), bins = [...el.querySelectorAll('.vq-bin')];
+  const temp = d => { el.querySelector('#th').innerHTML = VTHERMO(vqTemp(ctx, d)); };
+  const show = () => {
+    const it = items[i]; lock = false; bins.forEach(b => b.disabled = false);
+    sc.innerHTML = `<div class="vq-card in" role="group" aria-label="사건 카드"><p>${esc(byLv(it.t))}</p>${it.ex ? `<span class="vq-ex">"${esc(it.ex)}"</span>` : ''}</div>`;
+    vqDrag(sc.firstElementChild, '.vq-bin', t => put(t.dataset.b));
+    el.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
+    F.say('이 일은 어떤 학교폭력일까요? 알맞은 칸으로 보내요');
+    A.timer(Math.max(5, SEC - i * .2), () => put(null));
+  };
+  const put = bid => {
+    if (lock || over) return; lock = true; A.stop(); bins.forEach(b => b.disabled = true);
+    const it = items[i], ok = bid === it.b, bn = BINS.find(b => b.id === it.b);
+    const card = sc.firstElementChild;
+    if (ok) { score++; A.hit(); buzz(true); temp(-2); cnt[bid] = (cnt[bid] || 0) + 1; el.querySelector('#vc-' + bid).textContent = cnt[bid]; F.say(`${bn.n}! ${it.why}`, true); }
+    else { A.miss(); buzz(false); temp(4); wrong.push('so-' + it.b); miss.add(it.b); F.say(`${bid === null ? '시간 초과! ' : ''}${bn.n}${vqIe(bn.n)}. ${it.why}`, false); }
+    if (card) card.className = 'vq-card ' + (ok ? 'go' : 'no');
+    el.querySelector(`[data-b="${it.b}"]`).classList.add('flash');
+    later(el, 700, () => el.querySelectorAll('.vq-bin.flash').forEach(b => b.classList.remove('flash')));
+    i++; later(el, ok ? 1300 : 2600, () => (i < items.length && A.lives) ? show() : end());
+  };
+  bins.forEach(b => b.onclick = () => put(b.dataset.b));
+  const off = arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= 5) { e.preventDefault(); put(BINS[n - 1].id); } });
+  const end = () => {
+    if (over) return; over = true; A.stop(); off();
+    for (let k = i; k < items.length; k++) { wrong.push('so-' + items[k].b); miss.add(items[k].b); }
+    F.say('');
+    keyCard(F, { title: '이것도 모두 학교폭력', four: true, wide: true,
+      points: [
+        ...BINS.map(b => ({ i: b.n, t: { body: '때리기, 밀기, 못 나가게 가두기', word: '놀리는 별명, 모욕, 흉내 내며 비웃기', lone: '한 사람만 빼기, 다 같이 무시하기', cyber: '단톡방 내보내기, 허락 없는 사진, 저격 글', take: '겁주며 돈 가져가기, 억지 심부름, 데이터 뺏기' }[b.id], miss: miss.has(b.id) })),
+        { i: '장난?', t: '장난인지는 받는 사람이 정해요. 한 번이어도 학교폭력일 수 있어요' },
+      ],
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보 · 반 온도 ${ctx.state.temp}도`, next: '다음 라운드로' },
+      () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '학교폭력 유형 분류함', '3월에 우리 반에서 본 일이 카드로 와요. 시간 안에 알맞은 유형 칸으로 끌어다 놓거나 칸을 눌러요. 틀리면 하트가 줄고 반 온도가 올라가요.', show);
+}
+
+// 스테이지 2. 체육대회 온도 지도: 운동장 여섯 곳이 차례로 뜨거워져요. 빨개진 곳을 눌러 알맞은 행동을 골라 식혀요.
+// 여러 곳이 한꺼번에 뜨거워질 수 있어요. 늦으면 그곳 온도가 반 온도를 올려요. 등장인물과 상황은 모두 가상입니다.
+const VQ_ZONES = [
+  { id: 'cheer', n: '응원석', ic: '<path d="M8 26l20-10v24L8 30z" fill="#f97316" stroke="#1f1b4d" stroke-width="3" stroke-linejoin="round"/><rect x="4" y="25" width="6" height="7" rx="2" fill="#fff" stroke="#1f1b4d" stroke-width="2.5"/><path d="M32 20q4 8 0 16" fill="none" stroke="#1f1b4d" stroke-width="2.5" stroke-linecap="round"/>' },
+  { id: 'relay', n: '계주 출발선', ic: '<rect x="6" y="18" width="28" height="9" rx="4" fill="#facc15" stroke="#1f1b4d" stroke-width="3" transform="rotate(-25 20 22)"/><path d="M4 36h32" stroke="#fff" stroke-width="4"/><path d="M4 36h32" stroke="#1f1b4d" stroke-width="1.5" stroke-dasharray="4 4"/>' },
+  { id: 'water', n: '물 마시는 곳', ic: '<rect x="13" y="10" width="14" height="26" rx="4" fill="#7dd3fc" stroke="#1f1b4d" stroke-width="3"/><rect x="15" y="5" width="10" height="6" rx="2" fill="#0ea5e9" stroke="#1f1b4d" stroke-width="2.5"/>' },
+  { id: 'door', n: '탈의실 앞', ic: '<rect x="10" y="6" width="20" height="30" rx="2" fill="#c08457" stroke="#1f1b4d" stroke-width="3"/><circle cx="25" cy="22" r="2" fill="#1f1b4d"/>' },
+  { id: 'photo', n: '단체 사진', ic: '<rect x="5" y="13" width="30" height="21" rx="4" fill="#cbd5e1" stroke="#1f1b4d" stroke-width="3"/><circle cx="20" cy="23" r="6" fill="#fff" stroke="#1f1b4d" stroke-width="3"/><rect x="11" y="9" width="9" height="5" rx="1.5" fill="#1f1b4d"/>' },
+  { id: 'phone', n: '반 단톡방', ic: '<rect x="12" y="4" width="16" height="32" rx="4" fill="#1f1b4d"/><rect x="14.5" y="8" width="11" height="22" rx="1.5" fill="#fee500"/><path d="M17 14h6M17 19h4" stroke="#1f1b4d" stroke-width="2"/>' },
+];
+const VQ_MAP_EV = [
+  { id: 'm1', z: 'cheer', tag: 'word', q: { e: '옆 반 응원석에서 지호 이름을 바꿔 부르며 놀려요', m: '옆 반 응원석에서 지호 이름을 우스꽝스럽게 바꾼 구호가 나와요' }, opts: [
+    { t: '따라 하지 않고 "그만하자" 말한 뒤 선생님께 알리기', ok: true, why: '따라 하지 않기, "그만하자" 한마디, 어른에게 알리기가 놀림을 멈춰요' },
+    { t: '재밌어서 같이 따라 부르기', why: '따라 부르면 놀림에 힘을 보태요' },
+    { t: '더 크게 옆 반을 놀려 맞받기', why: '맞받아 놀리면 싸움만 커져요' }] },
+  { id: 'm2', z: 'relay', tag: 'word', q: '지호가 바통을 놓치자 친구들이 "너 때문에 졌어!" 하며 몰아세워요', opts: [
+    { t: '"누구나 실수해" 하고 지호 곁에 서기', ok: true, why: '몰아세우는 분위기에서 곁에 서는 한 사람이 큰 힘이 돼요' },
+    { t: '"맞아, 다음엔 쟤 빼자" 맞장구치기', why: '맞장구는 따돌림으로 번져요' },
+    { t: '못 본 척 자리를 피하기', why: '못 본 척하면 지호는 모두가 등을 돌렸다고 느껴요' }] },
+  { id: 'm3', z: 'water', tag: 'body', q: '준서가 지호 물병을 빼앗아 다른 친구에게 던지며 놀아요', opts: [
+    { t: '가까운 선생님께 바로 알리고 지호와 함께 있기', ok: true, why: '물건을 빼앗아 노는 것도 괴롭힘이에요. 어른을 부르고 곁에 있어요' },
+    { t: '물병을 받아서 같이 던지기', why: '함께 던지면 나도 괴롭히는 쪽이 돼요' },
+    { t: '준서를 밀치고 물병 빼앗기', why: '힘으로 맞서면 나도 다치고 일이 커져요' }] },
+  { id: 'm4', z: 'door', tag: 'body', q: '탈의실 앞에서 몇 명이 지호를 둘러싸고 못 나가게 막아요', opts: [
+    { t: '혼자 뛰어들지 말고 바로 선생님을 불러 오기', ok: true, why: '둘러싸고 막는 일은 위험해요. 바로 어른을 불러요' },
+    { t: '휴대폰으로 찍어 단톡방에 올리기', why: '영상을 올리면 지호가 또 상처받아요' },
+    { t: '혼자 뛰어들어 친구들을 밀치기', why: '혼자 맞서면 나도 다칠 수 있어요' }] },
+  { id: 'm5', z: 'photo', tag: 'lone', q: '반 단체 사진을 찍을 때 "지호 빼고 찍자" 하며 한 명만 밀어내요', opts: [
+    { t: '"다 같이 찍자" 하고 지호 옆에 서기', ok: true, why: '빼놓는 순간 옆에 서 주면 따돌림이 멈춰요' },
+    { t: '웃으면서 그냥 찍기', why: '웃고 넘기면 빼놓기에 함께하는 셈이에요' },
+    { t: '나중에 지호에게만 몰래 미안하다고 하기', why: '몰래 하는 위로보다 그 자리에서 함께 서는 것이 힘이 돼요' }] },
+  { id: 'm6', z: 'phone', tag: 'cyber', q: { e: '지호가 넘어지는 영상이 반 단톡방에 올라왔어요', m: '지호가 넘어지는 영상이 반 단톡방에 올라와 웃음 표시가 달려요' }, opts: [
+    { t: '"지우자" 말하고, 날짜 보이게 캡처해 선생님께 알리기', ok: true, why: '퍼뜨리지 않고, 멈추자고 말하고, 증거를 어른께 보여 줘요' },
+    { t: '웃음 표시 하나 달기', why: '웃음 표시도 괴롭힘을 키우는 신호예요' },
+    { t: '다른 단톡방에 퍼 나르기', why: '퍼 나르면 피해가 더 멀리 가요' }] },
+  { id: 'm7', z: 'cheer', tag: 'lone', lv: 'mh', q: '하은이가 "지호 편들면 너도 찍힌다?"라고 속삭여요', opts: [
+    { t: '"괴롭히는 편엔 안 설래" 하고 분명히 말하기', ok: true, why: '분명한 거절이 분위기를 바꿔요. 계속되면 어른에게 알려요' },
+    { t: '무서워서 지호와 말하지 않기로 하기', why: '겁주는 말에 따르면 따돌림이 커져요' },
+    { t: '"알았어" 하고 하은이 편에 서기', why: '따돌림에 함께하게 돼요' }] },
+  { id: 'm8', z: 'relay', tag: 'word', lv: 'e', q: '친구들이 지호가 달리는 모습을 흉내 내며 웃어요', opts: [
+    { t: '웃지 않고 "그만해" 말하기', ok: true, why: '웃지 않고 멈추자고 말하는 것이 첫걸음이에요' },
+    { t: '같이 흉내 내며 웃기', why: '흉내 내며 웃는 것도 놀림이에요' },
+    { t: '못 본 척 물 마시러 가기', why: '못 본 척하면 놀림이 계속돼요' }] },
+  { id: 'm9', z: 'water', tag: 'take', lv: 'mh', q: '준서가 지호에게 "음료수 값 네가 다 내" 하며 겁을 줘요', opts: [
+    { t: '지호 곁에 서서 함께 자리를 벗어나고 선생님께 알리기', ok: true, why: '겁을 주며 돈을 내게 하는 것은 갈취예요. 곁에 서고 어른께 알려요' },
+    { t: '"그냥 한 번 내 줘" 하고 지호를 달래기', why: '지호 잘못이 아니고, 들어줄 일도 아니에요' },
+    { t: '내 돈으로 대신 내 주기', why: '대신 내 주면 갈취가 계속돼요' }] },
+];
+function violenceMap(el, done, ctx) {
+  const evs = (() => { const a = pickLv(VQ_MAP_EV); return [a[0], ...shuffle(a.slice(1))]; })();
+  const LIFE = byLv({ e: 15000, m: 12000, h: 9500 }), GAP = byLv({ e: 5600, m: 4400, h: 3500 });
+  let sent = 0, score = 0, over = false, open = null; const wrong = [], miss = new Set(), act = {};
+  const F = elFrame(el, `<div class="el-fit vq-map">
+      <div class="vq-field">${VQ_ZONES.map(z => `<button class="vq-zone" data-z="${z.id}" aria-label="${z.n}, 괜찮아요"><svg viewBox="0 0 40 40" aria-hidden="true">${z.ic}</svg><b>${z.n}</b><span class="vq-zq"></span><i class="vq-fuse" aria-hidden="true"></i></button>`).join('')}</div>
+      <div class="vq-side"><div id="th">${VTHERMO(vqTemp(ctx))}</div><p class="vq-left" id="lf"></p></div>
+      <div class="vq-pan" id="pn" role="dialog" aria-label="어떻게 할까요?" hidden></div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const pn = el.querySelector('#pn'), zb = id => el.querySelector(`.vq-zone[data-z="${id}"]`);
+  // 0.1초씩 세는 시계 (arcade 시간 막대와 같은 방식). cond 가 거짓이 되면 멈춰요.
+  const tick = (n, cond, fn) => { let k = Math.max(1, Math.round(n / 100)); const t = () => { if (!cond()) return; if (--k <= 0) fn(); else later(el, 100, t); }; later(el, 100, t); };
+  const temp = d => { el.querySelector('#th').innerHTML = VTHERMO(vqTemp(ctx, d)); };
+  const left = () => { el.querySelector('#lf').textContent = `남은 일 ${evs.length - sent + Object.keys(act).length}개`; };
+  const cool = (z, cls) => { const b = zb(z); b.classList.remove('hot'); b.classList.add(cls); b.querySelector('.vq-zq').textContent = ''; b.setAttribute('aria-label', `${VQ_ZONES.find(x => x.id === z).n}, 괜찮아요`); later(el, 900, () => b.classList.remove(cls)); };
+  const closePan = () => { pn.hidden = true; pn.innerHTML = ''; open = null; };
+  const check = () => { left(); if (!over && sent >= evs.length && !Object.keys(act).length) later(el, 600, end); };
+  const spawn = () => {
+    if (over || sent >= evs.length) return;
+    // 비어 있는 곳의 일을 먼저 꺼내요
+    const k = evs.findIndex((e, n) => n >= sent && !act[e.z]);
+    if (k < 0) { tick(600, () => !over, spawn); return; }
+    if (k !== sent) { const t = evs[k]; evs.splice(k, 1); evs.splice(sent, 0, t); }
+    const ev = evs[sent++], b = zb(ev.z), me = { ev };
+    act[ev.z] = me;
+    b.classList.add('hot'); b.querySelector('.vq-zq').textContent = byLv(ev.q);
+    b.style.setProperty('--life', ms(LIFE) + 'ms');
+    const fu = b.querySelector('.vq-fuse'); fu.classList.remove('run'); void fu.offsetWidth; fu.classList.add('run');
+    b.setAttribute('aria-label', `${VQ_ZONES.find(x => x.id === ev.z).n}, 뜨거워요: ${byLv(ev.q)}`);
+    SFX.mid(); F.say(`${VQ_ZONES.find(x => x.id === ev.z).n}이 뜨거워졌어요! 눌러서 살펴요`);
+    tick(LIFE, () => !over && act[ev.z] === me, () => {
+      delete act[ev.z]; if (open === me) closePan();
+      A.soft(); SFX.bad(); temp(6); wrong.push('mp-' + ev.id); miss.add(ev.tag); cool(ev.z, 'late');
+      F.say(`늦었어요. ${VQ_ZONES.find(x => x.id === ev.z).n} 일이 커지고 반 온도가 올라가요`, false);
+      check();
+    });
+    left();
+    tick(GAP, () => !over, spawn);
+  };
+  const pick = (me, o) => {
+    if (over || act[me.ev.z] !== me) return;
+    delete act[me.ev.z]; closePan();
+    if (o.ok) { score++; A.hit(); buzz(true); temp(-4); cool(me.ev.z, 'cool'); FX.pop(true, '식었어요!'); F.say(o.why, true); }
+    else { A.miss(); buzz(false); temp(6); wrong.push('mp-' + me.ev.id); miss.add(me.ev.tag); cool(me.ev.z, 'late'); F.say(`${o.why}. 바른 행동: ${me.ev.opts.find(x => x.ok).t}`, false); if (!A.lives) { F.say('하트를 다 썼어요. 남은 일은 선생님이 맡았어요', false); return end(); } }
+    check();
+  };
+  const show = z => {
+    if (over) return;
+    const me = act[z];
+    if (!me) { F.say(`${VQ_ZONES.find(x => x.id === z).n}은 지금 괜찮아요. 빨개진 곳을 눌러요`); return; }
+    open = me;
+    const opts = shuffle(me.ev.opts);
+    pn.hidden = false;
+    pn.innerHTML = `<p class="vq-pq"><b>${VQ_ZONES.find(x => x.id === z).n}</b>${esc(byLv(me.ev.q))}</p>
+      <div class="vq-popts">${opts.map((o, n) => `<button class="cp-role" data-i="${n}">${kbFine() ? `<kbd>${n + 1}</kbd> ` : ''}${esc(o.t)}</button>`).join('')}</div>
+      <button class="vq-pclose" id="pc">다른 곳 먼저 보기</button>`;
+    pn.querySelectorAll('[data-i]').forEach(b => b.onclick = () => pick(me, opts[+b.dataset.i]));
+    pn.querySelector('#pc').onclick = closePan;
+    const f = pn.querySelector('[data-i]'); if (f) f.focus({ preventScroll: true });
+    pn._opts = opts;
+  };
+  el.querySelectorAll('.vq-zone').forEach(b => b.onclick = () => show(b.dataset.z));
+  const off = arKeys(el, e => { const n = keyNum(e); if (open && n >= 1 && n <= 3 && pn._opts) { e.preventDefault(); pick(open, pn._opts[n - 1]); } else if (e.key === 'Escape' && open) closePan(); });
+  const end = () => {
+    if (over) return; over = true; A.stop(); off(); closePan();
+    for (let k = sent; k < evs.length; k++) { wrong.push('mp-' + evs[k].id); miss.add(evs[k].tag); }
+    Object.values(act).forEach(m => { wrong.push('mp-' + m.ev.id); miss.add(m.ev.tag); });
+    el.querySelectorAll('.vq-zone').forEach(b => { b.disabled = true; b.classList.remove('hot'); });
+    later(el, 700, () => {
+      F.say('');
+      keyCard(F, { title: '체육대회에서 온도를 낮춘 행동',
+        points: pickLv([
+          { i: '놀릴 때', t: '웃거나 따라 하지 않고 "그만하자". 놀림당한 친구 곁에 서요', miss: miss.has('word') },
+          { i: '몸으로', t: '빼앗기, 둘러싸기는 혼자 끼어들지 말고 바로 어른을 불러요', miss: miss.has('body') },
+          { i: '빼놓을 때', t: '"다 같이 하자" 하고 그 친구 옆에 서요. 겁주는 말엔 분명히 거절해요', miss: miss.has('lone') },
+          { i: '사진·영상', t: '웃음 표시, 퍼 나르기 대신 "지우자", 캡처해 어른께', miss: miss.has('cyber') },
+          { i: '돈', t: '겁주며 돈을 내게 하면 대신 내 주지 말고 곁에 서고 알려요', miss: miss.has('take'), lv: 'mh' },
+        ]),
+        note: `점수 ${score} / ${evs.length} · 최고 ${A.best} 콤보 · 반 온도 ${ctx.state.temp}도`, next: '다음 라운드로' },
+        () => done({ score, max: evs.length, wrong, skipEnd: true, summary: `반 온도 ${ctx.state.temp}도` }));
+    });
+  };
+  left();
+  startPad(F, '체육대회 온도 지도', '운동장 여섯 곳이 차례로 뜨거워져요. 빨개진 곳을 눌러 알맞은 행동을 골라요. 불이 다 줄기 전에 골라야 식어요. 여러 곳이 한꺼번에 뜨거워질 수도 있어요.', spawn);
+}
+
+// 스테이지 3. 힘이 되는 메시지: 말 조각을 골라 칸에 넣어 메시지를 만들어요. 조각을 누르고 칸을 누르거나, 칸으로 끌어다 놓아요.
+// 피해 친구를 탓하거나 복수를 부추기는 조각은 하트가 줄어요. 올린 친구에게는 짧고 분명하게, 겁주지 않고 말해요.
+function violenceDM(el, done, ctx) {
+  const MSG = [
+    { to: '지호', c: '#f59e0b', item: 'sad', reply: '고마워. 사실 너무 무서웠어. 내일 같이 가자',
+      slots: [{ k: 'feel', n: '마음 알아주기' }, { k: 'with', n: '함께하기' }, { k: 'help', n: '도움 잇기' }],
+      good: pickLv([
+        { k: 'feel', t: '어젯밤 단톡방 봤어. 많이 속상했지?' }, { k: 'feel', t: '네 잘못 아니야' },
+        { k: 'with', t: '내일 아침에 같이 등교할래?' }, { k: 'with', t: '쉬는 시간에 내 옆에 있어', lv: 'mh' },
+        { k: 'help', t: '같이 선생님께 말씀드리자' }, { k: 'help', t: { e: '1388에 같이 전화해 볼래?', m: '117이나 1388에 말해도 돼. 같이 해 줄게' } },
+      ]),
+      bad: pickLv([
+        { t: '네가 좀 예민한 거 아냐?', why: '아픈 마음을 작게 만드는 말은 또 상처가 돼요' },
+        { t: '그냥 무시하면 지나가', why: '혼자 참으라는 말은 도움이 안 돼요. 함께 알려요' },
+        { t: '너도 똑같이 올려 버려', why: '복수하면 지호도 잘못하게 돼요' },
+        { t: '넌 왜 맨날 당하기만 해?', why: '괴롭힘의 책임은 당한 친구에게 있지 않아요', lv: 'mh' },
+      ]) },
+    { to: '준서 (사진 올린 친구)', c: '#ef4444', item: 'phone', reply: '...알았어. 지금 지울게',
+      slots: [{ k: 'stop', n: '분명하게 멈추기' }, { k: 'del', n: '지워 달라고 하기' }],
+      good: pickLv([
+        { k: 'stop', t: '이건 장난이 아니라 괴롭힘이야' }, { k: 'stop', t: '지호가 싫어해. 그만하자', lv: 'e' },
+        { k: 'del', t: '그 사진 지금 지워 줘' }, { k: 'del', t: '다른 방에 보낸 것도 다 지워 줘', lv: 'mh' },
+      ]),
+      bad: pickLv([
+        { t: '나도 하나 만들어 볼까 ㅋㅋ', why: '함께 놀리면 괴롭힘이 커져요' },
+        { t: '너 내일 학교에서 두고 봐', why: '겁주는 말은 또 다른 폭력이 될 수 있어요. 짧고 분명하게 말해요' },
+        { t: '지호 원래 좀 이상하긴 해', why: '피해 친구를 탓하는 말은 괴롭힘을 감싸 줘요', lv: 'mh' },
+      ]) },
+  ];
+  const SEC = byLv({ e: 45, m: 36, h: 30 }), SN = {};
+  MSG.forEach(m => m.slots.forEach(s => { SN[s.k] = s.n; }));
+  let mi = 0, score = 0, max = 0, over = false, sel = null, lock = true; const wrong = [], missSlot = new Set();
+  let badHit = 0;
+  const F = elFrame(el, `<div class="el-fit vq-dm">
+      <div class="vq-chat"><div class="vq-ctop"><span class="vq-cfig" id="cf"></span><b id="ct"></b><small id="cn"></small></div>
+        <div class="vq-cbody" id="cb"></div></div>
+      <div class="vq-tray"><p class="vq-tt">말 조각 <small>누르고 칸을 누르거나 끌어다 놓아요</small></p><div class="vq-chips" id="cp"></div></div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const cb = el.querySelector('#cb'), cp = el.querySelector('#cp');
+  let M = null, filled = {};
+  const pickChip = b => {
+    if (lock || over || b.disabled) return;
+    if (b.dataset.dragged) return;
+    el.querySelectorAll('.vq-chip.sel').forEach(x => x.classList.remove('sel'));
+    if (sel === b) { sel = null; F.say('조각을 내려놓았어요'); return; }
+    sel = b; b.classList.add('sel'); F.say('이 말을 넣을 칸을 눌러요');
+  };
+  const place = (b, k) => {
+    if (lock || over || !b || b.disabled) return;
+    const c = M.all[+b.dataset.i];
+    el.querySelectorAll('.vq-chip.sel').forEach(x => x.classList.remove('sel')); sel = null;
+    if (!c.k) {
+      b.disabled = true; b.classList.add('no'); badHit++; wrong.push('dm-bad'); buzz(false);
+      F.say(c.why, false);
+      if (!A.miss()) { F.say('하트를 다 썼어요', false); return finishMsg(true); }
+      return;
+    }
+    if (filled[k]) { SFX.mid(); F.say(`"${SN[k]}" 칸은 이미 찼어요. 빈 칸에 넣어요`); return; }
+    if (c.k !== k) { A.soft(); buzz(false); wrong.push('dm-place'); F.say(`좋은 말이지만 "${SN[c.k]}" 칸에 어울려요`, false); return; }
+    filled[k] = byLv(c.t); score++; A.hit(); buzz(true); b.disabled = true; b.classList.add('used');
+    const s = el.querySelector(`.vq-dslot[data-k="${k}"]`); s.classList.add('on'); s.querySelector('span').textContent = filled[k];
+    F.say(`"${SN[k]}" 칸 완성!`, true);
+    if (M.slots.every(x => filled[x.k])) finishMsg(false);
+  };
+  const show = () => {
+    M = MSG[mi]; filled = {}; sel = null; lock = false;
+    M.all = shuffle([...M.good, ...M.bad]);
+    max += M.slots.length + M.bad.length;
+    el.querySelector('#cf').innerHTML = person(M.c, M.item);
+    el.querySelector('#ct').textContent = M.to;
+    el.querySelector('#cn').textContent = `메시지 ${mi + 1} / ${MSG.length}`;
+    cb.innerHTML = `<div class="vq-msgd">${M.slots.map(s => `<button class="vq-dslot" data-k="${s.k}"><b>${s.n}</b><span>여기에 말 조각</span></button>`).join('')}</div>`;
+    cp.innerHTML = M.all.map((c, n) => `<button class="vq-chip" data-i="${n}">${esc(byLv(c.t))}</button>`).join('');
+    cp.querySelectorAll('.vq-chip').forEach(b => { b.onclick = () => pickChip(b); vqDrag(b, '.vq-dslot', t => place(b, t.dataset.k)); });
+    cb.querySelectorAll('.vq-dslot').forEach(s => s.onclick = () => { if (!sel) { F.say('먼저 아래에서 말 조각을 골라요'); return; } place(sel, s.dataset.k); });
+    F.say(mi === 0 ? '지호에게 보낼 메시지를 칸마다 채워요' : '사진을 올린 친구에게 짧고 분명하게 말해요');
+    A.timer(SEC, () => finishMsg(true));
+  };
+  const finishMsg = cut => {
+    if (lock) return; lock = true; A.stop();
+    cp.querySelectorAll('.vq-chip').forEach(b => { b.disabled = true; });
+    M.slots.forEach(s => {
+      if (filled[s.k]) return;
+      wrong.push('dm-' + s.k); missSlot.add(s.k);
+      const sl = el.querySelector(`.vq-dslot[data-k="${s.k}"]`), g = M.good.find(x => x.k === s.k);
+      sl.classList.add('auto'); sl.querySelector('span').textContent = g ? byLv(g.t) : '';
+    });
+    // 누르지 않은 상처 주는 조각은 잘 피한 거예요
+    M.all.forEach((c, n) => { if (!c.k && !cp.querySelector(`[data-i="${n}"]`).classList.contains('no')) score++; });
+    cb.insertAdjacentHTML('beforeend', `<p class="vq-sent">보냄 ✓</p><div class="vq-rep"><small>${esc(M.to.split(' ')[0])}</small><p>${esc(M.reply)}</p></div>`);
+    mi++;
+    if (cut && !A.lives) return later(el, 900, end);
+    if (cut) F.say('시간이 다 됐어요. 빈 칸은 이렇게 채우면 좋아요', false);
+    else { SFX.win(); F.say(`메시지를 보냈어요. ${M.to.split(' ')[0]}의 답이 왔어요`, true); }
+    later(el, cut ? 2600 : 2000, () => (mi < MSG.length && A.lives) ? show() : end());
+  };
+  const end = () => {
+    if (over) return; over = true; A.stop();
+    for (let k = mi; k < MSG.length; k++) { const m = MSG[k]; max += m.slots.length + m.bad.length; m.slots.forEach(s => { wrong.push('dm-' + s.k); missSlot.add(s.k); }); }
+    F.say('');
+    keyCard(F, { title: '힘이 되는 메시지', four: true,
+      points: [
+        { i: '마음', t: '"네 잘못 아니야" 아픈 마음을 알아줘요. 예민하다는 말은 빼요', miss: missSlot.has('feel') || badHit > 0 },
+        { i: '함께', t: '같이 등교하기, 옆에 있기. 혼자가 아니라고 알려요', miss: missSlot.has('with') },
+        { i: '도움', t: byLv({ e: '선생님, 1388, 117에 함께 알려요. 복수는 권하지 않아요', m: '선생님, 117(문자 #0117), 1388에 함께 알려요. 복수는 권하지 않아요' }), miss: missSlot.has('help') },
+        { i: '올린 친구', t: '겁주지 말고 짧고 분명하게 "그만, 지워 줘". 계속되면 어른께', miss: missSlot.has('stop') || missSlot.has('del') },
+      ],
+      note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: '다음 라운드로' },
+      () => done({ score, max, wrong, skipEnd: true }));
+  };
+  startPad(F, '힘이 되는 메시지', '단톡방 일 다음, 지호와 사진을 올린 친구에게 개인 메시지를 보내요. 말 조각을 골라 알맞은 칸에 넣어요. 상처 주는 조각을 넣으면 하트가 줄어요.', show);
+}
+
+// 스테이지 4. 진짜 사과 고치기: 민재가 쓴 사과 편지에서 진짜 사과가 아닌 문장을 눌러 빼요. 그다음 지킬 수 있는 약속만 붙여요.
+// 사과를 받을지는 피해 친구가 정해요. 사과를 받아도 마무리는 어른과 함께해요.
+function violenceMend(el, done, ctx) {
+  const L = pickLv([
+    { t: { e: '지호야, 3월부터 "흘림이"라고 놀리고 단톡방에 사진을 올려서 미안해.', m: '지호야, 3월부터 "흘림이"라고 부르고 단톡방에 네 사진을 올려서 미안해.' }, ok: true, tag: 'clear', why: '무엇을 잘못했는지 분명히 말했어요' },
+    { t: '그냥 장난이었는데 네가 그렇게 싫어할 줄 몰랐어.', tag: 'excuse', why: '변명이에요. 장난인지는 받는 사람이 정해요' },
+    { t: '다른 애들도 다 같이 했으니까 나만 잘못한 건 아니야.', tag: 'excuse', why: '잘못을 남에게 떠넘기는 말이에요' },
+    { t: '네가 얼마나 창피하고 무서웠을지 이제 조금 알 것 같아.', ok: true, tag: 'feel', why: '상대의 마음을 알아주는 문장이에요' },
+    { t: '너도 처음에 좀 이상하게 굴어서 그랬던 거야.', tag: 'blame', lv: 'mh', why: '피해 친구를 탓하는 말은 사과가 아니에요' },
+    { t: '사진은 내가 다 지웠고, 다른 친구들에게도 지워 달라고 했어.', ok: true, tag: 'fix', why: '피해를 되돌리려고 한 일을 말했어요' },
+    { t: '사과했으니까 이제 선생님께는 없던 일로 해 줘.', tag: 'deal', why: '조건을 거는 사과는 진짜 사과가 아니에요. 마무리는 어른과 함께해요' },
+    { t: '앞으로 다시는 그 별명을 부르지 않을게.', ok: true, tag: 'fix', lv: 'e', why: '다시 하지 않겠다는 약속이에요' },
+    { t: '일이 커지면 너도 피곤해질 거야.', tag: 'deal', lv: 'h', why: '겁을 주는 말은 사과가 아니라 압박이에요' },
+  ]);
+  const PR = shuffle(pickLv([
+    { id: 'p1', t: '그 별명은 다시 부르지 않고, 다른 친구가 불러도 따라 하지 않을게', ok: true },
+    { id: 'p2', t: '친구 사진은 허락받고만 올릴게', ok: true },
+    { id: 'p3', t: '단톡방에서 누가 놀리면 나도 "그만하자"고 할게', ok: true, lv: 'mh' },
+    { id: 'p4', t: '이제 사과했으니까 너도 다 잊어 줘', why: '용서할지는 지호가 정해요. 잊으라고 할 수 없어요' },
+    { id: 'p5', t: '선생님께 혼나기 싫어서 쓰는 거야', why: '내 벌을 피하려는 사과는 진짜 사과가 아니에요' },
+  ]));
+  const SEC = byLv({ e: 70, m: 55, h: 48 });
+  let score = 0, phase = 0; const wrong = [], miss = new Set(), cut = new Set();
+  const F = elFrame(el, `<div class="el-fit vq-mend">
+      <div class="vq-paper"><p class="vq-ph">민재가 쓴 사과 편지 <small>(보내기 전)</small></p>
+        <ol class="vq-lines" id="ln">${L.map((x, n) => `<li><button class="vq-line" data-n="${n}" aria-pressed="false">${esc(byLv(x.t))}</button><small class="vq-why" hidden></small></li>`).join('')}</ol>
+        <p class="vq-sig">민재가</p></div>
+      <div class="vq-mside"><div class="vq-mfig">${person('#0ea5e9', 'paper')}<span class="vq-bub">이렇게 쓰면 될까? 고쳐 줘</span></div>
+        <p class="vq-mtip">진짜 사과가 <b>아닌</b> 문장을 눌러 빼요. 한 번 더 누르면 되살아나요.</p></div>
+    </div>`);
+  const A = arcade(F, { lives: 3 });
+  const lines = [...el.querySelectorAll('.vq-line')];
+  lines.forEach(b => b.onclick = () => {
+    if (phase !== 1) return;
+    const n = +b.dataset.n; cut.has(n) ? cut.delete(n) : cut.add(n);
+    b.classList.toggle('cut', cut.has(n)); b.setAttribute('aria-pressed', cut.has(n)); SFX.mid();
+    F.say(`뺀 문장 ${cut.size}개`);
+  });
+  const start = () => {
+    phase = 1;
+    F.say('진짜 사과가 아닌 문장을 눌러 빼요');
+    F.button('다 고쳤어요', check);
+    A.timer(SEC, () => { F.say('시간이 다 됐어요. 지금까지 고친 대로 살펴봐요', false); check(); });
+  };
+  const check = () => {
+    if (phase !== 1) return; phase = 2; A.stop(); F.act.innerHTML = '';
+    let bad = 0;
+    L.forEach((x, n) => {
+      const b = lines[n], w = b.parentNode.querySelector('.vq-why'), right = x.ok ? !cut.has(n) : cut.has(n);
+      b.disabled = true; w.hidden = false; w.textContent = x.why;
+      if (right) { score++; b.classList.add(x.ok ? 'keep' : 'gone'); }
+      else { bad++; wrong.push('md-' + x.tag); miss.add(x.tag); b.classList.add('wrong'); w.classList.add('bad'); }
+    });
+    if (bad) { buzz(false); A.miss(); } else { buzz(true); A.hit(); SFX.win(); }
+    F.say(bad ? `${L.length - bad} / ${L.length} 맞았어요. 빨간 문장의 까닭을 읽어 봐요` : '모두 맞았어요! 이제 진짜 사과처럼 보여요', !bad);
+    F.button('약속 붙이기', promise).focus({ preventScroll: true });
+  };
+  const promise = () => {
+    F.act.innerHTML = ''; F.say('');
+    const ov = document.createElement('div'); ov.className = 'vq-pov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '약속 붙이기');
+    ov.innerHTML = `<div class="vq-pbody"><p class="vq-pq"><b>편지 끝에 붙일 약속</b> 지킬 수 있고 지호를 위한 약속을 <b>모두</b> 골라요.</p>
+      <div class="vq-popts">${PR.map(p => `<button class="cp-role" data-p="${p.id}" aria-pressed="false">${esc(p.t)}</button>`).join('')}</div>
+      <div class="row-end"><button class="btn primary" id="pgo">다 골랐어요</button></div></div>`;
+    F.st.appendChild(ov);
+    const sel = new Set();
+    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const a = b.dataset.p; sel.has(a) ? sel.delete(a) : sel.add(a); b.classList.toggle('on', sel.has(a)); b.setAttribute('aria-pressed', sel.has(a)); });
+    ov.querySelector('#pgo').onclick = () => {
+      let pts = 0;
+      PR.forEach(p => { const on = sel.has(p.id), b = ov.querySelector(`[data-p="${p.id}"]`); b.disabled = true; if (on === !!p.ok) pts++; else { wrong.push('pr-' + p.id); miss.add(p.ok ? 'promise' : 'force'); } b.classList.add(p.ok ? 'right' : on ? 'miss' : 'dim'); });
+      score += pts; buzz(pts === PR.length);
+      ov.querySelector('#pgo').remove();
+      const badOn = PR.filter(p => !p.ok && sel.has(p.id));
+      ov.querySelector('.vq-pbody').insertAdjacentHTML('beforeend', `<p class="vq-pres ${badOn.length || pts < PR.length ? 'bad' : 'good'}">${badOn.length ? esc(badOn.map(p => p.why).join(' ')) : pts < PR.length ? '초록 약속도 붙이면 좋아요. 다시 하지 않겠다는 구체적인 약속이에요.' : '구체적이고 지킬 수 있는 약속이에요. 사과를 받을지는 지호가 정해요.'}</p>`);
+      nextBtn(ov.querySelector('.vq-pbody'), '정리 보기', () => { ov.remove(); fin(); });
+    };
+  };
+  const fin = () => keyCard(F, { title: '진짜 사과의 네 가지', four: true,
+    points: [
+      { i: '분명히', t: '무엇을 잘못했는지 정확히 말해요', miss: miss.has('clear') },
+      { i: '마음', t: '상대 마음을 알아줘요. 변명, 떠넘기기, 피해자 탓은 빼요', miss: miss.has('feel') || miss.has('excuse') || miss.has('blame') },
+      { i: '되돌리기', t: '피해를 되돌리고, 지킬 수 있는 약속을 해요', miss: miss.has('fix') || miss.has('promise') },
+      { i: '지호의 선택', t: byLv({ e: '사과를 받을지는 지호가 정해요. 조건을 걸지 않고, 마무리는 선생님과 함께해요', m: '사과를 받을지는 지호가 정해요. 조건이나 압박 없이, 마무리는 어른과 학교가 함께해요', h: '용서는 피해 학생이 정해요. 학교장 자체해결도 피해 학생과 보호자가 심의위원회를 원하지 않을 때만 할 수 있어요' }), miss: miss.has('deal') || miss.has('force') },
+    ],
+    note: `점수 ${score} / ${L.length + PR.length}`, next: '다음 라운드로' },
+    () => done({ score, max: L.length + PR.length, wrong, skipEnd: true }));
+  startPad(F, '진짜 사과 고치기', '7월, 민재가 지호에게 보낼 사과 편지를 보여 줘요. 진짜 사과가 아닌 문장을 눌러 빼고, 끝에 붙일 약속을 골라요.', start);
 }
