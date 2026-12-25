@@ -1,13 +1,54 @@
-// 가정폭력·아동학대 예방관: 하루 장면에서 신호 찾기 -> 쪽지 답장 -> 도움 지도. 한 화면 무대와 단계별 핵심 카드. 모든 인물과 학교는 가상입니다.
+// 가정폭력·아동학대 예방관: 마음 우체국. 나는 상담실 「마음 우체국」의 견습 도우미예요.
+// 상담 선생님이 만든 연습 편지로 봄, 여름, 가을, 겨울 네 스테이지(알아채기·마음·도움·곁에서)를 지나요. 넷을 다 통과해야 배지예요.
+// 이 주제를 실제로 겪는 학생이 있을 수 있어요. 말투는 차분하게, 아이 탓을 하지 않고, 폭력 장면이나 학대 내용을 자세히 그리지 않아요.
+// 학대한 어른에게 직접 맞서라고 하지 않고, 믿을 어른에게 알리거나 도움을 청하는 것이 언제나 정답이에요.
+// 근거: 아동복지법 제3조(아동학대 정의, 18세 미만 아동), 제17조 제5호(가정폭력에 아동을 노출시키는 행위도 정서적 학대, 2022.6 시행),
+// 민법 제915조 징계권 삭제(2021.1 국회 통과), 아동학대처벌법 제10조(교직원 신고의무). 도움 번호는 js/help.js 의 확인된 번호만 써요.
+// 모든 인물과 학교는 가상입니다.
 HALLS.push({
   id: 'family', title: '안전한 집 신호', topic: '가정폭력·아동학대 예방', color: '#ec4899', cs: '#be185d', mark: '집',
-  genre: '비법 카드와 6라운드: 교실 돋보기, 비밀 가르기, 쪽지 답장, 도움 지도, 도움 청할 때, 결정의 순간',
-  summary: '친구의 하루에서 걱정 신호를 찾고, 쪽지에 답장하고, 상황에 맞는 도움 창구로 이어요.',
+  genre: '마음 우체국: 4스테이지 9라운드 (알아채기, 마음, 도움, 곁에서)',
+  summary: '마음 우체국 도우미가 되어 봄, 여름, 가을, 겨울 편지를 열어요. 암호 편지, 마음 이름표, 안전 동그라미, 도움 우체통, 답장 봉투까지.',
+  concept: { e: '나는 상담실 「마음 우체국」의 꼬마 도우미예요', m: '나는 상담실 「마음 우체국」의 견습 도우미예요' },
   story: {
-    e: '가상초등학교 4학년 1반 하린이가 요즘 조금 달라 보여요. 하린이의 하루에서 걱정 신호를 찾아요. 쪽지에 답장하고, 도와줄 어른에게 이어 줘요.',
-    m: '가상중학교 2학년 3반 하린이가 요즘 달라 보여요. 하린이의 하루에서 걱정 신호를 찾고, 하린이가 건넨 쪽지에 답장하고, 상황에 맞는 도움 창구로 이어 줘요.',
+    e: '상담 선생님이 연습 편지 꾸러미를 계절마다 하나씩 주셨어요. 봄에는 걱정 신호를 알아채고, 여름에는 내 마음을 지키고, 가을에는 도움을 잇고, 겨울에는 친구 곁에 있어요. 우표 네 장을 모으면 배지를 받아요.',
+    m: '상담 선생님이 실제 이야기를 바탕으로 만든 연습 편지 꾸러미를 계절마다 하나씩 주셨어요. 진짜 고민 편지는 상담 선생님만 열어요. 봄 알아채기, 여름 마음 지키기, 가을 도움 잇기, 겨울 친구 곁에서. 우표 네 장을 모으면 배지를 받아요.',
+    h: '상담 선생님이 실제 이야기를 바탕으로 만든 연습 편지 꾸러미를 계절마다 하나씩 주셨어요. 진짜 고민 편지는 상담 선생님만 열어요. 봄 알아채기, 여름 마음 지키기, 가을 도움 잇기, 겨울 친구 곁에서. 아동학대와 가정폭력을 다루는 법 이야기도 조금 나와요.',
   },
-  go: '아침 교실로',
+  go: '봄 편지 열기',
+  questPass: 0.6,
+  // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/family/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
+  questArt: id => fqArt(id),
+  quest: [
+    { id: 'q1', tag: '알아채기', day: '봄', art: 'q1', title: '봄 편지: 걱정 신호', what: '암호 편지를 풀고, 친구 자리에서 신호를 찾고, 비밀을 가려요',
+      story: { e: '첫 꾸러미에는 암호 편지와 "하린이가 요즘 걱정돼요"라는 쪽지가 들어 있어요. 어떤 일이 아이를 다치게 하는지부터 알아봐요.', m: '첫 꾸러미에는 암호 편지와 "하린이가 요즘 걱정돼요"라는 연습 쪽지가 들어 있어요. 어떤 일이 아동학대와 가정폭력인지부터 알아채요.' },
+      clear: '봄 우표를 받았어요! 때리는 것만 학대가 아니라는 것, 알려야 할 비밀이 있다는 것을 알았어요.',
+      cards: [
+        { t: '아이를 다치게 하는 네 가지', b: { e: '몸을 때리는 것, 겁주고 무시하는 말, 밥과 돌봄을 주지 않는 것, 내 몸의 경계를 넘는 것. 모두 아이를 다치게 해요.', m: '신체학대(때리거나 다치게 하기), 정서학대(겁주고 무시하는 말), 방임(밥, 옷, 병원, 돌봄을 주지 않기), 성학대(몸의 경계를 넘는 접촉이나 요구). 모두 아동학대예요.', h: '아동복지법은 어른이 18세 미만 아동에게 신체적, 정신적, 성적 폭력이나 가혹행위를 하거나, 보호자가 유기·방임하는 것을 아동학대로 정해요.' } },
+        { t: { e: '보고 듣는 것도 상처', m: '보고 듣는 것도 상처', h: '집안 폭력 노출과 체벌' }, b: { e: '집에서 어른끼리 때리고 싸우는 모습을 계속 보고 듣는 것도 아이 마음을 다치게 해요.', m: '집에서 어른끼리 폭력을 쓰는 모습을 보고 듣게 하는 것도 아이 마음을 다치게 해요. 이것도 학대로 봐요.', h: '가정폭력에 아동을 노출시키는 것도 정서적 학대에 들어가요(아동복지법 제17조). 2021년 민법에서 부모의 "징계권" 조항이 삭제되어, 훈육이라는 이유의 체벌도 허용되지 않아요.' } },
+      ], rounds: ['code', 'hunt', 'sort'] },
+    { id: 'q2', tag: '마음', day: '여름', art: 'q2', title: '여름 소포: 내 마음 지키기', what: '편지 속 마음에 이름을 붙이고, 나의 안전 동그라미를 만들어요',
+      story: { e: '여름 소포에는 여러 친구의 마음이 담긴 편지가 들어 있어요. 마음에 이름을 붙이고, 힘들 때 말할 수 있는 어른을 동그라미에 모아요.', m: '여름 소포에는 여러 친구의 마음이 담긴 연습 편지가 들어 있어요. 마음에 이름을 붙이고, 힘들 때 말할 수 있는 믿을 어른과 창구로 나만의 안전 동그라미를 만들어요.' },
+      clear: '여름 우표를 받았어요! 어떤 마음이든 괜찮고, 네 잘못이 아니라는 것, 말할 어른이 여러 명 있다는 것을 알았어요.',
+      cards: [
+        { t: '네 잘못이 아니에요', b: { e: '맞을 만한 잘못은 없어요. 어른이 아이를 다치게 하는 것은 어른의 잘못이에요.', m: '어떤 이유로도 맞을 만한 잘못은 없어요. 어른이 아이를 해치는 것은 그 어른의 책임이에요. 무섭고, 화나고, 내 탓 같은 마음이 드는 것도 자연스러워요.' } },
+        { t: '믿을 수 있는 어른', b: { e: '내 말을 끝까지 들어 주고, 나를 지켜 주는 어른이에요. 다치는 비밀을 지키라고 하지 않아요. 한 사람이 못 도와주면 다른 어른에게 또 말해요.', m: '끝까지 들어 주고, 나를 안전하게 지키려고 하고, 다치는 비밀을 지키라고 하지 않는 어른이에요. 한 사람이 도와주지 않으면 다른 어른에게 또 말해요.' } },
+      ], rounds: ['feel', 'circle'] },
+    { id: 'q3', tag: '도움', day: '가을', art: 'q3', title: '가을 빠른우편: 도움 잇기', what: '시계를 보고 열린 도움 우체통에 편지를 넣고, 도움을 청하는 때를 지켜요',
+      story: { e: '가을에는 빠른우편이 와요. 학교에 있을 때, 밤에, 주말에 누구에게 도움을 청할지 우체통을 골라요.', m: '가을에는 빠른우편이 와요. 시계를 보고 지금 열려 있는 도움 우체통을 골라요. 학교가 문을 닫은 밤과 주말에도 24시간 열려 있는 곳이 있어요.' },
+      clear: '가을 우표를 받았어요! 지금 위험하면 112, 이야기할 곳은 1388, 학교에서는 선생님. 도움으로 가는 길을 알았어요.',
+      cards: [
+        { t: '도움 창구', b: { e: '지금 위험하면 112. 마음이 힘들면 1388(24시간 전화·문자). 학교에서는 담임·상담 선생님.', m: '지금 위험하거나 아동학대가 걱정되면 112. 이야기할 곳은 1388(24시간 전화·문자). 가족 안의 폭력 상담은 1366(365일 24시간). 학교에서는 담임·상담 선생님.' } },
+        { t: '확신이 없어도 괜찮아요', b: { e: '정말 학대인지 몰라도 걱정되면 어른에게 말해요. 확인은 어른들이 해요.', m: '학대인지 확실하지 않아도 걱정되면 알려요. 확인하고 돕는 일은 어른과 기관이 해요. 선생님은 아동학대가 의심되면 신고해야 하는 어른이에요.' } },
+      ], rounds: ['mail', 'time'] },
+    { id: 'q4', tag: '곁에서', day: '겨울', art: 'q4', title: '겨울 답장: 친구 곁에서', what: '털어놓은 친구에게 답장 봉투를 꾸리고, 일주일 동안의 결정을 해요',
+      story: { e: '겨울, 하린이가 "아무한테도 말하지 마"라고 쓴 쪽지를 건넸어요. 들어 주고, 함께 알리고, 퍼뜨리지 않는 답장을 보내요.', m: '겨울, 하린이가 "아무한테도 말하지 마"라고 쓴 쪽지를 건넸어요. 끝까지 들어 주고, 비밀 약속 대신 함께 알리고, 퍼뜨리지 않는 답장을 꾸려요.' },
+      clear: '겨울 우표까지 모았어요! 친구의 이야기를 들어 주고, 함께 믿을 어른에게 가고, 곁에 있는 법을 알았어요.',
+      cards: [
+        { t: '비밀 약속 대신 함께 알리기', b: '"나만 알고 있을게"보다 "너를 지키고 싶어. 선생님께 같이 가자"가 친구를 지켜요. 내가 직접 친구 부모님께 따지지 않아요.' },
+        { t: '퍼뜨리지 않기', b: '친구의 이야기와 사진은 단톡방이나 SNS에 올리지 않아요. 알릴 사람은 도와줄 수 있는 어른뿐이에요.' },
+      ], rounds: ['envelope', 'decide'] },
+  ],
   badge: '안전 신호 지킴이',
   help: ['112', '1388', '1366', 'wee'],
   cards: [
@@ -17,218 +58,31 @@ HALLS.push({
     { t: '도움 창구', b: { e: '지금 위험하면 112, 마음이 힘들면 1388, 학교에서는 담임·상담 선생님이 도와줘요.', m: '지금 위험하면 112, 이야기할 곳은 1388, 가족 안의 폭력 상담은 1366(24시간). 학교에서는 담임·상담 선생님이 도와줘요.' } },
   ],
   stages: [
+    { id: 'code', label: '암호 편지', title: '암호 편지 풀기', what: '단서를 읽고 글자판에서 낱말을 순서대로 눌러 암호를 풀어요.',
+      run(el, done, ctx) { fqCode(el, done, ctx); } },
     { id: 'hunt', label: '교실 돋보기', title: '하린이 자리 돋보기', what: '하린이 자리에서 걱정 신호를 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
       run(el, done, ctx) { familyHunt(el, done, ctx); } },
     { id: 'sort', label: '비밀 가르기', title: '비밀 가르기 게임', what: '친구의 비밀이 한 장씩 와요. 시간 안에 알릴 비밀은 왼쪽, 지켜도 되는 비밀은 오른쪽으로 보내요.',
       run(el, done, ctx) { familySort(el, done, ctx); } },
-    { id: 'note', label: '쪽지 답장', title: '하린이가 건넨 쪽지', what: '쪽지의 빈칸마다 알맞은 말을 붙여 답장을 완성해요.',
-      run(el, done, ctx) { familyNote(el, done, ctx); } },
-    { id: 'map', label: '도움 지도', title: '누구에게 알릴까요?', what: '상황 카드를 보고 동네 지도에서 알맞은 곳을 눌러요.',
-      run(el, done, ctx) { familyMap(el, done, ctx); } },
+    { id: 'feel', label: '마음 이름표', title: '마음 이름표 잇기', what: '편지 한 통과 마음 이름표 하나를 차례로 눌러 줄로 이어요.',
+      run(el, done, ctx) { fqFeel(el, done, ctx); } },
+    { id: 'circle', label: '안전 동그라미', title: '나의 안전 동그라미', what: '사람 카드를 동그라미의 알맞은 칸(학교, 가족·동네, 전화·문자)이나 바깥 "조심 상자"에 놓아요.',
+      run(el, done, ctx) { fqCircle(el, done, ctx); } },
+    { id: 'mail', label: '도움 우체통', title: '도움 우체통', what: '편지의 시각을 보고, 지금 열려 있는 알맞은 우체통에 넣어요.',
+      run(el, done, ctx) { fqMail(el, done, ctx); } },
     { id: 'time', label: '도움 청할 때', title: '도움을 청하는 때', what: '하린이와 보내는 며칠이 흘러가요. 알맞은 때에 알맞은 행동을 눌러 하린이를 도움으로 이어요.',
       run(el, done, ctx) { fmTime(el, done, ctx); } },
+    { id: 'envelope', label: '답장 봉투', title: '하린이에게 답장 봉투 꾸리기', what: '편지지 세 줄을 고르고, 접고, 함께 넣을 것과 받는 사람을 정해 우체통에 넣어요.',
+      run(el, done, ctx) { fqEnvelope(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 하린이와 일주일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, FAMILY_DC); } },
   ],
   reflect: {
-    e: '친구가 "집에 가기 무서워"라고 말하면 나는 어떻게 할지 한 가지 써 보세요.',
-    m: '친구가 집에서 겪는 일을 털어놓으며 비밀로 해 달라고 할 때, 왜 어른에게 알려야 하는지 써 보세요.',
-    h: '가정 안의 폭력이 "남의 집 일"이 아닌 이유를, 주변 사람이 할 수 있는 일과 함께 써 보세요.',
+    e: '네 계절 편지 가운데 하나를 골라요. 친구가 "비밀이야" 하며 힘든 일을 말하면 나는 어떻게 할지 한 가지와 그 까닭을 써 보세요.',
+    m: '네 계절 편지 가운데 가장 기억에 남는 장면을 골라요. 친구가 비밀로 해 달라고 해도 믿을 어른에게 함께 알려야 하는 까닭과, 그때 내가 건넬 말을 써 보세요.',
+    h: '네 계절 장면 가운데 하나를 근거로, 가정 안의 폭력이 "남의 집 일"이 아닌 까닭과 주변 사람으로서 내가 할 수 있는 일을 써 보세요.',
   },
 });
-
-const FM_ICON = {
-  snow: '<svg viewBox="0 0 40 40"><path d="M20 4v32M6 12l28 16M6 28l28-16" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/></svg>',
-  shirt: '<svg viewBox="0 0 40 40"><path d="M12 6l-9 7 5 6 4-3v19h16V16l4 3 5-6-9-7c-2 4-14 4-16 0z" fill="#fde68a" stroke="#1f1b4d" stroke-width="3" stroke-linejoin="round"/></svg>',
-  glasses: '<svg viewBox="0 0 40 40"><circle cx="11" cy="22" r="8" fill="#e0f2fe" stroke="#1f1b4d" stroke-width="3"/><circle cx="29" cy="22" r="8" fill="#e0f2fe" stroke="#1f1b4d" stroke-width="3"/><path d="M19 22h2" stroke="#1f1b4d" stroke-width="3"/></svg>',
-  bread: '<svg viewBox="0 0 40 40"><path d="M6 20q0-10 14-10t14 10v12H6z" fill="#fbbf24" stroke="#1f1b4d" stroke-width="3"/><path d="M12 18q3-3 6 0M22 18q3-3 6 0" stroke="#92400e" stroke-width="2.5" fill="none"/></svg>',
-  tray: '<svg viewBox="0 0 40 40"><rect x="3" y="12" width="34" height="20" rx="4" fill="#cbd5e1" stroke="#1f1b4d" stroke-width="3"/><circle cx="13" cy="22" r="5" fill="#fff" stroke="#1f1b4d" stroke-width="2"/><rect x="21" y="17" width="11" height="10" rx="2" fill="#fca5a5" stroke="#1f1b4d" stroke-width="2"/></svg>',
-  flinch: '<svg viewBox="0 0 40 40"><path d="M8 10l6 6M32 10l-6 6M20 4v8" stroke="#c8203f" stroke-width="4" stroke-linecap="round"/><path d="M10 30q10-10 20 0" stroke="#1f1b4d" stroke-width="3" fill="none"/></svg>',
-  ball: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#fb923c" stroke="#1f1b4d" stroke-width="3"/><path d="M5 20h30M20 5v30M9 9q11 11 0 22M31 9q-11 11 0 22" stroke="#1f1b4d" stroke-width="2" fill="none"/></svg>',
-  clock: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#fff" stroke="#1f1b4d" stroke-width="3"/><path d="M20 10v10l7 5" stroke="#1f1b4d" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
-  moon: '<svg viewBox="0 0 40 40"><path d="M26 6a14 14 0 1 0 8 22A12 12 0 0 1 26 6z" fill="#fde68a" stroke="#1f1b4d" stroke-width="3"/><path d="M6 8l3 3M9 8l-3 3" stroke="#1f1b4d" stroke-width="2"/></svg>',
-};
-
-function familySpot(el, done) {
-  const scenes = [
-    { id: 'am', name: '아침 교실', bg: 'fm-am', spots: pickLv([
-      { k: 'shirt', x: 30, y: 40, t: '창밖엔 눈이 오는데 하린이는 얇은 반팔만 입었어요. 겉옷이 없대요', sign: true, why: '계절에 맞지 않는 옷이 자주 보이면 돌봄을 받지 못하는 신호일 수 있어요' },
-      { k: 'glasses', x: 70, y: 46, t: '짝꿍이 새 안경을 썼다고 자랑해요', sign: false, why: '평범한 하루의 모습이에요' },
-      { k: 'flinch', x: 50, y: 22, t: '선생님이 큰 소리로 출석을 부르자 하린이가 깜짝 놀라 몸을 움츠려요', sign: true, why: '어른의 큰 소리나 손짓에 지나치게 겁을 내는 모습도 신호일 수 있어요', lv: 'mh' },
-    ]) },
-    { id: 'lunch', name: '점심 급식실', bg: 'fm-lunch', spots: [
-      { k: 'tray', x: 28, y: 50, t: '하린이가 급식을 허겁지겁 먹어요. 어제 저녁도 아침도 못 먹었대요', sign: true, why: '자주 굶는 모습은 돌봄을 받지 못하는 신호일 수 있어요' },
-      { k: 'bread', x: 58, y: 34, t: '남은 빵을 몰래 가방에 넣어요. 집에 먹을 게 없대요', sign: true, why: '먹을 것을 챙겨 가는 일이 반복되면 어른에게 알려요' },
-      { k: 'ball', x: 80, y: 58, t: '친구들이 점심시간 피구 약속을 잡아요', sign: false, why: '평범한 하루의 모습이에요' },
-    ] },
-    { id: 'pm', name: '방과 후 교문', bg: 'fm-pm', spots: pickLv([
-      { k: 'clock', x: 30, y: 34, t: '모두 집에 가는데 하린이는 "집에 가기 싫어"라며 해가 질 때까지 남아 있어요', sign: true, why: '집에 가기를 무서워하거나 피하는 모습도 신호예요' },
-      { k: 'moon', x: 68, y: 26, t: '"밤마다 집에서 어른들이 싸우는 소리 때문에 잠을 못 자"라고 해요', sign: true, why: '가정폭력을 보고 듣는 것도 아이에게 큰 상처가 돼요', lv: 'mh' },
-      { k: 'ball', x: 76, y: 62, t: '태권도 학원 차를 기다리며 줄넘기를 해요', sign: false, why: '평범한 하루의 모습이에요', lv: 'e' },
-    ]) },
-  ];
-  let si = 0, score = 0, max = 0; const wrong = [], missed = [];
-  const F = elFrame(el, `<div class="el-fit fm-day"><div class="fm-scene" id="sc"></div><div class="fm-pop" id="pp" hidden></div></div>`, '<ol class="el-steps" id="stp"></ol>');
-  const sc = el.querySelector('#sc'), pp = el.querySelector('#pp');
-  const steps = () => { el.querySelector('#stp').innerHTML = scenes.map((s, k) => `<li class="${k < si ? 'done' : k === si ? 'now' : ''}">${esc(s.name)}</li>`).join(''); };
-  const show = () => {
-    const s = scenes[si]; steps(); let left = s.spots.length;
-    sc.className = 'fm-scene ' + s.bg;
-    sc.innerHTML = `<div class="fm-bgart" aria-hidden="true"></div><div class="fm-kid">${person('#ec4899', 'sad')}<b>하린</b></div>` +
-      s.spots.map((p, k) => `<button class="fm-spot" data-k="${k}" style="left:${p.x}%;top:${p.y}%" aria-label="반짝이는 곳 ${k + 1}"><span class="fm-ic">${FM_ICON[p.k]}</span></button>`).join('');
-    F.say(`${s.name}: 반짝이는 곳 ${left}개를 눌러 살펴봐요`);
-    sc.querySelectorAll('.fm-spot').forEach(b => b.onclick = () => {
-      if (b.disabled || !pp.hidden) return;
-      const p = s.spots[+b.dataset.k];
-      pp.hidden = false;
-      pp.innerHTML = `<div class="fm-card"><span class="fm-ic big">${FM_ICON[p.k]}</span><p>${esc(p.t)}</p><div class="fm-two"><button class="btn" data-a="1">걱정 신호</button><button class="btn" data-a="0">평범한 일</button></div></div>`;
-      pp.querySelectorAll('[data-a]').forEach(a => a.onclick = () => {
-        const ok = (a.dataset.a === '1') === p.sign; max++;
-        ok ? score++ : (wrong.push(`${s.id}-${b.dataset.k}`), p.sign && missed.push(p));
-        b.disabled = true; b.classList.add(p.sign ? 'sig' : 'calm', ok ? 'right' : 'miss'); buzz(ok);
-        pp.hidden = true; pp.innerHTML = '';
-        F.say(p.why, ok); left--;
-        if (!left) later(el, 1300, () => { si++; si < scenes.length ? show() : end(); });
-      });
-    });
-  };
-  const end = () => {
-    steps(); F.say('');
-    keyCard(F, {
-      title: '걱정 신호 알아채기',
-      points: [
-        { i: '돌봄', t: '계절에 맞지 않는 옷, 자주 굶음은 돌봄을 받지 못하는 신호일 수 있어요', miss: missed.some(p => ['shirt', 'tray', 'bread'].includes(p.k)) },
-        { i: '두려움', t: '집에 가기를 무서워하거나 어른 앞에서 지나치게 겁을 내요', miss: missed.some(p => ['clock', 'flinch'].includes(p.k)) },
-        lv() === 'e' ? { i: '살피기', t: '한 번의 일보다 신호가 이어지는지 살피고 어른에게 말해요' } : { i: '보고 듣기', t: '집 안 폭력을 보고 듣는 것도 학대이고 상처예요', miss: missed.some(p => p.k === 'moon') },
-      ],
-      note: `맞힌 판단 ${score} / ${max}`, next: '쪽지 열어 보기',
-    }, () => done({ score, max, wrong, skipEnd: true }));
-  };
-  show();
-}
-
-function familyNote(el, done, ctx) {
-  const note = lv() === 'e' ? '사실 집에서 자꾸 혼나고 맞아. 내가 말을 안 들어서 그런가 봐. 아무한테도 말하지 마. 선생님이 알면 더 혼날 것 같아.' : '사실 집에 가기 무서워. 어른들이 소리 지르고 물건을 던질 때가 많아. 내가 잘못해서 그런 걸까? 아무한테도 말하지 마. 알려지면 더 심해질 것 같아.';
-  const blanks = [
-    { q: '첫마디', opts: [
-      { t: '말해 줘서 고마워', ok: true, why: '털어놓은 용기를 먼저 알아줘요' },
-      { t: '진짜야? 지어낸 거 아니지?', ok: false, why: '의심하면 다시 말하기 어려워져요' },
-      { t: '너희 집 원래 엄하잖아', ok: false, why: '폭력은 엄한 것과 달라요. 참을 일이 아니에요' } ] },
-    { q: '마음 풀어 주기', opts: [
-      { t: '네 잘못이 아니야', ok: true, why: '어떤 이유로도 폭력은 맞는 사람 탓이 아니에요' },
-      { t: '말을 잘 들으면 괜찮아질 거야', ok: false, why: '아이 탓으로 돌리는 말이에요' },
-      { t: '다들 그렇게 살아', ok: false, why: '폭력은 당연한 일이 아니에요' } ] },
-    { q: '비밀 약속', opts: [
-      { t: '너를 지키려면 어른 도움이 필요해. 내가 같이 가 줄게', ok: true, why: '위험한 비밀은 지키지 않아도 돼요. 함께 어른에게 가요' },
-      { t: '알았어, 나만 알고 있을게', ok: false, why: '혼자 알고 있으면 아무도 하린이를 지켜 줄 수 없어요' },
-      { t: '내가 너희 부모님께 따질게', ok: false, why: '직접 따지면 하린이와 내가 더 위험해질 수 있어요' } ] },
-  ];
-  let bi = 0, score = 0; const wrong = [], picked = [];
-  const F = elFrame(el, `<div class="el-fit fm-desk">
-      <div class="fm-note in"><b>하린이의 쪽지</b><p>${esc(note)}</p></div>
-      <div class="fm-note out"><b>나의 답장</b><p id="rep">${blanks.map((b, k) => `<span class="fm-blank" data-b="${k}">${esc(b.q)}</span>`).join(' ')}</p></div>
-      <div class="fm-stickers" id="stk"></div>
-    </div>`, elDots(blanks.length));
-  const stk = el.querySelector('#stk');
-  const ask = () => {
-    const b = blanks[bi];
-    el.querySelectorAll('.fm-blank').forEach((x, k) => x.classList.toggle('now', k === bi));
-    F.say(`빈칸 "${b.q}"에 붙일 말을 골라요`);
-    stk.innerHTML = shuffle(b.opts).map(o => `<button class="fm-stk" data-t="${esc(o.t)}">${esc(o.t)}</button>`).join('');
-    stk.querySelectorAll('.fm-stk').forEach(x => x.onclick = () => {
-      const o = b.opts.find(z => z.t === x.dataset.t);
-      stk.querySelectorAll('.fm-stk').forEach(z => z.disabled = true);
-      const slot = el.querySelector(`.fm-blank[data-b="${bi}"]`);
-      slot.textContent = o.t; slot.classList.remove('now'); slot.classList.add(o.ok ? 'right' : 'miss');
-      o.ok ? score++ : wrong.push('b' + bi); picked.push(o.ok); buzz(o.ok);
-      F.say(o.why, o.ok); elFill(F, bi + 1);
-      if (!o.ok) later(el, 1500, () => { slot.textContent = b.opts.find(z => z.ok).t; slot.classList.replace('miss', 'fixed'); });
-      bi++;
-      later(el, 1900, () => bi < blanks.length ? ask() : end());
-    });
-  };
-  const end = () => {
-    stk.innerHTML = '';
-    caseWave(F, { title: '답장 그다음', skin: 'note', say: '하린이에게 답장한 뒤 생기는 일이에요. 알맞게 골라요', cases: FAMILY_NOTE_CASES }, w => {
-      score += w.score; wrong.push(...w.wrong); extra = w.max; fin();
-    });
-  };
-  let extra = 0;
-  const fin = () => {
-    F.say('');
-    ctx.state.note = score;
-    keyCard(F, {
-      title: '털어놓은 친구에게',
-      points: [
-        { i: '고마워', t: '먼저 믿어 주고 용기를 알아줘요', miss: !picked[0] },
-        { i: '네 잘못 아냐', t: '폭력은 어떤 이유로도 맞는 사람 탓이 아니에요', miss: !picked[1] },
-        { i: '같이 가기', t: '위험한 비밀은 약속하지 않아요. 함께 믿을 어른에게 가요', miss: !picked[2] },
-        { i: '퍼뜨리지 않기', t: '친구 이야기와 사진은 단톡방에 올리지 않아요. 알릴 사람은 도와줄 어른뿐이에요' },
-      ],
-      note: `점수 ${score} / ${blanks.length + extra}`, next: '도움 지도 펼치기',
-    }, () => done({ score, max: blanks.length + extra, wrong, skipEnd: true }));
-  };
-  ask();
-}
-
-function familyMap(el, done, ctx) {
-  const places = [
-    { id: 'school', n: '학교', sub: '담임·상담 선생님', x: 34, y: 6, c: '#fde68a' },
-    { id: '112', n: '경찰', sub: '112', x: 68, y: 6, c: '#bfdbfe' },
-    { id: '1388', n: '청소년상담', sub: '1388', x: 34, y: 68, c: '#bbf7d0' },
-    { id: '1366', n: '여성긴급전화', sub: '1366', x: 68, y: 68, c: '#fbcfe8', lv: 'mh' },
-    { id: 'sns', n: '반 단톡방', sub: '모두에게 알리기', x: 51, y: 37, c: '#e5e7eb' },
-  ].filter(p => !p.lv || p.lv.includes(lv()));
-  const cases = pickLv([
-    { t: '지금 집에서 고함과 물건 깨지는 소리가 나요. 너무 무서워요', ok: ['112'], why: '지금 위험하면 바로 112에 전화해요' },
-    { t: '학교에서 믿을 수 있는 어른에게 이야기하고 싶어요', ok: ['school'], why: '담임 선생님이나 상담 선생님은 아이를 지키는 방법을 함께 찾아 줘요' },
-    { t: '밤늦게 마음이 너무 힘들어서 누군가와 이야기하고 싶어요', ok: ['1388'], why: '청소년상담 1388은 24시간 전화와 문자로 이야기를 들어 줘요' },
-    { t: '엄마가 집에서 폭력을 당하는 걸 봤어요. 엄마를 도울 곳을 찾고 싶어요', ok: ['1366', '112'], why: '여성긴급전화 1366은 365일 24시간 가정폭력 상담을 해요. 위급하면 112에 전화해요', lv: 'mh' },
-    { t: '하린이가 추운 날에도 며칠째 얇은 옷만 입고, 급식을 허겁지겁 먹어요', ok: ['school'], why: byLv({ e: '밥, 옷, 씻기 같은 돌봄을 받지 못하는 것도 학대 신호예요. 선생님께 알리면 하린이를 살펴 줘요', m: '돌봄을 받지 못하는 것(방임)도 학대 신호예요. 선생님께 알리면 하린이를 살펴 줘요' }) },
-    { t: '친구 팔에 멍이 자꾸 보여요. 물어보면 매번 "넘어졌어"라고만 해요', ok: ['school', '112'], why: byLv({ e: '상처가 자꾸 생기면 걱정 신호예요. 확실하지 않아도 선생님께 알려요. 선생님은 학대가 걱정되면 꼭 신고해서 아이를 지켜야 하는 어른이에요', m: '반복되는 상처는 걱정 신호예요. 확신이 없어도 선생님께 알려요. 선생님은 아동학대 신고 의무가 있는 어른이에요' }) },
-    { t: '밤에 집에서 쫓겨나 갈 곳이 없어요', ok: ['112', '1388'], why: '지금 안전한 곳이 없으면 112에 전화해요. 1388도 쉴 곳과 도움을 함께 찾아 줘요' },
-  ]);
-  let ci = 0, score = 0, firstTry = true; const wrong = [], miss = [];
-  const F = elFrame(el, `<div class="el-fit fm-town">
-      <svg class="fm-roads" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 50H160M106 0V100" stroke="#94a3b8" stroke-width="9"/><path d="M52 50H160M106 0V100" stroke="#fff" stroke-width="1.2" stroke-dasharray="4 4"/></svg>
-      ${places.map(p => `<button class="fm-place" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%;--pc:${p.c}"><span class="fm-roof"></span><b>${esc(p.n)}</b><small>${esc(p.sub)}</small></button>`).join('')}
-      <div class="fm-case" id="cs"><span class="fm-kid sm">${person('#ec4899', 'sad')}</span><p id="ct"></p></div>
-    </div>`, `<span class="el-chip">상황 <b id="cn">1</b> / ${cases.length}</span>`);
-  const show = () => {
-    firstTry = true;
-    el.querySelector('#ct').textContent = cases[ci].t; el.querySelector('#cn').textContent = ci + 1;
-    el.querySelectorAll('.fm-place').forEach(b => b.classList.remove('right', 'miss'));
-    F.say('이 상황에 맞는 곳을 지도에서 눌러요');
-  };
-  el.querySelectorAll('.fm-place').forEach(b => b.onclick = () => {
-    if (ci >= cases.length) return;
-    const c = cases[ci], ok = c.ok.includes(b.dataset.p);
-    b.classList.add(ok ? 'right' : 'miss'); buzz(ok);
-    if (!ok) {
-      if (firstTry) { wrong.push('case' + ci); miss.push(c); firstTry = false; }
-      F.say(b.dataset.p === 'sns' ? '모두에게 알리면 친구가 더 다치고 비밀이 퍼져요. 도와줄 수 있는 곳을 골라요' : '다른 곳이 더 알맞아요. 다시 골라 봐요', false);
-      return;
-    }
-    if (firstTry) score++;
-    F.say(c.why, true); ci++;
-    later(el, 1700, () => ci < cases.length ? show() : end());
-  });
-  const end = () => {
-    F.say('');
-    const g = endGrade(ctx, score, cases.length, [{ grade: 'S', title: '빈틈없는 안전망' }, { grade: 'A', title: '믿음직한 친구' }, { grade: 'B', title: '한 걸음 더 필요해요' }, { grade: 'C', title: '다시 살펴볼 신호' }]);
-    keyCard(F, {
-      title: '도움 창구 기억하기',
-      points: pickLv([
-        { i: '112', t: '지금 위험할 때 전화해요. 아동학대 신고도 112로 해요', miss: miss.some(c => c.ok[0] === '112') },
-        { i: '선생님', t: '담임·상담 선생님은 아이를 지키는 방법을 함께 찾아요', miss: miss.some(c => c.ok[0] === 'school') },
-        { i: '1388', t: '청소년상담, 24시간 전화와 문자', miss: miss.some(c => c.ok[0] === '1388') },
-        { i: '1366', t: '여성긴급전화, 가정폭력 상담 365일 24시간', miss: miss.some(c => c.ok[0] === '1366'), lv: 'mh' },
-      ]),
-      note: `점수 ${score} / ${cases.length} · 단톡방이나 SNS에 퍼뜨리지 않아요`, next: '다음 라운드로',
-    }, () => done(Object.assign({ score, max: cases.length, wrong, skipEnd: true }, g)));
-  };
-  show();
-}
 
 // ---- 라운드를 늘린 부분: 교실 돋보기, 비밀 가르기, 결정의 순간 ----
 function familyHunt(el, done, ctx) {
@@ -296,7 +150,7 @@ function familySort(el, done, ctx) {
         { i: '보는 것도 상처', t: '집안 폭력을 보는 것도 알려야 해요', miss: 'witness' },
       ],
     },
-    next: '쪽지 열어 보기',
+    next: '스테이지 결과 보기',
   });
 }
 
@@ -459,6 +313,451 @@ function fmTime(el, done, ctx) {
         { i: '네 탓 아니야', t: '어른이 아이를 해치는 것은 어른의 잘못이에요. 말한 아이 탓이 아니에요', miss: 'notfault' },
       ],
     },
-    next: '결정의 순간으로',
+    next: '스테이지 결과 보기',
   });
+}
+
+// ===================== 마음 우체국 (4스테이지) 새 라운드. CSS 접두사 fq- (css/family-quest.css) =====================
+
+// 스테이지 장면 그림 넷: 봄 우체국 창구, 여름 소포, 가을 우체통 줄, 겨울 답장 책상
+function fqArt(id) {
+  const K = '#1f1b4d', P = (c, item, x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${person(c, item).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  const wrap = (bg, inner, label) => `<svg viewBox="0 0 320 180" class="q-art" role="img" aria-label="${label}"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+  const floor = c => `<rect y="138" width="320" height="42" fill="${c}"/><path d="M0 138h320" stroke="${K}" stroke-width="2.5"/>`;
+  const env = (x, y, w, c, r = 0) => `<g transform="rotate(${r} ${x + w / 2} ${y + w * .33})"><rect x="${x}" y="${y}" width="${w}" height="${w * .66}" rx="3" fill="${c}" stroke="${K}" stroke-width="2.5"/><path d="M${x} ${y}l${w / 2} ${w * .38} ${w / 2}-${w * .38}" fill="none" stroke="${K}" stroke-width="2.2"/></g>`;
+  const heart = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 4C0-1 7-2 8 3C9-2 16-1 16 4C16 9 8 14 8 14S0 9 0 4z" fill="${c}" stroke="${K}" stroke-width="2"/>`;
+  const box = (x, lab, c, shut) => `<g><rect x="${x}" y="70" width="46" height="68" rx="6" fill="${c}" stroke="${K}" stroke-width="3"/><path d="M${x} 82q23-18 46 0" fill="${c}" stroke="${K}" stroke-width="3"/><rect x="${x + 9}" y="90" width="28" height="6" rx="3" fill="${shut ? '#94a3b8' : K}"/><text x="${x + 23}" y="118" text-anchor="middle" font-family="Jua" font-size="${lab.length > 3 ? 11 : 13}" fill="#fff">${lab}</text></g>`;
+  if (id === 'q1') return wrap('#fdf2f8', `${floor('#fbcfe8')}
+    ${[[30, 26], [70, 14], [252, 20], [290, 34], [200, 10]].map(([x, y]) => `<g>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 5}" rx="3.4" ry="5" fill="#fbcfe8" stroke="${K}" stroke-width="1.2" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="2" fill="#f59e0b"/></g>`).join('')}
+    <rect x="96" y="40" width="128" height="22" rx="6" fill="#fff" stroke="${K}" stroke-width="3"/><text x="160" y="56" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">마음 우체국</text>
+    <rect x="60" y="100" width="200" height="38" rx="5" fill="#f9a8d4" stroke="${K}" stroke-width="3"/><path d="M60 112h200" stroke="${K}" stroke-width="2"/>
+    ${env(86, 84, 30, '#fff', -8)}${env(122, 82, 30, '#fef3c7', 5)}<rect x="160" y="74" width="34" height="26" rx="3" fill="#fff" stroke="${K}" stroke-width="2.5"/>${[0, 1, 2].map(k => `<rect x="${164 + k * 10}" y="${78 + (k % 2) * 8}" width="7" height="12" rx="1" fill="#${['f472b6', 'a78bfa', '60a5fa'][k]}" stroke="${K}" stroke-width="1.2"/>`).join('')}
+    ${box(268, '우체통', '#e11d48')}
+    ${P('#ec4899', 'paper', 24, 60, .78)}${P('#22c55e', '', 200, 58, .62)}`, '봄, 마음 우체국 창구에 편지가 쌓인 장면');
+  if (id === 'q2') return wrap('#fef9c3', `${floor('#fde68a')}
+    <circle cx="282" cy="30" r="16" fill="#fde047" stroke="${K}" stroke-width="3"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M282 6v-6" stroke="${K}" stroke-width="2.5" transform="rotate(${a} 282 30)"/>`).join('')}
+    <rect x="110" y="84" width="100" height="54" rx="4" fill="#d6a46b" stroke="${K}" stroke-width="3"/><path d="M110 98h100M160 84v54" stroke="${K}" stroke-width="2.5"/>${heart(152, 104, 1, '#f472b6')}
+    <g>${[['무서워', '#a78bfa', 34, 30], ['외로워', '#60a5fa', 110, 22], ['걱정돼', '#34d399', 186, 32]].map(([t, c, x, y]) => `<rect x="${x}" y="${y}" width="62" height="24" rx="12" fill="${c}" stroke="${K}" stroke-width="2.5"/><text x="${x + 31}" y="${y + 17}" text-anchor="middle" font-family="Jua" font-size="12" fill="${K}">${t}</text>`).join('')}</g>
+    <circle cx="160" cy="62" r="0"/>${P('#ec4899', '', 40, 62, .76)}${P('#0ea5e9', '', 232, 62, .76)}`, '여름, 마음이 담긴 소포를 여는 장면');
+  if (id === 'q3') return wrap('#ffedd5', `${floor('#fed7aa')}
+    ${[[30, 20, '#f97316'], [74, 36, '#dc2626'], [256, 18, '#ea580c'], [292, 44, '#b45309']].map(([x, y, c]) => `<path transform="translate(${x} ${y}) rotate(20)" d="M0-10l3 6 6-2-2 6 5 3-6 2 1 6-7-4-7 4 1-6-6-2 5-3-2-6 6 2z" fill="${c}" stroke="${K}" stroke-width="1.5"/>`).join('')}
+    <circle cx="160" cy="36" r="22" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M160 22v14l10 6" stroke="${K}" stroke-width="3" stroke-linecap="round" fill="none"/>
+    ${box(40, '학교', '#f59e0b', true)}${box(104, '1388', '#16a34a')}${box(168, '1366', '#db2777')}${box(232, '112', '#2563eb')}
+    ${P('#ec4899', 'paper', 282, 74, .6)}`, '가을, 도움 우체통이 줄지어 선 장면');
+  return wrap('#e0f2fe', `${floor('#f1f5f9')}
+    ${[[20, 20], [60, 50], [110, 14], [200, 30], [250, 12], [300, 48], [150, 60], [280, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#94a3b8" stroke-width="1"/>`).join('')}
+    <rect x="80" y="104" width="160" height="16" rx="5" fill="#c08457" stroke="${K}" stroke-width="3"/><rect x="94" y="120" width="8" height="18" fill="${K}"/><rect x="218" y="120" width="8" height="18" fill="${K}"/>
+    ${env(120, 70, 50, '#fff', -4)}${heart(138, 76, .9, '#f472b6')}<rect x="182" y="78" width="22" height="26" rx="2" fill="#fde68a" stroke="${K}" stroke-width="2.5" stroke-dasharray="3 2"/>${heart(186, 84, .8, '#ef4444')}
+    ${P('#ec4899', 'sad', 30, 60, .78)}${P('#8b5cf6', 'paper', 244, 60, .78)}`, '겨울, 친구에게 답장 봉투를 꾸리는 책상');
+}
+
+// 스테이지 1. 암호 편지: 단서를 읽고 글자판에서 낱말을 순서대로 눌러요. 가로(왼쪽에서 오른쪽) 또는 세로(위에서 아래)로만 이어져요.
+function fqCode(el, done, ctx) {
+  const L = lv();
+  const W = {
+    body: { w: '신체학대', clue: { e: '때리거나 꼬집는 것처럼 몸을 다치게 하는 것', m: '때리거나 꼬집는 것처럼 몸을 다치게 하는 것. 훈육이라고 해도 안 돼요' }, why: '몸을 다치게 하는 것은 어떤 이유로도 훈육이 아니에요' },
+    mind: { w: '정서학대', clue: '"넌 필요 없어"처럼 겁주고 무시하는 말로 마음을 계속 다치게 하는 것', why: '보이지 않아도 마음의 상처는 오래가요' },
+    care: { w: '방임', clue: '밥, 옷, 씻기, 병원, 보살핌을 주지 않고 내버려 두는 것', why: '돌봄을 받는 것은 아이의 권리예요' },
+    bound: { w: '경계', clue: '내 몸은 나의 것! 다른 사람이 내 몸을 함부로 만지거나 보여 달라고 하면 안 되는 선을 "몸의 ○○"라고 해요', why: '싫다고 말하고, 믿을 어른에게 알려요' },
+    sex: { w: '성학대', clue: '몸의 경계를 넘어 원하지 않게 몸을 만지거나, 몸 사진을 보내 달라고 하는 것', why: '"비밀로 하자"고 해도 믿을 어른에게 알려요' },
+    seen: { w: '목격', clue: '집에서 어른끼리 폭력을 쓰는 것을 아이가 보고 듣는 것도 상처예요. 가정폭력 ○○', why: '집안 폭력을 보고 듣게 하는 것도 정서학대로 봐요' },
+    report: { w: '신고', clue: '아동학대가 의심되면 확신이 없어도 112에 ○○해요', why: '확인은 경찰과 아동보호 기관이 해요' },
+  };
+  // [낱말, 행, 열, 방향] 손으로 놓은 판. 겹치는 칸이 없어요.
+  const plan = L === 'e' ? { n: 5, put: [['body', 0, 0, 'h'], ['care', 0, 4, 'v'], ['mind', 2, 0, 'h'], ['bound', 3, 1, 'v']] }
+    : { n: 6, put: [['body', 0, 0, 'h'], ['care', 0, 5, 'v'], ['mind', 2, 2, 'h'], ['seen', 3, 4, 'v'], ['sex', 4, 0, 'h'], ...(L === 'h' ? [['report', 4, 5, 'v']] : [])] };
+  const N = plan.n, grid = Array(N * N).fill('');
+  plan.put.forEach(([k, r, c, d]) => [...W[k].w].forEach((ch, i) => { grid[(r + (d === 'v' ? i : 0)) * N + c + (d === 'h' ? i : 0)] = ch; }));
+  const fill = shuffle(['봄', '꽃', '별', '달', '솔', '구', '름', '새', '빛', '숲', '물', '바', '나', '무', '우', '편', '봉', '투', '하', '늘', '눈', '비', '산', '들']);
+  let fi = 0; for (let i = 0; i < grid.length; i++) if (!grid[i]) grid[i] = fill[fi++ % fill.length];
+  const order = shuffle(plan.put.map(p => p[0]));
+  let qi = 0, sel = [], tries = 0, score = 0, busy = false; const wrong = [], got = [];
+  const F = elFrame(el, `<div class="el-fit fq-code">
+      <div class="fq-clue"><p class="fq-cno" id="cno"></p><p class="fq-ct" id="ct"></p><div class="fq-slots" id="sl"></div></div>
+      <div class="fq-grid" style="--n:${N}">${grid.map((ch, i) => `<button class="fq-cell" data-i="${i}" aria-label="${esc(ch)}, ${Math.floor(i / N) + 1}행 ${i % N + 1}열">${esc(ch)}</button>`).join('')}</div>
+      <ol class="fq-got" id="got" aria-label="푼 암호"></ol>
+    </div>`, elDots(order.length));
+  const cells = [...el.querySelectorAll('.fq-cell')];
+  const slots = () => { const w = W[order[qi]].w; el.querySelector('#sl').innerHTML = [...w].map((_, k) => `<i>${sel[k] !== undefined ? esc(grid[sel[k]]) : ''}</i>`).join(''); };
+  const show = () => {
+    busy = false; sel = []; tries = 0;
+    const k = order[qi];
+    el.querySelector('#cno').textContent = `암호 ${qi + 1} / ${order.length} · ${W[k].w.length}글자`;
+    el.querySelector('#ct').textContent = byLv(W[k].clue);
+    cells.forEach(c => c.classList.remove('on', 'hint', 'bad'));
+    slots();
+    F.say('단서에 맞는 낱말을 글자판에서 순서대로 눌러요. 가로나 세로로 이어져 있어요');
+  };
+  const inLine = a => {
+    if (a.length < 2) return true;
+    const p = i => [Math.floor(i / N), i % N], [r0, c0] = p(a[0]), [r1, c1] = p(a[1]), dr = r1 - r0, dc = c1 - c0;
+    if (!((dr === 0 && dc === 1) || (dr === 1 && dc === 0))) return false;
+    return a.every((x, k) => { const [r, c] = p(x); return r === r0 + dr * k && c === c0 + dc * k; });
+  };
+  const check = () => {
+    const k = order[qi], word = W[k].w, ok = sel.map(i => grid[i]).join('') === word && inLine(sel);
+    busy = true;
+    if (ok) {
+      if (tries === 0) score++; else wrong.push(k);
+      sel.forEach(i => { cells[i].classList.remove('on'); cells[i].classList.add('found', 'w' + (qi % 6)); cells[i].disabled = true; });
+      got.push(k); buzz(true); elFill(F, got.length);
+      el.querySelector('#got').insertAdjacentHTML('beforeend', `<li class="w${qi % 6}"><b>${esc(word)}</b></li>`);
+      F.say(`${word}! ${W[k].why}`, true);
+      later(el, 1500, () => { qi++; qi < order.length ? show() : end(); });
+      return;
+    }
+    tries++; buzz(false);
+    sel.forEach(i => { cells[i].classList.remove('on'); cells[i].classList.add('bad'); });
+    later(el, 500, () => cells.forEach(c => c.classList.remove('bad')));
+    if (tries < 2) { F.say('아직 아니에요. 단서를 다시 읽고, 가로나 세로로 이어진 글자를 찾아요', false); sel = []; slots(); busy = false; return; }
+    // 두 번 틀리면 답 칸을 알려 주고 넘어가요
+    const at = plan.put.find(p => p[0] === k);
+    const ids = [...word].map((_, i) => (at[1] + (at[3] === 'v' ? i : 0)) * N + at[2] + (at[3] === 'h' ? i : 0));
+    sel = ids; tries = 2; slots();
+    ids.forEach(i => cells[i].classList.add('hint'));
+    F.say(`정답은 "${word}"예요. 반짝이는 칸을 봐요. ${W[k].why}`, false);
+    later(el, 1900, () => { ids.forEach(i => { cells[i].classList.remove('hint'); cells[i].classList.add('found', 'shown'); cells[i].disabled = true; }); wrong.push(k); got.push(k); elFill(F, got.length); el.querySelector('#got').insertAdjacentHTML('beforeend', `<li class="shown"><b>${esc(word)}</b></li>`); qi++; qi < order.length ? show() : end(); });
+  };
+  cells.forEach(c => c.onclick = () => {
+    if (busy || qi >= order.length || c.disabled) return;
+    const i = +c.dataset.i, at = sel.indexOf(i);
+    if (at >= 0) { if (at === sel.length - 1) { sel.pop(); c.classList.remove('on'); slots(); } return; }
+    sel.push(i); c.classList.add('on'); SFX.card && SFX.card(); slots();
+    if (sel.length === W[order[qi]].w.length) check();
+  });
+  F.button('지우기', () => { if (busy) return; sel.forEach(i => cells[i].classList.remove('on')); sel = []; slots(); });
+  const end = () => {
+    F.act.innerHTML = ''; F.say('');
+    const m = k => wrong.includes(k);
+    keyCard(F, {
+      title: '아이를 다치게 하는 일',
+      points: pickLv([
+        { i: '몸', t: '때리고 다치게 하는 것(신체학대). 훈육이라는 이유도 안 돼요', miss: m('body') },
+        { i: '마음', t: '겁주고 무시하는 말을 계속하는 것(정서학대)', miss: m('mind') },
+        { i: '돌봄', t: '밥, 옷, 병원, 보살핌을 주지 않는 것(방임)', miss: m('care') },
+        { i: '몸의 경계', t: '내 몸은 나의 것. 함부로 만지거나 보여 달라고 하면 싫다고 하고 알려요', miss: m('bound'), lv: 'e' },
+        { i: '몸의 경계', t: '원하지 않는 접촉이나 몸 사진 요구(성학대). 비밀로 하자고 해도 알려요', miss: m('sex'), lv: 'mh' },
+        { i: '보고 듣기', t: '집안 폭력을 보고 듣게 하는 것도 아이 마음을 다치게 해요', miss: m('seen'), lv: 'mh' },
+      ]),
+      note: `처음에 푼 암호 ${score} / ${order.length}`, next: '하린이 자리 살피기',
+    }, () => done({ score, max: order.length, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// 스테이지 2. 마음 이름표 잇기: 편지 한 통과 마음 이름표 하나를 차례로 눌러 줄로 이어요(이름표를 먼저 눌러도 돼요).
+function fqFeel(el, done, ctx) {
+  const FEEL = pickLv([
+    { id: 'fear', tag: '무서워요', c: '#c4b5fd', t: '밤에 큰 소리가 나면 가슴이 쿵쾅거리고 이불 속에 숨고 싶어.', why: '무서운 마음은 "위험해"라는 신호예요. 믿을 어른에게 말해요' },
+    { id: 'blame', tag: '내 탓 같아요', c: '#fecaca', t: '내가 말을 잘 들었으면 이런 일은 없었을 거야.', why: '그런 마음이 들 수 있어요. 하지만 네 잘못이 아니에요. 아이를 다치게 한 것은 어른의 책임이에요' },
+    { id: 'lonely', tag: '외로워요', c: '#bfdbfe', t: '집에 와도 내 이야기를 들어 줄 사람이 아무도 없어.', why: '혼자가 아니에요. 선생님과 1388처럼 들어 줄 곳이 있어요' },
+    { id: 'worry', tag: '걱정돼요', c: '#bbf7d0', t: '말하면 우리 가족이 어떻게 될지 몰라서 조마조마해.', why: '알리는 것은 가족을 망가뜨리는 일이 아니라, 나를 지킬 도움을 부르는 일이에요' },
+    { id: 'shame', tag: '부끄러워요', c: '#fde68a', t: '친구들이 우리 집 일을 알면 나를 이상하게 볼까 봐 숨기고 싶어.', why: '부끄러워할 사람은 내가 아니에요. 상담 선생님은 내 이야기를 함부로 퍼뜨리지 않아요', lv: 'mh' },
+    { id: 'angry', tag: '억울하고 화나요', c: '#fed7aa', t: '왜 나만 이런 일을 겪어야 해? 너무 억울해.', why: '화나는 마음도 자연스러워요. 그 마음을 믿을 어른에게 말로 전해요', lv: 'h' },
+  ]);
+  const left = shuffle(FEEL), right = shuffle(FEEL);
+  let a = null, b = null, score = 0, n = 0; const wrong = [], tried = new Set(), pairs = [];
+  const F = elFrame(el, `<div class="el-fit fq-feel">
+      <svg class="fq-lines" aria-hidden="true"></svg>
+      <div class="fq-col fq-lts">${left.map((f, k) => `<button class="fq-lt" data-id="${f.id}" aria-label="편지 ${k + 1}: ${esc(f.t)}"><span class="fq-stamp" aria-hidden="true">${k + 1}</span><span>${esc(f.t)}</span></button>`).join('')}</div>
+      <div class="fq-col fq-tgs">${right.map(f => `<button class="fq-tg" data-id="${f.id}" style="--fc:${f.c}"><i aria-hidden="true"></i><b>${esc(f.tag)}</b></button>`).join('')}</div>
+    </div>`, `<span class="el-chip">이은 줄 <b id="pn">0</b> / ${FEEL.length}</span>`);
+  const fit = el.querySelector('.fq-feel'), svg = el.querySelector('.fq-lines');
+  const mid = x => { const r = x.getBoundingClientRect(), R = fit.getBoundingClientRect(); return [r.left - R.left + r.width / 2, r.top - R.top + r.height / 2]; };
+  const draw = (x, y, cls) => {
+    const R = fit.getBoundingClientRect(); if (!R.width) return null;
+    svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+    const [x1, y1] = mid(x), [x2, y2] = mid(y);
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`); p.setAttribute('class', cls);
+    svg.appendChild(p); return p;
+  };
+  const redraw = () => { if (!el.isConnected) return window.removeEventListener('resize', redraw); svg.innerHTML = ''; pairs.forEach(([x, y, c]) => draw(x, y, c)); };
+  window.addEventListener('resize', redraw);
+  F.say('편지 하나를 누르고, 그 편지에 담긴 마음의 이름표를 눌러요');
+  const pick = (btn, side) => {
+    if (btn.disabled) return;
+    if (side === 'l') { if (a) a.classList.remove('sel'); a = btn; } else { if (b) b.classList.remove('sel'); b = btn; }
+    btn.classList.add('sel');
+    if (!a || !b) return F.say(side === 'l' ? '이제 이 편지의 마음 이름표를 눌러요' : '이제 이 마음이 담긴 편지를 눌러요');
+    const x = a, y = b; a = b = null;
+    const f = FEEL.find(z => z.id === x.dataset.id), ok = x.dataset.id === y.dataset.id;
+    x.classList.remove('sel'); y.classList.remove('sel'); buzz(ok);
+    if (ok) {
+      if (!tried.has(f.id)) score++;
+      x.disabled = y.disabled = true; x.classList.add('done'); y.classList.add('done'); x.style.setProperty('--fc', f.c);
+      pairs.push([x, y, 'ok']); draw(x, y, 'ok');
+      n++; el.querySelector('#pn').textContent = n;
+      F.say(`${f.tag}: ${f.why}`, true);
+      if (n === FEEL.length) later(el, 1700, end);
+    } else {
+      if (!tried.has(f.id)) { tried.add(f.id); wrong.push(f.id); }
+      const p = draw(x, y, 'no'); later(el, 700, () => p && p.remove());
+      x.classList.add('nope'); later(el, 500, () => x.classList.remove('nope'));
+      F.say('다시 읽어 봐요. 편지 속 낱말에 마음이 숨어 있어요', false);
+    }
+  };
+  el.querySelectorAll('.fq-lt').forEach(x => x.onclick = () => pick(x, 'l'));
+  el.querySelectorAll('.fq-tg').forEach(x => x.onclick = () => pick(x, 'r'));
+  const end = () => {
+    F.say('');
+    keyCard(F, {
+      title: '마음에 이름 붙이기',
+      points: [
+        { i: '모든 마음', t: '무섭고, 외롭고, 걱정되는 마음은 모두 자연스러워요', miss: wrong.length > 1 },
+        { i: '내 탓 아님', t: '내 탓 같아도 네 잘못이 아니에요. 아이를 다치게 한 어른의 책임이에요', miss: wrong.includes('blame') },
+        { i: '말로 전하기', t: '마음에 이름을 붙이면 믿을 어른에게 말하기 쉬워져요' },
+      ],
+      note: `처음에 이은 줄 ${score} / ${FEEL.length}`, next: '안전 동그라미 만들기',
+    }, () => done({ score, max: FEEL.length, wrong, skipEnd: true }));
+  };
+}
+
+// 스테이지 2. 안전 동그라미: 사람 카드를 동그라미의 세 칸(학교, 가족·동네, 전화·문자)이나 바깥 "조심 상자"에 놓아요. 끌어도 되고 칸을 눌러도 돼요.
+function fqCircle(el, done, ctx) {
+  const SEC = { school: '학교', home: '가족·동네', call: '전화·문자', out: '조심 상자' };
+  const P = shuffle(pickLv([
+    { id: 'hr', n: '담임 선생님', s: 'school', c: '#f59e0b', it: 'paper', d: '내 말을 끝까지 듣고 도울 방법을 함께 찾아요' },
+    { id: 'wee', n: '상담 선생님', s: 'school', c: '#22c55e', d: { e: '상담실에서 내 걱정을 차분히 들어 줘요', m: '상담실(Wee클래스)에서 이야기를 듣고, 내가 위험하면 지키려고 다른 어른과 함께 도와요' } },
+    { id: 'nurse', n: '보건 선생님', s: 'school', c: '#f472b6', d: '다친 곳을 살피고, 걱정되는 일을 다른 선생님과 함께 도와요', lv: 'mh' },
+    { id: 'aunt', n: '이모', s: 'home', c: '#a855f7', d: '평소 나를 아껴 주고, 힘든 일을 말하면 들어 줘요' },
+    { id: 'center', n: { e: '돌봄교실 선생님', m: '지역아동센터 선생님' }, s: 'home', c: '#0ea5e9', d: '방과 후에 나를 돌봐 주고 이야기를 들어 줘요' },
+    { id: '1388', n: '청소년상담 1388', s: 'call', c: '#16a34a', it: 'phone', d: '24시간 전화와 문자로 이야기를 들어 줘요' },
+    { id: '112', n: '경찰 112', s: 'call', c: '#2563eb', it: 'phone', d: '지금 위험할 때 바로 와요. 아동학대 신고도 받아요' },
+    { id: '1366', n: '여성긴급전화 1366', s: 'call', c: '#db2777', it: 'phone', d: '가족 안의 폭력을 365일 24시간 상담해요', lv: 'mh' },
+    { id: 'gift', n: '선물 주는 어른', s: 'out', c: '#64748b', d: '"우리 둘만의 비밀"이라며 선물을 주고, 아무에게도 말하지 말래요', why: '불편하거나 다치는 비밀을 지키라는 어른은 믿을 어른이 아니에요. 다른 어른에게 알려요' },
+    { id: 'online', n: '게임에서 만난 사람', s: 'out', c: '#64748b', it: 'phone', d: '고민을 들어 줄 테니 따로 만나자고 해요', why: '얼굴도 모르는 사람이 만나자고 하면 가지 않고 믿을 어른에게 알려요' },
+    { id: 'group', n: '반 단톡방', s: 'out', c: '#64748b', it: 'phone', d: '고민을 올리면 반 친구 모두가 봐요', why: '단톡방에 올리면 이야기가 퍼져요. 도와줄 어른에게 직접 말해요' },
+    { id: 'scare', n: '겁주는 어른', s: 'out', c: '#64748b', d: '"말하면 더 혼난다"며 말을 못 하게 해요', why: '겁을 주며 입을 막는 사람은 믿을 어른이 아니에요. 그래도 말해도 돼요', lv: 'mh' },
+  ]));
+  let k = 0, score = 0, busy = false; const wrong = [], missS = new Set();
+  const F = elFrame(el, `<div class="el-fit fq-circle">
+      <div class="fq-ring">
+        <div class="fq-me">${person('#ec4899')}<b>나</b></div>
+        ${['school', 'home', 'call'].map(s => `<button class="fq-sec s-${s}" data-s="${s}"><b>${SEC[s]}</b><span class="fq-toks"></span></button>`).join('')}
+      </div>
+      <div class="fq-side">
+        <p class="fq-rule"><b>믿을 어른</b> 끝까지 들어 줘요 · 나를 지켜요 · 다치는 비밀을 지키라고 하지 않아요</p>
+        <div class="fq-deck" id="dk"></div>
+        <button class="fq-out" data-s="out"><b>조심 상자</b><small>믿기 어려운 사람·곳</small><span class="fq-toks"></span></button>
+      </div>
+    </div>`, `<span class="el-chip">카드 <b id="cn">1</b> / ${P.length}</span>`);
+  const dk = el.querySelector('#dk');
+  const nm = p => byLv(p.n);
+  const show = () => {
+    busy = false; const p = P[k];
+    el.querySelector('#cn').textContent = k + 1;
+    dk.innerHTML = `<div class="fq-pc in" tabindex="-1"><span class="fq-pf">${person(p.c, p.it || '')}</span><span><b>${esc(nm(p))}</b><small>${esc(byLv(p.d))}</small></span></div>`;
+    dragTo(dk.querySelector('.fq-pc'), '.fq-sec, .fq-out', t => put(t.dataset.s));
+    F.say('이 카드는 어디에 놓을까요? 동그라미의 칸이나 조심 상자를 눌러요');
+  };
+  const token = (s, p, cls) => {
+    const box = el.querySelector(`[data-s="${s}"] .fq-toks`);
+    box.insertAdjacentHTML('beforeend', `<i class="${cls}">${esc(nm(p))}</i>`);
+  };
+  const put = s => {
+    if (busy || k >= P.length) return; busy = true;
+    const p = P[k], ok = s === p.s;
+    buzz(ok);
+    const card = dk.querySelector('.fq-pc');
+    if (ok) { score++; token(p.s, p, 'ok'); F.say(p.s === 'out' ? p.why : `${nm(p)}: ${SEC[p.s]} 칸의 믿을 어른이에요`, true); card.classList.add('go'); }
+    else {
+      wrong.push(p.id); missS.add(p.s); token(p.s, p, 'fix'); card.classList.add('no');
+      F.say(p.s === 'out' ? p.why : s === 'out' ? `${nm(p)}은(는) 믿을 수 있는 곳이에요. ${SEC[p.s]} 칸에 놓을게요` : `믿을 어른은 맞아요. ${nm(p)}은(는) ${SEC[p.s]} 칸이에요`, false);
+    }
+    el.querySelector(`[data-s="${p.s}"]`).classList.add('flash');
+    later(el, ok ? 1300 : 2100, () => { el.querySelectorAll('.flash').forEach(x => x.classList.remove('flash')); k++; k < P.length ? show() : end(); });
+  };
+  el.querySelectorAll('.fq-sec, .fq-out').forEach(b => b.onclick = () => put(b.dataset.s));
+  const end = () => {
+    dk.innerHTML = '<p class="fq-done">동그라미 완성!</p>'; F.say('');
+    keyCard(F, {
+      title: '나의 안전 동그라미',
+      points: [
+        { i: '학교', t: '담임·상담 선생님은 학교에서 바로 만날 수 있는 믿을 어른이에요', miss: missS.has('school') },
+        { i: '가족·동네', t: '나를 아끼고 들어 주는 다른 가족 어른, 돌봄 선생님도 있어요', miss: missS.has('home') },
+        { i: '전화·문자', t: byLv({ e: '지금 위험하면 112, 이야기는 1388(24시간)', m: '지금 위험하면 112, 이야기는 1388, 가족 안의 폭력 상담은 1366(모두 24시간)' }), miss: missS.has('call') },
+        { i: '또 말하기', t: '한 사람이 도와주지 않으면 동그라미 속 다른 어른에게 또 말해요', miss: missS.has('out') },
+      ],
+      note: `제자리에 놓은 카드 ${score} / ${P.length}`, next: '스테이지 결과 보기',
+    }, () => done({ score, max: P.length, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// 스테이지 3. 도움 우체통: 편지에 적힌 시각을 보고, 지금 열려 있는 알맞은 우체통에 넣어요. 학교 우체통은 평일 학교 시간에만 열려요.
+function fqMail(el, done, ctx) {
+  const BOX = pickLv([
+    { id: 'school', n: '학교', sub: '담임·상담 선생님', c: '#f59e0b', hrs: '평일 학교 시간' },
+    { id: '1388', n: '1388', sub: '청소년상담', c: '#16a34a', hrs: '24시간 · 문자도' },
+    { id: '1366', n: '1366', sub: '여성긴급전화', c: '#db2777', hrs: '365일 24시간', lv: 'mh' },
+    { id: '112', n: '112', sub: '경찰 · 지금 위험', c: '#2563eb', hrs: '24시간' },
+    { id: 'group', n: '단톡방', sub: '반 친구 모두', c: '#94a3b8', hrs: '' },
+  ]);
+  const MAIL = pickLv([
+    { day: '화요일', at: '낮 12:30', open: true, t: '하린이 팔에 또 멍이 보여요. 물어보면 "넘어졌어"라고만 해요.', ok: ['school', '112'], tag: 'school', why: '학교에 있을 때는 담임·상담 선생님께 바로 알려요. 선생님은 아동학대가 의심되면 신고해야 하는 어른이에요' },
+    { day: '토요일', at: '오후 3:00', open: false, t: '주말 내내 마음이 너무 무거워요. 누군가와 이야기하고 싶어요.', ok: ['1388'], tag: '1388', why: '학교가 쉬는 날에도 1388은 24시간 전화와 문자로 이야기를 들어 줘요' },
+    { day: '수요일', at: '밤 11:00', open: false, night: true, t: '지금 옆집에서 아이가 크게 울고, 어른이 소리 지르며 물건을 던지는 소리가 계속 들려요.', ok: ['112'], tag: '112', why: '지금 위험해 보이면 바로 112에 신고해요. 아동학대 신고도 112예요' },
+    { day: '목요일', at: '2교시 쉬는 시간', open: true, t: '집에서 "넌 왜 태어났니" 같은 말을 자주 들어서 마음이 아파요.', ok: ['school', '1388'], tag: 'school', why: '마음을 다치게 하는 말이 계속되는 것도 학대예요. 상담 선생님이나 1388에 이야기해요' },
+    { day: '일요일', at: '밤 9:00', open: false, night: true, t: '엄마가 집에서 폭력을 당하는 걸 봤어요. 엄마를 도울 곳을 알고 싶어요.', ok: ['1366', '112'], tag: '1366', why: '1366은 365일 24시간 가정폭력 상담을 해요. 지금 위험하면 112예요', lv: 'mh' },
+    { day: '금요일', at: '저녁 7:00', open: false, night: true, t: '며칠째 집에 돌봐 줄 어른이 없고, 먹을 것도 거의 없어요.', ok: ['112', '1388'], tag: '112', why: '돌봄 없이 혼자 지내는 것은 위험해요. 112나 1388에 연락하면 도움으로 이어 줘요' },
+    { day: '월요일', at: '점심시간', open: true, t: '선생님께 말하고 싶은데 혼자 가기 떨려요.', ok: ['school'], tag: 'school', why: '친구와 함께 가도 돼요. 담임·상담 선생님은 차분히 들어 줘요', lv: 'e' },
+    { day: '월요일', at: '아침 8:30', open: true, t: '친구가 "어젯밤 집에서 쫓겨나 밖에서 잤어"라고 해요.', ok: ['school', '112'], tag: 'school', why: '아이를 밤에 밖으로 내모는 것은 위험해요. 바로 선생님께 알리고, 위험이 이어지면 112예요', lv: 'h' },
+  ]);
+  let k = 0, score = 0, first = true, busy = false; const wrong = [], missT = new Set();
+  const F = elFrame(el, `<div class="el-fit fq-mail">
+      <div class="fq-clock" id="ck" aria-live="polite"></div>
+      <div class="fq-boxes" style="--nb:${BOX.length}">${BOX.map(b => `<button class="fq-box${b.id === 'group' ? ' fake' : ''}" data-b="${b.id}" style="--bc:${b.c}"><span class="fq-lid" aria-hidden="true"></span><b>${esc(b.n)}</b><small>${esc(b.sub)}</small>${b.hrs ? `<em>${esc(b.hrs)}</em>` : ''}<span class="fq-shut" aria-hidden="true">문 닫힘</span></button>`).join('')}</div>
+      <div class="fq-desk" id="dk"></div>
+    </div>`, `<span class="el-chip">편지 <b id="mn">1</b> / ${MAIL.length}</span>`);
+  const dk = el.querySelector('#dk'), ck = el.querySelector('#ck'), sch = el.querySelector('[data-b="school"]');
+  const show = () => {
+    const m = MAIL[k]; first = true; busy = false;
+    el.querySelector('#mn').textContent = k + 1;
+    ck.className = 'fq-clock' + (m.night ? ' night' : '');
+    ck.innerHTML = `<i aria-hidden="true">${m.night ? '☾' : '☀'}</i><b>${esc(m.day)}</b><span>${esc(m.at)}</span><small>${m.open ? '학교에 있는 시간' : '학교가 문을 닫은 시간'}</small>`;
+    sch.classList.toggle('closed', !m.open);
+    sch.setAttribute('aria-label', `학교 우체통, 담임·상담 선생님${m.open ? ', 열림' : ', 지금은 문 닫힘'}`);
+    el.querySelectorAll('.fq-box').forEach(b => b.classList.remove('right', 'miss'));
+    dk.innerHTML = `<div class="fq-letter in"><span class="fq-pm" aria-hidden="true">빠른<br>우편</span><p>${esc(m.t)}</p></div>`;
+    dragTo(dk.querySelector('.fq-letter'), '.fq-box', t => drop(t));
+    F.say('시각을 보고, 지금 열려 있는 알맞은 우체통에 넣어요');
+  };
+  const drop = b => {
+    if (busy || k >= MAIL.length) return;
+    const m = MAIL[k], id = b.dataset.b, closed = id === 'school' && !m.open, ok = !closed && m.ok.includes(id);
+    buzz(ok);
+    if (!ok) {
+      b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss');
+      if (first) { first = false; wrong.push('m' + k); missT.add(m.tag); if (closed) missT.add('time'); }
+      F.say(id === 'group' ? '단톡방에 보내면 이야기가 퍼져요. 도움을 줄 수 있는 곳을 골라요' : closed ? '지금은 학교가 문을 닫은 시간이에요. 24시간 열려 있는 곳을 골라요' : '다른 우체통이 더 알맞아요. 다시 골라 봐요', false);
+      return;
+    }
+    busy = true; if (first) score++;
+    b.classList.add('right'); dk.querySelector('.fq-letter').classList.add('sent');
+    F.say(m.why, true);
+    later(el, 1900, () => { k++; k < MAIL.length ? show() : end(); });
+  };
+  el.querySelectorAll('.fq-box').forEach(b => b.onclick = () => drop(b));
+  const end = () => {
+    dk.innerHTML = ''; F.say('');
+    keyCard(F, {
+      title: '열려 있는 도움 우체통',
+      points: pickLv([
+        { i: '학교', t: '학교에 있을 때는 담임·상담 선생님께 그날 바로 알려요', miss: missT.has('school') },
+        { i: '112', t: '지금 위험하거나 아동학대가 걱정되면 112. 24시간 열려 있어요', miss: missT.has('112') },
+        { i: '1388', t: '밤이나 주말에도 24시간 전화와 문자로 이야기를 들어 줘요', miss: missT.has('1388') || missT.has('time') },
+        { i: '1366', t: '가족 안의 폭력 상담, 365일 24시간', miss: missT.has('1366'), lv: 'mh' },
+      ]),
+      note: `처음에 맞게 넣은 편지 ${score} / ${MAIL.length} · 단톡방에는 보내지 않아요`, next: '도움 청할 때로',
+    }, () => done({ score, max: MAIL.length, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// 스테이지 4. 답장 봉투: 편지지 세 줄을 고르고, 접고, 함께 넣을 것과 받는 사람을 정해 우체통에 넣어요. 그다음 생기는 일을 골라요.
+function fqEnvelope(el, done, ctx) {
+  const note = byLv({ e: '사실 집에서 자꾸 혼나고 맞아. 내가 말을 안 들어서 그런가 봐. 아무한테도 말하지 마. 선생님이 알면 더 혼날 것 같아.', m: '사실 집에 가기 무서워. 어른들이 소리 지르고 물건을 던질 때가 많아. 내가 잘못해서 그런 걸까? 아무한테도 말하지 마. 알려지면 더 심해질 것 같아.' });
+  const STEPS = [
+    { k: 'l1', kind: 'strip', q: '편지지 첫 줄', tag: '고마워', opts: [
+      { t: '말해 줘서 고마워', ok: true, why: '털어놓은 용기를 먼저 알아줘요' },
+      { t: '진짜야? 지어낸 거 아니지?', why: '의심하면 다시 말하기 어려워져요' },
+      { t: '너희 집 원래 엄하잖아', why: '폭력은 엄한 것과 달라요. 참을 일이 아니에요' } ] },
+    { k: 'l2', kind: 'strip', q: '편지지 둘째 줄', tag: '네 잘못 아냐', opts: [
+      { t: '네 잘못이 아니야', ok: true, why: '어떤 이유로도 폭력은 맞는 사람 탓이 아니에요' },
+      { t: '말을 잘 들으면 괜찮아질 거야', why: '아이 탓으로 돌리는 말이에요' },
+      { t: '다들 그렇게 살아', why: '폭력은 당연한 일이 아니에요' } ] },
+    { k: 'l3', kind: 'strip', q: '편지지 셋째 줄', tag: '같이 가기', opts: [
+      { t: '너를 지키려면 어른 도움이 필요해. 선생님께 같이 가자', ok: true, why: '위험한 비밀은 약속하지 않아요. 함께 믿을 어른에게 가요' },
+      { t: '알았어, 나만 알고 있을게', why: '혼자 알고 있으면 아무도 하린이를 지켜 줄 수 없어요' },
+      { t: '힘들어도 조금만 참아 봐', why: '참으라는 말은 하린이를 다시 혼자 두는 말이에요' } ] },
+    { k: 'in', kind: 'encl', q: '봉투에 함께 넣을 것', tag: '도움 카드', opts: [
+      { t: '1388 도움 카드 (24시간 전화·문자)', ic: '1388', ok: true, why: '혼자 있는 밤에도 이야기할 곳을 알려 줘요' },
+      { t: '"우리 둘만의 비밀" 약속 도장', ic: '비밀', why: '다치는 일은 비밀로 약속하지 않아요' },
+      { t: '단톡방에 올릴 하린이 이야기 캡처', ic: '캡처', why: '친구 이야기를 퍼뜨리면 두 번 상처 줘요' } ] },
+    { k: 'to', kind: 'label', q: '받는 사람', tag: '직접 따지지 않기', opts: [
+      { t: '하린이에게 직접 건네기', ok: true, why: '답장은 하린이에게만 조용히 전해요' },
+      { t: '하린이 부모님께 따지는 편지로 보내기', why: '직접 따지면 하린이와 내가 더 위험해질 수 있어요. 어른과 기관에 맡겨요' },
+      { t: '우리 반 모두에게 돌려 읽히기', why: '친구의 일은 퍼뜨리지 않아요' } ] },
+  ];
+  let si = 0, score = 0, extra = 0, busy = false; const wrong = [], miss = new Set();
+  const F = elFrame(el, `<div class="el-fit fq-env">
+      <div class="fq-in"><b>하린이의 쪽지</b><p>${esc(note)}</p></div>
+      <div class="fq-work" id="wk">
+        <div class="fq-paper" id="pp"><b>하린이에게</b>${STEPS.slice(0, 3).map((s, n) => `<p class="fq-line" data-n="${n}"><span>${n + 1}</span></p>`).join('')}</div>
+        <div class="fq-envbox" id="eb" hidden>
+          <svg viewBox="0 0 160 104" class="fq-envsvg" aria-hidden="true"><rect x="4" y="4" width="152" height="96" rx="6" fill="#fff7ed" stroke="#1f1b4d" stroke-width="4"/><path class="fq-flap" d="M4 6 L80 58 L156 6" fill="#fde68a" stroke="#1f1b4d" stroke-width="4" stroke-linejoin="round"/></svg>
+          <span class="fq-encl" id="ei" hidden></span><span class="fq-addr" id="ea" hidden></span><span class="fq-seal" id="es" hidden aria-hidden="true">♥</span>
+        </div>
+      </div>
+      <div class="fq-tray" id="tr" role="group" aria-label="고를 조각"></div>
+    </div>`, `<ol class="el-steps" id="stp"></ol>`);
+  const tr = el.querySelector('#tr'), stp = el.querySelector('#stp');
+  const marks = ['편지지', '접기', '넣을 것', '받는 사람', '우체통'];
+  const at = () => (si < 3 ? 0 : si === 3 ? 2 : si === 4 ? 3 : 4);
+  const steps = (z) => { stp.innerHTML = marks.map((t, n) => `<li class="${n < z ? 'done' : n === z ? 'now' : ''}">${t}</li>`).join(''); };
+  const ask = () => {
+    busy = false; const s = STEPS[si]; steps(at());
+    el.querySelectorAll('.fq-line').forEach((x, n) => x.classList.toggle('now', n === si));
+    F.say(`${s.q}에 놓을 조각을 골라요`);
+    tr.className = 'fq-tray k-' + s.kind;
+    tr.innerHTML = shuffle(s.opts).map(o => `<button class="fq-tile" data-t="${esc(o.t)}">${o.ic ? `<i aria-hidden="true">${esc(o.ic)}</i>` : ''}<span>${esc(o.t)}</span></button>`).join('');
+    tr.querySelectorAll('.fq-tile').forEach(b => b.onclick = () => choose(b));
+  };
+  const place = (s, o, fixed) => {
+    if (s.kind === 'strip') { const ln = el.querySelector(`.fq-line[data-n="${si}"]`); ln.classList.remove('now'); ln.classList.add(fixed ? 'fixed' : 'set'); ln.insertAdjacentHTML('beforeend', `<em>${esc(o.t)}</em>`); }
+    else if (s.kind === 'encl') { const e = el.querySelector('#ei'); e.hidden = false; e.textContent = o.ic; e.classList.toggle('fixed', fixed); }
+    else { const a = el.querySelector('#ea'); a.hidden = false; a.textContent = '받는 사람: 하린'; a.classList.toggle('fixed', fixed); }
+  };
+  const choose = b => {
+    if (busy) return; busy = true;
+    const s = STEPS[si], o = s.opts.find(z => z.t === b.dataset.t), ok = !!o.ok;
+    tr.querySelectorAll('.fq-tile').forEach(x => { x.disabled = true; if (x === b) x.classList.add(ok ? 'right' : 'miss'); });
+    buzz(ok); F.say(o.why, ok);
+    if (ok) { score++; place(s, o, false); }
+    else { wrong.push(s.k); miss.add(s.k); }
+    later(el, ok ? 1200 : 1900, () => {
+      if (!ok) place(s, s.opts.find(z => z.ok), true);
+      si++;
+      if (si === 3) return fold();
+      if (si < STEPS.length) return ask();
+      post();
+    });
+  };
+  const fold = () => {
+    tr.innerHTML = ''; steps(1);
+    F.say('세 줄을 다 썼어요. 편지를 접어 봉투에 넣어요');
+    F.button('편지 접어 넣기', () => {
+      F.act.innerHTML = '';
+      el.querySelector('#pp').classList.add('folded');
+      later(el, 500, () => { el.querySelector('#pp').hidden = true; el.querySelector('#eb').hidden = false; ask(); });
+    });
+  };
+  const post = () => {
+    tr.innerHTML = ''; steps(4);
+    el.querySelector('#es').hidden = false; el.querySelector('#eb').classList.add('sealed');
+    F.say('봉투를 붙였어요. 우체통에 넣어 하린이에게 전해요');
+    F.button('우체통에 넣기', () => {
+      F.act.innerHTML = ''; el.querySelector('#eb').classList.add('fly'); SFX.good && SFX.good();
+      steps(5);
+      later(el, 700, () => { const fe = el.querySelector('.fq-env'); if (fe) fe.scrollTop = 0; }); later(el, 720, () => caseWave(F, { title: '답장 그다음', skin: 'note', say: '하린이에게 답장한 뒤 생기는 일이에요. 알맞게 골라요', cases: FAMILY_NOTE_CASES }, w => {
+        score += w.score; wrong.push(...w.wrong); extra = w.max; fin();
+      }));
+    });
+  };
+  const fin = () => {
+    F.say('');
+    ctx.state.note = score;
+    keyCard(F, {
+      title: '털어놓은 친구에게',
+      points: [
+        { i: '고마워', t: '먼저 믿어 주고 용기를 알아줘요', miss: miss.has('l1') },
+        { i: '네 잘못 아냐', t: '폭력은 어떤 이유로도 맞는 사람 탓이 아니에요', miss: miss.has('l2') },
+        { i: '같이 가기', t: '위험한 비밀은 약속하지 않아요. 함께 믿을 어른에게 가요', miss: miss.has('l3') || miss.has('in') },
+        { i: '퍼뜨리지 않기', t: '친구 이야기와 사진은 단톡방에 올리지 않아요. 직접 따지지도 않고 어른에게 맡겨요', miss: miss.has('to') },
+      ],
+      note: `점수 ${score} / ${STEPS.length + extra}`, next: '결정의 순간으로',
+    }, () => done({ score, max: STEPS.length + extra, wrong, skipEnd: true }));
+  };
+  ask();
 }
