@@ -44,7 +44,7 @@
 @keyframes bq-cough{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .bq-sq{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:2.5px solid var(--ink);border-radius:8px;background:#e7e5e4;overflow:hidden}
 .bq-sq.t-w{background:repeating-linear-gradient(0deg,#64748b 0 8px,#475569 8px 10px);cursor:not-allowed}
-.bq-sq.t-t{background:radial-gradient(circle at 50% 42%,#4ade80 0 34%,transparent 35%),#d9f99d}
+.bq-sq.t-t{cursor:not-allowed;background:radial-gradient(circle at 50% 42%,#4ade80 0 34%,transparent 35%),#d9f99d}
 .bq-sq.t-h{background:#fef9c3}
 .bq-sq.t-g{background:#bbf7d0;border-color:#15803d}
 .bq-sq.t-s,.bq-sq.t-v{background:#e2e8f0;cursor:not-allowed}
@@ -81,7 +81,7 @@
 .bq-route i{width:18px;height:18px;border:2.5px solid var(--ink);border-radius:50%;background:#fff}
 .bq-route i.ok{background:var(--ok)}.bq-route i.mid{background:#fbbf24}.bq-route i.no{background:var(--no)}
 @container elscene (max-aspect-ratio:1/1){
-  .el-fit.bq-lungf{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:1.4cqi}
+  .el-fit.bq-lungf{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:1.4cqi;overflow:auto}
   .bq-board{width:min(100%,58cqh)}
   .bq-lpanel{grid-template-columns:auto auto;grid-auto-flow:row;align-items:center;justify-content:center;gap:6px 14px}
   .bq-lungs{grid-row:span 2}
