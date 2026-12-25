@@ -1,0 +1,158 @@
+/* 안전·재난 대피관 4스테이지 (안전 지휘관 훈련 일지). 접두사 sq- 는 이 관에서만 써요. */
+
+/* 공통: 고르기 상자 */
+.sq-ask{z-index:8}
+.sq-ask .sf-pt{min-height:var(--tap)}
+
+/* ---- 점검 순찰 ---- */
+.el-fit.sq-patrol{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:2cqi;padding:2cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#fef3c7 repeating-linear-gradient(90deg,#fde68a55 0 40px,transparent 40px 80px);box-shadow:var(--sh)}
+.sq-clip{display:grid;grid-template-rows:auto minmax(0,1fr);border:3px solid var(--ink);border-top:14px solid #8a5a2b;border-radius:8px;background:#fff;overflow:hidden}
+.sq-clip-h{padding:.8cqi 1.4cqi;font-family:Jua;font-weight:400;font-size:clamp(14px,2.2cqi,22px);text-align:center;border-bottom:2px dashed #cbd5e1}
+.sq-clip ol{list-style:none;margin:0;padding:.6cqi;display:grid;grid-auto-rows:minmax(0,1fr);gap:.4cqi;overflow:auto}
+.sq-clip li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:.3cqi 1cqi;border:2px solid transparent;border-radius:8px;font-weight:700;font-size:clamp(12px,1.7cqi,17px);line-height:1.2}
+.sq-clip li.now{border-color:var(--ink);background:#fff7d1}
+.sq-clip li i{font-style:normal;font-family:Jua;font-size:.9em;color:var(--sub)}
+.sq-clip li.right i{color:var(--ok)}.sq-clip li.miss i{color:var(--no)}
+.sq-view{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1cqi;padding:1.4cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh-sm)}
+.sq-vn{margin:0;font-family:Jua;font-size:clamp(15px,2.6cqi,26px);text-align:center;line-height:1.2}
+.sq-vart{min-height:0;display:grid;place-items:center}
+.sq-pv{width:100%;height:100%;max-height:100%;border:2.5px solid var(--ink);border-radius:var(--r-md)}
+.sq-fixed{position:absolute;right:6%;top:18%;padding:.4cqi 2cqi;border:4px solid var(--ok);border-radius:10px;color:var(--ok);background:#fffffff0;font-family:Jua;font-size:clamp(16px,3cqi,30px);transform:rotate(-12deg);animation:sq-stamp .35s var(--ease)}
+@keyframes sq-stamp{from{transform:rotate(-12deg) scale(1.8);opacity:0}}
+.sq-vbtn{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqi}
+.sq-vbtn button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:1cqi;border:3px solid var(--ink);border-radius:var(--r-md);box-shadow:var(--sh-sm);font-family:Jua!important;font-size:clamp(15px,2.4cqi,24px)!important}
+.sq-vbtn b{display:grid;place-items:center;width:1.5em;height:1.5em;border:2px solid var(--ink);border-radius:50%;background:#fff;font-weight:400;font-size:.7em}
+.sq-ok{background:#dcfce7}.sq-fix{background:#ffedd5}
+.sq-vbtn button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.sq-vbtn button:disabled{opacity:.55}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.sq-patrol{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+  .sq-patrol .sq-clip{order:2}
+  .sq-patrol .sq-clip ol{grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:start}
+}
+
+/* ---- 대피 지도 (연기 퍼짐) ---- */
+.el-fit.sq-smoke{aspect-ratio:7/5;width:min(100cqw,140cqh);overflow:hidden;border:4px solid var(--ink);border-radius:var(--r-md);background:#57534e;box-shadow:var(--sh)}
+.sq-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px;padding:3px}
+.sq-wall{border-radius:6px;background:#a8a29e repeating-linear-gradient(45deg,#a8a29e 0 8px,#9c958f 8px 16px)}
+.sq-cell{position:relative;display:grid;place-items:center;padding:2px;border:2.5px solid var(--ink);border-radius:8px;background:#f8fafc;overflow:hidden;transition:background .4s}
+.sq-cell b{position:relative;z-index:2;font-family:Jua;font-weight:400;font-size:clamp(10px,2.2cqi,18px);line-height:1.1;text-align:center}
+.sq-cell::after{content:"";position:absolute;inset:0;z-index:1;background:transparent;transition:background .5s;pointer-events:none}
+.sq-cell.s1::after{background:radial-gradient(circle at 30% 40%,#94a3b8cc,#cbd5e199 60%,#cbd5e166)}
+.sq-cell.s2::after{background:radial-gradient(circle at 40% 40%,#1e293b,#334155ee 60%,#475569dd)}
+.sq-cell.s2 b{color:#fff}
+.sq-M{background:#fed7aa}.sq-S{background:#bbf7d0}.sq-E{background:#d9f99d}.sq-V{background:#e0e7ff}
+.sq-F{background:#fecaca}
+.sq-flame{position:absolute;right:10%;bottom:10%;z-index:2;width:34%;aspect-ratio:1;border-radius:50% 50% 50% 0;background:radial-gradient(circle at 50% 70%,#fde047,#f97316 50%,#dc2626 75%);rotate:-45deg;animation:sq-flick .6s ease-in-out infinite alternate}
+@keyframes sq-flick{to{scale:1.12}}
+.sq-cell.nb{box-shadow:inset 0 0 0 3px var(--sun)}
+.sq-cell.nb:hover{background-color:#fff7d1}
+.sq-cell.here{box-shadow:inset 0 0 0 4px var(--brand)}
+.sq-me{position:absolute;z-index:3;width:calc(100% / 7 * .5);transform:translate(-50%,-62%);transition:left .3s ease-in-out,top .3s ease-in-out;pointer-events:none}
+.sq-me .fig{display:block;width:100%;transform-origin:bottom;transition:transform .3s}
+.sq-me.low .fig{transform:scaleY(.72)}
+.sq-legend{position:absolute;right:1.4cqi;bottom:1.2cqi;z-index:4;display:flex;gap:6px}
+.sq-legend span{padding:1px 8px;border:2px solid var(--ink);border-radius:var(--r-pill);font-weight:800;font-size:clamp(10px,1.4cqi,13px)}
+.sq-legend .l1{background:#cbd5e1}.sq-legend .l2{background:#334155;color:#fff}
+.sq-tg{min-height:var(--tap);padding:6px 12px;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm);font-weight:800;font-size:var(--fs-md);cursor:pointer}
+.sq-tg+.sq-tg{margin-left:6px}
+.sq-tg[aria-pressed="true"]{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--sun)}
+.sq-tg[aria-pressed="true"]::before{content:"✓ "}
+.sq-tg:focus-visible{outline:var(--focus);outline-offset:2px}
+
+/* ---- 문손잡이 ---- */
+.el-fit.sq-doors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2cqi;align-items:stretch;padding:2cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#e2e8f0 linear-gradient(#cbd5e1 0 8%,transparent 8%);box-shadow:var(--sh)}
+.sq-dwrap{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0;justify-items:center;gap:1cqi}
+.sq-dn{margin:0;padding:.2cqi 2cqi;border:3px solid var(--ink);border-radius:var(--r-pill);background:#fff;font-family:Jua;font-size:clamp(14px,2.4cqi,24px)}
+.sq-door{min-height:0;height:100%;display:grid;place-items:center;perspective:600px}
+.sq-dsvg{height:100%;max-width:100%;border:3px solid var(--ink);border-radius:var(--r-md);transition:transform .5s ease}
+.sq-door.sq-opened .sq-dsvg{transform:rotateY(-28deg) scale(.96)}
+.sq-door.sq-skip{position:relative}
+.sq-door.sq-skip::after{content:"다른 길로";position:absolute;top:44%;padding:.4cqi 1.6cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;font-family:Jua;font-size:clamp(14px,2.6cqi,26px);color:var(--ok);transform:rotate(-8deg)}
+.sq-therm{position:absolute;right:4%;top:18%;display:grid;justify-items:center;gap:4px;padding:.8cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm)}
+.sq-therm i{display:block;width:clamp(14px,2.2cqi,22px);height:clamp(40px,8cqi,80px);border:3px solid var(--ink);border-radius:var(--r-pill);background:linear-gradient(to top,var(--tc,#60a5fa) var(--tv,30%),#fff var(--tv,30%))}
+.sq-therm b{font-family:Jua;font-weight:400;font-size:clamp(12px,1.9cqi,18px)}
+.sq-therm.hot{--tc:#ef4444;--tv:90%}.sq-therm.hot b{color:var(--no)}
+.sq-therm.cool{--tc:#60a5fa;--tv:28%}.sq-therm.cool b{color:#1d4ed8}
+.sq-dbtn{display:grid;gap:1.6cqi;align-content:center}
+.sq-db{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:1.4cqi 1.8cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm);font-weight:800!important;font-size:clamp(14px,2.2cqi,21px);line-height:1.3;text-align:left}
+.sq-db b{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border:2px solid var(--ink);border-radius:50%;background:var(--sun);font-family:Jua;font-weight:400}
+.sq-db:hover{background:#fff7d1}
+.sq-db:active{transform:translateY(3px);box-shadow:none}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.sq-doors{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+}
+
+/* ---- 비상 배낭 ---- */
+.el-fit.sq-bag{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2cqi;padding:2cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#fff7ed repeating-linear-gradient(0deg,#fde68a44 0 2px,transparent 2px 36px);box-shadow:var(--sh)}
+.sq-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(64px,13cqi,120px),1fr));grid-auto-rows:minmax(0,1fr);gap:1cqi;align-content:stretch;min-height:0;overflow:auto;padding:2px}
+.sq-item{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;gap:2px;min-height:var(--tap);padding:.6cqi;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-sm)}
+.sq-item .sq-ic{width:auto;height:100%;max-height:clamp(28px,7cqi,64px);aspect-ratio:1}
+.sq-item b{font-weight:800;font-size:clamp(11px,1.6cqi,15px);line-height:1.15;text-align:center}
+.sq-w{display:flex;gap:2px}
+.sq-w i{width:clamp(6px,1cqi,10px);aspect-ratio:1;border:1.5px solid var(--ink);border-radius:2px;background:#f97316}
+.sq-item[aria-pressed="true"]{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--sun);transform:translateY(2px)}
+.sq-item[aria-pressed="true"]::after{content:"담음";position:absolute;right:-4px;top:-8px;padding:0 6px;border:2px solid var(--ink);border-radius:var(--r-pill);background:var(--sun);font-family:Jua;font-size:clamp(10px,1.3cqi,13px)}
+.sq-item.sq-need{border-style:dashed;border-color:#ea580c!important;background:#fff7ed}
+.sq-item.sq-need::after{content:"빠짐";position:absolute;right:-4px;top:-8px;padding:0 6px;border:2px solid #ea580c;border-radius:var(--r-pill);background:#fff;color:#ea580c;font-family:Jua;font-size:clamp(10px,1.3cqi,13px)}
+.sq-item.sq-nope{animation:shake .4s ease-out}
+.sq-item:disabled{cursor:default}
+.sq-pack{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;gap:1cqi;padding:1.4cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh-sm)}
+.sq-sackart{height:100%;max-height:clamp(70px,22cqi,200px);width:auto}
+.sq-bl{margin:0;font-family:Jua;font-size:clamp(14px,2.2cqi,22px)}
+.sq-cap{display:grid;justify-items:center;gap:4px;width:100%}
+.sq-cap span{font-weight:800;font-size:clamp(11px,1.5cqi,14px);color:var(--sub)}
+.sq-cells{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.sq-cells i{width:clamp(10px,1.8cqi,18px);aspect-ratio:1;border:2px solid var(--ink);border-radius:3px;background:#fff;transition:background .2s}
+.sq-cells i.on{background:#f97316}
+.sq-cap em{font-style:normal;font-family:Jua;font-size:clamp(13px,2cqi,20px)}
+@container elscene (max-aspect-ratio:1/1){
+  .el-fit.sq-bag{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .sq-bag .sq-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sq-bag .sq-pack{grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;padding:1cqi}
+  .sq-bag .sq-sackart{grid-row:span 2;max-height:16cqi}
+}
+
+/* ---- 만날 장소 (동네 지도) ---- */
+.el-fit.sq-town{overflow:hidden;border:4px solid var(--ink);border-radius:var(--r-md);background:#e7e5e4;box-shadow:var(--sh)}
+.sq-map{position:absolute;inset:0;width:100%;height:100%}
+.sq-spot{position:absolute;z-index:2;display:grid;place-items:end center;padding:0 0 1cqi;border:3px dashed transparent;border-radius:var(--r-md);background:transparent}
+.sq-spot b{padding:.2cqi 1.2cqi;border:2.5px solid var(--ink);border-radius:var(--r-pill);background:#fff;box-shadow:var(--sh-sm);font-weight:800;font-size:clamp(11px,1.8cqi,17px);line-height:1.2;white-space:nowrap}
+.sq-spot:hover:not(:disabled){border-color:var(--ink);background:#ffffff40}
+.el-fit .sq-spot.right{background:#dcf7ea99!important}
+.el-fit .sq-spot.miss{background:#ffe3e899!important}
+.sq-spot.right b::before{content:"✓ ";color:var(--ok)}
+.sq-spot.miss b::before{content:"✕ ";color:var(--no)}
+.sq-home{position:absolute;left:50%;top:37%;z-index:1;translate:-50% 0;padding:0 8px;border:2px solid var(--ink);border-radius:var(--r-pill);background:var(--sun);font-family:Jua;font-size:clamp(10px,1.5cqi,14px);pointer-events:none}
+.sq-panel{position:absolute;inset:5% 6%;z-index:5;display:grid;align-content:center;gap:1.6cqi;padding:2.4cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh-lg);overflow:auto}
+.sq-ph{margin:0;display:grid;gap:2px;text-align:center;font-size:clamp(13px,1.9cqi,18px)}
+.sq-ph b{font-family:Jua;font-weight:400;font-size:clamp(16px,2.6cqi,26px)}
+.sq-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqi}
+.sq-chip{min-height:var(--tap);padding:.8cqi 1.8cqi;border:3px solid var(--ink);border-radius:var(--r-pill);background:#fff;box-shadow:var(--sh-sm);font-weight:800!important;font-size:clamp(13px,1.9cqi,18px)}
+.sq-chip[aria-pressed="true"]{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--sun)}
+.sq-chip[aria-pressed="true"]::before{content:"✎ "}
+.sq-steps{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqi}
+.sq-steps .sf-pt{min-height:var(--tap);text-align:center}
+.sq-ord{margin:0;padding-left:1.6em;display:grid;grid-template-columns:1fr 1fr;gap:2px 2cqi;font-weight:800;font-size:clamp(12px,1.7cqi,16px);color:var(--ok)}
+@container elscene (max-aspect-ratio:1/1){
+  .sq-panel{inset:3%}
+  .sq-steps,.sq-ord{grid-template-columns:1fr}
+  .sq-spot b{white-space:normal;text-align:center}
+}
+
+/* ---- 하굣길 지진 (동네 길) ---- */
+.el-fit.sq-street{background:#78716c}
+.sq-bld{background:#cbd5e1 repeating-linear-gradient(90deg,#cbd5e1 0 10px,#94a3b8 10px 12px)}
+.sq-t-road{background:#e7e5e4}
+.sq-t-S{background:#fde68a}.sq-t-Y{background:#86efac}
+.sq-t-W{background:#bfdbfe repeating-linear-gradient(45deg,#bfdbfe 0 6px,#dbeafe 6px 12px)}
+.sq-t-N{background:#fbcfe8}
+.sq-t-G{background:#d6d3d1 repeating-linear-gradient(0deg,#d6d3d1 0 7px,#a8a29e 7px 9px)}
+.sq-cell.sq-warn{animation:shake .4s ease-out;box-shadow:inset 0 0 0 4px var(--no)}
+.sq-me.head .fig{filter:drop-shadow(0 -3px 0 #f97316)}
+.el-fit.sq-shake{animation:quake .35s linear infinite}
+
+@media (prefers-reduced-motion:reduce){
+  .sq-flame,.sq-fixed,.sq-item.sq-nope,.sq-cell.sq-warn,.el-fit.sq-shake{animation:none}
+  .sq-me,.sq-dsvg,.sq-cell{transition:none}
+}
