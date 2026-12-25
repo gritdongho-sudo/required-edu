@@ -403,10 +403,10 @@ const CPR_AED_CASES = [
 ];
 
 
-// ===================== 4분의 기적: 새 라운드 (접두사 cq-) =====================
+// ===================== 4분의 기적: 새 라운드 (접두사 cpq-) =====================
 // 생명 시계 칩. a초에서 b초까지 p(0~1)에 맞춰 흘러요. 4:00(240초)을 넘으면 색이 바뀌어요. F.left 끝에 붙어요.
 function cqClock(F, a, b) {
-  const s = document.createElement('span'); s.className = 'cq-clock'; s.setAttribute('role', 'img');
+  const s = document.createElement('span'); s.className = 'cpq-clock'; s.setAttribute('role', 'img');
   F.left.appendChild(s);
   const set = p => {
     const t = Math.round(a + (b - a) * Math.max(0, Math.min(1, p))), mm = Math.floor(t / 60), ss = String(t % 60).padStart(2, '0');
@@ -423,8 +423,8 @@ const cqNum = n => ['', '열', '스물', '서른', '마흔'][Math.floor(n / 10) 
 function cqDrag(tok, sel, onDrop) {
   let sx = 0, sy = 0, on = false;
   tok.style.touchAction = 'none';
-  const reset = () => { on = false; tok.classList.remove('cq-dragging'); tok.style.transform = ''; };
-  tok.addEventListener('pointerdown', e => { if (tok.disabled) return; on = true; sx = e.clientX; sy = e.clientY; tok.classList.add('cq-dragging'); try { tok.setPointerCapture(e.pointerId); } catch (x) {} });
+  const reset = () => { on = false; tok.classList.remove('cpq-dragging'); tok.style.transform = ''; };
+  tok.addEventListener('pointerdown', e => { if (tok.disabled) return; on = true; sx = e.clientX; sy = e.clientY; tok.classList.add('cpq-dragging'); try { tok.setPointerCapture(e.pointerId); } catch (x) {} });
   tok.addEventListener('pointermove', e => { if (on) tok.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`; });
   tok.addEventListener('pointerup', e => {
     if (!on) return; reset();
@@ -445,17 +445,17 @@ function cqBeat(el, done, ctx) {
   const T = new Array(N).fill(0), J = new Array(N).fill(null), downs = [], wrong = [];
   let seg = null, running = false, ended = false, downAt = null, downBeat = -1, lastPtr = -1e9, cnt = 0, swapOk = false, nextRing = 0;
   const now = () => performance.now();
-  const hands = `<g class="cq-hands"><ellipse cx="86" cy="60" rx="17" ry="11" fill="#ffd2ad" stroke="#1f1b4d" stroke-width="3"/><ellipse cx="86" cy="54" rx="15" ry="9" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><path d="M74 53h24M76 57h20" stroke="#1f1b4d" stroke-width="1.6" opacity=".5"/></g>`;
-  const F = elFrame(el, `<div class="el-fit cq-beat">
-      <div class="cq-chest">${cprBody(hands)}<p class="cq-call" id="cl" aria-live="polite">준비</p></div>
-      <div class="cq-padwrap"><button class="cq-pad" id="pd" aria-label="가슴 누르기. 고리가 닿을 때 꾹 눌렀다 떼요"><span class="cq-ring" id="rg" aria-hidden="true"></span><span class="cq-light" id="lt" aria-hidden="true"></span><b id="ct">0</b><small>꾹 눌렀다 떼기</small></button>
-        <p class="cq-judge" id="jd" aria-live="polite"></p></div>
-      <div class="cq-gauge"><span class="cq-gt">깊이</span><div class="cq-tube" aria-hidden="true"><i class="cq-band"><em>5cm</em></i><b id="gv"></b></div><span class="cq-gcm" id="gc">-</span><span class="cq-bpm"><b id="bp">-</b><small>분당</small></span></div>
+  const hands = `<g class="cpq-hands"><ellipse cx="86" cy="60" rx="17" ry="11" fill="#ffd2ad" stroke="#1f1b4d" stroke-width="3"/><ellipse cx="86" cy="54" rx="15" ry="9" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><path d="M74 53h24M76 57h20" stroke="#1f1b4d" stroke-width="1.6" opacity=".5"/></g>`;
+  const F = elFrame(el, `<div class="el-fit cpq-beat">
+      <div class="cpq-chest">${cprBody(hands)}<p class="cpq-call" id="cl" aria-live="polite">준비</p></div>
+      <div class="cpq-padwrap"><button class="cpq-pad" id="pd" aria-label="가슴 누르기. 고리가 닿을 때 꾹 눌렀다 떼요"><span class="cpq-ring" id="rg" aria-hidden="true"></span><span class="cpq-light" id="lt" aria-hidden="true"></span><b id="ct">0</b><small>꾹 눌렀다 떼기</small></button>
+        <p class="cpq-judge" id="jd" aria-live="polite"></p></div>
+      <div class="cpq-gauge"><span class="cpq-gt">깊이</span><div class="cpq-tube" aria-hidden="true"><i class="cpq-band"><em>5cm</em></i><b id="gv"></b></div><span class="cpq-gcm" id="gc">-</span><span class="cpq-bpm"><b id="bp">-</b><small>분당</small></span></div>
     </div>`, '');
   const clock = cqClock(F, 40, 150);
   const $ = s => el.querySelector(s);
   const pd = $('#pd'), rg = $('#rg'), lt = $('#lt'), ct = $('#ct'), jd = $('#jd'), gv = $('#gv'), gc = $('#gc'), bp = $('#bp'), cl = $('#cl');
-  const judge = (t, ok) => { jd.textContent = t; jd.className = 'cq-judge' + (ok === true ? ' good' : ok === false ? ' bad' : ''); };
+  const judge = (t, ok) => { jd.textContent = t; jd.className = 'cpq-judge' + (ok === true ? ' good' : ok === false ? ' bad' : ''); };
   const depthOf = h => (h < dLo ? 'shallow' : h > dHi ? 'long' : 'ok');
   const showDepth = (h, live) => {
     const cm = h < dLo ? 2 + 3 * h / dLo : h <= dHi ? 5 + (h - dLo) / (dHi - dLo) : 6.5;
@@ -532,17 +532,17 @@ function cqBeat(el, done, ctx) {
   document.addEventListener('keydown', kd); document.addEventListener('keyup', ku);
 
   const swap = () => {
-    const fit = el.querySelector('.cq-beat');
+    const fit = el.querySelector('.cpq-beat');
     const opts = shuffle([
       { id: 'go', t: '"하나, 둘, 셋 하면 바꾸자!" 친구와 재빨리 교대', ok: true, why: '친구가 바로 이어서 눌러요. 압박이 거의 끊기지 않았어요' },
       { id: 'alone', t: '힘들어도 혼자 계속 누르기', why: '지치면 깊이와 빠르기가 떨어져요. 2분쯤마다 교대해요' },
       { id: 'rest', t: '잠깐 쉬었다가 다시 누르기', why: '압박이 멈추면 뇌와 심장으로 가는 피도 멈춰요' },
     ]);
-    const box = document.createElement('div'); box.className = 'cq-swap'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '교대할 때');
-    box.innerHTML = `<b>팔이 떨려요!</b><p>누르는 깊이가 얕아져요. 옆에 친구가 있어요.</p><div class="cq-swt" aria-hidden="true"><i></i></div>${opts.map((o, i) => `<button class="cp-role" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
+    const box = document.createElement('div'); box.className = 'cpq-swap'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '교대할 때');
+    box.innerHTML = `<b>팔이 떨려요!</b><p>누르는 깊이가 얕아져요. 옆에 친구가 있어요.</p><div class="cpq-swt" aria-hidden="true"><i></i></div>${opts.map((o, i) => `<button class="cp-role" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
     fit.appendChild(box);
     F.say('빨리 정해요! 압박이 끊기는 시간을 줄여요');
-    const sec = { e: 8, m: 6, h: 5 }[lv()] || 6, NN = sec * 10, bar = box.querySelector('.cq-swt i');
+    const sec = { e: 8, m: 6, h: 5 }[lv()] || 6, NN = sec * 10, bar = box.querySelector('.cpq-swt i');
     let k = 0, over = false;
     const tk = () => { if (over) return; k++; bar.style.transform = `scaleX(${Math.max(0, 1 - k / NN)})`; if (k >= NN) pick(null); else later(box, 100, tk); };
     later(box, 100, tk);
@@ -552,7 +552,7 @@ function cqBeat(el, done, ctx) {
       buzz(swapOk);
       box.querySelectorAll('button').forEach(b => { b.disabled = true; if (opts[+b.dataset.i].ok) b.classList.add('right'); });
       const msg = o ? o.why : '망설이는 사이 압박이 끊겼어요. 2분쯤마다 "하나, 둘, 셋" 하고 바로 바꿔요';
-      box.insertAdjacentHTML('beforeend', `<p class="cq-swhy ${swapOk ? 'good' : 'bad'}">${esc(msg)}</p>`);
+      box.insertAdjacentHTML('beforeend', `<p class="cpq-swhy ${swapOk ? 'good' : 'bad'}">${esc(msg)}</p>`);
       F.say(msg, swapOk);
       later(el, swapOk ? 1400 : 2400, () => { box.remove(); cnt = 0; ct.textContent = '0'; cl.textContent = '친구 차례'; startSeg(SW, N); });
     };
@@ -600,10 +600,10 @@ const CQ_SPOTS = [
 ];
 function cqPadArt(c, st) {
   const K = '#1f1b4d', skin = '#ffe0c2';
-  const drops = c.prep === 'towel' && !st.prep ? [[40, 40], [58, 52], [46, 62], [64, 38], [36, 56], [54, 70]].map(([x, y]) => `<path class="cq-drop" d="M${x} ${y - 4} q3 4 0 6 q-3 -2 0 -6z" fill="#38bdf8" stroke="${K}" stroke-width=".8"/>`).join('') : '';
+  const drops = c.prep === 'towel' && !st.prep ? [[40, 40], [58, 52], [46, 62], [64, 38], [36, 56], [54, 70]].map(([x, y]) => `<path class="cpq-drop" d="M${x} ${y - 4} q3 4 0 6 q-3 -2 0 -6z" fill="#38bdf8" stroke="${K}" stroke-width=".8"/>`).join('') : '';
   const shirt = c.prep === 'open' && !st.prep ? `<path d="M23 26 q27 -9 54 0 l5 62 q-32 7 -64 0z" fill="#60a5fa" stroke="${K}" stroke-width="2.5"/><path d="M42 24 q8 8 16 0" fill="none" stroke="${K}" stroke-width="2"/><path d="M50 32 v50" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3"/>` : '';
   const open = c.prep === 'open' && st.prep ? `<path d="M23 26 l6 2 l-2 60 l-9 -1z M77 26 l-6 2 l2 60 l9 -1z" fill="#60a5fa" stroke="${K}" stroke-width="2"/>` : '';
-  return `<svg viewBox="0 0 100 100" class="cq-pb" aria-hidden="true">
+  return `<svg viewBox="0 0 100 100" class="cpq-pb" aria-hidden="true">
     <rect x="1" y="1" width="98" height="98" rx="10" fill="${c.floor || '#fde7c7'}"/>
     <path d="M26 30 q-11 20 -9 50 M74 30 q11 20 9 50" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M26 30 q-11 20 -9 50 M74 30 q11 20 9 50" fill="none" stroke="${skin}" stroke-width="6" stroke-linecap="round"/>
     <path d="M26 25 q24 -8 48 0 l4 62 q-28 6 -56 0z" fill="${skin}" stroke="${K}" stroke-width="2.5"/>
@@ -616,7 +616,7 @@ function cqPadArt(c, st) {
 }
 function cqPadIcon(which) {
   const K = '#1f1b4d', p = which === 1 ? [10, 9] : [24, 21];
-  return `<svg viewBox="0 0 40 34" class="cq-pi" aria-hidden="true"><rect x="1" y="1" width="38" height="32" rx="7" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M9 8 q11 -4 22 0 l2 22 q-13 3 -26 0z" fill="#ffe0c2" stroke="${K}" stroke-width="1.6"/><circle cx="20" cy="5" r="3.4" fill="#ffe0c2" stroke="${K}" stroke-width="1.4"/><rect x="${p[0]}" y="${p[1]}" width="8" height="6" rx="1.5" fill="#dc2626" stroke="${K}" stroke-width="1.2"/></svg>`;
+  return `<svg viewBox="0 0 40 34" class="cpq-pi" aria-hidden="true"><rect x="1" y="1" width="38" height="32" rx="7" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M9 8 q11 -4 22 0 l2 22 q-13 3 -26 0z" fill="#ffe0c2" stroke="${K}" stroke-width="1.6"/><circle cx="20" cy="5" r="3.4" fill="#ffe0c2" stroke="${K}" stroke-width="1.4"/><rect x="${p[0]}" y="${p[1]}" width="8" height="6" rx="1.5" fill="#dc2626" stroke="${K}" stroke-width="1.2"/></svg>`;
 }
 function cqPads(el, done, ctx) {
   const cases = pickLv([
@@ -635,12 +635,12 @@ function cqPads(el, done, ctx) {
     rcol: '1번 패드는 이미 붙였어요',
   };
   let i = 0, score = 0, st = null, busy = false; const wrong = [], missAt = new Set();
-  const F = elFrame(el, `<div class="el-fit cq-pads">
-      <div class="cq-pstage"><div class="cq-pbox" id="pb"></div><p class="cq-head" id="hd"></p></div>
-      <div class="cq-pside">
-        <p class="cq-pno" id="pn"></p>
-        <div class="cq-tools"><button class="cq-tool" data-t="towel"><span aria-hidden="true">≋</span>수건으로 닦기</button><button class="cq-tool" data-t="open"><span aria-hidden="true">⇆</span>옷 젖히기</button></div>
-        <div class="cq-toks">${[1, 2].map(n => `<button class="cq-ptok" data-n="${n}">${cqPadIcon(n)}<b>${n}번 패드</b><small>${n === 1 ? '오른쪽 빗장뼈 아래' : '왼쪽 옆구리'}</small></button>`).join('')}</div>
+  const F = elFrame(el, `<div class="el-fit cpq-pads">
+      <div class="cpq-pstage"><div class="cpq-pbox" id="pb"></div><p class="cpq-head" id="hd"></p></div>
+      <div class="cpq-pside">
+        <p class="cpq-pno" id="pn"></p>
+        <div class="cpq-tools"><button class="cpq-tool" data-t="towel"><span aria-hidden="true">≋</span>수건으로 닦기</button><button class="cpq-tool" data-t="open"><span aria-hidden="true">⇆</span>옷 젖히기</button></div>
+        <div class="cpq-toks">${[1, 2].map(n => `<button class="cpq-ptok" data-n="${n}">${cqPadIcon(n)}<b>${n}번 패드</b><small>${n === 1 ? '오른쪽 빗장뼈 아래' : '왼쪽 옆구리'}</small></button>`).join('')}</div>
       </div>
     </div>`, '');
   const clock = cqClock(F, 150, 180);
@@ -652,9 +652,9 @@ function cqPads(el, done, ctx) {
   const paint = () => {
     const c = cases[i];
     pb.style.setProperty('--rot', c.rot + 'deg');
-    pb.innerHTML = cqPadArt(c, st) + CQ_SPOTS.map(s => `<button class="cq-spot${st.on[s.id] ? ' on' : ''}" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="붙일 곳 후보: ${s.n}${st.on[s.id] ? `, ${st.on[s.id]}번 패드 붙임` : ''}">${st.on[s.id] ? `<i>${st.on[s.id]}</i>` : ''}</button>`).join('');
-    pb.querySelectorAll('.cq-spot').forEach(b => b.onclick = () => put(b.dataset.s, b));
-    el.querySelectorAll('.cq-ptok').forEach(t => { const n = +t.dataset.n; t.disabled = n <= st.placed || n !== st.placed + 1; t.classList.toggle('now', n === st.placed + 1); t.classList.toggle('used', n <= st.placed); });
+    pb.innerHTML = cqPadArt(c, st) + CQ_SPOTS.map(s => `<button class="cpq-spot${st.on[s.id] ? ' on' : ''}" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="붙일 곳 후보: ${s.n}${st.on[s.id] ? `, ${st.on[s.id]}번 패드 붙임` : ''}">${st.on[s.id] ? `<i>${st.on[s.id]}</i>` : ''}</button>`).join('');
+    pb.querySelectorAll('.cpq-spot').forEach(b => b.onclick = () => put(b.dataset.s, b));
+    el.querySelectorAll('.cpq-ptok').forEach(t => { const n = +t.dataset.n; t.disabled = n <= st.placed || n !== st.placed + 1; t.classList.toggle('now', n === st.placed + 1); t.classList.toggle('used', n <= st.placed); });
   };
   const show = () => {
     const c = cases[i]; st = { prep: false, placed: 0, miss: false, on: {} }; busy = false;
@@ -671,7 +671,7 @@ function cqPads(el, done, ctx) {
     const target = st.placed === 0 ? 'rcol' : 'lside';
     if (st.on[sid]) return;
     if (sid !== target) {
-      if (btn) { btn.classList.remove('cq-no'); void btn.offsetWidth; btn.classList.add('cq-no'); }
+      if (btn) { btn.classList.remove('cpq-no'); void btn.offsetWidth; btn.classList.add('cpq-no'); }
       return miss('spot', why[sid] + (c.rot ? '. 머리 쪽을 위로 두고 생각해 봐요' : ''));
     }
     st.placed++; st.on[sid] = st.placed; buzz(true); SFX.card();
@@ -682,7 +682,7 @@ function cqPads(el, done, ctx) {
     F.say(st.miss ? '두 장 모두 붙였어요. 헷갈린 곳을 기억해요' : '딱 맞게 붙였어요! "분석 중입니다" 소리가 나요', !st.miss);
     later(el, 1300, () => { i++; if (i < cases.length) show(); else wave(); });
   };
-  el.querySelectorAll('.cq-tool').forEach(b => b.onclick = () => {
+  el.querySelectorAll('.cpq-tool').forEach(b => b.onclick = () => {
     if (busy) return;
     const c = cases[i], t = b.dataset.t;
     if (c.prep === t && !st.prep) { st.prep = true; buzz(true); paint(); return F.say(t === 'towel' ? '물기를 닦았어요. 이제 패드를 붙여요' : '옷을 젖혀 맨가슴을 드러냈어요. 이제 패드를 붙여요', true); }
@@ -690,9 +690,9 @@ function cqPads(el, done, ctx) {
     if (st.placed) return F.say('패드를 이어서 붙여요');
     miss('tool', c.prep === 'towel' ? '옷이 아니라 물기가 문제예요. 수건으로 닦아요' : c.prep === 'open' ? '먼저 옷을 젖혀 맨가슴을 드러내요' : t === 'towel' ? '가슴이 젖지 않았어요. 바로 붙여도 돼요' : '이미 맨가슴이에요. 바로 붙여요');
   });
-  el.querySelectorAll('.cq-ptok').forEach(t => {
+  el.querySelectorAll('.cpq-ptok').forEach(t => {
     t.onclick = () => { if (!busy) F.say('아래 몸 그림에서 붙일 곳을 눌러요. 패드를 끌어다 놓아도 돼요'); };
-    cqDrag(t, '.cq-spot', sp => put(sp.dataset.s, sp));
+    cqDrag(t, '.cpq-spot', sp => put(sp.dataset.s, sp));
   });
   const wave = () => {
     clock.set(1);
@@ -737,22 +737,22 @@ function cqVoice(el, done, ctx) {
   ]);
   const acts = [{ id: 'clear', t: '손 떼고 물러나기' }, { id: 'shock', t: '충격 버튼 누르기' }, { id: 'cpr', t: '가슴압박 하기' }];
   let k = 0, s1 = 0, slotMiss = false, s2 = 0, j = 0, live = false; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit cq-voice">
-      <div class="cq-dev"><span class="cq-spk" aria-hidden="true"></span><p class="cq-scr" id="sc" aria-live="polite">전원을 켰어요</p><span class="cq-dlogo">AED</span></div>
-      <div class="cq-vright" id="vr">
-        <ol class="cq-slots" id="sl">${lines.map((x, n) => `<li data-n="${n}"><i>${n + 1}</i><span>?</span></li>`).join('')}</ol>
-        <div class="cq-vtray" id="vt">${shuffle(lines.slice()).map(x => `<button class="cq-vcard" data-id="${x.id}">${esc(x.t)}</button>`).join('')}</div>
+  const F = elFrame(el, `<div class="el-fit cpq-voice">
+      <div class="cpq-dev"><span class="cpq-spk" aria-hidden="true"></span><p class="cpq-scr" id="sc" aria-live="polite">전원을 켰어요</p><span class="cpq-dlogo">AED</span></div>
+      <div class="cpq-vright" id="vr">
+        <ol class="cpq-slots" id="sl">${lines.map((x, n) => `<li data-n="${n}"><i>${n + 1}</i><span>?</span></li>`).join('')}</ol>
+        <div class="cpq-vtray" id="vt">${shuffle(lines.slice()).map(x => `<button class="cpq-vcard" data-id="${x.id}">${esc(x.t)}</button>`).join('')}</div>
       </div>
     </div>`, '');
   let clock = cqClock(F, 150, 180);
   const sc = el.querySelector('#sc');
   F.say('전원을 켰어요. 기계가 할 말을 순서대로 눌러요');
-  el.querySelectorAll('.cq-vcard').forEach(b => b.onclick = () => {
+  el.querySelectorAll('.cpq-vcard').forEach(b => b.onclick = () => {
     if (b.disabled) return;
     const want = lines[k];
     if (b.dataset.id !== want.id) {
       buzz(false); slotMiss = true; if (!wrong.includes('v-' + want.id)) wrong.push('v-' + want.id);
-      b.classList.remove('cq-no'); void b.offsetWidth; b.classList.add('cq-no');
+      b.classList.remove('cpq-no'); void b.offsetWidth; b.classList.add('cpq-no');
       return F.say(k === 0 ? '전원을 켠 다음 기계는 먼저 패드를 붙이라고 해요' : `아직 아니에요. 지금은 ${k + 1}번째 안내예요`, false);
     }
     if (!slotMiss) s1++; slotMiss = false;
@@ -766,7 +766,7 @@ function cqVoice(el, done, ctx) {
   });
   const phase2 = () => {
     const vr = el.querySelector('#vr');
-    vr.innerHTML = `<div class="cq-acts">${acts.map((a, n) => `<button class="cq-act cq-a-${a.id}" data-a="${a.id}"><kbd>${n + 1}</kbd>${cqActIcon(a.id)}<b>${esc(a.t)}</b></button>`).join('')}</div>`;
+    vr.innerHTML = `<div class="cpq-acts">${acts.map((a, n) => `<button class="cpq-act cpq-a-${a.id}" data-a="${a.id}"><kbd>${n + 1}</kbd>${cqActIcon(a.id)}<b>${esc(a.t)}</b></button>`).join('')}</div>`;
     sc.textContent = '기계 목소리를 들어요';
     const A = arcade(F, { lives: 3 });
     clock = cqClock(F, 180, 240); clock.set(0);
@@ -781,13 +781,13 @@ function cqVoice(el, done, ctx) {
     const answer = a => {
       if (!live) return; live = false; A.stop();
       const it = script[j], ok = a === it.a;
-      el.querySelectorAll('.cq-act').forEach(b => b.classList.toggle('right', b.dataset.a === it.a));
+      el.querySelectorAll('.cpq-act').forEach(b => b.classList.toggle('right', b.dataset.a === it.a));
       if (ok) { s2++; A.hit(); buzz(true); F.say(it.why, true); }
       else { A.miss(); wrong.push('r-' + j); buzz(false); F.say((a ? '' : '시간이 지났어요. ') + it.why, false); }
       j++; clock.set(j / script.length);
-      later(el, ok ? 1000 : 2200, () => { el.querySelectorAll('.cq-act').forEach(b => b.classList.remove('right')); ask(); });
+      later(el, ok ? 1000 : 2200, () => { el.querySelectorAll('.cpq-act').forEach(b => b.classList.remove('right')); ask(); });
     };
-    el.querySelectorAll('.cq-act').forEach(b => b.onclick = () => answer(b.dataset.a));
+    el.querySelectorAll('.cpq-act').forEach(b => b.onclick = () => answer(b.dataset.a));
     arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= 3 && live) { e.preventDefault(); answer(acts[n - 1].id); } });
     startPad(F, '듣고 바로 행동!', `기계가 말하면 ${sec}초 안에 알맞은 단추를 눌러요.${kbFine() ? ' 숫자 1~3 키도 돼요.' : ''}`, ask);
   };
@@ -849,10 +849,10 @@ function cqTriage(el, done, ctx) {
     { id: 'knee', who: '달리기 선수', c: '#ec4899', q: '넘어져 무릎이 크게 까지고 피가 흘러요.', a: 'press', why: '깨끗한 거즈를 대고 꾹 눌러 피를 멈춰요. 다친 곳을 심장보다 높이 들어요.', lv: 'h' },
   ]));
   let k = 0, score = 0, live = false; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit cq-tent">
-      <div class="cq-tflap" aria-hidden="true"><span>응급 천막</span></div>
-      <div class="cq-tcard" id="tc" aria-live="polite"></div>
-      <div class="cq-tools2">${CQ_TOOLS.map((t, n) => `<button class="cq-tl" data-a="${t.id}" style="--tc:${t.c}"><kbd>${n + 1}</kbd>${cqToolIcon(t.id)}<b>${esc(t.t)}</b></button>`).join('')}</div>
+  const F = elFrame(el, `<div class="el-fit cpq-tent">
+      <div class="cpq-tflap" aria-hidden="true"><span>응급 천막</span></div>
+      <div class="cpq-tcard" id="tc" aria-live="polite"></div>
+      <div class="cpq-tools2">${CQ_TOOLS.map((t, n) => `<button class="cpq-tl" data-a="${t.id}" style="--tc:${t.c}"><kbd>${n + 1}</kbd>${cqToolIcon(t.id)}<b>${esc(t.t)}</b></button>`).join('')}</div>
     </div>`, '');
   const A = arcade(F, { lives: 3 });
   const tc = el.querySelector('#tc');
@@ -860,24 +860,24 @@ function cqTriage(el, done, ctx) {
   const show = () => {
     if (k >= cards.length) return end();
     const c = cards[k]; live = true;
-    tc.className = 'cq-tcard in';
-    tc.innerHTML = `<span class="cq-tfig">${person(c.c, 'sad')}</span><div><small>${k + 1} / ${cards.length} · ${esc(c.who)}</small><p>${esc(c.q)}</p></div>`;
+    tc.className = 'cpq-tcard in';
+    tc.innerHTML = `<span class="cpq-tfig">${person(c.c, 'sad')}</span><div><small>${k + 1} / ${cards.length} · ${esc(c.who)}</small><p>${esc(c.q)}</p></div>`;
     F.say('알맞은 응급처치 단추를 눌러요');
-    el.querySelectorAll('.cq-tl').forEach(b => b.classList.remove('right', 'wrong'));
+    el.querySelectorAll('.cpq-tl').forEach(b => b.classList.remove('right', 'wrong'));
     A.timer(sec, () => pick(null));
   };
   const pick = (a, btn) => {
     if (!live) return; live = false; A.stop();
     const c = cards[k], ok = a === c.a;
-    el.querySelectorAll('.cq-tl').forEach(b => b.classList.toggle('right', b.dataset.a === c.a));
+    el.querySelectorAll('.cpq-tl').forEach(b => b.classList.toggle('right', b.dataset.a === c.a));
     if (btn && !ok) btn.classList.add('wrong');
     tc.classList.add(ok ? 'ok' : 'no');
     if (ok) { score++; A.hit(); buzz(true); F.say(c.why, true); }
     else { A.miss(); wrong.push(c.id); buzz(false); F.say(`${a ? '' : '시간이 지났어요. '}정답: ${CQ_TOOLS.find(t => t.id === c.a).t}. ${c.why}`, false); }
     k++; later(el, ok ? 1500 : 2800, show);
   };
-  el.querySelectorAll('.cq-tl').forEach(b => b.onclick = () => pick(b.dataset.a, b));
-  arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= CQ_TOOLS.length && live) { e.preventDefault(); pick(CQ_TOOLS[n - 1].id, el.querySelectorAll('.cq-tl')[n - 1]); } });
+  el.querySelectorAll('.cpq-tl').forEach(b => b.onclick = () => pick(b.dataset.a, b));
+  arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= CQ_TOOLS.length && live) { e.preventDefault(); pick(CQ_TOOLS[n - 1].id, el.querySelectorAll('.cpq-tl')[n - 1]); } });
   const end = () => {
     const max = cards.length, has = id => cards.some(c => c.a === id && wrong.includes(c.id));
     F.say('');
@@ -903,13 +903,13 @@ function cqTriage(el, done, ctx) {
 function cqChokeArt(view) {
   const K = '#1f1b4d', skin = '#ffe0c2', shirt = '#a78bfa';
   const legs = `<rect x="38" y="84" width="10" height="30" rx="3" fill="#334155" stroke="${K}" stroke-width="2.5"/><rect x="52" y="84" width="10" height="30" rx="3" fill="#334155" stroke="${K}" stroke-width="2.5"/>`;
-  if (view === 'back') return `<svg viewBox="0 0 100 120" class="cq-cb" aria-hidden="true">${legs}
+  if (view === 'back') return `<svg viewBox="0 0 100 120" class="cpq-cb" aria-hidden="true">${legs}
     <path d="M28 40 q-8 16 -6 34 M72 40 q8 16 6 34" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M28 40 q-8 16 -6 34 M72 40 q8 16 6 34" fill="none" stroke="${shirt}" stroke-width="5" stroke-linecap="round"/>
     <path d="M26 42 q0 -12 24 -12 q24 0 24 12 l-2 44 h-44z" fill="${shirt}" stroke="${K}" stroke-width="2.5"/>
     <path d="M38 38 q4 10 0 16 M62 38 q-4 10 0 16" fill="none" stroke="#7c5bd6" stroke-width="2"/>
     <rect x="45" y="20" width="10" height="12" fill="${skin}" stroke="${K}" stroke-width="2"/><circle cx="50" cy="14" r="11" fill="#2b2140" stroke="${K}" stroke-width="2.5"/>
     <circle cx="38.5" cy="15" r="2.6" fill="${skin}" stroke="${K}" stroke-width="1.5"/><circle cx="61.5" cy="15" r="2.6" fill="${skin}" stroke="${K}" stroke-width="1.5"/></svg>`;
-  return `<svg viewBox="0 0 100 120" class="cq-cb" aria-hidden="true">${legs}
+  return `<svg viewBox="0 0 100 120" class="cpq-cb" aria-hidden="true">${legs}
     <path d="M26 42 q0 -12 24 -12 q24 0 24 12 l-2 44 h-44z" fill="${shirt}" stroke="${K}" stroke-width="2.5"/>
     <path d="M28 40 q-4 -8 14 -16 M72 40 q4 -8 -14 -16" fill="none" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M28 40 q-4 -8 14 -16 M72 40 q4 -8 -14 -16" fill="none" stroke="${shirt}" stroke-width="5" stroke-linecap="round"/>
     <rect x="45" y="20" width="10" height="10" fill="${skin}" stroke="${K}" stroke-width="2"/>
@@ -920,9 +920,9 @@ function cqChokeArt(view) {
 }
 function cqChoke(el, done, ctx) {
   let score = 0, phase = 'ask', cnt = 0, cycle = 1; const wrong = [], miss = new Set();
-  const F = elFrame(el, `<div class="el-fit cq-choke">
-      <div class="cq-cscene"><div class="cq-cfig" id="cf"></div><p class="cq-cbub" id="cb" hidden></p></div>
-      <div class="cq-cside"><p class="cq-ctitle" id="ct">떡꼬치 가게 앞</p><div class="cq-ccount" id="cc" hidden><b id="cn">0</b><small id="cs">/ 5</small></div><ol class="cq-csteps" id="st"><li>기침 확인</li><li>등 5번</li><li>배 5번</li><li>반복</li></ol></div>
+  const F = elFrame(el, `<div class="el-fit cpq-choke">
+      <div class="cpq-cscene"><div class="cpq-cfig" id="cf"></div><p class="cpq-cbub" id="cb" hidden></p></div>
+      <div class="cpq-cside"><p class="cpq-ctitle" id="ct">떡꼬치 가게 앞</p><div class="cpq-ccount" id="cc" hidden><b id="cn">0</b><small id="cs">/ 5</small></div><ol class="cpq-csteps" id="st"><li>기침 확인</li><li>등 5번</li><li>배 5번</li><li>반복</li></ol></div>
       <div class="cp-pick" id="pk" hidden></div>
     </div>`, '');
   const cf = el.querySelector('#cf'), cb = el.querySelector('#cb'), cc = el.querySelector('#cc'), cn = el.querySelector('#cn'), cs = el.querySelector('#cs'), pk = el.querySelector('#pk');
@@ -935,17 +935,17 @@ function cqChoke(el, done, ctx) {
   const body = (kind, onDone, stopAt) => {
     const S = kind === 'back' ? BACK : BELLY, name = kind === 'back' ? '등 두드리기' : '배 밀어내기';
     let spotMiss = false, countMiss = false; cnt = 0;
-    cf.className = 'cq-cfig ' + kind;
-    cf.innerHTML = cqChokeArt(kind === 'back' ? 'back' : 'front') + S.map(s => `<button class="cq-cspot" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="${name} 할 곳 후보: ${s.n}"></button>`).join('');
+    cf.className = 'cpq-cfig ' + kind;
+    cf.innerHTML = cqChokeArt(kind === 'back' ? 'back' : 'front') + S.map(s => `<button class="cpq-cspot" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="${name} 할 곳 후보: ${s.n}"></button>`).join('');
     cc.hidden = false; cn.textContent = '0'; cs.textContent = '/ 5 ' + name;
     F.say(kind === 'back' ? '몸을 앞으로 숙이게 하고, 손바닥 아래쪽으로 등을 5번 세게 두드려요. 어디일까요?' : '뒤에서 감싸 안고, 주먹을 쥐어 배를 위로 5번 세게 밀어 올려요. 어디일까요?');
     F.button(kind === 'back' ? '배 밀어내기로 바꾸기' : (stopAt === 'loop' ? '다시 등 두드리기로' : '다 했어요'), () => {
       if (cnt < 5) { if (!countMiss) { countMiss = true; } buzz(false); return F.say(`아직 ${cnt}번이에요. 5번을 다 채우고 바꿔요`, false); }
       F.act.innerHTML = ''; cc.hidden = true; onDone({ spotMiss, countMiss });
     });
-    cf.querySelectorAll('.cq-cspot').forEach(b => b.onclick = () => {
+    cf.querySelectorAll('.cpq-cspot').forEach(b => b.onclick = () => {
       const s = S.find(x => x.id === b.dataset.s);
-      if (!s.ok) { spotMiss = true; buzz(false); b.classList.remove('cq-no'); void b.offsetWidth; b.classList.add('cq-no'); return F.say(s.why, false); }
+      if (!s.ok) { spotMiss = true; buzz(false); b.classList.remove('cpq-no'); void b.offsetWidth; b.classList.add('cpq-no'); return F.say(s.why, false); }
       cnt++; cn.textContent = cnt; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); SFX.card();
       if (cnt > 5) { countMiss = true; buzz(false); return F.say('5번이 넘었어요. 5번 하고 바로 바꿔요', false); }
       if (typeof stopAt === 'number' && cnt === stopAt) { F.act.innerHTML = ''; cc.hidden = true; return onDone({ spotMiss, countMiss, out: true }); }
@@ -956,7 +956,7 @@ function cqChoke(el, done, ctx) {
 
   // 사람 1: 떡꼬치를 먹던 친구
   const caseA = () => {
-    step(0); cf.className = 'cq-cfig'; cf.innerHTML = cqChokeArt('front'); bub('(목을 움켜쥐며) 컥…!');
+    step(0); cf.className = 'cpq-cfig'; cf.innerHTML = cqChokeArt('front'); bub('(목을 움켜쥐며) 컥…!');
     ask('친구가 떡꼬치를 먹다 갑자기 목을 움켜쥐어요. 먼저 어떻게 할까요?', [
       { t: '"목에 뭐가 걸렸어? 기침해 봐!" 하고 묻는다', ok: true, why: '먼저 묻고, 기침을 할 수 있는지 봐요' },
       { t: '바로 등을 마구 세게 친다', why: '먼저 묻고 기침할 수 있는지 봐요. 세게 기침할 수 있으면 기침이 가장 좋아요' },
@@ -1001,7 +1001,7 @@ function cqChoke(el, done, ctx) {
   // 사람 2: 사탕을 먹던 초등학생
   const caseB = () => {
     el.querySelector('#ct').textContent = '응급 천막 옆';
-    step(1); cf.className = 'cq-cfig kid'; cf.innerHTML = cqChokeArt('front'); bub('(사탕을 먹다 목을 움켜쥐어요)');
+    step(1); cf.className = 'cpq-cfig kid'; cf.innerHTML = cqChokeArt('front'); bub('(사탕을 먹다 목을 움켜쥐어요)');
     ask('초등학생이 사탕을 먹다 목이 막혔어요. 말도 기침도 못 해요. 어떻게 할까요?', [
       { t: '어른과 같은 방법: 등 5번, 배 5번을 번갈아', ok: true, why: '1세 이상 어린이는 어른과 같은 방법이에요. 119도 부탁해요' },
       { t: '어린이니까 배만 살살 문질러 준다', why: '살살 문지르면 나오지 않아요. 등 5번, 배 5번이에요' },
