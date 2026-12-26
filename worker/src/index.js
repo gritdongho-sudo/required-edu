@@ -183,6 +183,8 @@ function cleanHalls(list) {
     const date = clean(h.date).slice(0, 10);
     const reflect = str(h.reflect).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
     if (len(reflect) > 1000) throw new Fail(400, 'bad_input', '생각 정리는 1000자까지 보낼 수 있어요.');
+    // fx: 체험 결과 요약(가장 잘한 스테이지, 틀린 라운드, 결정의 순간 결과). 특기사항 초안을 학생마다 다르게 만드는 데만 써요.
+    const fx = typeof h.fx === 'string' && /^[a-z0-9;=._-]{0,80}$/i.test(h.fx) ? h.fx : '';
     return {
       id,
       lv: ['e', 'm', 'h'].includes(h.lv) ? h.lv : '',
@@ -191,6 +193,7 @@ function cleanHalls(list) {
       max: num(h.max, 0, 1000),
       stars: num(h.stars, 0, 100),
       reflect,
+      fx,
     };
   });
 }

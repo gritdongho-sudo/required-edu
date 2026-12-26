@@ -71,7 +71,7 @@ const CODE2 = r.data.code;
 ok(CODE2 && CODE2 !== CODE, 'second teacher different code');
 
 // --- submit ---
-r = await call('POST', '/api/submit', { code: CODE.toLowerCase().slice(0, 3) + ' ' + CODE.toLowerCase().slice(3), sid: '10101', name: '홍길동', gender: '남', level: 'm', halls: [hall('violence'), hall('cyber', { reflect: '=HYPERLINK("x") 쉼표, "따옴표"\n줄바꿈' })] });
+r = await call('POST', '/api/submit', { code: CODE.toLowerCase().slice(0, 3) + ' ' + CODE.toLowerCase().slice(3), sid: '10101', name: '홍길동', gender: '남', level: 'm', halls: [hall('violence', { fx: 'b2;eA;w=lock.fake' }), hall('cyber', { fx: 'b1;<script>', reflect: '=HYPERLINK("x") 쉼표, "따옴표"\n줄바꿈' })] });
 ok(r.status === 200 && r.data.count === 2 && r.data.school === '늘푸른중학교' && r.data.teacher === '김선생', 'submit with lowercase/spaced code');
 for (const [sid, why] of [['1010', '4 digits'], ['40101', 'grade 4'], ['12101', 'class 21'], ['10151', 'number 51'], ['10100', 'number 00'], ['abcde', 'letters']]) {
   r = await call('POST', '/api/submit', { code: CODE, sid, name: '홍길동', gender: '남', level: 'm', halls: [hall('violence')] });
@@ -115,6 +115,12 @@ r = await call('GET', '/api/teacher/rows', undefined, TOKEN);
 ok(r.status === 200 && r.data.rows.length === 2, 'rows: only own 2 rows');
 ok(r.data.rows[0].sid === '32050' && r.data.rows[1].halls.length === 2, 'rows newest first with halls');
 ok(!r.data.rows.some((x) => x.name === '다른학교'), 'other teacher rows hidden');
+{
+  const h1 = r.data.rows[1].halls;
+  ok(h1[0].fx === 'b2;eA;w=lock.fake', 'fx kept when it matches the pattern');
+  ok(h1[1].fx === '', 'fx dropped when it has other characters');
+  ok(r.data.rows[0].halls[0].fx === '', 'fx empty when not sent');
+}
 
 // --- csv ---
 r = await call('GET', '/api/teacher/csv', undefined, TOKEN);

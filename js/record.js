@@ -10,7 +10,9 @@
 // 확인값은 복사하다 글자가 빠지거나 바뀐 것을 알아채기 위한 것일 뿐, 보안 장치가 아니에요.
 // 누구나 다시 계산할 수 있으니 위조를 막지 못해요. 기록이 맞는지는 선생님이 수업에서 본 것과 함께 확인해요.
 //
-// 기록 JSON: { v: 1, s: 학번, n: 이름, d: 만든 날(YYYY-MM-DD), h: [[관id, 학교급, 완료일, 점수, 만점, 별, 생각 정리], ...] }
+// 기록 JSON: { v: 1, s: 학번, n: 이름, d: 만든 날(YYYY-MM-DD), h: [[관id, 학교급, 완료일, 점수, 만점, 별, 생각 정리, 체험 결과 요약(fx)], ...] }
+// fx(체험 결과 요약)는 'b2;eA;w=lock.fake' 처럼 짧은 글이에요: b 가장 잘한 스테이지(0~3), e 결정의 순간 결과(S/A/B/C), w 틀린 문제가 있던 라운드(최대 4개).
+// 특기사항 초안을 학생마다 다르게 만드는 데만 써요. fx 가 없는 예전 코드도 그대로 읽어요.
 const REC = (() => {
   const PFX = 'EDU1:';
   // 띄어쓰기를 빼고 비교해요("죽고싶다"도 잡히게). '자살'처럼 예방을 말하는 글에도 나오는 낱말은 인용만 빼고 선생님이 직접 읽게 해요.
@@ -29,11 +31,52 @@ const REC = (() => {
   // 오래된 브라우저가 \p{...} 를 몰라도 파일 전체가 멈추지 않게 RegExp 로 만들어요.
   const EMOJI = (() => { try { return new RegExp('[\\p{Extended_Pictographic}\\u{1F3FB}-\\u{1F3FF}\\u200D\\uFE0F]', 'gu'); } catch (e) { return /[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u200D\uFE0F]/g; } })();
   const risky = t => { const x = String(t).replace(/\s+/g, ''); return RISK.some(w => x.includes(w)); };
+  const FXRE = /^[a-z0-9;=._-]{0,80}$/i;
+  const fxOk = v => (typeof v === 'string' && FXRE.test(v) ? v : '');
+  const hnum = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+
+  // 체험 결과 요약(fx): 학생 기기의 S.done(틀린 라운드, 결정의 순간 결과)과 S.quest(스테이지별 정답률)로 만들어요.
+  function fxOf(id) {
+    const d = S.done && S.done[id]; if (!d) return '';
+    const out = [], H = hallOf(id), lv = d.level || S.level, qd = S.quest && S.quest[id];
+    if (H && Array.isArray(H.quest) && qd && qd.lv === lv && qd.parts) {
+      const Q = H.quest.filter(q => !q.lv || q.lv.includes(lv)), ps = Q.map(q => qd.parts[q.id]);
+      if (Q.length && ps.every(p => p && Array.isArray(p.results))) {
+        let b = 0, top = -1;
+        ps.forEach((p, k) => { const a = p.results.reduce((x, r) => x + (+r.score || 0), 0), m = p.results.reduce((x, r) => x + (+r.max || 0), 0), v = m ? a / m : 1; if (v >= top - 1e-9) { top = v; b = k; } }); // 같으면 뒤 스테이지
+        out.push('b' + Math.min(b, 3));
+      }
+    }
+    if (/^[SABC]$/.test(d.ending || '')) out.push('e' + d.ending);
+    if (Array.isArray(d.wrong)) {
+      const w = [];
+      for (const t of d.wrong) {
+        const x = String(t); if (!x.startsWith(id + '-')) continue;
+        const r = x.slice(id.length + 1).split('-')[0];
+        if (/^[a-z0-9_]{1,16}$/i.test(r) && !w.includes(r)) w.push(r);
+        if (w.length >= 4) break;
+      }
+      out.push('w=' + w.join('.'));
+    }
+    let f = out.join(';');
+    while (f.length > 80) f = f.replace(/\.[^.;=]*$/, '');
+    return fxOk(f);
+  }
+  // fx 글을 나눠요. 모르는 칸은 null 이에요(예전 기록이나 서버가 fx 를 버린 경우).
+  function fxParse(f) {
+    const o = { b: null, e: null, w: null };
+    for (const p of fxOk(f).split(';')) {
+      if (/^b[0-3]$/.test(p)) o.b = +p[1];
+      else if (/^e[SABC]$/.test(p)) o.e = p[1];
+      else if (p.startsWith('w=')) o.w = p.slice(2).split('.').filter(Boolean);
+    }
+    return o;
+  }
 
   // 학생 기기의 진행 기록(S.done)에서 기록을 만들어요. ids 를 주면 그 관만 넣어요.
   function build(sid, name, ids) {
     const list = (ids || Object.keys(S.done || {})).filter(id => S.done[id]).sort((a, b) => order(a) - order(b));
-    return { v: 1, s: String(sid).trim(), n: String(name).trim(), d: today(), h: list.map(id => { const x = S.done[id]; return [id, x.level || S.level, dayOf(x), +x.score || 0, +x.max || 0, +x.stars || 0, String(x.reflect || '')]; }) };
+    return { v: 1, s: String(sid).trim(), n: String(name).trim(), d: today(), h: list.map(id => { const x = S.done[id]; return [id, x.level || S.level, dayOf(x), +x.score || 0, +x.max || 0, +x.stars || 0, String(x.reflect || ''), fxOf(id)]; }) };
   }
   const encode = rec => { const body = b64e(JSON.stringify(rec)); return `${PFX}${body}.${check(body)}`; };
   function decode(raw) {
@@ -50,7 +93,7 @@ const REC = (() => {
     const halls = {};
     for (const x of r.h) {
       if (!Array.isArray(x) || typeof x[0] !== 'string' || !hallOf(x[0])) continue;
-      halls[x[0]] = { lv: String(x[1] || ''), date: String(x[2] || ''), sc: +x[3] || 0, mx: +x[4] || 0, st: +x[5] || 0, rf: String(x[6] || '').slice(0, 2000) };
+      halls[x[0]] = { lv: String(x[1] || ''), date: String(x[2] || ''), sc: +x[3] || 0, mx: +x[4] || 0, st: +x[5] || 0, rf: String(x[6] || '').slice(0, 2000), fx: fxOk(x[7]) };
     }
     return { ok: true, rec: { sid: r.s.slice(0, 20), name: r.n.slice(0, 20), made: String(r.d || ''), halls } };
   }
@@ -103,7 +146,35 @@ const REC = (() => {
     hit.sort((a, b) => b.n - a.n || a.i - b.i);
     return hit.length ? hit.slice(0, 2).map(x => x.s) : ['체험 후 느낀 점과 실천 다짐'];
   }
-  // 특기사항 초안: 이수한 체험관과 학생 생각 정리에서 고른 생활기록부 문구로 만들어요. 학생 글, 점수, 별, 이름은 넣지 않아요.
+  // 특기사항 문구 은행(js/stx/<관>.js 의 STX[관])이 쓸 만한지 봐요. 없거나 비어 있으면 예전 한 줄 문구를 써요.
+  const bankOf = id => { const B = typeof STX !== 'undefined' && STX && STX[id]; return B && Array.isArray(B.best) && B.best.some(x => Array.isArray(x) && x.some(y => typeof y === 'string' && y.trim())) ? B : null; };
+  const pickS = (arr, v) => { if (!Array.isArray(arr) || !arr.length) return ''; const x = arr[v % arr.length]; return typeof x === 'string' ? x.trim() : ''; };
+  const GENERIC = '체험 후 느낀 점과 실천 다짐';
+  // 문구 은행으로 한 관의 문장들을 만들어요. 체험 결과(fx)가 있으면 그대로, 없으면(예전 코드, 서버가 fx 를 버린 경우) 점수 비율과 학생별 해시로 골라요.
+  // 돌려주는 값: { main: [주제+잘한 점, 고친 점 또는 꾸준함], decide: 결정의 순간 문장, close: 소감 문장 }
+  function stxLine(st, id, tr) {
+    const B = bankOf(id); if (!B) return null;
+    const x = st.halls[id], key = String(st.sid || '') + id, v = hnum(key) % 2;
+    const f = fxParse(x.fx), ratio = x.mx > 0 ? x.sc / x.mx : null;
+    const nb = B.best.length, b = f.b != null ? f.b : hnum(key + 'b') % 4;
+    const best = pickS(B.best[Math.min(b, nb - 1)], v) || pickS(B.best[0], v);
+    let mid = '';
+    if (f.w) {
+      if (f.w.length) { const r = f.w.find(k => B.round && typeof B.round[k] === 'string' && B.round[k].trim()); mid = r ? B.round[r].trim() : ''; }
+      else mid = pickS(B.clean, v);
+    } else if (ratio != null && ratio >= 0.9) mid = pickS(B.clean, v);
+    let dec = '';
+    if (B.decide && typeof B.decide === 'object') {
+      const e = f.e || (ratio == null ? null : ratio >= 0.9 ? 'S' : ratio >= 0.75 ? 'A' : ratio >= 0.6 ? 'B' : 'C');
+      if (e) dec = pickS(B.decide[e], v);
+    }
+    const real = tr.filter(t => t !== GENERIC);
+    const close = real.length ? `소감문에서 ${real.join('과 ')}을 밝힘.` : pickS(B.close, hnum(key + 'c') % 4);
+    const topic = shortTopic(id).replace(/\s*,\s*/g, '·');
+    return { main: [`${topic} 체험에서 ${best}`, mid].filter(Boolean), decide: dec, close };
+  }
+  // 특기사항 초안: 이수한 체험관과 체험 결과, 학생 생각 정리에서 고른 생활기록부 문구로 만들어요. 학생 글, 점수, 별, 이름은 넣지 않아요.
+  // 생각 정리에 위험 표현이 있는 관은 넣지 않고 선생님이 직접 읽게 해요(careOf).
   function draft(st, limit = 500) {
     const list = ids(st).filter(id => hallOf(id));
     if (!list.length) return '';
@@ -114,14 +185,22 @@ const REC = (() => {
       ? `학교 필수교육 체험 프로그램에서 ${topics.join(', ')} 등 ${list.length}개 주제의 체험 활동을 모두 이수함.`
       : `학교 필수교육 체험 프로그램에서 ${topics.join(', ')} 주제의 체험 활동을 이수함.`;
     const seen = new Set();
-    const picks = list.map(id => ({ id, tr: traits(id, st.halls[id].rf), n: st.halls[id].rf.trim().length })).filter(x => x.tr.length).sort((a, b) => b.n - a.n)
-      .map(x => ({ ...x, tr: x.tr.filter(s => !seen.has(s) && seen.add(s)) })).filter(x => x.tr.length).slice(0, 3).sort((a, b) => order(a.id) - order(b.id));
+    const picks = list.filter(id => !risky(st.halls[id].rf)).map(id => ({ id, tr: traits(id, st.halls[id].rf), n: st.halls[id].rf.trim().length, bank: !!bankOf(id) }))
+      .filter(x => x.tr.length || x.bank).sort((a, b) => b.n - a.n)
+      .map(x => ({ ...x, tr: x.tr.filter(s => s === GENERIC && x.bank ? true : !seen.has(s) && seen.add(s)) })).filter(x => x.tr.length || x.bank).slice(0, 3).sort((a, b) => order(a.id) - order(b.id));
     const parts = [head];
+    const fits = line => [...parts, line].join(' ').length <= limit;
     for (const x of picks) {
+      const L = stxLine(st, x.id, x.tr);
+      if (L) {
+        const full = [...L.main, L.decide, L.close].filter(Boolean).join(' '), short = [...L.main, L.close].filter(Boolean).join(' ');
+        if (fits(full)) parts.push(full); else if (fits(short)) parts.push(short);
+        continue;
+      }
+      if (!x.tr.length) continue;
       const act = (typeof GOALS !== 'undefined' && GOALS[x.id] && GOALS[x.id].act) || `${shortTopic(x.id)} 체험 활동`;
       const line = `${shortTopic(x.id).replace(/\s*,\s*/g, '·')} 체험관에서 ${act}에 참여하고, 소감문에서 ${x.tr.join('과 ')}을 밝힘.`;
-      if ([...parts, line].join(' ').length > limit) break;
-      parts.push(line);
+      if (fits(line)) parts.push(line);
     }
     return parts.join(' ');
   }
@@ -224,7 +303,7 @@ const REC = (() => {
   }
   // 서버로 보낼 체험관 기록 (api.md 의 halls 모양)
   const sendList = only => build('', '', only).h.filter(x => hallOf(x[0])).slice(0, 20)
-    .map(x => ({ id: x[0], lv: x[1], date: x[2], score: x[3], max: x[4], stars: x[5], reflect: x[6].slice(0, 1000) }));
+    .map(x => ({ id: x[0], lv: x[1], date: x[2], score: x[3], max: x[4], stars: x[5], reflect: x[6].slice(0, 1000), fx: x[7] || '' }));
 
   // ---- 학생 화면: 이수 기록 내기 ----
   // one: 방금 마친 관 id (있으면 "이번 체험관만"을 고를 수 있어요). open: 처음부터 펼쳐 둘지.
@@ -556,7 +635,7 @@ const REC = (() => {
     const halls = {};
     for (const x of Array.isArray(r && r.halls) ? r.halls : []) {
       if (!x || typeof x.id !== 'string' || !hallOf(x.id)) continue;
-      halls[x.id] = { lv: String(x.lv || ''), date: String(x.date || ''), sc: +x.score || 0, mx: +x.max || 0, st: +x.stars || 0, rf: String(x.reflect || '').slice(0, 2000) };
+      halls[x.id] = { lv: String(x.lv || ''), date: String(x.date || ''), sc: +x.score || 0, mx: +x.max || 0, st: +x.stars || 0, rf: String(x.reflect || '').slice(0, 2000), fx: fxOk(x.fx) };
     }
     return { sid: String(r.sid || '').slice(0, 20), name: String(r.name || '').slice(0, 20), gender: r.gender === '남' || r.gender === '여' ? r.gender : '', made: String(r.created_at || ''), halls, rid: r.id };
   }
@@ -727,5 +806,5 @@ const REC = (() => {
     };
   }
 
-  return { PFX, check, build, encode, decode, codesInText, merge, draft, phrase, traits, csv, draftsCsv, neisBytes, panel, bindPanel, page, collect, sidProblem, fromRow, steps, privLine, privDetails, bindOpen, mount: server, on: () => !!apiBase() };
+  return { PFX, check, build, fxOf, fxParse, encode, decode, codesInText, merge, draft, phrase, traits, csv, draftsCsv, neisBytes, panel, bindPanel, page, collect, sidProblem, fromRow, steps, privLine, privDetails, bindOpen, mount: server, on: () => !!apiBase() };
 })();

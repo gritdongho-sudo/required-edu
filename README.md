@@ -38,12 +38,14 @@ js/config.js       <- 학교가 고치는 파일: 학교 이름, 기본 학교�
 js/help.js         <- 도움 연락처 (출처 확인된 번호만 학생 화면에 표시)
 js/curriculum.js   <- 교사용 편성 기준표, 관별 인정 차시 제안
 js/halls/*.js      <- 관별 장면과 내용, 생각 정리 질문
+js/stx/*.js        <- 관별 특기사항 문구 은행 (체험 결과에 따라 학생마다 다른 초안 문장)
+js/record.js       <- 이수 코드, 선생님께 보내기, 교사 대시보드, 특기사항 초안
 js/play.js         <- 한 화면 무대, 핵심 카드, 사람 그림 같은 공통 도구
 js/games.js        <- 예전 게임 틀 (지금은 쓰지 않음)
 js/app.js          <- 화면 흐름 (#hall-<id>, #teacher, #cert)
 ```
 
-새 관을 더하려면 `js/halls/`에 파일을 만들고 `HALLS.push({...})`로 등록한 뒤 `index.html`에 script 한 줄, `config.js`에 켜기 한 줄, `curriculum.js`의 `HALL_CREDIT`에 한 줄을 넣습니다.
+새 관을 더하려면 `js/halls/`에 파일을 만들고 `HALLS.push({...})`로 등록한 뒤 `index.html`에 script 한 줄, `config.js`에 켜기 한 줄, `curriculum.js`의 `HALL_CREDIT`에 한 줄을 넣습니다. 특기사항 문구 은행은 `js/stx/<id>.js`에 `STX.<id> = {...}`로 만들고 `index.html`의 record.js 앞에 script 한 줄을 넣습니다(없으면 예전 한 줄 문구를 씁니다).
 
 ## 지켜야 할 것
 
