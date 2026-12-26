@@ -86,3 +86,5 @@ body[data-role="student"] .t-only{display:none}
 .en-more .rec-offline.en-in{margin:0;border-top:0}
 .en-more .rec-offline h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .en-more .goal-grid{margin-top:var(--sp-2)}
+.en-cons-h{margin:var(--sp-3) 0 4px;font-size:var(--fs-sm)}
+.en-cons{width:100%;box-sizing:border-box;font:inherit;font-size:var(--fs-sm);line-height:1.6;padding:10px 12px;border:2px solid var(--ink);border-radius:var(--r-sm);background:#fff;resize:vertical;white-space:pre-wrap}

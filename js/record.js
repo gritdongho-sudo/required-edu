@@ -162,7 +162,8 @@ const REC = (() => {
   const apiBase = () => String((typeof CONFIG !== 'undefined' && CONFIG.API_BASE) || '').trim().replace(/\/+$/, '');
   const NET = '서버에 닿지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 해 주세요.';
   const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  // 개인정보 안내(초안: 학교 개인정보 보호 담당자와 확인한 뒤 고쳐 써요). 보관 기간은 CONFIG.RETENTION_DAYS 를 따라요.
+  // 개인정보 안내. 보관 기간은 CONFIG.RETENTION_DAYS 를 따라요 (서버 worker/wrangler.toml 의 RETENTION_DAYS 와 같게).
+  // 만 14세 미만: 개인정보 보호법 제22조의2. 학교가 보호자 동의를 받고, 동의하지 않은 학생은 서버로 보내지 않고 이수 코드로 내요.
   function keepDays() { const d = Number((typeof CONFIG !== 'undefined' && CONFIG.RETENTION_DAYS) || 0); return d > 0 ? d : 0; }
   function keepLine() { const d = keepDays(); return d ? ` 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : ''; }
   function privacyBox() {
@@ -171,13 +172,26 @@ const REC = (() => {
             <summary>개인정보 안내 · 만 14세 미만 학생은 꼭 읽어요</summary>
             <ul>
               <li><b>보내는 것</b> 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리</li>
-              <li><b>쓰는 곳</b> 선생님이 필수교육을 마쳤는지 확인하고, 생활기록부를 쓸 때 참고해요. 다른 데에는 쓰지 않아요.</li>
-              <li><b>볼 수 있는 사람</b> 이 선생님 코드를 만든 선생님만 비밀번호로 봐요.</li>
+              <li><b>쓰는 곳</b> 선생님이 필수교육 이수를 확인하고 생활기록부를 쓸 때 참고해요. 다른 데에는 쓰지 않아요.</li>
+              <li><b>볼 수 있는 사람</b> 이 선생님 코드를 만든 선생님만 비밀번호로 로그인해서 봐요.</li>
               <li><b>보관 기간</b> ${d ? `보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 선생님은 그 전에도 지울 수 있어요.` : '선생님이 다 쓰고 지울 때까지 서버에 남아요.'}</li>
-              <li><b>만 14세 미만이라면</b> 보호자 동의가 필요할 수 있어요. 보내기 전에 선생님께 동의를 받았는지 먼저 물어봐요.</li>
-              <li><b>보내지 않아도 돼요</b> 서버로 보내고 싶지 않으면 아래 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 선생님께 직접 내요. 이 코드는 서버로 가지 않아요.</li>
+              <li><b>만 14세 미만</b> 학교에서 보호자 동의를 받은 학생만 보내요. 동의했는지 모르겠으면 보내기 전에 선생님께 물어봐요.</li>
+              <li><b>보내지 않아도 돼요</b> 아래 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 선생님께 직접 내도 돼요. 이수 코드는 서버로 가지 않아요.</li>
             </ul>
           </details>`;
+  }
+  // 학교에서 가정통신문에 그대로 붙여 쓸 수 있는 보호자 동의 문안 (개인정보 보호법 제15조 제2항의 네 가지: 목적, 항목, 보유 기간, 거부할 권리와 불이익)
+  function consentText() {
+    const d = keepDays();
+    return ['[필수교육 체험관 이용과 학생 기록 수집·이용 동의]',
+      '1. 수집·이용 목적: 학교 필수교육(창의적 체험활동) 이수 확인과 학교생활기록부 작성 참고',
+      '2. 수집 항목: 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·생각 정리 글',
+      `3. 보유·이용 기간: 학생이 기록을 보낸 날부터 ${d || '○○'}일 (기간이 지나면 서버에서 자동 삭제)`,
+      '4. 동의를 거부할 권리와 불이익: 동의하지 않을 수 있으며, 동의하지 않아도 체험관 활동과 이수 인정은 똑같이 할 수 있습니다. 이 경우 기록은 서버로 보내지 않고 이수 코드로 담임(담당) 교사에게 직접 냅니다.',
+      '',
+      '학생 이름: __________  학번: ______',
+      '위 내용에 동의합니다. (  ) 동의함  (  ) 동의하지 않음',
+      '보호자 이름: __________ (서명) ______   20__년 __월 __일'].join('\n');
   }
   // 학번 5자리: 학년(1~3) + 반(01~20) + 번호(01~50)
   function sidProblem(sid) {
@@ -420,16 +434,25 @@ const REC = (() => {
   function privLine(id) {
     const d = keepDays();
     const head = apiBase() ? (d ? `학생 기록은 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : '학생 기록은 선생님이 지울 때까지 서버에 남아요.') : '이수 코드 정리는 이 브라우저 안에서만 해요.';
-    return `<p class="en-priv" role="note">${head} 만 14세 미만 학생은 보호자 동의가 필요할 수 있어요. <button type="button" class="en-open" data-open="${id}">자세히 보기</button></p>`;
+    return `<p class="en-priv" role="note">${head} 만 14세 미만 학생은 학교에서 보호자 동의를 받은 뒤 보내게 해 주세요. <button type="button" class="en-open" data-open="${id}">동의서 문안과 자세한 안내</button></p>`;
   }
   function privDetails(id) {
-    const on = !!apiBase();
-    return `<details class="en-more" id="${id}"><summary><span class="en-sum-t">개인정보 · 보관 기간 · 만 14세 미만</span><small>서버에 남는 것, 지워지는 때, 보호자 동의</small></summary>
+    const on = !!apiBase(), d = keepDays();
+    return `<details class="en-more" id="${id}"><summary><span class="en-sum-t">개인정보 · 보관 기간 · 만 14세 미만</span><small>서버에 남는 것, 지워지는 때, 보호자 동의서 문안</small></summary>
       <div class="rec-warn en-in" role="note"><ul>
         ${on
-          ? '<li>학생이 보낸 기록은 서버에 저장되고, 선생님 코드와 비밀번호로 로그인해야 볼 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>' + (keepDays() ? `<li><b>받은 기록은 학생이 보낸 날부터 ${keepDays()}일이 지나면 서버에서 저절로 지워져요.</b> 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요.</li>` : '') + '<li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)의 기록을 받기 전에, 보호자 동의가 필요한지 학교 개인정보 보호 담당자와 확인해 주세요. 동의가 필요하면 만 14세 미만은 보호자(법정대리인) 동의를 받아야 해요(개인정보 보호법 제22조의2). 가정통신문에 이 사이트 이용을 함께 안내하는 방법이 있어요.</li><li>붙여 넣은 이수 코드는 이 브라우저 안에서만 정리해요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'
+          ? `<li><b>서버에 남는 것</b> 학생이 보낸 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리. 선생님 쪽은 학교 이름, 선생님 이름, 알아볼 수 없게 바꾼(해시) 비밀번호만 남아요.</li>
+        <li><b>볼 수 있는 사람</b> 선생님 코드를 만든 선생님만 비밀번호로 로그인해서 봐요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요.</li>
+        ${d ? `<li><b>보관 기간</b> 학생이 보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요. 다 쓴 기록은 이 화면에서 바로 지울 수 있어요.</li>` : '<li><b>보관 기간</b> 선생님이 지울 때까지 남아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>'}
+        <li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)은 기록을 보내기 전에 학교에서 보호자(법정대리인) 동의를 받아 주세요(개인정보 보호법 제22조의2). 아래 문안을 가정통신문에 붙여 쓰면 돼요.</li>
+        <li><b>동의하지 않은 학생</b>은 서버로 보내지 않고, 배지 화면의 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 직접 내게 해 주세요. 이수 인정은 똑같이 할 수 있어요.</li>
+        <li><b>내려받은 CSV</b>에는 학생 글이 들어 있어요. 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>`
           : '<li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'}
-      </ul></div></details>`;
+      </ul>
+      ${on ? `<p class="en-cons-h"><b>가정통신문용 보호자 동의서 문안</b> 그대로 복사해서 쓰면 돼요.</p>
+      <textarea class="en-cons" id="${id}-cons" rows="11" readonly aria-label="보호자 동의서 문안">${esc(consentText())}</textarea>
+      <div class="row-end"><button type="button" class="btn small" data-copy="${id}-cons">문안 복사</button></div><p class="rec-msg" id="${id}-cmsg" role="status"></p>` : ''}
+      </div></details>`;
   }
   function nisDetails() {
     return `<details class="en-more" id="rnis"><summary><span class="en-sum-t">생활기록부에 옮기기 전에 꼭 확인해 주세요</span><small>초안은 출발점, 점수는 적지 않기, 글자 수</small></summary>
@@ -441,6 +464,10 @@ const REC = (() => {
   }
   // [data-open] 단추: 접힌 상자를 펴고 그 자리로 가요.
   function bindOpen(root) {
+    root.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+      const ta = root.querySelector('#' + b.dataset.copy); if (!ta) return;
+      copyText(ta.value, ta, root.querySelector('#' + b.dataset.copy.replace(/-cons$/, '-cmsg')), '문안을 복사했어요. 가정통신문에 붙여 넣어요.');
+    });
     root.querySelectorAll('[data-open]').forEach(b => b.onclick = e => {
       e.preventDefault();
       const d = root.querySelector('#' + b.dataset.open); if (!d) return;
@@ -541,7 +568,7 @@ const REC = (() => {
     box.innerHTML = `${note ? `<p class="rec-msg ${kind || 'err'}" role="status">${esc(note)}</p>` : ''}<div class="tauth">
       <form class="tcard" id="treg" novalidate>
         <h2>처음이에요: 등록하기</h2>
-        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.${keepDays() ? ` 학생 기록은 보낸 날부터 ${keepDays()}일 뒤 저절로 지워져요.` : ''}</p>
+        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.${keepDays() ? ` 학생 기록은 보낸 날부터 ${keepDays()}일 뒤 저절로 지워져요. 만 14세 미만 학생은 학교에서 보호자 동의를 먼저 받아 주세요.` : ''}</p>
         <div class="rec-form one">
           <label>학교 이름<input id="tsch" maxlength="40" autocomplete="organization"></label>
           <label>선생님 이름<input id="ttn" maxlength="20" autocomplete="name"></label>
