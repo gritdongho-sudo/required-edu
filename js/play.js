@@ -6,7 +6,26 @@ const byLv = o => (typeof o !== 'object' || o === null ? o : o[S.level] !== unde
 const pickLv = arr => arr.filter(x => !x.lv || x.lv.includes(S.level));
 
 // 화면이 바뀌면 멈추는 지연 실행
-function later(el, n, fn) { const id = setTimeout(() => { if (el.isConnected) fn(); }, ms(n)); return id; }
+function later(el, n, fn) {
+  const id = setTimeout(() => {
+    if (!el.isConnected) return;
+    if (HOLD && !HOLD.isConnected) holdOff();
+    if (HOLD && !HOLD.contains(el)) { HOLDQ.push([el, fn]); return; }
+    fn();
+  }, ms(n));
+  return id;
+}
+// 라운드 표지가 라운드 위에 덮여 있는 동안에는 later 로 잡은 일(시간 막대, 떨어지는 카드 등)을 멈춰 두었다가, 표지가 걷히면 이어 가요.
+// 표지 안의 일(표지 자동 넘김)은 멈추지 않아요. 표지가 다른 까닭으로 사라져도 곧 풀려요.
+let HOLD = null, HOLDQ = [];
+function holdOn(el) {
+  HOLD = el; HOLDQ = [];
+  const w = () => { if (HOLD !== el) return; if (!el.isConnected) holdOff(); else setTimeout(w, 300); };
+  setTimeout(w, 300);
+}
+function holdOff() { HOLD = null; const q = HOLDQ; HOLDQ = []; q.forEach(([el, fn]) => { if (el.isConnected) fn(); }); }
+// 라운드를 여는 쪽(app.js)이 '스테이지 1 · 라운드 1 / 2' 같은 표를 여기 두면, 그 라운드의 첫 시작 판이 가져가 판 위에 달아요(가져가면 null).
+let PAD_TAG = null;
 
 // 오락실 키보드: 게임이 도는 동안만 document 에서 키를 들어요. 돌려준 off() 로 떼고, 무대가 화면에서 사라지면 저절로 떼요.
 // 글자 칸에 입력 중이거나, Ctrl·Alt·Meta 를 누르고 있거나, 꾹 눌러 반복되는 키는 무시해요.
@@ -322,7 +341,8 @@ function arcade(F, o = {}) {
 function startPad(F, title, sub, go) {
   const fit = F.scene.querySelector('.el-fit') || F.scene;
   const p = document.createElement('div'); p.className = 'ar-start';
-  p.innerHTML = `<div><b>${esc(title)}</b><p>${esc(sub)}</p><button class="btn primary big">시작!</button></div>`;
+  const tag = PAD_TAG; PAD_TAG = null;
+  p.innerHTML = `<div>${tag ? `<span class="ar-rno">${esc(tag)}</span>` : ''}<b>${esc(title)}</b><p>${esc(sub)}</p><button class="btn primary big">시작!</button></div>`;
   fit.appendChild(p);
   const b = p.querySelector('button'); b.focus({ preventScroll: true });
   // 라운드 시작 판을 스페이스로 넘기면 포커스가 이 버튼으로 와요. 일부 브라우저(Firefox 등)는 그 스페이스를 뗄 때

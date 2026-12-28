@@ -650,7 +650,7 @@ function vqArt(id) {
     ${[[150, 112], [214, 112]].map(([x, y]) => `<rect x="${x}" y="${y}" width="52" height="14" rx="3" fill="#c08457" stroke="${K}" stroke-width="2.5"/><path d="M${x + 6} ${y + 14}v12M${x + 46} ${y + 14}v12" stroke="${K}" stroke-width="2.5"/>`).join('')}
     ${P('#f59e0b', 'sad', 18, 66, .72)}<rect x="12" y="104" width="16" height="22" rx="4" fill="#38bdf8" stroke="${K}" stroke-width="2.5"/>
     ${P('#ef4444', '', 146, 58, .62)}${P('#0ea5e9', 'phone', 180, 60, .6)}${P('#a855f7', '', 222, 58, .62)}
-    <g transform="translate(176 42)"><rect width="40" height="18" rx="9" fill="#fff" stroke="${K}" stroke-width="2"/><text x="20" y="13" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">수군수군</text></g>
+    <g transform="translate(230 30)"><rect width="44" height="19" rx="9.5" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M11 17.5 l-7 9.5 l13 -9.5" fill="#fff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><text x="22" y="13.5" text-anchor="middle" font-family="Jua" font-size="10" fill="${K}">수군수군</text></g>
     ${thermo(45)}`, '3월 교실, 혼자 서 있는 전학생과 수군거리는 친구들');
   if (id === 'q2') return wrap('#dbeafe', `<rect y="98" width="320" height="82" fill="#86c96b"/><path d="M0 98h320" stroke="${K}" stroke-width="2.5"/>
     <ellipse cx="140" cy="140" rx="130" ry="30" fill="none" stroke="#fff" stroke-width="5"/>

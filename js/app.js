@@ -25,8 +25,9 @@ function bindLevel() {
 }
 function helpBar(h) {
   const rows = h.help.map(id => HELP[id]).filter(x => x && x.tel !== null);
-  document.getElementById('helpbar').innerHTML = rows.length ? `<b>도움이 필요하면</b>` + rows.map(x => x.tel
-    ? `<a href="tel:${esc(x.tel)}">${esc(x.name)} <strong>${esc(x.tel)}</strong>${x.sms && x.sms !== x.tel ? ` (문자 ${esc(x.sms)})` : ''}</a>`
+  // 한 줄 띠: PC는 한 줄, 휴대폰은 옆으로 미는 한 줄(css/inhall.css). 번호는 그대로 눌러 전화해요.
+  document.getElementById('helpbar').innerHTML = rows.length ? `<b>도움<span class="hb-x">이 필요하면</span></b>` + rows.map(x => x.tel
+    ? `<a href="tel:${esc(x.tel)}">${esc(x.name)} <strong>${esc(x.tel)}</strong>${x.sms && x.sms !== x.tel ? `<span class="hb-sms">(문자 ${esc(x.sms)})</span>` : ''}</a>`
     : `<span>${esc(x.name)}</span>`).join('') : '';
   document.getElementById('helpbar').hidden = !rows.length;
 }
@@ -180,10 +181,15 @@ function hallRun(h) {
   const rfIdx = Q ? Q.length : stages.length + off;
   const total = steps.length;
   const sty = `--c:${h.color};--cs:${h.cs}`;
-  const head = (k, label) => `<div class="hall-head p-${h.id}" style="${sty}">
-    <a href="#" class="btn small back">체험관 목록</a><span class="mark sm">${ART.icon(h.id)}</span><div><small>${esc(h.topic)}</small><h2>${esc(h.title)}</h2></div><span class="lvtag">${LEVELS[S.level].name}</span></div>
-    <ol class="dots" style="${sty}" aria-label="진행 ${Math.max(k + 1, 0)} / ${total}">${steps.map((t, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><b>${i < k ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
-    ${label ? `<p class="stage">${esc(label)}${deep && ctx.xp ? `<span class="xp-tot">${ctx.xp} XP</span>` : ''}</p>` : ''}`;
+  // 체험관 머리띠: 목록 단추, 관 이름(한 줄), 학교급, 진행 점을 한 띠에 모아 화면 위쪽을 적게 써요.
+  // 스테이지 지도·브리핑·생각 정리에서는 진행 점이 이미 지금 단계를 보여 주므로 따로 단계 이름표를 달지 않아요.
+  const head = (k, label) => {
+    const lab = label && !/^스테이지 \d+ · /.test(label) && label !== '생각 정리' ? label : '';
+    return `<div class="hall-head hh p-${h.id}" style="${sty}">
+    <a href="#" class="btn small back" aria-label="체험관 목록"><span class="hh-bk" aria-hidden="true">◀</span><span class="hh-bx">체험관 </span>목록</a><span class="mark sm">${ART.icon(h.id)}</span><div class="hh-t"><small>${esc(h.topic)}</small><h2>${esc(h.title)}</h2></div><span class="lvtag">${LEVELS[S.level].name}</span>
+    <ol class="dots" style="${sty}" aria-label="진행 ${Math.max(k + 1, 0)} / ${total}">${steps.map((t, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"${i === k ? ' aria-current="step"' : ''}><b>${i < k ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ol></div>
+    ${lab ? `<p class="stage">${esc(lab)}${deep && ctx.xp ? `<span class="xp-tot">${ctx.xp} XP</span>` : ''}</p>` : ''}`;
+  };
 
   const intro = () => {
     RETRY = null;
@@ -221,12 +227,38 @@ function hallRun(h) {
     window.scrollTo(0, 0);
     const g0 = app.querySelector('#g');
     if (deep) {
-      g0.innerHTML = `<div class="rd-splash" role="button" tabindex="0" aria-label="라운드 시작"><span>${Q ? `스테이지 ${qi + 1} · ` : ''}라운드 ${i + 1} / ${cur.length}</span><b>${esc(st.label)}</b><p>${esc(sub(byLv(st.what)))}</p><small>눌러서 바로 시작</small></div>`;
-      const sp = g0.querySelector('.rd-splash'); let gone = false; SFX.card();
-      const go = () => { if (gone) return; gone = true; run(); };
-      sp.onclick = go; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-      later(sp, 2600, go);
+      // 라운드 시작은 한 번만 누르게: 라운드를 먼저 열어 보고, 라운드가 제 시작 판(startPad)을 띄우면 그 판에 '스테이지·라운드' 표를 달아 그것 하나만 눌러요.
+      // 시작 판이 없는 라운드만 예전처럼 라운드 표지(rd-splash)를 위에 덮고, 표지가 있는 동안은 라운드의 시간(later)을 멈춰 둬요.
+      const tag = `${Q ? `스테이지 ${qi + 1} · ` : ''}라운드 ${i + 1} / ${cur.length}`;
+      PAD_TAG = tag;
+      try { run(); } finally { const used = PAD_TAG === null; PAD_TAG = null; if (!used && g0.isConnected) splash(tag); }
     } else run();
+    function splash(tag) {
+      const sp = document.createElement('div'); sp.className = 'rd-splash rd-over';
+      sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.setAttribute('aria-label', `라운드 시작: ${st.label}`);
+      sp.innerHTML = `<span>${esc(tag)}</span><b>${esc(st.label)}</b><p>${esc(sub(byLv(st.what)))}</p><small>눌러서 바로 시작</small>`;
+      const kids = [...g0.children], prev = document.activeElement;
+      kids.forEach(c => c.setAttribute('inert', ''));
+      g0.classList.add('rd-held'); g0.appendChild(sp); holdOn(sp); SFX.card();
+      sp.focus({ preventScroll: true });
+      let gone = false, spc = false;
+      const go = () => {
+        if (gone) return; gone = true; removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true);
+        sp.remove(); g0.classList.remove('rd-held'); kids.forEach(c => c.removeAttribute('inert')); holdOff();
+        const f = prev && prev !== document.body && prev.isConnected ? prev : g0.querySelector('button:not([disabled])');
+        if (f) f.focus({ preventScroll: true });
+      };
+      // 표지가 떠 있는 동안 키는 표지만 받아요(아래 라운드의 단축키가 먼저 움직이지 않게). 스페이스는 뗄 때 넘겨서, 뗀 키가 라운드 단추를 누르지 않게 해요.
+      const live = () => {
+        if (!sp.isConnected) { removeEventListener('keydown', kd, true); removeEventListener('keyup', ku, true); return false; }
+        const a = document.activeElement; return !a || a === document.body || sp.contains(a) || g0.contains(a);
+      };
+      const kd = e => { if (!live()) return; e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); spc = true; } };
+      const ku = e => { if (!live()) return; e.stopPropagation(); if (spc && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); go(); } };
+      addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
+      sp.onclick = go;
+      later(sp, 2600, go);
+    }
     function run() {
       RETRY = () => stage(i);
       // 라운드 안에서 쓰는 정보: 지금 라운드 id(개인 최고 기록 자리), 끝 카드 단추 글자(결정의 순간 등)
