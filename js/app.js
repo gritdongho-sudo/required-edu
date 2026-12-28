@@ -60,8 +60,16 @@ function hubState(h, d, best) {
   const st = hubStars(d);
   const top = d
     ? `<span class="state hs-got"><b class="hs-ok">완료</b> 배지 획득${st === null ? '' : ` <span class="hs-stars" role="img" aria-label="별 3개 중 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`}</span>`
-    : `<span class="state">${esc(h.genre)}</span>`;
+    : hubChip(h);
   return top + (best != null ? `<span class="hs-best">게임 최고 ${best}점</span>` : '');
+}
+// 카드의 노란 칩은 짧게(예: 4스테이지 · 10라운드). 긴 설명(h.genre)은 title과 화면 읽기 프로그램용 글자로 남겨요.
+function hubChip(h) {
+  const g = String(h.genre || ''), r = g.match(/([\d~]+)\s*라운드/), n = Array.isArray(h.quest) ? h.quest.length : 0;
+  const short = n && r ? `${n}스테이지 · ${r[1]}라운드` : '';
+  return short
+    ? `<span class="state" title="${esc(g)}"><span aria-hidden="true">${short}</span><span class="vh">${esc(g)}</span></span>`
+    : `<span class="state">${esc(g)}</span>`;
 }
 
 function hub() {
@@ -73,15 +81,16 @@ function hub() {
       <h1>학교 필수교육 체험관</h1>
       <p>읽고 듣는 대신 직접 판정하고, 고르고, 결정해요. 체험관 하나를 마치면 배지를 받고, 모두 마치면 이수증이 나와요.</p>
       <div class="hero-row">${levelSwitch()}</div>
+      ${(() => { const nx = hs.find(h => !S.done[h.id]); return nx
+        ? `<a class="btn primary hero-go" href="#hall-${nx.id}">${n ? '이어서' : '첫 체험관'}: ${esc(nx.title)}</a>`
+        : (hs.length ? '<a class="btn primary hero-go" href="#cert">이수증 받기</a>' : ''); })()}
     </div>
     <div class="board">${hs.map((h, k) => {
       const d = S.done[h.id];
       return `<a class="hall-tile p-${h.id}${d ? ' done' : ''}" href="#hall-${h.id}" style="--c:${h.color};--cs:${h.cs}">
-        <span class="tile-no">${k + 1}</span><span class="mark">${ART.icon(h.id)}</span>
-        <span class="topic">${esc(h.topic)}</span>
-        <strong>${esc(h.title)}</strong>
-        <span class="sum">${esc(h.summary)}</span>
-        ${hubState(h, d, bests[h.id])}
+        <span class="tile-no">${k + 1}</span>
+        <span class="tk-top"><span class="topic">${esc(h.topic)}</span><span class="mark">${ART.icon(h.id)}</span><strong>${esc(h.title)}</strong></span>
+        <span class="tk-bot"><span class="sum">${esc(h.summary)}</span><span class="tk-chips">${hubState(h, d, bests[h.id])}</span></span>
       </a>`; }).join('')}</div>
   </section>
   <section class="panel route">
