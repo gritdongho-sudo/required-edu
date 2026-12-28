@@ -108,8 +108,8 @@ function drCabinet(el, done, ctx) {
     { id: 'cold', k: 'box', n: '어린이 감기약 (어른과 함께)', a: 'take', why: '어른과 함께 설명서의 양과 때를 지켜 먹어요', lv: 'e' },
   ]);
   let open = false, cnt = 0, score = 0; const wrong = [];
+  // 약장(왼쪽)과 바구니 세 개(오른쪽) 두 칸만 둬요. 예전의 빈 장식 칸(dr-tile)이 격자 한 칸을 차지해 약장이 오른쪽 위로 밀리고 판이 아래로 넘쳤어요.
   const F = elFrame(el, `<div class="el-fit dr-bath">
-      <div class="dr-tile" aria-hidden="true"></div>
       <div class="dr-cab"><div class="dr-shelves">${shuffle(items).map(it => `<button class="dr-item" data-i="${it.id}">${drItemSvg(it.k)}<small>${esc(it.n)}</small></button>`).join('')}</div>
         <button class="dr-door l" id="dl" aria-label="약장 문 열기"><i></i></button><button class="dr-door r" id="dr" aria-label="약장 문 열기"><i></i></button></div>
       <div class="dr-trays"><div class="dr-tray take"><b>먹어도 돼요</b><span id="t-take"></span></div><div class="dr-tray tell"><b>어른에게 알려요</b><span id="t-tell"></span></div><div class="dr-tray ret"><b>수거함</b><span id="t-ret"></span></div></div>
