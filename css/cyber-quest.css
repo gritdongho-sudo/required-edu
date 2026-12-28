@@ -108,5 +108,7 @@
   .cq-bot{position:absolute;left:2%;bottom:2%;width:16cqi;margin:0}
   .cq-tk{width:100%}
   .cq-sink{font-size:clamp(13px,4.2cqi,18px)}
+  /* 도장 이름이 두 줄로 칸을 꽉 채우면 왼쪽 위 숫자 키 표시(1·2·3)와 겹쳐요. 숫자 키 표시가 있을 때만 이름을 그 아래로 내려요 */
+  .el-fit .cq-stamp:has(> kbd){padding-top:20px}
 }
 @media (prefers-reduced-motion:reduce){.cq-post,.cq-tk.in,.cq-verd,.cq-mark,.cq-clues li,.cq-srcbox{animation:none}.cq-lock.run .cq-atk-h i{animation:none}}

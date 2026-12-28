@@ -145,3 +145,9 @@
   .lfq-bat{width:40px}
   .lfq-cc{max-width:none;flex:1 1 45%;font-size:var(--fs-xs)}
 }
+
+/* 함께 가는 복도 (세로 화면): 처음 "뭐라고 할까요?" 상자가 떠 있는 동안에는 문 이름표를 감춰요.
+   두 번째 줄 문 이름표(반 단톡방, 빈 교실)가 상자의 단추 글자 뒤에 겹쳐 보이던 것을 없애요. 상자를 닫으면 바로 다시 보여요 */
+@container elscene (max-aspect-ratio:1/1){
+  .lf-hall:has(> .lf-ask) .lf-plate{visibility:hidden}
+}

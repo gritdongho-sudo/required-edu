@@ -125,4 +125,23 @@
   .dq-pfoot{display:none}.dq-who{grid-template-columns:1fr}.dq-who .fig{display:none}
   .dq-ctl{overflow-y:auto;overscroll-behavior:contain}.dq-pow{min-height:70px}
 }
+/* 쉬운 안내문: 세로 화면에서 "글씨 크게"를 켜면 오히려 작아지던 것을 바로잡아요 */
+@container elscene (max-aspect-ratio:1/1){.dq-pp.f-big .dq-line.fixed span{font-size:clamp(14px,4cqi,19px)}}
+/* 쉬운 안내문 (휴대폰 620px 이하): 고정 비율 무대를 풀어 줄과 카드를 안쪽 스크롤 없이 모두 펼쳐요.
+   좁은 칸 안에서 스크롤로 밀린 줄과 카드가 아래 칸(카드 제목, 고친 줄 칩) 자리까지 내려가 겹치던 것을 없애요 (결정의 순간·생명관과 같은 방식) */
+@media (max-width:620px){
+  .el-stage:has(.dq-poster){height:auto}
+  .el-scene:has(> .dq-poster){display:block;container-type:normal}
+  .el-fit.dq-poster{width:100%;max-height:none;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:10px;padding:10px}
+  .dq-poster .dq-pp{grid-template-rows:auto auto;gap:6px;padding:10px 12px;transform:none}
+  .dq-poster .dq-pfoot{display:none}
+  .dq-poster .dq-lines{grid-auto-rows:auto;gap:6px;overflow:visible}
+  .dq-poster .dq-tray{grid-template-rows:auto auto;gap:8px;padding:10px}
+  .dq-poster .dq-cards{grid-auto-rows:auto;gap:8px;overflow:visible;padding:2px}
+  .dq-poster .dq-fmts{gap:8px;overflow:visible}
+  .dq-poster .dq-line s,.dq-poster .dq-card,.dq-poster .dq-fmt{font-size:clamp(12px,3.4cqi,15px)}
+  .dq-poster .dq-line.fixed s{font-size:11px}
+  .dq-poster .dq-line.fixed span{font-size:clamp(13px,3.6cqi,16px)}
+  .dq-poster .dq-pp.f-big .dq-line.fixed span{font-size:clamp(15px,4.2cqi,19px)}
+}
 @media (prefers-reduced-motion:reduce){.dq-jack,.dq-ball{transition:none}.dq-shake,.dq-spot.dq-ok{animation:none}}
