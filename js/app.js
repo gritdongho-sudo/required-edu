@@ -66,7 +66,7 @@ function hubState(h, d, best) {
 }
 // 카드의 노란 칩은 짧게(예: 4스테이지 · 10라운드). 긴 설명(h.genre)은 title과 화면 읽기 프로그램용 글자로 남겨요.
 function hubChip(h) {
-  const g = String(h.genre || ''), r = g.match(/([\d~]+)\s*라운드/), n = Array.isArray(h.quest) ? h.quest.length : 0;
+  const g = String(h.genre || ''), r = g.match(/([\d~]+)\s*라운드/), n = Array.isArray(h.quest) ? h.quest.filter(x => !x.lv || x.lv.includes(S.level)).length : 0;
   const short = n && r ? `${n}스테이지 · ${r[1]}라운드` : '';
   return short
     ? `<span class="state" title="${esc(g)}"><span aria-hidden="true">${short}</span><span class="vh">${esc(g)}</span></span>`
