@@ -140,8 +140,10 @@ function roleScreen() {
   });
 }
 // 위쪽 줄: 학생에게는 선생님용 바로가기를 숨기고, 역할 바꾸기 단추를 보여요.
+// 선생님 화면(#teacher)과 교사 대시보드(#records)에서는 저장된 역할과 상관없이 '선생님'으로 보여요(저장된 역할은 바꾸지 않아요).
 function roleUI() {
-  const r = S.role === 'student' || S.role === 'teacher' ? S.role : '';
+  const tp = ['#teacher', '#records'].includes(location.hash);
+  const r = tp ? 'teacher' : S.role === 'student' || S.role === 'teacher' ? S.role : '';
   if (r) document.body.dataset.role = r; else delete document.body.dataset.role;
   const b = document.getElementById('rolesw');
   if (b) { b.hidden = !r; b.innerHTML = `<span class="tl-x">${r === 'teacher' ? '선생님' : '학생'} · </span>역할 바꾸기`; b.setAttribute('aria-label', `지금은 ${r === 'teacher' ? '선생님' : '학생'} 화면이에요. 역할 바꾸기`); }
@@ -255,15 +257,18 @@ function hallRun(h) {
     const start = text != null ? text : (S.drafts[h.id] != null ? S.drafts[h.id] : (S.done[h.id] ? S.done[h.id].reflect || '' : ''));
     app.innerHTML = (edit ? head(total - 1, '생각 정리 고치기') : head(rfIdx, '생각 정리')) + `<section class="panel rf-panel"><label for="rf" class="q">${esc(q)}</label>
       ${pic ? `<figure class="rf-pic"><figcaption>${esc(pic.cap)}</figcaption>${reflectPic(h.id, S.level)}<p>${esc(pic.txt)}</p></figure>` : ''}
-      ${GOALS[h.id]?.guide ? `<p class="rf-guide" id="rfg"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p>` : ''}
-      ${ex ? `<details class="rf-ex"><summary>예시 답 보기</summary><p>${esc(ex)}</p><small>예시는 그대로 옮기지 말고, 오늘 내가 한 체험으로 바꿔 써요.</small></details>` : ''}
-      <p class="rf-note" id="rfn">${min}자 이상 써요. 질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요. 쓰는 내용은 이 기기에 저절로 저장돼요.</p>
-      <textarea id="rf" rows="5" maxlength="600" aria-describedby="${GOALS[h.id]?.guide ? 'rfg ' : ''}rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
-      <p class="count" id="cc">0자 / ${min}자 이상</p><div id="care"></div>
+      ${GOALS[h.id]?.guide || ex ? `<div class="rf-help">${GOALS[h.id]?.guide ? `<p class="rf-guide rf-clamp" id="rfg"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p><button type="button" class="rf-tg" id="rfgm" aria-expanded="false" aria-controls="rfg">더 보기</button>` : ''}${ex ? `<button type="button" class="rf-tg rf-exb" id="rfxb" aria-expanded="false" aria-controls="rfxp">예시 답 보기</button>` : ''}</div>` : ''}
+      ${ex ? `<div class="rf-ex" id="rfxp" hidden><p>${esc(ex)}</p><small>예시는 그대로 옮기지 말고, 오늘 내가 한 체험으로 바꿔 써요.</small></div>` : ''}
+      <textarea id="rf" rows="4" maxlength="600" aria-describedby="${GOALS[h.id]?.guide ? 'rfg ' : ''}rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
+      <p class="count rf-count" id="rfn"><b id="cc">0자 / ${min}자 이상</b> <span>질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요. 쓰는 내용은 이 기기에 저절로 저장돼요.</span></p><div id="care"></div>
       <div class="row-end">${edit ? '<button class="btn ghost" id="rcx">고치지 않고 돌아가기</button>' : ''}<button class="btn primary" id="sv" disabled>${edit ? '고친 내용 살펴보기' : '내가 쓴 생각 살펴보기'}</button></div></section>`;
     window.scrollTo(0, 0);
     const ta = app.querySelector('#rf'), sv = app.querySelector('#sv');
     ta.value = start;
+    // 생각 도우미(한 줄로 접힘)와 예시 답: 눌러서 펴고 접어요
+    const tg = (id, on, off, fn) => { const b = app.querySelector('#' + id); if (b) b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(o)); b.textContent = o ? off : on; fn(o); }; };
+    tg('rfgm', '더 보기', '접기', o => app.querySelector('#rfg').classList.toggle('rf-clamp', !o));
+    tg('rfxb', '예시 답 보기', '예시 답 접기', o => { app.querySelector('#rfxp').hidden = !o; });
     const upd = () => {
       const n = ta.value.trim().length; app.querySelector('#cc').textContent = `${n}자 / ${min}자 이상`; sv.disabled = n < min;
       app.querySelector('#care').innerHTML = DANGER.some(w => ta.value.includes(w)) ? `<div class="care"><b>혹시 지금 많이 힘들어요?</b> 혼자 견디지 않아도 돼요. 자살예방 상담전화 109(24시간, 문자 109), 청소년상담 1388(24시간, 문자 1388), Wee클래스 선생님께 지금 이야기할 수 있어요. 위험할 땐 112에 전화해요.</div>` : '';

@@ -88,3 +88,17 @@ body[data-role="student"] .t-only{display:none}
 .en-more .goal-grid{margin-top:var(--sp-2)}
 .en-cons-h{margin:var(--sp-3) 0 4px;font-size:var(--fs-sm)}
 .en-cons{width:100%;box-sizing:border-box;font:inherit;font-size:var(--fs-sm);line-height:1.6;padding:10px 12px;border:2px solid var(--ink);border-radius:var(--r-sm);background:#fff;resize:vertical;white-space:pre-wrap}
+
+/* 교사 대시보드 위의 한 줄 3단계 (자세한 3단계는 선생님 화면에) */
+.en-mini-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-4);margin:var(--sp-2) 0 var(--sp-3)}
+.en-steps.en-mini{display:flex;flex-wrap:wrap;gap:var(--sp-2) 26px;margin:0}
+.en-steps.en-mini li{display:flex;align-items:center;gap:var(--sp-2);padding:4px 14px 4px 4px;border-width:2px;border-radius:var(--r-pill);box-shadow:none}
+.en-steps.en-mini b{width:30px;height:30px;border-width:2px;font-size:var(--fs-lg)}
+.en-steps.en-mini strong{font-size:var(--fs-lg);line-height:1.2}
+.en-steps.en-mini li:not(:last-child)::after{content:"→";left:auto;right:-21px;top:50%;bottom:auto;transform:translateY(-50%);font-size:18px}
+.en-mini-a{font-weight:800;color:var(--brand);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center}
+.en-mini-a::after{content:" →"}
+@media (max-width:560px){
+  .en-steps.en-mini{flex-direction:column;align-items:flex-start;gap:6px}
+  .en-steps.en-mini li:not(:last-child)::after{display:none}
+}

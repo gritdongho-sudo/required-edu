@@ -501,7 +501,13 @@ const REC = (() => {
 
   let fileCodes = [];
   // 선생님 화면과 교사 대시보드가 함께 쓰는 짧은 조각: 3단계, 개인정보 한 줄, 접어 둔 개인정보 안내
-  function steps() {
+  // mini: 교사 대시보드 위에 한 줄로 줄인 3단계(자세한 안내는 선생님 화면)
+  function steps(mini) {
+    if (mini && apiBase()) return `<div class="en-mini-row"><ol class="en-steps en-mini" aria-label="선생님이 할 일 3단계">
+        <li><b>1</b><strong>선생님 코드 만들기</strong></li>
+        <li><b>2</b><strong>학생에게 코드 알려 주기</strong></li>
+        <li><b>3</b><strong>받은 기록 보기</strong></li>
+      </ol><a class="en-mini-a" href="#teacher">자세한 안내는 선생님 화면</a></div>`;
     return apiBase()
       ? `<ol class="en-steps" aria-label="선생님이 할 일 3단계">
         <li><b>1</b><strong>선생님 코드 만들기</strong><span>아래에서 등록하면 6자리 코드가 나와요.</span></li>
@@ -561,11 +567,10 @@ const REC = (() => {
     app.innerHTML = `<section class="doc-page records en-page">
       <p class="crumb"><a href="#teacher">선생님 화면</a> › 교사 대시보드</p>
       <h1>교사 대시보드</h1>
-      <p class="lead">${on ? '선생님 코드로 학생 기록을 받아 표, CSV, 특기사항 초안으로 정리해요.' : '학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.'}</p>
-      ${steps()}
+      ${on ? '' : '<p class="lead">학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.</p>'}
+      ${steps(on)}
       ${privLine('rpriv')}
-      ${on ? '<div id="tsrv" class="tsrv"></div>' : ''}
-      <div class="en-go"><a class="btn" href="#watch">영상 시청관</a><a class="btn" href="#">체험관 해 보기</a><a class="btn ghost" href="#teacher">선생님 화면</a></div>
+      ${on ? '<div id="tsrv" class="tsrv"></div>' : '<div class="en-go"><a class="btn" href="#watch">영상 시청관</a><a class="btn" href="#">체험관 해 보기</a><a class="btn ghost" href="#teacher">선생님 화면</a></div>'}
       <div class="en-mores">
       ${nisDetails()}
       ${privDetails('rpriv')}
@@ -597,7 +602,7 @@ const REC = (() => {
       app.querySelector('#rfmsg').textContent = `파일 ${fs.length}개에서 코드 ${n}개를 읽었어요. 지금까지 파일에서 모은 코드는 ${fileCodes.length}개예요.`;
       run();
     };
-    if (on) server(app.querySelector('#tsrv'));
+    if (on) server(app.querySelector('#tsrv'), { fold: true });
   }
   function collect(text) {
     const items = String(text || '').split(/\r?\n/).map((l, k) => ({ code: l, src: `${k + 1}번째 줄` })).filter(x => x.code.trim()).concat(fileCodes);
@@ -639,14 +644,16 @@ const REC = (() => {
     }
     return { sid: String(r.sid || '').slice(0, 20), name: String(r.name || '').slice(0, 20), gender: r.gender === '남' || r.gender === '여' ? r.gender : '', made: String(r.created_at || ''), halls, rid: r.id };
   }
-  function server(box) {
+  // fold: 교사 대시보드에서는 로그인을 앞에 두고, 등록은 접어 둬요(선생님 화면에서는 둘 다 펼쳐 보여요).
+  function server(box, o) {
+    if (o && o.fold) box.dataset.fold = '1';
     const s = sess.get();
     if (s) dash(box, s); else auth(box);
   }
   function auth(box, note, kind) {
-    box.innerHTML = `${note ? `<p class="rec-msg ${kind || 'err'}" role="status">${esc(note)}</p>` : ''}<div class="tauth">
-      <form class="tcard" id="treg" novalidate>
-        <h2>처음이에요: 등록하기</h2>
+    const fold = box.dataset.fold === '1';
+    const reg = `<form class="tcard" id="treg" novalidate>
+        <h2 class="treg-h">처음이에요: 등록하기</h2>
         <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.${keepDays() ? ` 학생 기록은 보낸 날부터 ${keepDays()}일 뒤 저절로 지워져요. 만 14세 미만 학생은 학교에서 보호자 동의를 먼저 받아 주세요.` : ''}</p>
         <div class="rec-form one">
           <label>학교 이름<input id="tsch" maxlength="40" autocomplete="organization"></label>
@@ -656,8 +663,8 @@ const REC = (() => {
         </div>
         <div class="row-end"><button class="btn primary" id="tregb">등록하기</button></div>
         <p class="rec-msg" id="tregm" role="status"></p>
-      </form>
-      <form class="tcard" id="tlog" novalidate>
+      </form>`;
+    const log = `<form class="tcard" id="tlog" novalidate>
         <h2>로그인</h2>
         <p class="hint">등록할 때 받은 선생님 코드와 비밀번호를 넣어요. 로그인은 이 탭을 닫으면 끝나요.</p>
         <div class="rec-form one">
@@ -666,8 +673,10 @@ const REC = (() => {
         </div>
         <div class="row-end"><button class="btn primary" id="tlogb">로그인</button></div>
         <p class="rec-msg" id="tlogm" role="status"></p>
-      </form>
-    </div>`;
+      </form>`;
+    box.innerHTML = `${note ? `<p class="rec-msg ${kind || 'err'}" role="status">${esc(note)}</p>` : ''}${fold
+      ? `<div class="tauth tauth-fold">${log}<details class="tregd" id="tregd"><summary><b>처음이에요?</b> 등록해서 선생님 코드 만들기</summary>${reg}</details></div>`
+      : `<div class="tauth">${reg}${log}</div>`}`;
     const $ = q => box.querySelector(q);
     const say = (el, t, k) => { el.textContent = t; el.className = 'rec-msg' + (k ? ' ' + k : ''); };
     $('#tlc').oninput = e => { const v = cleanCode(e.target.value).slice(0, 6); if (v !== e.target.value) e.target.value = v; };
