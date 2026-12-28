@@ -166,7 +166,7 @@ function roleScreen() {
 // 위쪽 줄: 학생에게는 선생님용 바로가기를 숨기고, 역할 바꾸기 단추를 보여요.
 // 선생님 화면(#teacher)과 교사 대시보드(#records)에서는 저장된 역할과 상관없이 '선생님'으로 보여요(저장된 역할은 바꾸지 않아요).
 function roleUI() {
-  const tp = ['#teacher', '#records'].includes(location.hash);
+  const tp = ['#teacher', '#records'].includes(location.hash) || /^#lesson(-|$)/.test(location.hash);
   const r = tp ? 'teacher' : S.role === 'student' || S.role === 'teacher' ? S.role : '';
   if (r) document.body.dataset.role = r; else delete document.body.dataset.role;
   const b = document.getElementById('rolesw');
@@ -503,7 +503,7 @@ function teacher() {
     ${REC.steps()}
     ${REC.privLine('tpriv')}
     ${on ? '<div id="tsrv" class="tsrv"></div>' : `<a class="rec-cta" href="#records"><b>교사 대시보드</b><span>학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.</span></a>`}
-    <div class="en-go"><a class="btn primary big" href="#watch">영상 시청관</a><a class="btn big" href="#">체험관 해 보기</a>${on ? '<a class="btn ghost" href="#records">교사 대시보드 (이수 코드 정리)</a>' : ''}</div>
+    <div class="en-go"><a class="btn primary big" href="#watch">영상 시청관</a><a class="btn big" href="#">체험관 해 보기</a><a class="btn big" href="#lesson">1차시 수업안</a>${on ? '<a class="btn ghost" href="#records">교사 대시보드 (이수 코드 정리)</a>' : ''}</div>
 
     <h2 class="en-more-h">더 알아보기</h2>
     <div class="en-mores">
@@ -678,7 +678,7 @@ function route() {
   roleUI();
   const h = location.hash.slice(1);
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
-  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else if (!S.role) roleScreen(); else hub();
+  if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else if (h === 'lesson' || h.startsWith('lesson-')) lessonPage(h.slice(7)); else if (!S.role) roleScreen(); else hub();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
