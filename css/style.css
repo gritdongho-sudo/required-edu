@@ -2376,3 +2376,38 @@ html{-webkit-tap-highlight-color:transparent}
 .mt-vote .pk{display:grid;gap:8px}.mt-vote .pk p{margin:0;font-weight:800}
 @container elscene (max-aspect-ratio:1/1){.mt-room{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-kid{grid-template-columns:auto 1fr;align-content:center;justify-items:start;gap:4px;padding:.8cqi 1.4cqi}.mt-kid .fig{width:10cqi}}
 @media (prefers-reduced-motion:reduce){.mt-kid.up .mt-hand,.q-bigstamp,.stb-card.in,.rl-who.in,.pg-card.in,.stb-mark{animation:none}}
+
+/* ===== 허브 입장권 카드 다시 짜기 (12/28) =====
+   예전: 절취선(::before)과 아래 진한 칸(::after)을 카드 높이의 54%/46%에 고정해서, 설명이 길면 글자가 절취선 위에 얹혔어요.
+   지금: 카드를 위(.tk-top: 주제, 그림, 제목)와 아래(.tk-bot: 설명, 칩) 두 줄 그리드로 나누고, 절취선은 아래 칸 위쪽 경계에 붙여요.
+   글이 얼마나 길든 절취선은 늘 두 칸 사이에 있어요. 설명은 PC 2줄, 휴대폰 2줄까지만 보이고 나머지는 말줄임. */
+.hall-tile{display:grid;grid-template-rows:auto 1fr;gap:0;padding:0}
+.hall-tile::before,.hall-tile::after{content:none}
+.hall-tile .tile-no{z-index:2}
+/* 완료한 관: 노란 점선 테두리를 두 칸 위에 얹어요(예전 outline은 아래 진한 칸에 가려질 수 있어요) */
+.hall-tile.done{outline:0}
+.hall-tile.done::after{content:"";position:absolute;inset:7px;z-index:3;pointer-events:none;height:auto;background:none;border:4px dashed var(--sun);border-radius:calc(var(--r-xl) - 9px)}
+.hall-tile.done:focus-visible{outline:var(--focus);outline-offset:3px}
+.tk-top{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"topic topic" "mark title";gap:8px 12px;align-items:center;padding:14px 16px 16px}
+.hall-tile .tk-top .topic{grid-area:topic;justify-self:start;max-width:calc(100% - 40px);font-size:var(--fs-xs);line-height:1.35}
+.hall-tile .tk-top .mark{grid-area:mark;width:48px;height:48px;padding:6px;margin:0}
+.hall-tile .tk-top strong{grid-area:title;font-size:26px;line-height:1.12}
+.tk-bot{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--cs);border-radius:0 0 calc(var(--r-xl) - 3px) calc(var(--r-xl) - 3px)}
+/* 절취선: 양쪽 반원 홈 + 흰 점선. 아래 칸 위쪽 경계 한가운데(높이 26px의 50%) */
+.tk-bot::before{content:"";position:absolute;left:-3px;right:-3px;top:-13px;height:26px;pointer-events:none;background:radial-gradient(circle at 0 50%,var(--bg) 10px,var(--ink) 10.5px 13px,transparent 13.5px),radial-gradient(circle at 100% 50%,var(--bg) 10px,var(--ink) 10.5px 13px,transparent 13.5px),linear-gradient(90deg,rgba(255,255,255,.9) 55%,transparent 0) 0 50%/14px 3px repeat-x}
+.hall-tile .tk-bot .sum{margin:0;padding:0;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.tk-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}
+.hall-tile .tk-chips .state,.hall-tile .tk-chips .hs-best{margin:0;align-self:auto;line-height:1.4}
+.hall-tile .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* 왼쪽 소개 칸: 다음에 할 관으로 바로 가는 단추 (긴 카드 목록 옆에 붙어 있어요) */
+.hero-go{margin-top:14px;max-width:100%;text-align:left}
+@media (min-width:821px){.hero-copy{top:86px}}
+/* 맨 위 배지 줄: PC에서 조금 크게, 안 모은 칸도 알아볼 수 있게 */
+@media (min-width:561px){.hs-b{width:34px;height:34px}.hs-b .emb{width:25px;height:25px}}
+.hs-b:not(.on) .emb{opacity:.45}
+@media (max-width:560px){
+  .tk-top{padding:12px 14px 12px;gap:6px 10px}
+  .hall-tile .tk-top .mark{width:44px;height:44px;padding:5px}
+  .hall-tile .tk-top strong{font-size:23px}
+  .tk-bot{padding:12px 14px 14px;gap:6px}
+}
