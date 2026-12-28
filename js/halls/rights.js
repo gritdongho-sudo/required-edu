@@ -276,7 +276,7 @@ function rightsHunt(el, done, ctx) {
        <text x="200" y="40" text-anchor="middle" font-family="Jua" font-size="15" fill="${K}">4학년 1반 게시판</text>`
     : `<rect width="400" height="250" fill="#fff7ed"/><rect y="186" width="400" height="64" fill="#e7c597"/><path d="M0 186h400" stroke="#a16207" stroke-width="3"/>
        <rect x="12" y="10" width="250" height="168" rx="6" fill="#fef3c7" stroke="${K}" stroke-width="3"/><text x="137" y="28" text-anchor="middle" font-family="Jua" font-size="13" fill="${K}">달빛분식 직원 게시판</text>
-       <rect x="272" y="116" width="120" height="70" rx="4" fill="#f97316" stroke="${K}" stroke-width="3"/><text x="332" y="160" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">계산대</text>`;
+       <rect x="272" y="116" width="120" height="70" rx="4" fill="#f97316" stroke="${K}" stroke-width="3"/><text x="332" y="181" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">계산대</text>`;
   const O = e ? [
     { id: 'rank', x: 32, y: 50, w: 108, h: 56, label: '자리 배치 안내', art: huSign(32, 50, 108, 56, '#fff', [['자리 배치 안내', 12], ['시험 점수 1등부터', 10], ['창가 자리 먼저 고르기', 10]], { pin: '#ef4444' }) },
     { id: 'diary', x: 150, y: 52, w: 96, h: 54, label: '일기 공개 쪽지', art: huSign(150, 52, 96, 54, '#fde68a', [['○○의 일기 공개!', 11, '#b91c1c'], ['"나는 사실…"', 10], ['다 같이 읽어요 ㅋㅋ', 10]], { rot: -4, pin: '#3b82f6' }) },

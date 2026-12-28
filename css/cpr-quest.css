@@ -171,10 +171,20 @@
 .cpq-csteps li.done{border-color:var(--ok);color:var(--ok)}
 .cpq-csteps li.done::before{content:"✓ "}
 .cpq-choke .cp-pick{z-index:6}
+/* 넓은 화면: 질문 상자를 오른쪽 칸(제목·단계 목록 자리)에 꽉 채워 띄워요. 왼쪽의 친구 그림과 말풍선은 그대로 보이고, 단계 목록과 겹치지 않아요 */
+.el-fit.cpq-choke{grid-template-rows:minmax(0,1fr)}
+.cpq-choke>.cpq-cscene{grid-column:1;grid-row:1}
+.cpq-choke>.cpq-cside{grid-column:2;grid-row:1}
+.cpq-choke>.cp-pick{position:relative;left:auto;top:auto;grid-column:2;grid-row:1;align-self:stretch;width:auto;min-height:0;translate:none;align-content:center;overflow-y:auto;overscroll-behavior:contain}
+.cpq-choke:has(>.cp-pick:not([hidden]))>.cpq-cside{visibility:hidden}
 @container elscene (max-aspect-ratio:1/1){
   .el-fit.cpq-choke{aspect-ratio:3/4;width:min(100cqw,75cqh);grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   .cpq-cfig{height:min(100%,80cqi)}
   .cpq-cside{grid-template-columns:auto auto;align-items:center}
   .cpq-csteps{display:none}
   .cpq-cbub{font-size:clamp(13px,3.6cqi,18px)}
+  .el-fit.cpq-choke{grid-template-rows:minmax(0,1fr) auto}
+  .cpq-choke>.cpq-cside{grid-column:1;grid-row:2}
+  /* 좁은 화면: 질문 상자는 아래쪽에 띄워 위쪽 말풍선이 보이게 해요 */
+  .cpq-choke>.cp-pick{position:absolute;left:50%;top:auto;bottom:2.4cqi;grid-column:auto;grid-row:auto;width:min(520px,92%);max-height:calc(100% - 4.8cqi);translate:-50% 0}
 }

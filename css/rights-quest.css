@@ -31,7 +31,9 @@
 /* ---- 권리와 책임 짝 찾기 ---- */
 .el-fit.rq-pair{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.4cqi;padding:2cqi;border:4px solid var(--ink);border-radius:var(--r-lg);background:#ede9fe radial-gradient(#c4b5fd 1.4px,transparent 1.5px) 0 0/18px 18px;box-shadow:var(--sh)}
 .rq-pc{position:relative;min-height:var(--tap);padding:0;border:0;background:none;perspective:600px}
-.rq-pf,.rq-pb{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;padding:.6cqi;border:3px solid var(--ink);border-radius:var(--r-md);box-shadow:var(--sh-sm);backface-visibility:hidden;transition:transform .35s var(--ease)}
+.rq-pf,.rq-pb{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;padding:.6cqi;border:3px solid var(--ink);border-radius:var(--r-md);box-shadow:var(--sh-sm);-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .35s var(--ease),visibility 0s linear .17s}
+/* 뒤집힌 면은 반쯤 돌았을 때 아예 숨겨요: 번호 배지가 뒷면 글자 위에 겹쳐 보이지 않게(뒷면 숨김을 못 하는 브라우저 포함) */
+.rq-pb{visibility:hidden}.rq-pc.up .rq-pb{visibility:visible}.rq-pc.up .rq-pf{visibility:hidden}
 .rq-pf{background:#3d7bff repeating-conic-gradient(from 0deg,#3d7bff 0 15deg,#5b8fff 15deg 30deg);color:#fff}
 .rq-pf i{display:grid;place-items:center;width:2.2em;height:2.2em;border:2.5px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-style:normal;font-family:Jua;font-size:clamp(12px,1.8cqi,18px)}
 .rq-pb{transform:rotateY(180deg);background:#fff;text-align:center}
