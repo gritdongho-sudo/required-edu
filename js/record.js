@@ -587,7 +587,7 @@ const REC = (() => {
         <div id="rres" aria-live="polite"></div>
       </section></details>
       </div>
-      <div class="row-end"><a class="btn ghost" href="#teacher">선생님 화면</a><a class="btn ghost" href="#">체험관 목록</a></div>
+      <div class="row-end"><a class="btn ghost" href="#lesson">1차시 수업안</a><a class="btn ghost" href="#teacher">선생님 화면</a><a class="btn ghost" href="#">체험관 목록</a></div>
     </section>`;
     bindOpen(app);
     const run = () => render(app);
