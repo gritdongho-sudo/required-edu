@@ -38,7 +38,7 @@ body:has(.hall-head.hh) main{padding-top:10px}
 @media (max-width:400px){.hall-head.hh .mark.sm{display:none}}
 
 /* 주 단추 줄: 스테이지 지도, 스테이지 브리핑, 생각 정리에서는 화면 아래에 붙어 있어요 */
-.q-open>.row-end,.q-brief>.row-end,.rf-panel>.row-end{position:sticky;bottom:calc(var(--hb,0px) + 8px);z-index:4;margin:12px -8px 0;padding:8px;border:3px solid var(--ink);border-radius:var(--r-md);background:rgba(255,255,255,.96);box-shadow:var(--sh-sm)}
+.q-open>.row-end,.q-brief>.row-end,.rf-panel>.row-end{position:sticky;bottom:calc(var(--hb,0px) + 8px);z-index:4;margin:12px -8px 0;padding:8px;border:3px solid var(--ink);border-radius:var(--r-md);background:#fff;box-shadow:0 -6px 14px rgba(31,27,77,.12)}
 .q-open>.row-end,.q-brief>.row-end{margin-top:0}
 /* 휴대폰: 단추 줄이 두 줄로 커지지 않게 한 줄에 나눠 담아요(글자는 단추 안에서 줄바꿈) */
 @media (max-width:560px){
