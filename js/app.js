@@ -57,6 +57,20 @@ function hubStrip(hs, n) {
     <span class="hs-badges" role="img" aria-label="${esc(got.length ? `모은 배지 ${got.length}개: ${got.join(', ')}` : '아직 모은 배지가 없어요')}">${hs.map(h => `<span class="hs-b${S.done[h.id] ? ' on' : ''}" style="--c:${h.color};--cs:${h.cs}">${ART.icon(h.id)}</span>`).join('')}</span>
   </section>`;
 }
+// 목록 카드의 한 줄 소개(두 줄 안에 끝나게 짧게). 긴 소개(h.summary)는 title로 남겨요.
+const HUB_LINE = {
+  violence: '한 학기 동안 우리 반 온도계를 지키는 또래 지킴이',
+  rights: '교실부터 아르바이트 가게까지, 권리 나침반 여행',
+  disability: '모두의 축제를 누구나 즐기게 바꾸는 준비위원',
+  election: '학생 선거관리위원이 되어 보내는 선거 주간',
+  family: '마음 우체국에서 친구의 걱정 신호 편지 읽기',
+  life: '꺼진 마음 별자리를 다시 밝히는 별지기의 밤',
+  safety: '우리 반 안전 지휘관의 재난 대비 훈련의 날',
+  cpr: '4분 안에 첫 구조자가 되는 생명 리듬',
+  gamble: '확률 연구원이 되어 도박의 구조를 밝히는 실험',
+  cyber: '디지털 시민 수사대가 푸는 온라인 사건 네 건',
+  drug: '내 몸 지도의 네 구역을 지키는 건강 탐험대',
+};
 function hubState(h, d, best) {
   const st = hubStars(d);
   const top = d
@@ -91,7 +105,7 @@ function hub() {
       return `<a class="hall-tile p-${h.id}${d ? ' done' : ''}" href="#hall-${h.id}" style="--c:${h.color};--cs:${h.cs}">
         <span class="tile-no">${k + 1}</span>
         <span class="tk-top"><span class="topic">${esc(h.topic)}</span><span class="mark">${ART.icon(h.id)}</span><strong>${esc(h.title)}</strong></span>
-        <span class="tk-bot"><span class="sum">${esc(h.summary)}</span><span class="tk-chips">${hubState(h, d, bests[h.id])}</span></span>
+        <span class="tk-bot"><span class="sum" title="${esc(h.summary)}">${esc(HUB_LINE[h.id] || h.summary)}</span><span class="tk-chips">${hubState(h, d, bests[h.id])}</span></span>
       </a>`; }).join('')}</div>
   </section>
   <section class="panel route">

@@ -2411,3 +2411,5 @@ html{-webkit-tap-highlight-color:transparent}
   .hall-tile .tk-top strong{font-size:23px}
   .tk-bot{padding:12px 14px 14px;gap:6px}
 }
+/* 진행 줄 배지: 겹치지 않게 나란히 (휴대폰에서만 살짝 겹쳐 담아요) */
+@media (min-width:561px){.hs-b{margin-left:4px}.hs-badges{padding-left:0;gap:0}}
