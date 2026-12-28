@@ -171,3 +171,49 @@
 .rec-me[hidden],#rfields[hidden],.rec-sent[hidden]{display:none}
 .rec-sent{margin:8px 0 0;font-weight:600}
 @media (max-width:420px){.rec-me .btn{margin-left:0;width:100%}}
+
+/* 생각 정리 화면: 도우미와 예시를 한 줄에, 글자 수와 안내를 한 줄에 모아 1366x768에서 쓰기 칸과 단추가 한 화면에 들어오게 해요 */
+.rf-panel .q{margin:0 0 8px}
+.rf-help{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)}
+.rf-help .rf-guide{flex:1 1 auto;margin:0;padding:7px 12px}
+.rf-clamp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-tg{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 14px;border:2px solid var(--ink);border-radius:var(--r-pill);background:#fff;box-shadow:0 2px 0 var(--ink);font:inherit;font-weight:800;font-size:var(--fs-sm);white-space:nowrap;cursor:pointer}
+.rf-tg.rf-exb{background:#fff7d1}
+.rf-tg[aria-expanded="true"]{background:var(--sun)}
+.rf-tg:active{transform:translateY(2px);box-shadow:none}
+.rf-panel .rf-ex{margin:0 0 var(--sp-2);padding-top:10px}
+.rf-panel .rf-ex[hidden]{display:none}
+.rf-panel #rf{display:block}
+.rf-count{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:6px 0 0;line-height:1.45}
+.rf-count b{color:var(--ink);font-weight:800;font-size:var(--fs-sm);white-space:nowrap}
+.rf-count span::before{content:"·";margin-right:8px;font-weight:800}
+.rf-panel #care:not(:empty){margin-top:var(--sp-2)}
+.rf-panel .row-end{margin-top:10px}
+/* 선거관의 네 장면 그림: 넓은 화면에서는 글 옆에 작게 놓아요 */
+@media (min-width:900px){
+  .rf-panel .rf-pic{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--sp-4);align-items:center;margin:0 0 var(--sp-2);padding:8px 12px}
+  .rf-panel .rf-pic figcaption{grid-column:1;margin:0}
+  .rf-panel .rf-pic>p{grid-column:1;margin:4px 0 0;font-size:var(--fs-sm)}
+  .rf-panel .rf-pic .rp-strip{grid-column:2;grid-row:1 / span 2;grid-template-columns:repeat(4,104px);margin:0}
+  .rf-panel .rp-strip li{font-size:12px;line-height:1.3}
+}
+@media (max-width:560px){
+  .rf-help{flex-wrap:wrap}
+  .rf-help .rf-guide{flex-basis:100%}
+  .rf-tg{flex:1 1 auto}
+}
+
+/* 등록·로그인 카드: 색 띠 아래 빈칸 없애기(.doc-page h2 의 위 여백), 코드 칸 안내 글자는 띄우지 않기 */
+.tcard h2,.doc-page .tcard h2{margin-top:0}
+#tlc::placeholder,#rtc::placeholder{letter-spacing:normal;text-transform:none;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:500}
+/* 교사 대시보드: 로그인이 먼저, 등록은 접어 둬요 */
+.tauth-fold{align-items:start}
+.tregd{border:3px dashed var(--ink);border-radius:var(--r-md);background:#fffdf3}
+.tregd>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:var(--tap);padding:12px 48px 12px 16px;position:relative;cursor:pointer;font-weight:700}
+.tregd>summary::-webkit-details-marker{display:none}
+.tregd>summary b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:var(--fs-xl)}
+.tregd>summary::after{content:"+";position:absolute;right:14px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;background:var(--sun);font-weight:800;line-height:1}
+.tregd[open]>summary::after{content:"−"}
+.tregd[open]{border-style:solid;background:#fff}
+.tregd #treg{border:0;border-top:12px solid var(--sun);border-radius:0 0 var(--r-md) var(--r-md);box-shadow:none}
+.tregd .treg-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
