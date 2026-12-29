@@ -498,6 +498,7 @@ body.skin-st .ar-start>div{width:min(440px,100%);max-width:100%}
 body.skin-st[data-role=student] .top{flex-wrap:nowrap}
 body.skin-st[data-role=student] .top-r{flex-wrap:nowrap;flex:none}
 body.skin-st .logo{min-width:0}
+body.skin-st .logo-mark{flex:none}
 body.skin-st .logo-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 시작 판이 무대보다 길면 설명만 스크롤되고 시작 단추는 늘 보여요 */
 body.skin-st .ar-start>div{display:flex;flex-direction:column;align-items:center;max-height:100%}
