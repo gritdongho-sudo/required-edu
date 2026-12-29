@@ -417,6 +417,7 @@ function hallRun(h) {
   const qImg = (q, cls) => q.img ? `<img class="${cls}" src="${esc(q.img)}" alt="" loading="lazy" decoding="async">` : h.questArt ? `<span class="${cls}">${h.questArt(q.art || q.id)}</span>` : `<span class="${cls} q-noimg">${ART.icon(h.id, 'emb big')}</span>`;
   const qMap = () => {
     RETRY = null; ctx.again = false;
+    window.__q = { qBrief, stage, reflect, qMap, Q, qGate: (typeof qGate!=='undefined'?qGate:null) }; /*PREVIEW*/
     const d = qSave(), nx = qNext(), allDone = nx < 0;
     const nDone = Q.filter(qDone).length;
     app.innerHTML = head(allDone ? Q.length : nx, '') + `<section class="panel q-open p-${h.id}" style="${sty}">
