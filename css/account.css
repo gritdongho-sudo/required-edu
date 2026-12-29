@@ -61,10 +61,14 @@ body.skin-st #app .acc-bar .btn{border-radius:8px}
 .top-link.acct i{font-style:normal;font-weight:800}
 .top-link.acct.bad{background:var(--nobg);border-color:var(--no);color:var(--no)}
 @media (max-width:480px){.top-link.acct b{max-width:4em}.top-link.acct{gap:4px}}
+/* 성별 고른 표시(✓)가 글자 위로 올라가지 않고 옆에 붙게 */
+.rec-gender span{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 /* 선생님: 가입한 학생 */
 .tstu{margin:16px 0}
 .tstu #tstn{font:inherit;color:var(--sub)}
 .tstu .rec-table td{vertical-align:middle;font-variant-numeric:tabular-nums}
 .tpw{margin:0 0 16px;padding:16px;border-radius:var(--rd-md,16px);background:var(--st-t-yellow,#fff4c2)}
 .tpw p{margin:0}
+.tfind{display:block;margin:0 0 12px;font-weight:700}
+.tfind input{display:block;width:100%;max-width:320px;min-height:44px;margin-top:4px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--rd-sm,10px);background:#fff;font:inherit;font-weight:500}
 .tpw .tcode-big{margin:8px 0;border-width:2px;border-radius:var(--rd-sm,10px);background:#fff;box-shadow:none;letter-spacing:.14em}

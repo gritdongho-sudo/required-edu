@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 [vars]
 # 이 주소에서 온 요청만 받아요. 여러 개면 쉼표로 이어 써요.
 ALLOWED_ORIGINS = "https://gritdongho-sudo.github.io"
-# 학생 제출 기록을 며칠 동안 둘지. 0이면 자동으로 지우지 않아요(선생님이 직접 지워요).
+# 새 기록과 학생 계정은 학년이 끝나는 2월 말까지 둬요(src/index.js 의 yearEnd). 이 숫자는 30일이라고 안내했던 예전 기록에만 써요.
 RETENTION_DAYS = "30"
 
 [[d1_databases]]

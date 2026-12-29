@@ -192,6 +192,7 @@ const ACC = (() => {
   const where = () => (a ? '내 계정에 저장돼서 다른 기기에서도 이어져요.' : '이 기기에 저장돼요.');
   const STAT = { '': ['✓', '저장됨'], wait: ['…', '저장하는 중'], off: ['!', '저장 못 함'], dead: ['!', '다시 로그인'] };
   function paint() {
+    foot();
     const el = document.getElementById('acct'); if (!el) return;
     const show = document.body.dataset.role === 'student' && can();
     el.hidden = !show; if (!show) return;
@@ -208,7 +209,7 @@ const ACC = (() => {
   function foot() {
     const el = document.getElementById('footp'); if (!el) return;
     const sent = REC.on() ? (keepYear() ? `선생님께 보낸 기록${can() ? '과 가입한 계정' : ''}은 학년이 끝나는 2월 말까지 서버에 보관돼요.` : '선생님 코드로 보낸 기록만 30일 동안 서버에 보관돼요.') : '';
-    el.textContent = `체험 속 이름, 학교, 가게, 기관은 모두 학습용 가상 정보예요. 진행 기록은 ${a ? '내 계정에' : '이 기기에'} 저장${sent ? `되고, ${sent}` : '돼요.'}`;
+    el.textContent = `체험 속 이름, 학교, 가게, 기관은 모두 학습용 가상 정보예요. 진행 기록은 ${a && document.body.dataset.role === 'student' ? '내 계정에' : '이 기기에'} 저장${sent ? `되고, ${sent}` : '돼요.'}`;
   }
   // 허브 맨 위 한 줄
   function bar() {
