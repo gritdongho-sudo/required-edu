@@ -8,6 +8,19 @@ const store = {
 let S = Object.assign({ level: CONFIG.DEFAULT_LEVEL || 'm', done: {}, name: '' }, store.get());
 const save = () => store.set(S);
 const app = document.getElementById('app');
+// 스티커북 스킨(디자인 미리보기): 규칙은 css/sticker.css 에서 body.skin-st 아래에만 있어요. 주소에 ?skin=0 을 붙이면 꺼져서 전후를 견줄 수 있어요.
+const SKIN = new URLSearchParams(location.search).get('skin') !== '0';
+if (SKIN) document.body.classList.add('skin-st');
+// 직접 그린 납작한 스티커(꾸밈용, 화면 읽기 프로그램은 건너뛰어요). 색 하나 + 잉크 테두리
+const STK = {
+  shield: ['#4da2ff', '<path d="M24 4l15 5.5V22c0 10-6.5 17-15 21.5C15.5 39 9 32 9 22V9.5z"/><path d="M17 23.5l5 5 9-10" fill="none"/>'],
+  heart: ['#fb4903', '<path d="M24 41C11 32 6 25 6 17.5 6 11.5 10.5 7 16 7c3.6 0 6.5 2 8 5 1.5-3 4.4-5 8-5 5.5 0 10 4.5 10 10.5C42 25 37 32 24 41z"/>'],
+  mega: ['#ffd731', '<path d="M13 29l3 11h6l-2-11z"/><path d="M7 19h8l19-10v30L15 29H7z"/><path d="M39 18c3 3.5 3 8.5 0 12" fill="none"/>'],
+  star: ['#5c4ade', '<path d="M24 4.5l5.8 11.8 13 1.9-9.4 9.2 2.2 13L24 34.3l-11.6 6.1 2.2-13-9.4-9.2 13-1.9z"/>'],
+  pin: ['#55db9c', '<path d="M24 44S10 29 10 19a14 14 0 0 1 28 0c0 10-14 25-14 25z"/><circle cx="24" cy="19" r="5" fill="#fff"/>'],
+  check: ['#e9ccff', '<circle cx="24" cy="24" r="18"/><path d="M15.5 24.5l6 6 11-12" fill="none"/>'],
+};
+const stk = k => `<svg class="stk stk-${k}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="${STK[k][0]}" stroke="#1f1b4d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${STK[k][1]}</g></svg>`;
 new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }).observe(document.getElementById('app'), { childList: true, subtree: true });
 const halls = () => HALLS.filter(h => CONFIG.HALLS[h.id] !== false);
 const fits = x => !x.lv || x.lv.includes(S.level);
@@ -89,23 +102,26 @@ function hubChip(h) {
 
 function hub() {
   document.getElementById('helpbar').hidden = true;
-  const hs = halls(), n = hs.filter(h => S.done[h.id]).length, bests = hubBests(S.level);
+  document.body.dataset.scr = 'hub';
+  const hs = halls(), n = hs.filter(h => S.done[h.id]).length, bests = hubBests(S.level), nx = hs.find(h => !S.done[h.id]);
   app.innerHTML = (S.role === 'teacher' ? `<p class="en-tbar"><span>선생님으로 체험관을 둘러보고 있어요.</span><a href="#teacher">선생님 화면으로</a></p>` : '') + hubStrip(hs, n) + `
   <section class="hero">
     <div class="hero-copy">
-      <h1>학교 필수교육 체험관</h1>
+      ${SKIN ? `<p class="st-kick">체험관 ${hs.length}곳</p>` : ''}
+      <h1>${SKIN ? `<span class="st-l1">학교 필수교육</span> <span class="st-l2">체험관<span class="st-cl">${stk('shield')}${stk('heart')}${stk('mega')}${stk('star')}</span></span>` : '학교 필수교육 체험관'}</h1>
       <p>읽고 듣는 대신 직접 판정하고, 고르고, 결정해요. 체험관 하나를 마치면 배지를 받고, 모두 마치면 이수증이 나와요.</p>
       <div class="hero-row">${levelSwitch()}</div>
-      ${(() => { const nx = hs.find(h => !S.done[h.id]); return nx
+      ${nx
         ? `<a class="btn primary hero-go" href="#hall-${nx.id}">${n ? '이어서' : '첫 체험관'}: ${esc(nx.title)}</a>`
-        : (hs.length ? '<a class="btn primary hero-go" href="#cert">이수증 받기</a>' : ''); })()}
+        : (hs.length ? '<a class="btn primary hero-go" href="#cert">이수증 받기</a>' : '')}
+      ${SKIN ? `<ol class="st-how" aria-label="이렇게 해요">${[['pin', '게임으로 체험하기'], ['check', '생각 정리 쓰기'], ['star', '배지 모아 이수증']].map(([k, t]) => `<li>${stk(k)}<span>${t}</span></li>`).join('')}</ol>` : ''}
     </div>
     <div class="board">${hs.map((h, k) => {
-      const d = S.done[h.id];
-      return `<a class="hall-tile p-${h.id}${d ? ' done' : ''}" href="#hall-${h.id}" style="--c:${h.color};--cs:${h.cs}">
+      const d = S.done[h.id], up = SKIN && h === nx;
+      return `<a class="hall-tile p-${h.id}${d ? ' done' : ''}${up ? ` st-next${k % 2 ? '' : ' st-wide'}` : ''}" href="#hall-${h.id}" style="--c:${h.color};--cs:${h.cs}">
         <span class="tile-no">${k + 1}</span>
         <span class="tk-top"><span class="topic">${esc(h.topic)}</span><span class="mark">${ART.icon(h.id)}</span><strong>${esc(h.title)}</strong></span>
-        <span class="tk-bot"><span class="sum" title="${esc(h.summary)}">${esc(HUB_LINE[h.id] || h.summary)}</span><span class="tk-chips">${hubState(h, d, bests[h.id])}</span></span>
+        <span class="tk-bot"><span class="sum" title="${esc(h.summary)}">${esc(HUB_LINE[h.id] || h.summary)}</span><span class="tk-chips">${hubState(h, d, bests[h.id])}</span></span>${up ? `<span class="st-tag">${n ? '이어서 하기' : '첫 체험관'}</span>` : ''}
       </a>`; }).join('')}</div>
   </section>
   <section class="panel route">
@@ -148,7 +164,8 @@ function roleArt(k) {
 function roleScreen() {
   document.getElementById('helpbar').hidden = true;
   roleUI();
-  app.innerHTML = `<section class="en-role" aria-labelledby="enh">
+  document.body.dataset.scr = 'role';
+  app.innerHTML = `<section class="en-role" aria-labelledby="enh">${SKIN ? `<span class="st-corner st-ca" aria-hidden="true">${stk('star')}${stk('heart')}</span><span class="st-corner st-cb" aria-hidden="true">${stk('shield')}${stk('check')}</span>` : ''}
     <p class="en-kicker">학교 필수교육 체험관</p>
     <h1 id="enh">누가 들어왔나요?</h1>
     <div class="en-cards">
@@ -193,6 +210,7 @@ function goalsBox(id, title) {
 }
 
 function hallRun(h) {
+  document.body.dataset.scr = 'hall-' + h.id;
   helpBar(h);
   const stages = h.stages.filter(fits);
   const ctx = { h, state: {}, results: [] };
@@ -676,6 +694,7 @@ function cert() {
 
 function route() {
   roleUI();
+  delete document.body.dataset.scr;
   const h = location.hash.slice(1);
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
   if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else if (h === 'lesson' || h.startsWith('lesson-')) lessonPage(h.slice(7)); else if (!S.role) roleScreen(); else hub();
