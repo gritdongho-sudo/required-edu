@@ -511,3 +511,12 @@ body.skin-st .rl-act .btn{flex:1 1 0;min-width:0;padding-inline:8px;white-space:
 body.skin-st .el-fit .poster-c.k-smear{color:#ff5b5b}
 /* 화재 대피 알리기: 좁은 화면에서 행동 말풍선끼리 겹치지 않게 폭을 줄여요 */
 @media (max-width:480px){body.skin-st .sf-act:not(.bell){max-width:26%;padding:6px 8px}}
+/* 선생님 화면 다듬기: 등록·로그인 카드의 굵은 색 띠를 없애고(아이디 규칙보다 우선), 로그인 카드는 내용 높이만큼, 안내는 점선 상자 대신 한 줄 글 */
+body.skin-st #app #treg:not(.tregd #treg),body.skin-st #app #tlog{border-top:var(--st-line)}
+body.skin-st .tauth{align-items:start}
+body.skin-st .en-priv{border:0;padding:0;background:none;color:var(--ink)}
+body.skin-st .en-priv::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;border-radius:50%;background:var(--st-yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+/* 선생님 화면의 바로가기 단추는 모두 같은 무게로: 이 화면의 주인공은 위 3단계와 등록·로그인이에요 */
+body.skin-st[data-scr=teacher] .en-go .btn.primary{background:#fff;color:var(--ink)}
+/* 위쪽 줄 단추 안 글자 사이 띄어쓰기가 사라지지 않게 */
+body.skin-st .top-link{gap:.25em}

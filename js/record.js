@@ -654,7 +654,7 @@ const REC = (() => {
     const fold = box.dataset.fold === '1';
     const reg = `<form class="tcard" id="treg" novalidate>
         <h2 class="treg-h">처음이에요: 등록하기</h2>
-        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.${keepDays() ? ` 학생 기록은 보낸 날부터 ${keepDays()}일 뒤 저절로 지워져요. 만 14세 미만 학생은 학교에서 보호자 동의를 먼저 받아 주세요.` : ''}</p>
+        <p class="hint">학교 이름, 선생님 이름, 비밀번호를 정하면 학생에게 알려 줄 선생님 코드가 나와요.</p>
         <div class="rec-form one">
           <label>학교 이름<input id="tsch" maxlength="40" autocomplete="organization"></label>
           <label>선생님 이름<input id="ttn" maxlength="20" autocomplete="name"></label>
