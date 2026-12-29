@@ -491,7 +491,7 @@ body.skin-st .rec-privacy ul{border-radius:var(--rd-sm)}
 /* 라운드 시작 판: 번호표는 한 줄 태그, 시작 단추는 다른 단추와 같은 글꼴, 좁은 화면에서는 판 안에서 넘치지 않게 */
 body.skin-st .ar-rno{border-radius:var(--rd-xs);white-space:nowrap;font-size:clamp(12px,1.8cqi,17px)}
 body.skin-st .el-fit .ar-start .btn{font-family:Jua,Pretendard,sans-serif;font-weight:400}
-body.skin-st .ar-start{overflow:auto;place-items:safe center;padding:8px}
+body.skin-st .ar-start{overflow:auto;place-items:safe center;grid-template-rows:minmax(0,100%);padding:8px}
 body.skin-st .ar-start>div{width:min(440px,100%);max-width:100%}
 @media (max-width:480px){body.skin-st .ar-start>div{gap:8px;padding:16px 12px}body.skin-st .ar-start b{font-size:clamp(20px,6cqi,28px)}}
 /* 학생 위쪽 줄은 늘 한 줄: 자리가 모자라면 로고 글자가 말줄임으로 줄어요 */
