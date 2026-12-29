@@ -480,3 +480,11 @@ body.skin-st .rec-privacy ul{border-radius:var(--rd-sm)}
 }
 /* 진행 줄: 좁은 화면에서 배지가 겹치거나 잘리지 않게 받은 배지만 나란히 보여요 (진행 수와 막대가 나머지를 알려 줘요). */
 @media (max-width:900px){body.skin-st[data-scr=hub] .hs-b:not(.on){display:none}body.skin-st[data-scr=hub] .hs-b{margin-left:4px}body.skin-st[data-scr=hub] .hs-badges{padding-left:0}}
+/* 휴대폰(480px 이하): 스테이지 칸을 한 줄에 하나씩, 그림은 왼쪽 글은 오른쪽에 두어 글이 좁게 꺾이지 않게 해요. */
+@media (max-width:480px){
+  body.skin-st[data-scr^=hall-] .q-map{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+  body.skin-st[data-scr^=hall-] .q-tbtn{grid-template-columns:112px minmax(0,1fr) auto;grid-template-areas:"img day st" "img no no" "img ttl ttl" "img what what";gap:4px 8px;padding:8px;align-items:start}
+  body.skin-st[data-scr^=hall-] .q-tbtn>.q-timg{margin:0;align-self:start}
+  body.skin-st[data-scr^=hall-] .q-tbtn>:is(.q-tday,.q-tno,.q-ttl,.q-twhat){margin:0}
+  body.skin-st[data-scr^=hall-] .q-tbtn>.q-tday{justify-self:start;white-space:nowrap}
+}
