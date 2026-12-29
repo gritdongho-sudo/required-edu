@@ -507,15 +507,13 @@ function planTable(tlv) {
     <table class="stack"><thead><tr><th>교육</th><th>최소 기준</th><th>근거</th><th>주 편성</th><th>근거 수준</th></tr></thead><tbody>
     ${rows.map(r => `<tr${r.hall ? ' class="has-hall"' : ''}><td><b>${esc(r.edu)}</b>${r.hall ? '<br><small>체험관 있음</small>' : ''}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td><td>${esc(r.min)}</td><td>${esc(r.basis)}</td><td>${esc(r.place)}</td><td>${EV_BADGE(r.ev)}</td></tr>`).join('')}
     </tbody></table>
-    <p class="hint">2026 초·중등 학교교육과정 설계 안내 자료와 법령을 바탕으로 정리한 표예요. 원문 PDF로 다시 확인하지 못한 줄은 '확인 필요'로 남겨 두었어요.</p>`;
+    <p class="hint">2026 초·중등 학교교육과정 설계 안내 자료와 법령을 바탕으로 정리한 표예요. 근거 수준에 '교육청 공문 확인'이 붙은 줄은 지역과 해마다 기준이 달라질 수 있어요. 그 줄은 우리 교육청 공문을 따라 주세요.</p>`;
 }
 const more = (id, title, sub, body) => `<details class="en-more" id="${id}"><summary><span class="en-sum-t">${title}</span><small>${sub}</small></summary><div class="en-in">${body}</div></details>`;
 function teacher() {
   document.getElementById('helpbar').hidden = true;
   const tlv = S.tlv || S.level, on = REC.on();
   const badge = EV_BADGE;
-  const todo = CURRICULUM.filter(r => ['확인 필요', '법정-확인', '조례-확인'].includes(r.ev));
-  const holes = Object.values(HELP).filter(x => x.tel === null);
   app.innerHTML = `<section class="doc-page en-page en-teacher">
     <div class="en-band"><h1>선생님 화면</h1>
     <p class="lead">세 단계면 돼요. 체험관 하나는 한 차시(40~45분) 분량이에요.</p></div>
@@ -534,8 +532,6 @@ function teacher() {
       ${HALLS.map(h => { const c = HALL_CREDIT[h.id], cr = CURRICULUM.find(r => r.hall === h.id); return `<tr><td><b>${esc(h.title)}</b>${CONFIG.HALLS[h.id] === false ? ' (꺼짐)' : ''}<br><small>${esc(h.genre)}</small></td><td>${esc(c.edu)}<br><small>${esc(cr.basis)}</small></td><td>${badge(cr.ev)}</td><td>${esc(c.credit)}</td><td>${esc(c.fit)}</td></tr>`; }).join('')}
       </tbody></table>`)}
     ${more('d-t2', `<span id="t2">전체 편성 기준표 (경기도, <span id="t2lv">${LEVELS[tlv].name}</span> 기준)</span>`, '교육별 최소 기준과 주 편성', `<div id="t2box">${planTable(tlv)}</div>`)}
-    ${more('d-t3', '<span id="t3">배포 전 확인할 것</span>', '확인이 더 필요한 줄과 비어 있는 번호', `<ul class="checks">${todo.map(r => `<li>${badge(r.ev)} <b>${esc(r.edu)}</b>: ${esc(r.min)} (${esc(r.basis)})</li>`).join('')}
-      ${holes.map(x => `<li><span class="ev warn">번호 비어 있음</span> <b>${esc(x.name)}</b>: 공식 출처에서 번호를 확인한 뒤 <code>js/help.js</code>에 넣어요. 그 전까지 학생 화면에 나오지 않아요.</li>`).join('')}</ul>`)}
     ${more('d-t4', '<span id="t4">학생 화면에 나오는 도움 연락처</span>', '번호와 확인한 출처', `<ul class="checks">${Object.values(HELP).filter(x => x.tel).map(x => `<li><b>${esc(x.name)} ${esc(x.tel)}</b> ${esc(x.note)}<br><small>출처: ${esc(x.verified)}</small></li>`).join('')}</ul>`)}
     ${more('d-t5', '틀린 문항 기록', '학생 기기에 남는 틀린 문항 표시', `<p>학생 기기에 <code>관-라운드-문항</code> 형식(예: <code>rights-shoot-wage</code>는 권리 나침반의 불공정 격추 라운드에서 놓친 임금 카드)으로 저장돼요. 라운드 id와 문항 id·태그는 <code>js/halls/</code> 파일에서 찾을 수 있어요. 틀린 문항 기록은 서버로 보내지 않고 브라우저에만 저장해요.</p>`)}
     ${REC.privDetails('tpriv')}
@@ -565,13 +561,13 @@ function watch(sel) {
   const v = pick(h), L = VIDEOS[h.id];
   const meta = v.ok
     ? `<span class="ev ok">길이 확인 ${esc(v.len)}</span> <span class="ev soft">${esc(v.by)}</span> <span class="ev soft">${esc(v.year)}년</span>`
-    : `<span class="ev warn">길이·내용 확인 필요</span>`;
+    : `<span class="ev mid">수업 전에 미리 봐 주세요</span>`;
   app.innerHTML = `<section class="watch">
     <div class="watch-head"><h1>교사용 영상 시청관</h1>
       <p class="lead">수업을 시작할 때 주제 영상을 함께 보고, 바로 학생 체험관으로 들어가요. 영상은 10~15분 길이를 기준으로 골랐어요.</p>
       <ol class="watch-steps"><li><b>1</b>영상 함께 보기</li><li><b>2</b>체험관 입장</li><li><b>3</b>생각 정리와 배지</li></ol></div>
     <nav class="watch-list" aria-label="주제 고르기">${hs.map((x, k) => { const pv = pick(x); return `<a href="#watch-${x.id}" class="wl p-${x.id}${x.id === h.id ? ' on' : ''}" style="--c:${x.color};--cs:${x.cs}"${x.id === h.id ? ' aria-current="page"' : ''}>
-      <span class="wl-no">${k + 1}</span><span class="wl-mark">${ART.icon(x.id)}</span><span class="wl-t"><b>${esc(x.topic)}</b><small>${pv.ok ? esc(pv.len) : '길이 확인 필요'}</small></span></a>`; }).join('')}</nav>
+      <span class="wl-no">${k + 1}</span><span class="wl-mark">${ART.icon(x.id)}</span><span class="wl-t"><b>${esc(x.topic)}</b><small>${pv.ok ? esc(pv.len) : '미리 보기 권장'}</small></span></a>`; }).join('')}</nav>
     <article class="tv" style="--c:${h.color};--cs:${h.cs}">
       <div class="tv-top"><span class="tv-topic">${esc(h.topic)}</span><strong>${esc(h.title)}</strong></div>
       <div class="screen" id="screen">
