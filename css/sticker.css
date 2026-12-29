@@ -520,3 +520,4 @@ body.skin-st .en-priv::before{content:"";display:inline-block;width:16px;height:
 body.skin-st[data-scr=teacher] .en-go .btn.primary{background:#fff;color:var(--ink)}
 /* 위쪽 줄 단추 안 글자 사이 띄어쓰기가 사라지지 않게 */
 body.skin-st .top-link{gap:.25em}
+body.skin-st .rec-empty,body.skin-st .rf-guide,body.skin-st .rec-privacy ul{border:0;background:#f3f4f8;border-radius:var(--rd-sm)}
