@@ -49,13 +49,23 @@
     st.textContent = '.pvb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:#1f1b4d;color:#fff;font:500 14px/1.5 Pretendard,sans-serif}.pvb span{flex:1 1 260px}.pvb button{min-height:36px;padding:4px 12px;border:1px solid #fff;border-radius:8px;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}@media print{.pvb{display:none}}';
     document.head.appendChild(st);
     const el = document.createElement('div'); el.className = 'pvb no-print';
-    el.innerHTML = `<span><b>미리보기</b> 가짜 서버라 진짜로 저장되거나 보내지지 않아요. 선생님 코드 <b>${CODE}</b>, 선생님 비밀번호 <b>${TPW}</b></span><button type="button" data-p="hall">체험관 하나 마친 셈 치기</button><button type="button" data-p="dev">다른 기기에서 여는 셈 치기</button>`;
+    el.innerHTML = `<span><b>미리보기</b> 가짜 서버라 진짜로 저장되거나 보내지지 않아요. 선생님 코드 <b>${CODE}</b>, 선생님 비밀번호 <b>${TPW}</b></span><button type="button" data-p="stu">연습 학생으로 들어가기</button><button type="button" data-p="tch">연습 선생님으로 들어가기</button><button type="button" data-p="hall">체험관 하나 마친 셈 치기</button><button type="button" data-p="dev">다른 기기에서 여는 셈 치기</button>`;
     document.body.prepend(el);
     el.querySelector('[data-p=dev]').onclick = async () => {
       if (ACC.on()) await ACC.push();
       const keep = get(); try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} put(keep);
       history.replaceState(null, '', location.pathname + location.search); location.reload();
     };
+    const role = r => { const g = (() => { try { return JSON.parse(localStorage.getItem('reqedu.v1')) || {}; } catch (e) { return {}; } })(); g.role = r; localStorage.setItem('reqedu.v1', JSON.stringify(g)); };
+    const go = h => { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); location.reload(); };
+    // 비밀번호 없이 가짜 서버의 연습 학생으로 들어가요
+    el.querySelector('[data-p=stu]').onclick = () => {
+      const d = get(); let s = d.stu.find(x => x.sid === '10101'); if (!s) { s = fake('10101', '홍가상', 0, 1); s.rev = 0; d.stu.push(s); }
+      const t = rnd(); d.tok[t] = '10101'; put(d); const v = view(s);
+      sessionStorage.setItem('reqedu.acct', JSON.stringify({ ...v, token: t, expires: until(), keep: false, must: s.must, dirty: false, seen: Date.now(), at: Date.now() }));
+      role('student'); go('');
+    };
+    el.querySelector('[data-p=tch]').onclick = () => { sessionStorage.setItem('reqedu.teacher', JSON.stringify({ token: 'teacher', expires: iso(Date.now() + 36e5), school: '가상중학교', teacher: '김가상', code: CODE })); role('teacher'); go('records'); };
     el.querySelector('[data-p=hall]').onclick = () => {
       const h = halls().find(x => !S.done[x.id]); if (!h) return;
       const n = new Date(), q = {}; for (const x of h.quest.filter(fits)) q[x.id] = { at: +n, xp: 40, results: [{ id: 'r', score: 4, max: 4 }] };
