@@ -11,7 +11,7 @@
     var all=document.querySelectorAll('main *'),n=0;
     for(var i=0;i<all.length&&n<6;i++){var e=all[i],r=e.getBoundingClientRect(); if(!r.width||!r.height) continue; var cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.position==='fixed') continue;
       if(hasText(e)&&r.right>iw+2&&!inScroller(e)){n++;out.push(tag+' OUT '+(e.className||e.tagName)+' "'+e.textContent.trim().slice(0,12)+'" '+Math.round(r.right)+'>'+iw);}
-      if(hasText(e)&&(cs.overflow==='hidden'||cs.overflowY==='hidden'||cs.overflowX==='hidden')&&cs.textOverflow!=='ellipsis'&&!/-webkit-box/.test(cs.display)&&(e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+3)&&e.clientHeight>0){n++;out.push(tag+' CLIP '+(e.className||e.tagName)+' "'+e.textContent.trim().slice(0,12)+'"');}
+      if(hasText(e)&&(cs.overflow==='hidden'||cs.overflowY==='hidden'||cs.overflowX==='hidden')&&cs.textOverflow!=='ellipsis'&&!/-webkit-box/.test(cs.display)&&(e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+3)&&e.clientHeight>0){n++;out.push(tag+' CLIP '+(e.className||e.tagName)+' ['+cs.display+' '+e.scrollHeight+'/'+e.clientHeight+'] "'+e.textContent.trim().slice(0,12)+'"');}
     }
   }
   setTimeout(async function(){
@@ -19,11 +19,14 @@
     for(var x=0;x<ids.length;x++){var id=ids[x]; location.hash='#hall-x'; await W(100); location.hash='#hall-'+id; await W(800);
       var q=window.__q; if(!q){out.push(id+' no-map'); continue;} check(id+' map');
       for(var k=0;k<q.Q.length;k++){ try{ q.qBrief(k); await W(300); check(id+' b'+k);
-        for(var r=0;r<7;r++){ try{ q.stage(r);}catch(e){break;} await W(350); if(!document.querySelector('main .game')) break; check(id+' s'+(k+1)+'r'+(r+1)); } }catch(e){out.push(id+' ERR '+e.message);} }
+        for(var r=0;r<7;r++){ try{ q.stage(r);}catch(e){break;} await W(350); if(!document.querySelector('main .game')) break; check(id+' s'+(k+1)+'r'+(r+1)); if(Q.get('stop')===id+'-s'+(k+1)+'r'+(r+1)){out.push('STOPPED');return fin();} } }catch(e){out.push(id+' ERR '+e.message);} }
       try{ q.reflect(); await W(300); check(id+' reflect'); }catch(e){}
       window.__q=null;
     }
-    var pre=document.createElement('pre'); pre.id='auditout'; pre.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#fff;color:#000;font:11px monospace;max-height:100vh;max-width:100vw;overflow:auto;border:2px solid red;white-space:pre-wrap';
-    pre.textContent='W'+document.documentElement.clientWidth+' z'+z+'\n'+(out.join('\n')||'clean')+'\nAUDIT DONE'; document.body.appendChild(pre);
+    fin();
   },1200);
+  function fin(){
+    var pre=document.createElement('pre'); pre.id='auditout'; pre.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#fff;color:#000;font:11px monospace;max-height:100vh;max-width:100vw;overflow:auto;border:2px solid red;white-space:pre-wrap';
+    pre.textContent='W'+document.documentElement.clientWidth+' z'+z+'\n'+(out.join('\n')||'clean')+'\nAUDIT DONE'; if(Q.get('stop'))pre.style.display='none'; pre.setAttribute('data-done','1'); document.body.appendChild(pre); document.title='AUDIT DONE';
+  }
 })();
