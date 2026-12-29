@@ -478,3 +478,5 @@ body.skin-st .rec-privacy ul{border-radius:var(--rd-sm)}
   body.skin-st #app .btn:is(:hover,:active),body.skin-st .modal .btn:is(:hover,:active),body.skin-st .en-card:is(:hover,:active),body.skin-st .hall-tile:hover,body.skin-st .rec-cta:is(:hover,:active),body.skin-st .rf-tg:active{transform:none}
   body.skin-st[data-scr^=hall-] .q-bigstamp{animation:none}
 }
+/* 진행 줄: 좁은 화면에서 배지가 겹치거나 잘리지 않게 받은 배지만 나란히 보여요 (진행 수와 막대가 나머지를 알려 줘요). */
+@media (max-width:900px){body.skin-st[data-scr=hub] .hs-b:not(.on){display:none}body.skin-st[data-scr=hub] .hs-b{margin-left:4px}body.skin-st[data-scr=hub] .hs-badges{padding-left:0}}
