@@ -402,5 +402,5 @@ const ACC = (() => {
     addEventListener('beforeunload', e => { if (a && a.dirty && !a.keep && stat === 'off') { e.preventDefault(); e.returnValue = ''; } });
   }
 
-  return { store, on: () => !!a, dead: () => !!(a && a.dead), must: () => !!(a && a.must && !a.dead), can, keepYear, lastDay, yearEnd, mergeState, best, ident, where, bar, bindBar, join, me, mustScreen: must, logout, paint, start, push, pull, check, stretch, tempPw, hasNote: () => !!note, state: () => a };
+  return { store, on: () => !!a, dead: () => !!(a && a.dead), must: () => !!(a && a.must && !a.dead), can, keepYear, lastDay, yearEnd, mergeState, best, ident, where, bar, bindBar, join, me, mustScreen: must, logout, paint, start, push, pull, check, stretch, tempPw, hasNote: () => !!note, state: () => a, /* PREVIEW ONLY */ pv: (x, role, h) => { clear(); note = ''; mode = ''; a = x || null; persist(); loadS(); S.role = role; if (!role) { delete S.role; delete S.skip; S.done = {}; S.quest = {}; } save(); try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { location.hash = h || ''; } foot(); roleUI(); paint(); route(); window.scrollTo(0, 0); } };
 })();
