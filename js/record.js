@@ -565,9 +565,9 @@ const REC = (() => {
     fileCodes = []; // 다시 들어오면 빈 화면이므로 예전에 고른 파일의 코드도 비워요
     const on = !!apiBase();
     app.innerHTML = `<section class="doc-page records en-page">
-      <p class="crumb"><a href="#teacher">선생님 화면</a> › 교사 대시보드</p>
+      <div class="en-band"><p class="crumb"><a href="#teacher">선생님 화면</a> › 교사 대시보드</p>
       <h1>교사 대시보드</h1>
-      ${on ? '' : '<p class="lead">학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.</p>'}
+      ${on ? '' : '<p class="lead">학생이 낸 이수 코드와 파일을 모아 한 표로 정리하고, 창의적 체험활동 특기사항 초안을 만들어요.</p>'}</div>
       ${steps(on)}
       ${privLine('rpriv')}
       ${on ? '<div id="tsrv" class="tsrv"></div>' : '<div class="en-go"><a class="btn" href="#watch">영상 시청관</a><a class="btn" href="#">체험관 해 보기</a><a class="btn ghost" href="#teacher">선생님 화면</a></div>'}

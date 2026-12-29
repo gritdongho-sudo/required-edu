@@ -516,8 +516,8 @@ function teacher() {
   const todo = CURRICULUM.filter(r => ['확인 필요', '법정-확인', '조례-확인'].includes(r.ev));
   const holes = Object.values(HELP).filter(x => x.tel === null);
   app.innerHTML = `<section class="doc-page en-page en-teacher">
-    <h1>선생님 화면</h1>
-    <p class="lead">세 단계면 돼요. 체험관 하나는 한 차시(40~45분) 분량이에요.</p>
+    <div class="en-band"><h1>선생님 화면</h1>
+    <p class="lead">세 단계면 돼요. 체험관 하나는 한 차시(40~45분) 분량이에요.</p></div>
     ${REC.steps()}
     ${REC.privLine('tpriv')}
     ${on ? '<div id="tsrv" class="tsrv"></div>' : `<a class="rec-cta" href="#records"><b>교사 대시보드</b><span>학생이 낸 이수 코드를 모아 표와 CSV로 정리하고, 창체 특기사항 초안을 만들어요.</span></a>`}
@@ -696,6 +696,9 @@ function route() {
   roleUI();
   delete document.body.dataset.scr;
   const h = location.hash.slice(1);
+  // 선생님 쪽 화면 이름표(스티커북 스킨이 css/sticker.css 에서 이 이름으로 골라 써요). 체험관·목록·첫 화면은 각 함수가 달아요.
+  const scr = h === 'teacher' || h === 'records' || h === 'cert' ? h : h === 'watch' || h.startsWith('watch-') ? 'watch' : h === 'lesson' || h.startsWith('lesson-') ? 'lesson' : '';
+  if (scr) document.body.dataset.scr = scr;
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
   if (hall) hallRun(hall); else if (h === 'watch' || h.startsWith('watch-')) watch(h.slice(6)); else if (h === 'teacher') teacher(); else if (h === 'cert') cert(); else if (h === 'records') REC.page(app); else if (h === 'lesson' || h.startsWith('lesson-')) lessonPage(h.slice(7)); else if (!S.role) roleScreen(); else hub();
   window.scrollTo(0, 0);
