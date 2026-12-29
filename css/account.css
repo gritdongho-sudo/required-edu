@@ -12,11 +12,11 @@
 .acc-seg.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .acc-form.rec-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
 .acc-form label{align-content:end}
-.acc-form label small{display:block;font-weight:500;font-size:var(--fs-xs);color:var(--sub)}
+.acc-form .acc-w,#pf .acc-form label:first-child:nth-last-child(3),[data-mode=in] .acc-form label:has(#jp){grid-column:1/-1}
+.acc-form input::placeholder{font-weight:400;letter-spacing:0}
 .acc-form input{border-width:2px;border-radius:var(--rd-sm,10px);min-height:48px;width:100%}
 .acc-form input[readonly]{background:var(--st-gray,#f1f3f8)}
 #jc{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
-#jc::placeholder,#js::placeholder{letter-spacing:0;font-weight:400}
 .acc-opt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px}
 .acc-chk{display:flex;gap:12px;align-items:flex-start;flex:1 1 320px;font-weight:600;line-height:1.5;cursor:pointer;padding:8px 0}
 .acc-chk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ink)}
