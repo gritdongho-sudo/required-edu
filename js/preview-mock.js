@@ -2,7 +2,7 @@
 (function(){
   var M=new URLSearchParams(location.search).get('mock'); if(!M) return;
   try{ CONFIG.API_BASE='https://mock.invalid'; }catch(e){}
-  sessionStorage.setItem('reqedu.teacher',JSON.stringify({token:'mock',expires:new Date(Date.now()+36e5).toISOString(),school:'가상중학교',teacher:'가상',code:'ABC123'}));
+  if(M==='out') sessionStorage.removeItem('reqedu.teacher'); else sessionStorage.setItem('reqedu.teacher',JSON.stringify({token:'mock',expires:new Date(Date.now()+36e5).toISOString(),school:'가상중학교',teacher:'가상',code:'ABC123'}));
   var H=['violence','rights','disability','election','family','life','safety','cpr','gamble','cyber','drug'];
   var R=['친구가 놀림을 받을 때 모른 척하지 않고 선생님께 알리는 게 중요하다는 걸 알았다. 다음에는 먼저 말을 걸어 보겠다.','아르바이트 근로계약서를 꼭 쓰고 최저임금을 확인해야 한다는 것을 처음 알았다. 친구에게도 알려 주고 싶다.','장애가 있는 친구도 함께 즐길 수 있게 규칙을 바꾸는 방법을 생각해 보았다. 축제 준비에 직접 써 보고 싶다.'];
   var names=[['10101','김가상','남'],['10102','이연습','여'],['10103','박예시','여'],['10104','최보기','남'],['10105','정시험','여'],['10106','한모의','남']];
