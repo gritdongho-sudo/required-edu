@@ -231,7 +231,7 @@ const ACC = (() => {
   }
   const say = (el, t, k) => { el.textContent = t; el.className = 'rec-msg' + (k ? ' ' + k : ''); };
   const scr = k => { document.getElementById('helpbar').hidden = true; document.body.dataset.scr = k; };
-  const pwField = (id, label, ac) => `<label>${label}<input id="${id}" type="password" maxlength="64" autocomplete="${ac}" autocapitalize="off" spellcheck="false"></label>`;
+  const pwField = (id, label, ac, ph) => `<label>${label}<input id="${id}" type="password"${ph ? ` placeholder="${ph}"` : ''} maxlength="64" autocomplete="${ac}" autocapitalize="off" spellcheck="false"></label>`;
   const seePw = (root, ids) => { const b = root.querySelector('#jsee'); if (b) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? '비밀번호 숨기기' : '비밀번호 보기'; ids.forEach(i => { const x = root.querySelector('#' + i); if (x) x.type = on ? 'text' : 'password'; }); }; };
 
   let mode = '';
@@ -252,8 +252,8 @@ const ACC = (() => {
         <div class="rec-form acc-form">
           <label>선생님 코드<input id="jc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6자리" value="${esc(v.c || '')}"${dead ? ' readonly' : ''}></label>
           <label>학번<input id="js" maxlength="5" autocomplete="username" inputmode="numeric" pattern="[0-9]*" placeholder="10101 = 1학년 1반 1번" value="${esc(v.s || '')}"${dead ? ' readonly' : ''}></label>
-          <label data-up>이름<input id="jn" maxlength="20" autocomplete="off" placeholder="내 이름" value="${esc(v.n || '')}"></label>
-          ${pwField('jp', '비밀번호<small data-up>6자 이상, 다른 사이트와 다르게</small>', 'current-password')}
+          <label data-up class="acc-w">이름<input id="jn" maxlength="20" autocomplete="off" placeholder="내 이름" value="${esc(v.n || '')}"></label>
+          ${pwField('jp', '비밀번호', 'current-password')}
           <label data-up>비밀번호 한 번 더<input id="jp2" type="password" maxlength="64" autocomplete="new-password"></label>
         </div>
         <div class="acc-opt"><label class="acc-chk"><input type="checkbox" id="jk"${dead && a.keep ? ' checked' : ''}><span>이 기기는 나만 써요. 로그인을 유지할게요.<small>학교 컴퓨터라면 고르지 않아요. 창을 닫으면 로그아웃돼요.</small></span></label>
@@ -261,7 +261,7 @@ const ACC = (() => {
         <p class="rec-msg" id="jm" role="status"></p>
         <button class="btn primary big acc-go" id="jb"></button>
         <p class="hint" data-in>비밀번호를 잊었다면 선생님께 말해요. 선생님이 새 비밀번호를 정해 줄 수 있고, 기록은 그대로 남아요.</p>
-        <div data-up><p class="hint">학번, 이름, 진행 기록이 ${lastDay()}까지 서버에 저장돼요. 만 14세 미만이면 보호자 동의를 받은 뒤 가입해요.</p>${privacy()}</div>
+        <div data-up><p class="hint">다른 사이트에서 쓰는 비밀번호는 쓰지 않아요. 학번, 이름, 진행 기록이 ${lastDay()}까지 서버에 저장돼요. 만 14세 미만이면 보호자 동의를 받은 뒤 가입해요.</p>${privacy()}</div>
       </form>
       <p class="acc-skip">${dead ? '<button type="button" class="btn ghost" id="jskip">다른 사람이에요</button>' : '<button type="button" class="btn ghost" id="jskip">가입 없이 하기</button><span class="hint">기록이 이 기기에만 남아요. 나중에 가입해도 돼요.</span>'}</p>
     </section>`;
@@ -270,6 +270,7 @@ const ACC = (() => {
       mode = k;
       app.querySelectorAll('[data-jm]').forEach(b => { const on = b.dataset.jm === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
       app.querySelectorAll('[data-up]').forEach(x => x.hidden = k !== 'up'); app.querySelectorAll('[data-in]').forEach(x => x.hidden = k !== 'in');
+      $('#jf').dataset.mode = k; $('#jp').placeholder = k === 'up' ? '6자 이상' : '';
       $('#jp').autocomplete = k === 'up' ? 'new-password' : 'current-password';
       $('#jb').textContent = k === 'up' ? '가입하고 시작하기' : '로그인하고 이어하기'; say(m, '');
     };
@@ -323,7 +324,7 @@ const ACC = (() => {
   }
   // 새 비밀번호 정하기. ask: 지금 비밀번호도 물어볼지
   function pwForm(ask, label) {
-    return `<form id="pf" novalidate><div class="rec-form acc-form">${ask ? pwField('pn', '지금 비밀번호', 'current-password') : ''}${pwField('p1', '새 비밀번호<small>6자 이상, 다른 사이트와 다르게</small>', 'new-password')}${pwField('p2', '새 비밀번호 한 번 더', 'new-password')}</div>
+    return `<form id="pf" novalidate><div class="rec-form acc-form">${ask ? pwField('pn', '지금 비밀번호', 'current-password') : ''}${pwField('p1', '새 비밀번호', 'new-password', '6자 이상')}${pwField('p2', '새 비밀번호 한 번 더', 'new-password')}</div>
       <p class="rec-msg" id="pm" role="status"></p><div class="row-end"><button class="btn primary" id="pb">${label}</button></div></form>`;
   }
   function bindPw(app, ask, done) {
