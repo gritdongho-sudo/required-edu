@@ -488,3 +488,11 @@ body.skin-st .rec-privacy ul{border-radius:var(--rd-sm)}
   body.skin-st[data-scr^=hall-] .q-tbtn>:is(.q-tday,.q-tno,.q-ttl,.q-twhat){margin:0}
   body.skin-st[data-scr^=hall-] .q-tbtn>.q-tday{justify-self:start;white-space:nowrap}
 }
+/* 라운드 시작 판: 번호표는 한 줄 태그, 시작 단추는 다른 단추와 같은 글꼴, 좁은 화면에서는 판 안에서 넘치지 않게 */
+body.skin-st .ar-rno{border-radius:var(--rd-xs);white-space:nowrap;font-size:clamp(12px,1.8cqi,17px)}
+body.skin-st .el-fit .ar-start .btn{font-family:Jua,Pretendard,sans-serif;font-weight:400}
+body.skin-st .ar-start{overflow:auto;place-items:safe center;padding:8px}
+body.skin-st .ar-start>div{width:min(440px,100%);max-width:100%}
+@media (max-width:480px){body.skin-st .ar-start>div{gap:8px;padding:16px 12px}body.skin-st .ar-start b{font-size:clamp(20px,6cqi,28px)}}
+/* 글자를 크게 키운 휴대폰: 위쪽 줄이 한 줄에 들어가게 로고 글자를 숨겨요(로고 표시는 남겨요) */
+@media (max-width:340px){body.skin-st .logo-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}body.skin-st .top{flex-wrap:nowrap}}
