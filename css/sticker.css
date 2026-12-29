@@ -509,3 +509,5 @@ body.skin-st .rl-act{flex-wrap:wrap}
 body.skin-st .rl-act .btn{flex:1 1 0;min-width:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere}
 /* 선거관 비방 포스터: 검은 바탕 위 빨간 글이 단추 기본 글색에 덮이지 않게 */
 body.skin-st .el-fit .poster-c.k-smear{color:#ff5b5b}
+/* 화재 대피 알리기: 좁은 화면에서 행동 말풍선끼리 겹치지 않게 폭을 줄여요 */
+@media (max-width:480px){body.skin-st .sf-act:not(.bell){max-width:26%;padding:6px 8px}}
