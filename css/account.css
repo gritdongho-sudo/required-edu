@@ -1,0 +1,70 @@
+/* 학생 계정(js/account.js): 가입·로그인, 내 계정, 허브 위 한 줄, 위쪽 이름표, 선생님의 가입한 학생 목록.
+   모서리: 판 24px, 카드 16px, 단추·입력 칸 10px, 태그 6px. 알약 모양은 '둘 중 하나 고르기'(처음이에요/가입했어요)에만.
+   간격: 4·8·12·16·24·32·48. 상태는 기호(✓ … !)와 글자로 함께 알려요. */
+.acc-page [hidden]{display:none!important}
+.acc-page{max-width:640px;margin:0 auto;padding:24px 0 32px;display:grid;gap:16px}
+.acc-page>*{margin:0;min-width:0}
+.acc-page h1{font-size:clamp(28px,5vw,40px);line-height:1.2;text-align:center;text-wrap:balance}
+.acc-lead{text-align:center;color:var(--sub);font-size:var(--fs-md);line-height:1.6;text-wrap:pretty;margin-top:-8px}
+.acc-note.rec-msg{padding:12px 16px;border-radius:var(--rd-md,16px);background:var(--okbg);text-align:center}
+.acc-card{padding:24px;border:2px solid var(--ink);border-radius:var(--rd-lg,24px);background:#fff;display:grid;gap:16px}
+.acc-card>*{margin:0;min-width:0}
+.acc-seg.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.acc-form.rec-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
+.acc-form label{align-content:end}
+.acc-form label small{display:block;font-weight:500;font-size:var(--fs-xs);color:var(--sub)}
+.acc-form input{border-width:2px;border-radius:var(--rd-sm,10px);min-height:48px;width:100%}
+.acc-form input[readonly]{background:var(--st-gray,#f1f3f8)}
+#jc{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+#jc::placeholder,#js::placeholder{letter-spacing:0;font-weight:400}
+.acc-opt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px}
+.acc-chk{display:flex;gap:12px;align-items:flex-start;flex:1 1 320px;font-weight:600;line-height:1.5;cursor:pointer;padding:8px 0}
+.acc-chk input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ink)}
+.acc-chk small{display:block;font-weight:500;font-size:var(--fs-sm);color:var(--sub)}
+.acc-link{min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acc-link:focus-visible,.acc-chk input:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}
+.acc-card .rec-msg:empty{display:none}
+.acc-go{width:100%}
+.acc-card .hint{line-height:1.55}
+.acc-card .rec-privacy{margin-top:8px}
+.acc-page .rec-privacy ul{list-style:none;padding:16px;border:0;border-radius:var(--rd-md,16px);background:var(--st-gray,#f1f3f8);display:grid;gap:12px}
+.acc-page .rec-privacy li{margin:0;grid-template-columns:8em minmax(0,1fr);gap:12px}
+.acc-skip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px}
+.acc-skip .hint{margin:0}
+.acc-list{list-style:none;padding:0;display:grid;gap:12px}
+.acc-list b{display:block;font-size:var(--fs-lg)}
+.acc-two{display:flex;flex-wrap:wrap;gap:12px}
+.acc-two .btn{flex:1 1 200px}
+.acc-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.acc-dl dt{font-size:var(--fs-sm);color:var(--sub);font-weight:600}
+.acc-dl dd{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.acc-dl small{font-weight:500;color:var(--sub);letter-spacing:.08em}
+.acc-stat{padding:12px 16px;border-radius:var(--rd-sm,10px);background:var(--st-gray,#f1f3f8);line-height:1.5}
+.acc-page .en-more .row-end{margin-top:16px}
+.acc-page .en-in>:first-child{margin-top:0}
+@media (max-width:640px){
+  .acc-page{padding:16px 0 24px}
+  .acc-card{padding:16px;border-radius:var(--rd-md,16px)}
+  .acc-form.rec-form,.acc-dl{grid-template-columns:minmax(0,1fr)}
+  .acc-page .rec-privacy li{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+/* 허브 맨 위 한 줄 */
+.acc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:var(--rd-md,16px);background:var(--st-t-yellow,#fff4c2);line-height:1.5}
+.acc-bar.in{background:var(--st-gray,#f1f3f8)}
+.acc-bar>span:first-child{flex:1 1 240px}
+.acc-bb{display:flex;gap:8px}
+body.skin-st #app .acc-bar .btn{border-radius:8px}
+/* 위쪽 이름표 */
+.top-link.acct{gap:8px;white-space:nowrap;border:2px solid var(--ink);background:#fff;font-size:var(--fs-xs);min-width:0}
+.top-link.acct[hidden]{display:none}
+.top-link.acct b{overflow:hidden;text-overflow:ellipsis;max-width:7em}
+.top-link.acct i{font-style:normal;font-weight:800}
+.top-link.acct.bad{background:var(--nobg);border-color:var(--no);color:var(--no)}
+@media (max-width:480px){.top-link.acct b{max-width:4em}.top-link.acct{gap:4px}}
+/* 선생님: 가입한 학생 */
+.tstu{margin:16px 0}
+.tstu #tstn{font:inherit;color:var(--sub)}
+.tstu .rec-table td{vertical-align:middle;font-variant-numeric:tabular-nums}
+.tpw{margin:0 0 16px;padding:16px;border-radius:var(--rd-md,16px);background:var(--st-t-yellow,#fff4c2)}
+.tpw p{margin:0}
+.tpw .tcode-big{margin:8px 0;border-width:2px;border-radius:var(--rd-sm,10px);background:#fff;box-shadow:none;letter-spacing:.14em}

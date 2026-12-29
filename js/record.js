@@ -2,7 +2,8 @@
 // config.js 의 API_BASE 가 비어 있으면 모든 처리는 브라우저 안에서만 해요. 어떤 서버나 외부 서비스로도 보내지 않아요.
 // API_BASE 에 주소가 있으면, 학생이 '선생님께 보내기'를 누를 때만 그 서버로 기록을 보내고(학번, 이름, 성별, 학교급, 체험관 기록),
 // 선생님은 등록한 선생님 코드와 비밀번호로 로그인해 받은 기록을 봐요. 로그인 표는 이 탭(sessionStorage)에만 두고 탭을 닫으면 사라져요.
-// 서버 약속(API)은 저장소 밖 api.md 와 같아요: /api/submit, /api/teacher/register, login, rows, csv, account, logout.
+// 서버 약속(API)은 worker/src/index.js 와 같아요: /api/submit, /api/teacher/register, login, rows, csv, account, logout, students.
+// 학생 가입과 이어하기(/api/student/...)는 js/account.js 에 있어요. 로그인한 학생도 '선생님께 보내기'를 눌러야 선생님이 생각 정리를 봐요.
 //
 // 이수 코드 모양: EDU1:<본문>.<확인값>
 //   본문   = 기록 JSON 을 UTF-8 로 바꾼 뒤 base64 로 적은 것
@@ -241,10 +242,12 @@ const REC = (() => {
   const apiBase = () => String((typeof CONFIG !== 'undefined' && CONFIG.API_BASE) || '').trim().replace(/\/+$/, '');
   const NET = '서버에 닿지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 해 주세요.';
   const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  // 개인정보 안내. 보관 기간은 CONFIG.RETENTION_DAYS 를 따라요 (서버 worker/wrangler.toml 의 RETENTION_DAYS 와 같게).
+  // 개인정보 안내. 보관 기간은 학년이 끝나는 2월 말까지예요(서버 yearEnd). 아직 새로 올리지 않은 예전 서버면 CONFIG.RETENTION_DAYS 로 안내해요.
   // 만 14세 미만: 개인정보 보호법 제22조의2. 학교가 보호자 동의를 받고, 동의하지 않은 학생은 서버로 보내지 않고 이수 코드로 내요.
   function keepDays() { const d = Number((typeof CONFIG !== 'undefined' && CONFIG.RETENTION_DAYS) || 0); return d > 0 ? d : 0; }
-  function keepLine() { const d = keepDays(); return d ? ` 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : ''; }
+  const byYear = () => ACC.keepYear();
+  const yearText = () => `학년이 끝나는 2월 말(${ACC.lastDay()})까지`;
+  function keepLine() { const d = keepDays(); return byYear() ? ` ${yearText()} 서버에 두고, 그 뒤에는 저절로 지워져요.` : d ? ` 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : ''; }
   function privacyBox() {
     const d = keepDays();
     return `<details class="rec-privacy">
@@ -252,8 +255,8 @@ const REC = (() => {
             <ul>
               <li><b>보내는 것</b> 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리</li>
               <li><b>쓰는 곳</b> 선생님이 필수교육 이수를 확인하고 생활기록부를 쓸 때 참고해요. 다른 데에는 쓰지 않아요.</li>
-              <li><b>볼 수 있는 사람</b> 이 선생님 코드를 만든 선생님만 비밀번호로 로그인해서 봐요.</li>
-              <li><b>보관 기간</b> ${d ? `보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 선생님은 그 전에도 지울 수 있어요.` : '선생님이 다 쓰고 지울 때까지 서버에 남아요.'}</li>
+              <li><b>볼 수 있는 사람</b> 이 선생님 코드를 만든 선생님만 비밀번호로 로그인해서 봐요. 서버를 관리하는 사람은 고장을 고칠 때 저장된 기록에 닿을 수 있어요.</li>
+              <li><b>보관 기간</b> ${byYear() ? `${yearText()} 서버에 있고, 그 뒤에는 저절로 지워져요. 선생님은 그 전에도 지울 수 있어요.` : d ? `보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 선생님은 그 전에도 지울 수 있어요.` : '선생님이 다 쓰고 지울 때까지 서버에 남아요.'}</li>
               <li><b>만 14세 미만</b> 학교에서 보호자 동의를 받은 학생만 보내요. 동의했는지 모르겠으면 보내기 전에 선생님께 물어봐요.</li>
               <li><b>보내지 않아도 돼요</b> 아래 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 선생님께 직접 내도 돼요. 이수 코드는 서버로 가지 않아요.</li>
             </ul>
@@ -262,11 +265,12 @@ const REC = (() => {
   // 학교에서 가정통신문에 그대로 붙여 쓸 수 있는 보호자 동의 문안 (개인정보 보호법 제15조 제2항의 네 가지: 목적, 항목, 보유 기간, 거부할 권리와 불이익)
   function consentText() {
     const d = keepDays();
+    const acc = ACC.can();
     return ['[필수교육 체험관 이용과 학생 기록 수집·이용 동의]',
-      '1. 수집·이용 목적: 학교 필수교육(창의적 체험활동) 이수 확인과 학교생활기록부 작성 참고',
-      '2. 수집 항목: 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·생각 정리 글',
-      `3. 보유·이용 기간: 학생이 기록을 보낸 날부터 ${d || '○○'}일 (기간이 지나면 서버에서 자동 삭제)`,
-      '4. 동의를 거부할 권리와 불이익: 동의하지 않을 수 있으며, 동의하지 않아도 체험관 활동과 이수 인정은 똑같이 할 수 있습니다. 이 경우 기록은 서버로 보내지 않고 이수 코드로 담임(담당) 교사에게 직접 냅니다.',
+      `1. 수집·이용 목적: 학교 필수교육(창의적 체험활동) 이수 확인과 학교생활기록부 작성 참고${acc ? ', 학생이 다른 기기에서도 체험을 이어서 할 수 있게 하는 계정 운영' : ''}`,
+      acc ? '2. 수집 항목: 학번, 이름, 비밀번호(알아볼 수 없게 바꿔 저장), 성별, 학교급, 체험관별 진행 기록·완료일·점수·생각 정리 글(쓰던 글 포함)' : '2. 수집 항목: 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·생각 정리 글',
+      byYear() ? `3. 보유·이용 기간: 해당 학년도가 끝나는 2월 말일(${ACC.lastDay()})까지 (기간이 지나면 ${acc ? '계정과 기록을 ' : ''}서버에서 자동 삭제, 그 전에도 요청하면 삭제)` : `3. 보유·이용 기간: 학생이 기록을 보낸 날부터 ${d || '○○'}일 (기간이 지나면 서버에서 자동 삭제)`,
+      `4. 동의를 거부할 권리와 불이익: 동의하지 않을 수 있으며, 동의하지 않아도 체험관 활동과 이수 인정은 똑같이 할 수 있습니다. 이 경우 ${acc ? '가입하지 않고 체험하며, ' : ''}기록은 서버로 보내지 않고 이수 코드로 담임(담당) 교사에게 직접 냅니다.`,
       '',
       '학생 이름: __________  학번: ______',
       '위 내용에 동의합니다. (  ) 동의함  (  ) 동의하지 않음',
@@ -283,23 +287,23 @@ const REC = (() => {
     return '';
   }
   // 응답을 받지 못하면 null 이에요(인터넷 끊김, 시간 초과, 서버 주소 오류).
-  async function request(method, path, body, token) {
+  async function request(method, path, body, token, o) {
     const headers = {};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
     let ctl = null, timer = null;
     try { ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), 20000); } catch (e) {}
     try {
-      return await fetch(apiBase() + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl ? ctl.signal : undefined, credentials: 'omit', cache: 'no-store' });
+      return await fetch(apiBase() + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl ? ctl.signal : undefined, credentials: 'omit', cache: 'no-store', ...(o && o.keepalive && JSON.stringify(body || '').length < 20000 ? { keepalive: true } : {}) });
     } catch (e) { return null; } finally { if (timer) clearTimeout(timer); }
   }
-  async function api(method, path, body, token) {
-    const res = await request(method, path, body, token);
+  async function api(method, path, body, token, o) {
+    const res = await request(method, path, body, token, o);
     if (!res) return { ok: false, net: true, status: 0, error: NET };
     let d = null; try { d = await res.json(); } catch (e) {}
     if (res.ok && d && d.ok !== false) return { ok: true, status: res.status, data: d };
     const why = d && typeof d.error === 'string' && d.error.trim() ? d.error.trim().slice(0, 200) : `서버에서 문제가 생겼어요 (${res.status}). 잠시 뒤 다시 해 주세요.`;
-    return { ok: false, status: res.status, code: d && d.code, error: why };
+    return { ok: false, status: res.status, code: d && d.code, error: why, body: d };
   }
   // 서버로 보낼 체험관 기록 (api.md 의 halls 모양)
   const sendList = only => build('', '', only).h.filter(x => hallOf(x[0])).slice(0, 20)
@@ -312,6 +316,7 @@ const REC = (() => {
     const on = !!apiBase();
     // 서버로 보낼 때는 관을 마칠 때마다 그 관만 보내는 것이 기본이에요. 이수 코드는 지금처럼 모두가 기본이에요.
     const first = on && one ? 'one' : 'all';
+    const genderBox = (h = '') => `<fieldset class="rec-gender"><legend>성별</legend>${['남', '여'].map(x => `<label><input type="radio" name="rgd" value="${x}"${S.gender === x ? ' checked' : ''}><span>${x}</span></label>`).join('')}</fieldset>${h}`;
     const seg = (v, t) => `<button type="button" role="radio" aria-checked="${first === v}"${first === v ? ' class="on"' : ''} data-rs="${v}">${t}</button>`;
     const scope = one ? `<div class="seg rec-scope" role="radiogroup" aria-label="넣을 기록">${seg('one', '이번 체험관만')}${seg('all', `마친 체험관 모두 (${n}개)`)}</div>` : `<p class="hint">마친 체험관 ${n}개의 기록이 들어가요.</p>`;
     const out = `<p class="rec-msg" id="rmsg" role="status"></p>
@@ -321,7 +326,11 @@ const REC = (() => {
           <div class="row-end"><button type="button" class="btn small" id="rcp">코드 복사</button><button type="button" class="btn small" id="rdl">파일로 저장</button></div>
           <p class="hint">선생님이 알려 준, 선생님만 볼 수 있는 곳(과제 제출함 등)에 코드를 붙여 넣거나 저장한 파일을 내요. 친구들이 다 보는 게시판에는 올리지 않아요. 코드는 한 글자라도 바뀌면 읽히지 않아요.</p>
         </div>`;
-    const wipe = `<div class="rec-wipe">
+    const acc = ACC.on();
+    const wipe = acc ? `<div class="rec-wipe">
+          <p class="hint">배지와 생각 정리는 내 계정에 저장돼 있어요. 여럿이 함께 쓰는 기기라면 다 하고 꼭 로그아웃해요.</p>
+          <div class="row-end"><button type="button" class="btn small ghost" id="rout2">로그아웃</button></div>
+        </div>` : `<div class="rec-wipe">
           <p class="hint">${on ? '학번, 이름, 성별, 선생님 코드, 체험 기록은 이 기기에 남아요. 여럿이 함께 쓰는 기기라면 기록을 낸 뒤 꼭 지워 주세요.' : '학번, 이름, 체험 기록은 이 기기에 남아요. 여럿이 함께 쓰는 기기라면 코드를 낸 뒤 꼭 지워 주세요.'}</p>
           <div class="row-end"><button type="button" class="btn small ghost" id="rwipe">이 기기에서 내 기록 지우기</button></div>
         </div>`;
@@ -340,7 +349,7 @@ const REC = (() => {
         ${wipe}
       </div>
     </details>`;
-    const g = S.gender, ready = savedMe(), sent = S.sent || {};
+    const g = S.gender, ready = acc || savedMe(), sent = S.sent || {};
     const done = Object.keys(S.done || {}).filter(id => S.done[id] && hallOf(id)).sort((a, b) => order(a) - order(b));
     const unsent = done.filter(id => !(sent[id] && sent[id].c === S.tcode));
     const was = one && sent[one] && sent[one].c === S.tcode ? sent[one] : null;
@@ -352,7 +361,8 @@ const REC = (() => {
       <div class="rec-body">
         <section class="rec-send" aria-labelledby="rsendh">
           <h3 class="rec-h" id="rsendh">${one ? '이번 체험관 기록 선생님께 보내기' : '선생님께 바로 보내기'}</h3>
-          ${ready ? `<div class="rec-me" id="rme"><span>선생님 코드 <b>${esc(S.tcode)}</b></span><span><b>${esc(S.sid)} ${esc(S.name)}</b> · ${esc(S.gender)}</span><button type="button" class="btn small ghost" id="rchg">바꾸기</button></div>` : ''}
+          ${ready ? `<div class="rec-me" id="rme"><span>선생님 코드 <b>${esc(S.tcode)}</b></span><span><b>${esc(S.sid)} ${esc(S.name)}</b>${g ? ` · ${esc(g)}` : ''}</span>${acc ? '' : '<button type="button" class="btn small ghost" id="rchg">바꾸기</button>'}</div>` : ''}
+          ${acc && !g ? genderBox('<p class="hint">성별은 생활기록부 확인용이에요. 한 번만 고르면 돼요.</p>') : ''}
           <div id="rfields"${ready ? ' hidden' : ''}>
           <p class="hint">선생님이 알려 준 코드와 학번, 이름, 성별을 내가 직접 써요. 한 번 쓰면 이 기기가 기억해서 다음 체험관부터는 바로 보낼 수 있어요. 보내기를 누르기 전에는 어디로도 가지 않아요.</p>
           <div class="rec-form rec-form3">
@@ -361,10 +371,7 @@ const REC = (() => {
             <label>이름<input id="rnm" maxlength="20" autocomplete="off" placeholder="내 이름" value="${esc(S.name || '')}"></label>
           </div>
           <p class="hint rec-sidh" id="rsidh">예: 10101 = 1학년 1반 1번</p>
-          <fieldset class="rec-gender"><legend>성별</legend>
-            <label><input type="radio" name="rgd" value="남"${g === '남' ? ' checked' : ''}><span>남</span></label>
-            <label><input type="radio" name="rgd" value="여"${g === '여' ? ' checked' : ''}><span>여</span></label>
-          </fieldset>
+          ${acc && !g ? '' : genderBox()}
           </div>
           ${scope}
           <p class="hint rec-sent" id="rsent"${status ? '' : ' hidden'}>${status}</p>
@@ -426,7 +433,7 @@ const REC = (() => {
         if (busy) return;
         const code = cleanCode(tc.value), sid = $('#rsid').value.replace(/\s+/g, ''), nm = $('#rnm').value.trim();
         const gd = root.querySelector('input[name="rgd"]:checked');
-        const show = () => { $('#rfields').hidden = false; if ($('#rme')) $('#rme').hidden = true; };
+        const show = () => { if (ACC.on()) return; $('#rfields').hidden = false; if ($('#rme')) $('#rme').hidden = true; };
         if (code.length !== 6) { show(); smsg('선생님 코드 6자리를 써 주세요. 선생님이 알려 준 코드예요.', 'err'); tc.focus(); return; }
         const bad = sidProblem(sid);
         if (bad) { show(); smsg(bad, 'err'); $('#rsid').focus(); return; }
@@ -436,7 +443,7 @@ const REC = (() => {
         const list = sendList(only());
         if (!list.length) { smsg('아직 마친 체험관이 없어요.', 'err'); return; }
         busy = true; send.disabled = true; send.textContent = '보내는 중이에요…'; smsg('');
-        const r = await api('POST', '/api/submit', { code, sid, name: nm, gender: gd.value, level: S.level, halls: list });
+        const r = await api('POST', '/api/submit', { code, sid, name: nm, gender: gd.value, level: S.level, halls: list, ...(byYear() ? { keep: 'year' } : {}) });
         busy = false; send.disabled = false; send.textContent = label;
         if (r.ok) {
           const d = r.data, n = Number.isFinite(+d.count) ? +d.count : list.length;
@@ -450,7 +457,8 @@ const REC = (() => {
       };
     }
     // 함께 쓰는 기기: 다음 학생에게 학번, 이름, 성별, 선생님 코드, 기록이 보이지 않게 지워요. 선생님이 이 기기에서 바꾼 영상(S.vid)은 남겨요.
-    $('#rwipe').onclick = () => confirmBox(send
+    const lo = $('#rout2'); if (lo) lo.onclick = () => ACC.logout();
+    if ($('#rwipe')) $('#rwipe').onclick = () => confirmBox(send
       ? '이 기기에 남은 내 학번, 이름, 성별, 선생님 코드, 체험 기록을 모두 지울까요? 아직 선생님께 내지 않았다면 먼저 보내 주세요.'
       : '이 기기에 남은 내 학번, 이름, 체험 기록을 모두 지울까요? 이수 코드를 아직 내지 않았다면 먼저 복사해 두세요.', () => {
       S = Object.assign({ level: S.level, done: {}, name: '' }, S.vid ? { vid: S.vid } : {}); save();
@@ -511,26 +519,26 @@ const REC = (() => {
     return apiBase()
       ? `<ol class="en-steps" aria-label="선생님이 할 일 3단계">
         <li><b>1</b><strong>선생님 코드 만들기</strong><span>아래에서 등록하면 6자리 코드가 나와요.</span></li>
-        <li><b>2</b><strong>학생에게 코드 알려 주기</strong><span>학생은 배지나 이수증 화면에서 코드를 넣고 기록을 보내요.</span></li>
+        <li><b>2</b><strong>학생에게 코드 알려 주기</strong><span>${ACC.can() ? '학생은 이 코드로 처음 한 번 가입하고, 체험관을 마치면 기록을 보내요.' : '학생은 배지나 이수증 화면에서 코드를 넣고 기록을 보내요.'}</span></li>
         <li><b>3</b><strong>받은 기록 보기</strong><span>로그인하면 표, CSV, 특기사항 초안이 나와요.</span></li>
       </ol>`
       : '<div class="rec-steps"><div><b>1</b>학생이 배지나 이수증 화면에서 <em>이수 코드</em>를 만들어 내요</div><div><b>2</b>여기에 코드를 붙여 넣거나 파일을 골라요</div><div><b>3</b>표와 CSV로 확인하고, 초안은 선생님 관찰로 고쳐 써요</div></div>';
   }
   function privLine(id) {
     const d = keepDays();
-    const head = apiBase() ? (d ? `학생 기록은 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : '학생 기록은 선생님이 지울 때까지 서버에 남아요.') : '이수 코드 정리는 이 브라우저 안에서만 해요.';
-    return `<p class="en-priv" role="note">${head} 만 14세 미만 학생은 학교에서 보호자 동의를 받은 뒤 보내게 해 주세요. <button type="button" class="en-open" data-open="${id}">동의서 문안과 자세한 안내</button></p>`;
+    const head = apiBase() ? (byYear() ? `${ACC.can() ? '학생 계정과 기록' : '학생 기록'}은 ${yearText()} 서버에 있고, 그 뒤에는 저절로 지워져요.` : d ? `학생 기록은 보낸 날부터 <b>${d}일</b>이 지나면 서버에서 저절로 지워져요.` : '학생 기록은 선생님이 지울 때까지 서버에 남아요.') : '이수 코드 정리는 이 브라우저 안에서만 해요.';
+    return `<p class="en-priv" role="note">${head} 만 14세 미만 학생은 학교에서 보호자 동의를 받은 뒤 ${ACC.can() ? '가입하고 ' : ''}보내게 해 주세요. <button type="button" class="en-open" data-open="${id}">동의서 문안과 자세한 안내</button></p>`;
   }
   function privDetails(id) {
     const on = !!apiBase(), d = keepDays();
     return `<details class="en-more" id="${id}"><summary><span class="en-sum-t">개인정보 · 보관 기간 · 만 14세 미만</span><small>서버에 남는 것, 지워지는 때, 보호자 동의서 문안</small></summary>
       <div class="rec-warn en-in" role="note"><ul>
         ${on
-          ? `<li><b>서버에 남는 것</b> 학생이 보낸 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리. 선생님 쪽은 학교 이름, 선생님 이름, 알아볼 수 없게 바꾼(해시) 비밀번호만 남아요.</li>
-        <li><b>볼 수 있는 사람</b> 선생님 코드를 만든 선생님만 비밀번호로 로그인해서 봐요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요.</li>
-        ${d ? `<li><b>보관 기간</b> 학생이 보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요. 다 쓴 기록은 이 화면에서 바로 지울 수 있어요.</li>` : '<li><b>보관 기간</b> 선생님이 지울 때까지 남아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>'}
-        <li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)은 기록을 보내기 전에 학교에서 보호자(법정대리인) 동의를 받아 주세요(개인정보 보호법 제22조의2). 아래 문안을 가정통신문에 붙여 쓰면 돼요.</li>
-        <li><b>동의하지 않은 학생</b>은 서버로 보내지 않고, 배지 화면의 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 직접 내게 해 주세요. 이수 인정은 똑같이 할 수 있어요.</li>
+          ? `${ACC.can() ? '<li><b>가입한 학생</b>은 학번, 이름, 알아볼 수 없게 바꾼 비밀번호, 진행 기록(마친 체험관, 스테이지 결과, 점수, 생각 정리와 쓰던 글)이 서버에 남아요. 선생님 화면에는 학번, 이름, 가입한 날, 마지막 저장, 마친 체험관 수만 나와요.</li>' : ''}<li><b>서버에 남는 것</b> 학생이 보낸 학번, 이름, 성별, 학교급, 체험관별 완료일·점수·별·생각 정리. 선생님 쪽은 학교 이름, 선생님 이름, 알아볼 수 없게 바꾼(해시) 비밀번호만 남아요.</li>
+        <li><b>볼 수 있는 사람</b> 선생님 코드를 만든 선생님만 비밀번호로 로그인해서 봐요. 서버(Cloudflare)를 관리하는 사람도 저장된 기록에 닿을 수 있어요. 성별은 표와 초안 제목에만 보이고 초안 문장에는 넣지 않아요.</li>
+        ${byYear() ? `<li><b>보관 기간</b> 학생이 보낸 기록${ACC.can() ? '과 학생 계정' : ''}은 ${yearText()}예요. 그 뒤에는 서버에서 저절로 지워지니, 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요. 30일 보관으로 안내했던 예전 기록은 그때 안내한 대로 30일 뒤에 지워져요. 다 쓴 기록은 이 화면에서 바로 지울 수 있어요.</li>` : d ? `<li><b>보관 기간</b> 학생이 보낸 날부터 ${d}일이 지나면 서버에서 저절로 지워져요. 생활기록부에 쓸 기록은 그 전에 CSV로 내려받아 두세요. 다 쓴 기록은 이 화면에서 바로 지울 수 있어요.</li>` : '<li><b>보관 기간</b> 선생님이 지울 때까지 남아요. 다 쓴 기록은 이 화면에서 지워 주세요.</li>'}
+        <li><b>만 14세 미만 학생</b>(초등학생, 중학교 1·2학년 대부분)은 ${ACC.can() ? '가입하거나 ' : ''}기록을 보내기 전에 학교에서 보호자(법정대리인) 동의를 받아 주세요(개인정보 보호법 제22조의2). 아래 문안을 가정통신문에 붙여 쓰면 돼요.</li>
+        <li><b>동의하지 않은 학생</b>은 ${ACC.can() ? '‘가입 없이 하기’로 체험하고, ' : ''}서버로 보내지 않고, 배지 화면의 ‘인터넷이 안 되거나 선생님 코드가 없을 때’에서 이수 코드를 만들어 직접 내게 해 주세요. 이수 인정은 똑같이 할 수 있어요.</li>
         <li><b>내려받은 CSV</b>에는 학생 글이 들어 있어요. 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>`
           : '<li>정리는 이 브라우저 안에서만 해요. 어떤 서버로도 보내지 않아요. 내려받은 CSV에는 학생 글이 들어 있으니 학교 개인정보 보호 지침에 따라 보관하고 다 쓰면 지워 주세요.</li>'}
       </ul>
@@ -723,7 +731,7 @@ const REC = (() => {
         <div class="tdash-who"><small>${esc(s.school)}</small><b>${esc(s.teacher)} 선생님</b></div>
         <div class="tdash-code"><small>선생님 코드</small><b class="tcode">${esc(s.code)}</b></div>
       </div>
-      <p class="hint">학생에게 이 코드를 알려 주면 체험관 배지 화면이나 이수증 화면에서 기록을 바로 보낼 수 있어요.</p>
+      <p class="hint">학생에게 이 코드를 알려 주면 ${ACC.can() ? '처음 한 번 가입하고, 체험관 배지 화면에서 기록을 보낼 수 있어요.' : '체험관 배지 화면이나 이수증 화면에서 기록을 바로 보낼 수 있어요.'}</p>
       <div class="tdash-btns">
         <button type="button" class="btn small" id="trf">새로고침</button>
         <button type="button" class="btn small primary" id="tcsv">CSV 내려받기</button>
@@ -732,6 +740,7 @@ const REC = (() => {
         <button type="button" class="btn small ghost rec-del" id="tdel">계정 삭제</button>
       </div>
       <p class="rec-msg" id="tmsg" role="status"></p>
+      ${ACC.can() ? '<details class="en-more tstu" id="tstu"><summary><span class="en-sum-t">가입한 학생 <b id="tstn"></b></span><small>비밀번호를 잊은 학생 돕기, 계정 지우기</small></summary><div class="en-in" id="tstl"></div></details>' : ''}
       <div id="tres" aria-live="polite"></div>
     </div>`;
     const $ = q => box.querySelector(q);
@@ -748,7 +757,9 @@ const REC = (() => {
       const out = $('#tres');
       say(rows.length ? `${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}에 불러왔어요.` : '');
       if (!rows.length) { out.innerHTML = '<p class="rec-empty">아직 받은 기록이 없어요. 학생에게 선생님 코드를 알려 주세요.</p>'; return; }
+      const old = byYear() ? rows.filter(x => !x.until).length : 0;
       out.innerHTML = `<div class="rec-sum"><span><b>${list.length}</b>명</span><span>받은 기록 <b>${rows.length}</b>건</span></div>
+        ${old ? `<p class="hint">이 가운데 ${old}건은 30일 보관으로 안내했던 예전 기록이라, 보낸 날부터 30일 뒤에 지워져요. 필요하면 먼저 CSV로 내려받아 두세요.</p>` : ''}
         <div class="row-end"><button type="button" class="btn small ghost rec-del" id="tall">받은 기록 모두 지우기</button></div>
         ${resultHtml(list, { pfx: 't', gender: true, del: true, unit: '보낸 기록' })}`;
       bindResult(out);
@@ -764,7 +775,28 @@ const REC = (() => {
       if (!r.ok) { say(r.error, 'err'); return; }
       await load(); say(done, 'ok');
     };
-    $('#trf').onclick = load;
+    // 가입한 학생: 목록, 임시 비밀번호, 계정 지우기. 진행 중인 기록의 내용은 서버가 보내지 않아요(마친 체험관 수만).
+    const students = async msg => {
+      const box2 = $('#tstl'); if (!box2) return;
+      const r = await api('GET', '/api/teacher/students', undefined, s.token);
+      if (late(r)) return;
+      if (!r.ok) { box2.innerHTML = `<p class="rec-msg err">${esc(r.error)}</p>`; return; }
+      const L = Array.isArray(r.data.students) ? r.data.students : [], day = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+      $('#tstn').textContent = `${L.length}명`;
+      box2.innerHTML = `${msg || ''}${L.length ? `<div class="rec-table"><table class="stack"><thead><tr><th>학번</th><th>이름</th><th>마친 체험관</th><th>가입한 날</th><th>마지막 저장</th><th>비밀번호</th><th>계정</th></tr></thead><tbody>${L.map((x, k) => `<tr><td>${esc(x.sid)}</td><td><b>${esc(x.name)}</b></td><td>${+x.done_n || 0}개</td><td>${esc(day(x.created_at))}</td><td>${esc(day(x.updated_at))}</td><td><button type="button" class="btn small" data-rp="${k}" aria-label="${esc(x.sid + ' ' + x.name)} 임시 비밀번호 만들기">임시 비밀번호</button>${x.must_change ? '<br><small>학생이 아직 안 바꿈</small>' : ''}</td><td><button type="button" class="btn small ghost rec-del" data-rd="${k}" aria-label="${esc(x.sid + ' ' + x.name)} 계정 지우기">지우기</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="rec-empty">아직 가입한 학생이 없어요. 학생에게 선생님 코드를 알려 주면 처음 들어올 때 가입할 수 있어요.</p>'}
+        <p class="hint">점수와 생각 정리는 학생이 ‘선생님께 보내기’를 눌러야 아래 받은 기록에 나와요. 모르는 이름이 있으면 지워 주세요.</p>`;
+      box2.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const x = L[+b.dataset.rp]; ask(`${x.sid} ${x.name} 학생의 비밀번호를 임시 비밀번호로 바꿀까요? 지금 비밀번호로는 더 로그인할 수 없고, 기록은 그대로 남아요.`, async () => {
+        const pw = ACC.tempPw(); let q; try { q = await api('POST', '/api/teacher/students/reset', { id: x.id, pass: await ACC.stretch(cleanCode(s.code), x.sid, pw) }, s.token); } catch (e) { q = { ok: false, error: '이 브라우저에서는 비밀번호를 만들 수 없어요.' }; }
+        if (late(q)) return;
+        await students(q.ok ? `<div class="tpw" role="status"><p><b>${esc(x.sid)} ${esc(x.name)}</b> 학생의 임시 비밀번호</p><p class="tcode-big">${esc(pw)}</p><p class="hint">학생에게만 알려 주세요. 이 화면을 벗어나면 다시 볼 수 없어요. 학생이 로그인하면 새 비밀번호를 정하게 돼요.</p></div>` : `<p class="rec-msg err">${esc(q.error)}</p>`);
+        box2.scrollIntoView({ block: 'nearest' });
+      }, '바꾸기'); });
+      box2.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const x = L[+b.dataset.rd]; ask(`${x.sid} ${x.name} 학생의 계정과 진행 기록을 서버에서 지울까요? 되돌릴 수 없어요. 이미 받은 기록은 아래에 그대로 남아요.`, async () => {
+        const q = await api('DELETE', '/api/teacher/students', { ids: [x.id] }, s.token); if (late(q)) return;
+        await students(`<p class="rec-msg ${q.ok ? 'ok' : 'err'}" role="status">${esc(q.ok ? `${x.sid} ${x.name} 학생의 계정을 지웠어요.` : q.error)}</p>`);
+      }); });
+    };
+    $('#trf').onclick = () => { load(); students(); };
     $('#tdcsv').onclick = () => {
       if (!list.length) { say('아직 받은 기록이 없어요.', 'err'); return; }
       const ok = download(`특기사항_초안_${cleanCode(s.code)}_${today().replace(/-/g, '')}.csv`, draftsCsv(list, true), 'text/csv;charset=utf-8');
@@ -789,13 +821,13 @@ const REC = (() => {
       sess.clear(); auth(box, '계정과 받은 기록을 모두 지웠어요. 이 선생님 코드는 이제 쓸 수 없어요.', 'ok');
       return { ok: true };
     });
-    load();
+    load(); students();
   }
-  const ask = (text, yes) => (typeof confirmBox === 'function' ? confirmBox(text, yes) : (window.confirm(text) && yes()));
+  const ask = (text, yes, label) => (typeof confirmBox === 'function' ? confirmBox(text, yes, label) : (window.confirm(text) && yes()));
   // 계정 삭제: 비밀번호를 한 번 더 받아요.
   function askPassword(go) {
     const d = document.createElement('div'); d.className = 'modal';
-    d.innerHTML = `<form class="box" role="dialog" aria-modal="true" aria-labelledby="tdt"><p id="tdt"><b>계정을 지울까요?</b><br>선생님 계정과 학생들이 보낸 기록이 서버에서 모두 지워지고, 선생님 코드도 더는 쓸 수 없어요. 되돌릴 수 없으니 필요하면 먼저 CSV를 내려받아 두세요.</p>
+    d.innerHTML = `<form class="box" role="dialog" aria-modal="true" aria-labelledby="tdt"><p id="tdt"><b>계정을 지울까요?</b><br>선생님 계정과 학생들이 보낸 기록${ACC.can() ? ', 이 코드로 가입한 학생들의 계정과 진행 기록' : ''}이 서버에서 모두 지워지고, 선생님 코드도 더는 쓸 수 없어요. 되돌릴 수 없으니 필요하면 먼저 CSV를 내려받아 두세요.</p>
       <label class="q" for="tdpw">확인을 위해 비밀번호를 한 번 더 넣어요</label>
       <input id="tdpw" type="password" autocomplete="current-password" maxlength="64">
       <p class="hint" id="tdm" role="status"></p>
@@ -815,5 +847,5 @@ const REC = (() => {
     };
   }
 
-  return { PFX, check, build, fxOf, fxParse, encode, decode, codesInText, merge, draft, phrase, traits, csv, draftsCsv, neisBytes, panel, bindPanel, page, collect, sidProblem, fromRow, steps, privLine, privDetails, bindOpen, mount: server, on: () => !!apiBase() };
+  return { api, PFX, check, build, fxOf, fxParse, encode, decode, codesInText, merge, draft, phrase, traits, csv, draftsCsv, neisBytes, panel, bindPanel, page, collect, sidProblem, fromRow, steps, privLine, privDetails, bindOpen, mount: server, on: () => !!apiBase() };
 })();

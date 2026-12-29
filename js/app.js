@@ -1,10 +1,7 @@
 // 화면 흐름: 허브 -> 체험관(브리핑 -> 라운드 -> 결정의 순간 -> 생각 정리 -> 배지) -> 이수증. 교사용 페이지는 #teacher.
 const LEVELS = { e: { name: '초등', school: '가상초등학교', min: 20 }, m: { name: '중등', school: '가상중학교', min: 20 }, h: { name: '고등', school: '가상고등학교', min: 40 } };
-const KEY = 'reqedu.v1';
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
-  set(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} },
-};
+// 진행 기록을 두는 곳(js/account.js): 가입하지 않았으면 이 기기, 로그인했으면 내 계정
+const store = ACC.store;
 let S = Object.assign({ level: CONFIG.DEFAULT_LEVEL || 'm', done: {}, name: '' }, store.get());
 const save = () => store.set(S);
 const app = document.getElementById('app');
@@ -48,15 +45,13 @@ function helpBar(h) {
 // 허브: 오락실 판 최고 기록(play.js가 이 기기에 남긴 숫자)을 관별로 모아요. 키 req-edu-best:<관>:<단계>:<학교급>
 function hubBests(lv) {
   const out = {};
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i), p = k ? k.split(':') : [];
-      if (p.length !== 4 || p[0] !== 'req-edu-best' || p[3] !== lv) continue;
-      const v = Number(localStorage.getItem(k));
-      if (!Number.isFinite(v) || v < 0) continue;
-      out[p[1]] = Math.max(out[p[1]] ?? 0, Math.round(v));
-    }
-  } catch (e) {}
+  for (const [k, n] of Object.entries(ACC.best.all())) {
+    const p = k.split(':');
+    if (p.length !== 4 || p[0] !== 'req-edu-best' || p[3] !== lv) continue;
+    const v = Number(n);
+    if (!Number.isFinite(v) || v < 0) continue;
+    out[p[1]] = Math.max(out[p[1]] ?? 0, Math.round(v));
+  }
   return out;
 }
 const hubStars = d => { const s = Number(d && d.stars); return Number.isFinite(s) ? Math.max(0, Math.min(3, Math.round(s))) : null; };
@@ -104,7 +99,7 @@ function hub() {
   document.getElementById('helpbar').hidden = true;
   document.body.dataset.scr = 'hub';
   const hs = halls(), n = hs.filter(h => S.done[h.id]).length, bests = hubBests(S.level), nx = hs.find(h => !S.done[h.id]);
-  app.innerHTML = (S.role === 'teacher' ? `<p class="en-tbar"><span>선생님으로 체험관을 둘러보고 있어요.</span><a href="#teacher">선생님 화면으로</a></p>` : '') + hubStrip(hs, n) + `
+  app.innerHTML = (S.role === 'teacher' ? `<p class="en-tbar"><span>선생님으로 체험관을 둘러보고 있어요.</span><a href="#teacher">선생님 화면으로</a></p>` : ACC.bar()) + hubStrip(hs, n) + `
   <section class="hero">
     <div class="hero-copy">
       ${SKIN ? `<p class="st-kick">체험관 ${hs.length}곳</p>` : ''}
@@ -137,7 +132,11 @@ function hub() {
     </div>
   </section>`;
   bindLevel();
-  app.querySelector('#reset').onclick = () => confirmBox('이 기기에 저장된 진행 기록을 모두 지울까요?', () => { S = { level: S.level, role: S.role, done: {}, name: '' }; save(); route(); });
+  app.querySelector('#reset').onclick = () => confirmBox(ACC.on() ? '내 계정에 저장된 진행 기록, 배지, 생각 정리를 모두 지울까요? 다른 기기에서도 지워져요.' : '이 기기에 저장된 진행 기록을 모두 지울까요?', () => {
+    S = Object.assign({ level: S.level, role: S.role, done: {}, name: '' }, S.skip ? { skip: S.skip } : {}, ACC.on() ? { ...ACC.ident(), gender: S.gender, best: S.best, rs: { '*': Date.now() } } : {});
+    save(); route();
+  });
+  ACC.bindBar(app);
 }
 
 // 첫 화면: 역할 고르기(학생/선생님). 고른 값은 S.role 에 저장해요. #hall-… 같은 바로가기 주소는 이 화면 없이 바로 열려요.
@@ -187,6 +186,7 @@ function roleUI() {
   const r = tp ? 'teacher' : S.role === 'student' || S.role === 'teacher' ? S.role : '';
   if (r) document.body.dataset.role = r; else delete document.body.dataset.role;
   const b = document.getElementById('rolesw');
+  ACC.paint();
   if (b) { b.hidden = !r; b.innerHTML = `<span class="tl-x">${r === 'teacher' ? '선생님' : '학생'} · </span>역할 바꾸기`; b.setAttribute('aria-label', `지금은 ${r === 'teacher' ? '선생님' : '학생'} 화면이에요. 역할 바꾸기`); }
 }
 function switchRole() {
@@ -194,9 +194,9 @@ function switchRole() {
   if (location.hash && location.hash !== '#') location.hash = ''; else route();
 }
 
-function confirmBox(msg, yes) {
+function confirmBox(msg, yes, label) {
   const d = document.createElement('div'); d.className = 'modal';
-  d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row-end"><button class="btn ghost" data-n>취소</button><button class="btn danger" data-y>지우기</button></div></div>`;
+  d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row-end"><button class="btn ghost" data-n>취소</button><button class="btn danger" data-y>${esc(label || '지우기')}</button></div></div>`;
   document.body.appendChild(d); d.querySelector('[data-n]').focus();
   d.querySelector('[data-n]').onclick = () => d.remove();
   d.querySelector('[data-y]').onclick = () => { d.remove(); yes(); };
@@ -333,7 +333,7 @@ function hallRun(h) {
       ${GOALS[h.id]?.guide || ex ? `<div class="rf-help">${GOALS[h.id]?.guide ? `<p class="rf-guide rf-clamp" id="rfg"><b>생각 도우미</b> ${esc(GOALS[h.id].guide)}</p><button type="button" class="rf-tg" id="rfgm" aria-expanded="false" aria-controls="rfg">더 보기</button>` : ''}${ex ? `<button type="button" class="rf-tg rf-exb" id="rfxb" aria-expanded="false" aria-controls="rfxp">예시 답 보기</button>` : ''}</div>` : ''}
       ${ex ? `<div class="rf-ex" id="rfxp" hidden><p>${esc(ex)}</p><small>예시는 그대로 옮기지 말고, 오늘 내가 한 체험으로 바꿔 써요.</small></div>` : ''}
       <textarea id="rf" rows="4" maxlength="600" aria-describedby="${GOALS[h.id]?.guide ? 'rfg ' : ''}rfn" placeholder="질문에 대한 내 생각을 ${min}자 이상 써요"></textarea>
-      <p class="count rf-count" id="rfn"><b id="cc">0자 / ${min}자 이상</b> <span>질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요. 쓰는 내용은 이 기기에 저절로 저장돼요.</span></p><div id="care"></div>
+      <p class="count rf-count" id="rfn"><b id="cc">0자 / ${min}자 이상</b> <span>질문과 관련 없는 내용을 쓰면 인증이 안 될 수 있어요. 쓰는 내용은 저절로 ${ACC.where()}</span></p><div id="care"></div>
       <div class="row-end">${edit ? '<button class="btn ghost" id="rcx">고치지 않고 돌아가기</button>' : ''}<button class="btn primary" id="sv" disabled>${edit ? '고친 내용 살펴보기' : '내가 쓴 생각 살펴보기'}</button></div></section>`;
     window.scrollTo(0, 0);
     const ta = app.querySelector('#rf'), sv = app.querySelector('#sv');
@@ -362,7 +362,7 @@ function hallRun(h) {
     app.querySelector('#rvb').onclick = () => reflect(edit, text);
     app.querySelector('#rvo').onclick = () => {
       if (S.drafts) delete S.drafts[h.id];
-      if (edit) { S.done[h.id].reflect = text; save(); badge(false, true); }
+      if (edit) { S.done[h.id].reflect = text; S.done[h.id].ts = Date.now(); save(); badge(false, true); }
       else { ctx.reflect = text; finish(); }
     };
     app.querySelector('#rvo').focus({ preventScroll: true });
@@ -375,7 +375,7 @@ function hallRun(h) {
     ctx.endTitle = end.title;
     const stars = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
     const now = new Date(), p2 = n => String(n).padStart(2, '0');
-    S.done[h.id] = { at: now.toLocaleDateString('ko-KR'), day: `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`, level: S.level, score: sc, max: mx, stars, ending: end.grade, xp: deep ? ctx.xp : undefined, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
+    S.done[h.id] = { ts: now.getTime(), at: now.toLocaleDateString('ko-KR'), day: `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`, level: S.level, score: sc, max: mx, stars, ending: end.grade, xp: deep ? ctx.xp : undefined, wrong: R.flatMap(r => (r.wrong || []).map(w => `${h.id}-${r.id}-${w}`)), reflect: ctx.reflect };
     save();
     badge(true);
   };
@@ -406,10 +406,10 @@ function hallRun(h) {
   const qSave = () => {
     S.quest = S.quest || {};
     let d = S.quest[h.id];
-    if (!d || d.lv !== S.level) d = S.quest[h.id] = { lv: S.level, parts: {}, state: {} };
+    if (!d || d.lv !== S.level) d = S.quest[h.id] = { lv: S.level, at: Date.now(), parts: {}, state: {} };
     return d;
   };
-  const qReset = () => { if (S.quest) delete S.quest[h.id]; save(); };
+  const qReset = () => { if (S.quest) delete S.quest[h.id]; S.rs = Object.assign({}, S.rs, { [h.id]: Date.now() }); save(); };
   const qDone = q => !!qSave().parts[q.id];
   const qNext = () => Q.findIndex(q => !qDone(q));
   const qPct = rs => { const a = rs.reduce((x, r) => x + (r.score || 0), 0), b = rs.reduce((x, r) => x + (r.max || 0), 0); return b ? a / b : 1; };
@@ -427,7 +427,7 @@ function hallRun(h) {
         ${qImg(q, 'q-timg')}<span class="q-tday">${esc(q.day)}</span><span class="q-tno">스테이지 ${k + 1} · ${esc(q.tag)}</span><b class="q-ttl">${esc(sub(byLv(q.title)))}</b><span class="q-twhat">${esc(sub(byLv(q.what)))}</span>
         ${ok ? `<span class="q-stamp" aria-hidden="true">통과</span>` : open ? '' : '<span class="q-lock" aria-hidden="true">잠김</span>'}</button></li>`; }).join('')}</ol>
       ${nDone ? '' : goalsBox(h.id, '네 스테이지를 마치면 이렇게 할 수 있어요')}
-      <p class="hint">스테이지마다 라운드를 모두 하고 정답률 ${Math.round(qPass() * 100)}% 이상이면 도장을 받아요. 네 스테이지를 다 통과하고 생각 정리를 써야 배지가 나와요. 한 차시(40~45분) 분량이에요. 진행은 이 기기에 저장돼요.</p>
+      <p class="hint">스테이지마다 라운드를 모두 하고 정답률 ${Math.round(qPass() * 100)}% 이상이면 도장을 받아요. 네 스테이지를 다 통과하고 생각 정리를 써야 배지가 나와요. 한 차시(40~45분) 분량이에요. 진행은 ${ACC.where()}</p>
       <div class="row-end">${nDone && !allDone ? '<button class="btn ghost" id="qrs">처음부터 다시</button>' : ''}<button class="btn primary big" id="go">${allDone ? '생각 정리 쓰러 가기' : nDone ? `이어서: 스테이지 ${nx + 1}` : esc(h.go || '스테이지 1 시작')}</button></div></section>`;
     window.scrollTo(0, 0);
     app.querySelectorAll('.q-tbtn:not([disabled])').forEach(b => b.onclick = () => { const k = +b.dataset.k; qDone(Q[k]) ? qReview(k) : qBrief(k); });
@@ -674,7 +674,7 @@ function cert() {
   document.getElementById('helpbar').hidden = true;
   const hs = halls(), ok = hs.length && hs.every(h => S.done[h.id]);
   if (!ok) { app.innerHTML = `<section class="panel"><p>아직 마치지 않은 체험관이 있어요.</p><div class="row-end"><a class="btn primary" href="#">체험관 목록</a></div></section>`; return; }
-  app.innerHTML = `<section class="panel no-print"><label class="q" for="nm">이수증에 넣을 이름</label><input id="nm" maxlength="20" value="${esc(S.name)}" placeholder="이름"><p class="hint">이름은 이 기기에만 저장돼요.</p>
+  app.innerHTML = `<section class="panel no-print">${ACC.on() ? `<p class="q">${esc(S.name)} 학생의 이수증이에요.</p><input id="nm" type="hidden" value="${esc(S.name)}">` : `<label class="q" for="nm">이수증에 넣을 이름</label><input id="nm" maxlength="20" value="${esc(S.name)}" placeholder="이름"><p class="hint">이름은 이 기기에만 저장돼요.</p>`}
     <div class="row-end"><button class="btn primary" id="pr">인쇄하기</button><a class="btn ghost" href="#">체험관 목록</a></div><p class="hint" id="pm" role="status"></p></section>
     ${REC.panel({ open: true })}
     <article class="certificate"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><p class="c-sub">${esc(CONFIG.SCHOOL_NAME || '')}</p><h1>${esc(CONFIG.CERT_TITLE)}</h1>
@@ -693,6 +693,12 @@ function route() {
   delete document.body.dataset.scr;
   const h = location.hash.slice(1);
   // 선생님 쪽 화면 이름표(스티커북 스킨이 css/sticker.css 에서 이 이름으로 골라 써요). 체험관·목록·첫 화면은 각 함수가 달아요.
+  const tch = ['teacher', 'records'].includes(h) || /^(watch|lesson)(-|$)/.test(h);
+  if (!tch && S.role !== 'teacher' && ACC.must()) { ACC.mustScreen(app); return; }
+  if (h === 'join') { ACC.join(app); window.scrollTo(0, 0); return; }
+  if (h === 'me') { ACC.me(app); window.scrollTo(0, 0); return; }
+  // 학생이 처음 들어오면 가입·로그인 화면부터 보여요(가입 없이 하기를 누르면 다시 묻지 않아요). 로그인이 끝났을 때도 여기로 와요.
+  if (!h && S.role === 'student' && ACC.can() && ((!ACC.on() && !S.skip) || ACC.dead())) { ACC.join(app); window.scrollTo(0, 0); return; }
   const scr = h === 'teacher' || h === 'records' || h === 'cert' ? h : h === 'watch' || h.startsWith('watch-') ? 'watch' : h === 'lesson' || h.startsWith('lesson-') ? 'lesson' : '';
   if (scr) document.body.dataset.scr = scr;
   const hall = h.startsWith('hall-') && halls().find(x => x.id === h.slice(5));
@@ -702,6 +708,7 @@ function route() {
 addEventListener('hashchange', route);
 { const b = document.getElementById('rolesw'); if (b) b.onclick = switchRole; }
 route();
+ACC.start();
 
 // 위쪽 소리 단추
 (() => {

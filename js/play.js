@@ -618,7 +618,7 @@ function caseWave(F, o, cb) {
 
 // 슈팅: 세 줄로 카드가 떨어져요. 아래 발사대(또는 카드)를 눌러 그 줄의 맨 아래 카드를 맞혀요.
 // 위험한 카드(hit)는 맞히고, 괜찮은 카드는 바닥까지 내려가게 둬요. 괜찮은 카드를 맞히거나 위험한 카드를 놓치면 하트가 줄어요.
-// 오락실 판마다 내 최고 기록. 이 기기에만 점수 숫자 하나를 남겨요(이름 같은 개인 정보는 없어요).
+// 오락실 판마다 내 최고 기록. 점수 숫자 하나만 남겨요(로그인했으면 내 계정에, 아니면 이 기기에).
 // 키: req-edu-best:<관 id>:<단계 id>:<학교급>. 단계 id를 모르면 판 제목으로 만든 짧은 값을 써요.
 function arcadeBest(el, ctx, G, score, max) {
   ctx = ctx || {};
@@ -628,10 +628,9 @@ function arcadeBest(el, ctx, G, score, max) {
   let stg = ctx.round || (ctx.h && Array.isArray(ctx.h.stages) && Array.isArray(ctx.results) ? (pickLv(ctx.h.stages)[ctx.results.length] || {}).id : '');
   if (!stg) stg = G.id || 't' + [...String(byLv(G.title) || '')].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7).toString(36);
   const key = `req-edu-best:${hall}:${stg}:${S.level}`;
-  let prev = null;
-  try { const v = localStorage.getItem(key); if (v !== null && v !== '' && !isNaN(+v)) prev = +v; } catch (e) {}
+  const prev = ACC.best.get(key);
   const isNew = prev !== null && score > prev, best = prev === null ? score : Math.max(prev, score);
-  if (prev === null || isNew) { try { localStorage.setItem(key, String(score)); } catch (e) {} }
+  if (prev === null || isNew) ACC.best.set(key, score);
   return { best, max, isNew, first: prev === null };
 }
 
