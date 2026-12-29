@@ -1,13 +1,24 @@
-/* ===== 스티커북 스킨 (12/29, 모든 화면) =====
+/* ===== 스티커북 스킨 (12/29, 모든 화면) — 12/29 오후: 애플 HIG 레이아웃 + 선생님 웹 디자인 규칙으로 다듬음 =====
    body.skin-st 일 때만 써요. 화면마다 body[data-scr] 이름표가 붙어요.
    - 학생 쪽: role(첫 화면), hub(체험관 목록), hall-<관 id>(체험관 11곳: roleScreen / hub / hallRun 이 달아요)
    - 선생님 쪽: teacher, records, lesson, watch, cert (route() 가 주소를 보고 달아요)
    주소에 ?skin=0 을 붙이면 skin-st 가 붙지 않아 예전 모습이에요.
-   원칙: 파스텔 종이 띠(하늘 #dceeff, 흰색, 옅은 회색)로 나누고 그림자 대신 2px 잉크 테두리, 굵고 큰 제목 옆에 납작한 스티커,
-   알약 단추(진한 잉크색 주 단추는 한 화면에 하나, 카드 안의 주 단추는 노란색), 카드 모서리 20px, 큰 판 32~40px.
-   글자는 잉크색(#1f1b4d)을 옅은 바탕 위에 써서 대비 AA를 지켜요. 그라데이션과 새 글꼴은 쓰지 않아요.
-   스티커는 모두 aria-hidden(빈 의사 요소 또는 aria-hidden svg), 누르기 통과(pointer-events:none), 카드 안쪽 여백에만 둬서 글자와 단추를 덮지 않아요.
-   체험관 라운드 안쪽(.game 안의 게임 조각)은 바깥 틀(2px, 그림자 없음)만 바꾸고 그대로 둬요.
+
+   성격(그대로): 파스텔 종이 띠(하늘 #dceeff, 흰색, 옅은 회색), 2px 잉크 테두리, 직접 그린 SVG 스티커, Jua(제목)·Pretendard(본문).
+   그라데이션·발광·새 글꼴 없음. 스티커는 모두 aria-hidden, 누르기 통과(pointer-events:none), 글자와 단추를 덮지 않아요.
+
+   규칙(12/29 오후):
+   - 모서리 토큰: --rd-xs 6px 태그·칩·이름표 / --rd-sm 10px 단추·입력 칸 / --rd-md 16px 카드 / --rd-lg 24px 테두리 있는 판(라운드 판, 결과, 생각 정리, 배지, 확인 창, 문서 종이)
+     / --rd-xl 32px 화면 단위 색 띠(첫 화면 포스터, 허브 소개, 스테이지 지도·브리핑, 말판, 단계 띠).
+     띠 안쪽 여백(--p)에 딱 붙은 카드는 안쪽 둥글기 = 바깥 둥글기 − 여백(최소 4px): --in 으로 계산해요.
+     알약(캡슐) 모양은 "여럿 중 하나를 고르는 선택 단추"(학교급 .seg, 성별 .rec-gender) 한 종류에만 남겨요. 보통 단추·태그는 알약이 아니에요.
+   - 간격: 4·8·12·16·24·32·48px. 묶음 안 간격 < 묶음 사이 간격. 카드 안쪽 여백 16px(400px 이하 12px) 이상이라 글자가 가장자리에 붙지 않아요.
+   - 글꼴: 영역마다 초점 하나(허브 소개 = 이어서 단추, 카드 목록 = 다음 관 카드, 스테이지 지도 = 아래 주 단추). 설명은 보통 굵기, 보조 글은 --sub(대비 AA), 숫자는 tabular-nums.
+   - 상태는 색만으로 나누지 않아요: 통과(체크 + "통과"), 지금(핀 + "지금"), 잠김(자물쇠 + "잠김"), 완료(✔ 완료).
+   - 그림자는 없거나 부드럽게(0 2px 8px rgba(31,27,77,.08) 수준). 카드 안 카드, 칩마다 굵은 테두리는 줄여요.
+   - 아래 고정 도움 줄(.helpbar)과 휴대폰 아래 안전 영역을 늘 비워 둬요(본문 아래 여백, 붙는 단추 줄).
+   - 넓이에 따라 바뀌어요(기기 이름이 아니라 폭): 글이 길어지면 줄바꿈하고, 좁으면 나란한 칸이 위아래로 쌓여요. 고정 높이로 글을 자르지 않아요.
+   체험관 라운드 안쪽(.game 안의 게임 조각)은 바깥 틀만 바꾸고 그대로 둬요.
    생명존중·가정폭력 관은 하트, 체크, 방패 스티커만 써요(확성기, 별, 지도 핀 없음). 움직임은 단추 올림·누름뿐. */
 
 body.skin-st{
@@ -19,32 +30,48 @@ body.skin-st{
   --st-mega:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%23ffd731' stroke='%231f1b4d' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M13 29l3 11h6l-2-11z'/%3E%3Cpath d='M7 19h8l19-10v30L15 29H7z'/%3E%3Cpath d='M39 18c3 3.5 3 8.5 0 12' fill='none'/%3E%3C/g%3E%3C/svg%3E");
   --st-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%23fb4903' stroke='%231f1b4d' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 41C11 32 6 25 6 17.5 6 11.5 10.5 7 16 7c3.6 0 6.5 2 8 5 1.5-3 4.4-5 8-5 5.5 0 10 4.5 10 10.5C42 25 37 32 24 41z'/%3E%3C/g%3E%3C/svg%3E");
   --st-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%23e9ccff' stroke='%231f1b4d' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='18'/%3E%3Cpath d='M15.5 24.5l6 6 11-12' fill='none'/%3E%3C/g%3E%3C/svg%3E");
-  --st-shield:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%234da2ff' stroke='%231f1b4d' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 4l15 5.5V22c0 10-6.5 17-15 21.5C15.5 39 9 32 9 22V9.5z'/%3E%3Cpath d='M17 23.5l5 5 9-10' fill='none'/%3E%3C/g%3E%3C/svg%3E")}
+  --st-shield:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%234da2ff' stroke='%231f1b4d' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M24 4l15 5.5V22c0 10-6.5 17-15 21.5C15.5 39 9 32 9 22V9.5z'/%3E%3Cpath d='M17 23.5l5 5 9-10' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+  /* 모서리 토큰(위 머리말 참고), 부드러운 그림자, 휴대폰 아래 안전 영역 */
+  --rd-xs:6px;--rd-sm:10px;--rd-md:16px;--rd-lg:24px;--rd-xl:32px;--rd-pill:999px;
+  --st-soft:0 2px 8px rgba(31,27,77,.08);
+  --sa:env(safe-area-inset-bottom,0px);
+  /* 상태 아이콘(16px로 써요): 통과 체크, 잠김 자물쇠 */
+  --st-ico-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%230b7d55' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --st-ico-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%234b4f6b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/g%3E%3C/svg%3E")}
 
-/* ---- 모든 화면 공통: 흰 종이 바탕(점무늬 없음), 위쪽 줄 2px, 알약 링크 ---- */
-body.skin-st{background:#fff}
+/* ---- 모든 화면 공통: 흰 종이 바탕(점무늬 없음), 위쪽 줄 2px ---- */
+/* 아래 여백 = 도움 줄 높이 + 안전 영역 + 16px: 마지막 글과 단추가 도움 줄에 가리지 않아요(도움 줄이 없으면 16px) */
+body.skin-st{background:#fff;padding-bottom:calc(var(--hb,0px) + var(--sa) + 16px)}
 body.skin-st .top{border-bottom:var(--st-line)}
-body.skin-st .logo-mark{border-width:2px}
-body.skin-st .top-link{border-radius:var(--r-pill)}
+body.skin-st .logo-mark{border-width:2px;border-radius:var(--rd-sm)}
+body.skin-st .top-link{border-radius:var(--rd-sm)}
 body.skin-st .top-link.role-sw{border-width:2px}
 body.skin-st .stk{display:inline-block;flex:none;width:1em;height:1em;overflow:visible;pointer-events:none;vertical-align:middle}
-/* 아래 도움 연락처 줄: 잉크색 띠는 그대로, 번호 단추만 알약 모양(휴대폰 모양과 같게) */
-body.skin-st .helpbar a,body.skin-st .helpbar>span{border:1.5px solid #ffffff59;border-radius:var(--r-pill);background:#ffffff12}
+/* 아래 도움 연락처 줄: 잉크색 띠 그대로, 번호 단추는 10px 모서리. 휴대폰 아래 안전 영역만큼 띠가 길어져요 */
+body.skin-st .helpbar{height:calc(var(--hb,40px) + var(--sa));padding-bottom:var(--sa)}
+body.skin-st .helpbar a,body.skin-st .helpbar>span{border:1.5px solid #ffffff59;border-radius:var(--rd-sm);background:#ffffff12}
+body.skin-st .toast{bottom:calc(var(--hb,0px) + var(--sa) + 16px)}
 /* 확인 창, 학교급 고르기, 학습 목표 상자 */
-body.skin-st .modal .box{border:var(--st-line);border-radius:20px;box-shadow:none}
-body.skin-st .modal input{border-width:2px;border-radius:14px}
-body.skin-st .seg{border-width:2px;border-radius:var(--r-pill);box-shadow:none}
+body.skin-st .modal .box{padding:24px;border:var(--st-line);border-radius:var(--rd-lg);box-shadow:var(--st-soft)}
+body.skin-st .modal input{border-width:2px;border-radius:var(--rd-sm)}
+/* 알약 모양은 "여럿 중 하나 고르기" 단추(학교급 .seg, 성별 .rec-gender)에만: 같은 종류는 어디서나 같은 모양 */
+body.skin-st .seg{border-width:2px;border-radius:var(--rd-pill);box-shadow:none}
 body.skin-st .seg button+button{border-left-width:2px}
-body.skin-st .goal-box{border-width:2px;border-radius:20px;box-shadow:none}
-body.skin-st .goal-box::before{border-width:2px;left:-2px;top:-2px;bottom:-2px;border-radius:20px 0 0 20px}
+body.skin-st .goal-box{padding:16px;border-width:2px;border-radius:var(--rd-md);box-shadow:none}
+body.skin-st .goal-box::before{border-width:2px;left:-2px;top:-2px;bottom:-2px;border-radius:var(--rd-md) 0 0 var(--rd-md)}
 body.skin-st .goal-box li::before{border-radius:50%}
+/* 숫자는 자리 폭을 맞춰요(진행 1 / 11, 점수, 스테이지 수) */
+body.skin-st :is(.hs-n,.q-pass,.dots b,.big-num,.q-rows em,.facts dd,.prog,.count,.state,.hs-best,.q-tno,.tile-no,.q-rlist b,.rec-sum,.tdash-code,.tcode-big,.watch-steps b,.en-steps b){font-variant-numeric:tabular-nums}
+/* 작은 이름표(태그)는 6px, 누르는 작은 단추는 10px: 알약 대신 */
+body.skin-st :is(.en-kicker,.ev,.rf-guide b,.rec-sum span,.rec-draft h3 span,.rec-gd,.rf-saved){border-radius:var(--rd-xs)}
+body.skin-st :is(.toc a,.rf-tg){border-radius:var(--rd-sm)}
 
-/* ---- 단추: 알약 모양, 2px 테두리, 그림자 없음 ----
-   체험관 화면에서는 라운드 안 게임 조각을 건드리지 않도록 바깥 판(머리띠, 지도, 브리핑, 결과, 생각 정리, 배지, 기록 내기) 안의 단추만 바꿔요.
-   진한 잉크색 주 단추는 화면에 하나(그 화면의 다음 걸음), 카드 안(기록 내기, 등록·로그인, 정리하기)의 주 단추는 노란색이에요. */
+/* ---- 단추: 10px 모서리, 2px 테두리, 높이 44px 이상, 그림자 없음 ----
+   주 단추 = 잉크색으로 채움(화면에 하나, 그 화면의 다음 걸음), 보조 단추 = 흰 바탕 테두리. 카드 안(기록 내기, 등록·로그인, 정리하기)의 주 단추는 노란색으로 채워요.
+   체험관 화면에서는 라운드 안 게임 조각을 건드리지 않도록 바깥 판(머리띠, 지도, 브리핑, 결과, 생각 정리, 배지, 기록 내기) 안의 단추만 바꿔요. */
 body.skin-st:not([data-scr^=hall-]) #app .btn,
 body.skin-st[data-scr^=hall-] :is(.hall-head,.q-open,.q-brief,.q-gate,.round-end,.rf-panel,.rf-review,.badge-wrap,.rf-done,.rec-panel) .btn,
-body.skin-st .modal .btn{border-width:2px;border-radius:var(--r-pill);box-shadow:none}
+body.skin-st .modal .btn{min-height:44px;border-width:2px;border-radius:var(--rd-sm);box-shadow:none}
 body.skin-st:not([data-scr^=hall-]) #app .btn.primary,
 body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.q-gate,.round-end,.rf-panel,.rf-review,.badge-wrap) .btn.primary,
 body.skin-st .modal .btn.primary{background:var(--ink);color:#fff}
@@ -83,46 +110,47 @@ body.skin-st #app :is(.rec-panel,.tcard,.tdash,.rec-offline,.rec-draft,.admin) .
 /* =====================================================================
    1. 첫 화면 (역할 고르기): 하늘색 포스터 띠 + 큰 제목 + 모서리 스티커
    ===================================================================== */
-body.skin-st[data-scr=role] .en-role{position:relative;overflow:hidden;margin-top:4px;padding:32px 24px;border-radius:40px;background:var(--st-sky)}
-body.skin-st[data-scr=role] .en-kicker{border-width:2px;box-shadow:none}
-body.skin-st[data-scr=role] .en-role h1{font-size:clamp(40px,6.4vw,72px);line-height:1.1;margin:10px 0 26px;text-shadow:none}
-body.skin-st[data-scr=role] .en-card{border:var(--st-line);border-radius:32px;box-shadow:none;transition:transform .12s ease-out}
+body.skin-st[data-scr=role] .en-role{position:relative;overflow:hidden;margin-top:4px;padding:32px 24px;border-radius:var(--rd-xl);background:var(--st-sky)}
+body.skin-st[data-scr=role] .en-kicker{padding:4px 12px;border:0;background:#fff;box-shadow:none;font-weight:700}
+body.skin-st[data-scr=role] .en-role h1{font-size:clamp(40px,6.4vw,72px);line-height:1.1;margin:8px 0 24px;text-shadow:none}
+/* 역할 카드: 큰 카드라 24px. 설명은 흰 칸 없이 틴트 위에 바로(카드 안 카드 없음), 보통 굵기 */
+body.skin-st[data-scr=role] .en-card{padding:24px 16px;border:var(--st-line);border-radius:var(--rd-lg);box-shadow:none;transition:transform .12s ease-out}
 body.skin-st[data-scr=role] .en-card.en-stu{background:var(--st-t-yellow)}
 body.skin-st[data-scr=role] .en-card.en-tch{background:var(--st-t-mint)}
 body.skin-st[data-scr=role] .en-card strong{color:var(--ink);text-shadow:none}
-body.skin-st[data-scr=role] .en-card span{border-radius:20px}
+body.skin-st[data-scr=role] .en-card span{padding:0;border:0;border-radius:0;background:none;font-weight:500;color:var(--ink)}
 body.skin-st[data-scr=role] .en-card:active{transform:translateY(2px);box-shadow:none}
 @media (hover:hover){body.skin-st[data-scr=role] .en-card:hover{transform:translateY(-2px)}}
-body.skin-st[data-scr=role] .en-hint{color:#3f4361}
+body.skin-st[data-scr=role] .en-hint{color:var(--sub)}
 /* 모서리 스티커 묶음: 위쪽 두 모서리(가운데 정렬된 글자 바깥) */
-body.skin-st .st-corner{position:absolute;top:22px;z-index:0;display:flex;align-items:flex-start;font-size:52px;line-height:1;pointer-events:none}
+body.skin-st .st-corner{position:absolute;top:24px;z-index:0;display:flex;align-items:flex-start;font-size:52px;line-height:1;pointer-events:none}
 body.skin-st .st-corner .stk+.stk{margin-left:-.24em}
-body.skin-st .st-ca{left:26px}
-body.skin-st .st-cb{right:26px}
+body.skin-st .st-ca{left:24px}
+body.skin-st .st-cb{right:24px}
 body.skin-st .st-ca .stk:first-child{transform:rotate(-12deg)}
 body.skin-st .st-ca .stk:last-child{transform:translateY(.32em) rotate(9deg)}
 body.skin-st .st-cb .stk:first-child{transform:translateY(.3em) rotate(-8deg)}
 body.skin-st .st-cb .stk:last-child{transform:rotate(12deg)}
 body.skin-st[data-scr=role] .en-role>:not(.st-corner){position:relative;z-index:1}
 @media (max-width:720px){body.skin-st .st-corner{top:12px;font-size:34px}body.skin-st .st-ca{left:12px}body.skin-st .st-cb{right:12px}}
-@media (max-width:560px){body.skin-st[data-scr=role] .en-role{padding:22px 16px;border-radius:28px}body.skin-st[data-scr=role] .en-card{border-radius:24px}}
-@media (max-width:420px){body.skin-st .st-corner{top:10px;font-size:28px}body.skin-st .st-ca{left:10px}body.skin-st .st-cb{right:10px}}
+@media (max-width:560px){body.skin-st[data-scr=role] .en-role{padding:24px 16px;border-radius:var(--rd-lg)}body.skin-st[data-scr=role] .en-card{border-radius:var(--rd-md)}}
+@media (max-width:420px){body.skin-st .st-corner{top:8px;font-size:28px}body.skin-st .st-ca{left:8px}body.skin-st .st-cb{right:8px}}
 
 /* =====================================================================
    2. 체험관 목록 (허브)
    ===================================================================== */
-body.skin-st[data-scr=hub] .en-tbar{border-width:2px}
-/* 맨 위 진행 줄 */
-body.skin-st[data-scr=hub] .hub-strip{border:var(--st-line);box-shadow:none}
+body.skin-st[data-scr=hub] .en-tbar{border-width:2px;border-radius:var(--rd-md)}
+/* 맨 위 진행 줄: 카드 모서리(16px), 높이 제한 없음(글이 커져도 잘리지 않아요) */
+body.skin-st[data-scr=hub] .hub-strip{padding:8px 16px;border:var(--st-line);border-radius:var(--rd-md);box-shadow:none;max-height:none}
 body.skin-st[data-scr=hub] .hs-bar{border-width:2px}
 body.skin-st[data-scr=hub] .hs-b{box-shadow:none}
-/* 왼쪽 소개 칸 = 하늘색 포스터 판 (PC에서는 오른쪽 카드 목록 옆에 붙어 있어요) */
-body.skin-st[data-scr=hub] .hero{gap:24px;padding:16px 0 28px}
+/* 왼쪽 소개 칸 = 하늘색 포스터 띠. 초점은 '이어서' 단추 하나: 제목은 조금 작게, 소개 글은 보조 색 */
+body.skin-st[data-scr=hub] .hero{gap:24px;padding:16px 0 24px}
 @media (min-width:821px){body.skin-st[data-scr=hub] .hero{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
-body.skin-st[data-scr=hub] .hero-copy{padding:22px 24px 20px;border-radius:36px;background:var(--st-sky)}
-body.skin-st[data-scr=hub] .hero .st-kick{display:inline-block;margin:0;padding:2px 14px;border:var(--st-line);border-radius:var(--r-pill);background:#fff;font-weight:800;font-size:var(--fs-md);line-height:1.5}
+body.skin-st[data-scr=hub] .hero-copy{--o:var(--rd-xl);--p:24px;padding:var(--p);border-radius:var(--o);background:var(--st-sky)}
+body.skin-st[data-scr=hub] .hero .st-kick{display:inline-block;margin:0;padding:2px 12px;border:0;border-radius:var(--rd-xs);background:#fff;font-weight:700;font-size:var(--fs-md);line-height:1.5}
 /* 큰 제목: 두 줄(학교 필수교육 / 체험관+스티커). 스티커는 둘째 줄 글자 옆 빈자리에 흐름대로 놓여 글자를 덮지 않고, 자리가 모자라면 다음 줄로 내려가요 */
-body.skin-st[data-scr=hub] .hero h1{font-size:clamp(38px,4.2vw,54px);line-height:1.1;margin:8px 0 10px;letter-spacing:-.01em}
+body.skin-st[data-scr=hub] .hero h1{font-size:clamp(32px,3.6vw,46px);line-height:1.1;margin:8px 0;letter-spacing:-.01em}
 body.skin-st .st-l1{display:block}
 body.skin-st .st-l2{display:flex;flex-wrap:wrap;align-items:center;gap:0 .2em}
 body.skin-st .st-cl{display:inline-flex;align-items:center;font-size:.8em;padding:0 .1em}
@@ -131,60 +159,71 @@ body.skin-st .st-cl .stk:nth-child(1){transform:translateY(-.05em) rotate(-10deg
 body.skin-st .st-cl .stk:nth-child(2){transform:translateY(.06em) rotate(8deg)}
 body.skin-st .st-cl .stk:nth-child(3){transform:translateY(-.07em) rotate(-5deg)}
 body.skin-st .st-cl .stk:nth-child(4){transform:translateY(.04em) rotate(12deg)}
-body.skin-st[data-scr=hub] .hero p:not(.st-kick){margin:0 0 6px;max-width:none;color:var(--ink);font-size:var(--fs-md);line-height:1.6}
-body.skin-st[data-scr=hub] .seg{border-width:2px;border-radius:var(--r-pill);box-shadow:none}
-body.skin-st[data-scr=hub] .seg button+button{border-left-width:2px}
-body.skin-st[data-scr=hub] #app .hero-go{display:flex;width:100%;margin-top:10px;justify-content:center;text-align:center}
-/* 빈자리 채우기: 이렇게 해요 스티커 세 칸 */
-body.skin-st .st-how{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-body.skin-st .st-how li{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 8px;border:var(--st-line);border-radius:20px;background:#fff;text-align:center;font-weight:700;font-size:var(--fs-md);line-height:1.3}
+body.skin-st[data-scr=hub] .hero p:not(.st-kick){margin:0 0 12px;max-width:none;color:var(--sub);font-size:var(--fs-md);line-height:1.6}
+body.skin-st[data-scr=hub] .hero-row{margin:0}
+body.skin-st[data-scr=hub] .seg{margin:0}
+body.skin-st[data-scr=hub] #app .hero-go{display:flex;width:100%;min-height:56px;margin-top:12px;justify-content:center;text-align:center;font-size:var(--fs-xl)}
+/* 이렇게 해요 세 칸: 띠 안쪽 여백에 붙어 있어 모서리 = 띠 모서리 − 여백(32 − 24 = 8px), 테두리 없이 흰 칸 */
+body.skin-st .st-how{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.skin-st .st-how li{display:grid;justify-items:center;align-content:start;gap:4px;padding:12px 8px;border:0;border-radius:max(4px,calc(var(--o,32px) - var(--p,24px)));background:#fff;text-align:center;font-weight:600;font-size:var(--fs-md);line-height:1.3}
 body.skin-st .st-how .stk{font-size:32px;transform:rotate(-6deg)}
 body.skin-st .st-how li:nth-child(2) .stk{transform:rotate(5deg)}
 body.skin-st .st-how li:nth-child(3) .stk{transform:rotate(-3deg)}
-@media (max-width:820px){body.skin-st[data-scr=hub] .hero h1{font-size:clamp(36px,8.4vw,56px)}}
+@media (max-width:820px){body.skin-st[data-scr=hub] .hero h1{font-size:clamp(32px,7.6vw,48px)}}
 @media (max-width:480px){
-  body.skin-st[data-scr=hub] .hero-copy{padding:20px 18px 18px;border-radius:28px}
-  body.skin-st .st-how{gap:8px}
-  body.skin-st .st-how li{padding:10px 6px}
-  body.skin-st .st-how .stk{font-size:30px}
+  body.skin-st[data-scr=hub] .hero-copy{--o:var(--rd-lg);--p:16px}
+  body.skin-st .st-how li{padding:8px 4px}
+  body.skin-st .st-how .stk{font-size:28px}
 }
-/* 입장권 카드: 옅은 틴트를 차례로(파랑, 민트, 라벤더, 주황, 노랑, 보라), 글자는 잉크색, 설명은 흰 칸 안에 */
+/* 입장권 카드: 옅은 틴트를 차례로(파랑, 민트, 라벤더, 주황, 노랑, 보라). 흰 설명 칸(카드 안 카드)을 없애고 틴트 위에 바로 써요.
+   묶음: 위(주제 · 그림 · 제목) ↔ 아래(설명 · 상태)는 간격과 글자 크기로 나눠요. 초점은 제목 하나. */
 body.skin-st[data-scr=hub] .board{gap:16px}
-body.skin-st[data-scr=hub] .hall-tile{--st-tint:var(--st-t-blue);background:var(--st-tint);color:var(--ink);border:var(--st-line);border-radius:20px;box-shadow:none;animation:none}
+body.skin-st[data-scr=hub] .hall-tile{--st-tint:var(--st-t-blue);background:var(--st-tint);color:var(--ink);border:var(--st-line);border-radius:var(--rd-md);box-shadow:none;animation:none}
 body.skin-st[data-scr=hub] .hall-tile:nth-child(6n+2){--st-tint:var(--st-t-mint)}
 body.skin-st[data-scr=hub] .hall-tile:nth-child(6n+3){--st-tint:var(--st-t-lav)}
 body.skin-st[data-scr=hub] .hall-tile:nth-child(6n+4){--st-tint:var(--st-t-orange)}
 body.skin-st[data-scr=hub] .hall-tile:nth-child(6n+5){--st-tint:var(--st-t-yellow)}
 body.skin-st[data-scr=hub] .hall-tile:nth-child(6n){--st-tint:var(--st-t-violet)}
+body.skin-st[data-scr=hub] .tk-top{gap:8px 12px;padding:16px 16px 8px}
+/* 주제는 칩 대신 보조 글자(테두리 하나 줄이기) */
+body.skin-st[data-scr=hub] .hall-tile .tk-top .topic{max-width:calc(100% - 48px);padding:0;border:0;border-radius:0;background:none;color:var(--sub);font-weight:600;font-size:var(--fs-xs)}
+body.skin-st[data-scr=hub] .hall-tile .topic::before{opacity:1;font-weight:400}
 body.skin-st[data-scr=hub] .hall-tile .tk-top strong{color:var(--ink);text-shadow:none}
 body.skin-st[data-scr=hub] .hall-tile .mark{border-width:2px;box-shadow:none}
-body.skin-st[data-scr=hub] .hall-tile .tile-no{border-width:2px;box-shadow:none;background:var(--st-yellow)}
-body.skin-st[data-scr=hub] .tk-bot{margin:0 10px 10px;padding:12px 14px;background:#fff;border-radius:14px}
+body.skin-st[data-scr=hub] .hall-tile .tile-no{top:12px;right:12px;width:32px;height:32px;border-width:2px;border-radius:var(--rd-xs);box-shadow:none;background:var(--st-yellow)}
+body.skin-st[data-scr=hub] .tk-bot{gap:12px;margin:0;padding:0 16px 16px;background:none;border-radius:0}
 body.skin-st[data-scr=hub] .tk-bot::before{content:none}
-body.skin-st[data-scr=hub] .hall-tile .tk-bot .sum{color:var(--sub);text-shadow:none;font-size:var(--fs-md)}
-body.skin-st[data-scr=hub] .hall-tile .tk-chips .state{font-size:var(--fs-sm)}
-/* 마친 관: 진한 민트 점선 고리(흰 칸 바깥 10px 여백 위를 지나가요) */
-body.skin-st[data-scr=hub] .hall-tile.done::after{inset:4px;border:3px dashed #1f8a5b;border-radius:16px}
+/* 설명: 보통 굵기, 보조 색, 줄 수 제한 없이 줄바꿈(글이 커져도 잘리지 않아요) */
+body.skin-st[data-scr=hub] .hall-tile .tk-bot .sum{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:none;color:var(--sub);text-shadow:none;font-weight:400;font-size:var(--fs-md)}
+body.skin-st[data-scr=hub] .hall-tile .tk-chips{gap:8px}
+/* 상태 칩: 굵은 테두리 없이 흰 바탕 6px. 완료는 ✔ 글자 + "완료"(색만으로 나누지 않아요) */
+body.skin-st[data-scr=hub] .hall-tile .tk-chips .state{padding:2px 8px;border:0;border-radius:var(--rd-xs);background:#fff;font-weight:600;font-size:var(--fs-sm)}
+body.skin-st[data-scr=hub] .hall-tile .tk-chips .state.hs-got{padding:2px 8px 2px 2px}
+body.skin-st[data-scr=hub] .hall-tile .hs-ok{border-radius:4px}
+body.skin-st[data-scr=hub] .hall-tile .tk-chips .hs-best{padding:2px 8px;border-radius:var(--rd-xs);font-weight:600}
+/* 마친 관: 점선 고리(반복 테두리) 대신 그림 옆 초록 체크 + ✔ 완료 칩 */
+body.skin-st[data-scr=hub] .hall-tile.done::after{content:none}
 @media (hover:hover){
   body.skin-st[data-scr=hub] .hall-tile:hover{transform:translateY(-2px)}
   body.skin-st[data-scr=hub] .hall-tile:hover .mark{transform:none}
 }
-/* 이어서 하기 / 첫 체험관 카드: 흰 바탕 굵은 테두리 + 위 가장자리에 걸친 노란 이름표 스티커, PC 왼쪽 칸이면 두 칸 너비 */
+/* 이어서 하기 / 첫 체험관 카드 = 목록의 초점: 흰 바탕 3px 테두리 + 위 가장자리에 걸친 노란 이름표, PC 왼쪽 칸이면 두 칸 너비 */
 body.skin-st[data-scr=hub] .hall-tile.st-next{background:#fff;border-width:3px}
-body.skin-st[data-scr=hub] .st-tag{position:absolute;top:-18px;right:58px;z-index:4;padding:2px 12px;border:var(--st-line);border-radius:var(--r-pill);background:var(--st-yellow);color:var(--ink);font-family:Jua,Pretendard,sans-serif;font-size:var(--fs-md);line-height:1.3;white-space:nowrap;transform:rotate(-4deg);pointer-events:none}
+body.skin-st[data-scr=hub] .st-tag{position:absolute;top:-16px;right:56px;z-index:4;padding:2px 12px;border:var(--st-line);border-radius:var(--rd-xs);background:var(--st-yellow);color:var(--ink);font-family:Jua,Pretendard,sans-serif;font-size:var(--fs-md);line-height:1.3;white-space:nowrap;transform:rotate(-4deg);pointer-events:none}
 @media (min-width:561px){
   body.skin-st[data-scr=hub] .hall-tile.st-wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto}
-  body.skin-st[data-scr=hub] .hall-tile.st-wide .tk-top{align-content:center;padding-right:8px}
+  body.skin-st[data-scr=hub] .hall-tile.st-wide .tk-top{align-content:center;padding:16px 8px 16px 16px}
   body.skin-st[data-scr=hub] .hall-tile.st-wide .tk-top strong{font-size:30px}
-  body.skin-st[data-scr=hub] .hall-tile.st-wide .tk-bot{margin:12px 10px 10px 0}
-  /* 넓은 카드의 번호표는 위 가장자리에 걸쳐서, 오른쪽 흰 칸의 설명 글자를 덮지 않게 */
-  body.skin-st[data-scr=hub] .hall-tile.st-wide .tile-no{top:-14px}
+  body.skin-st[data-scr=hub] .hall-tile.st-wide .tk-bot{justify-content:center;padding:24px 16px 16px 8px}
+  /* 넓은 카드의 번호표는 위 가장자리에 걸쳐서, 오른쪽 설명 글자를 덮지 않게 */
+  body.skin-st[data-scr=hub] .hall-tile.st-wide .tile-no{top:-12px}
 }
 /* 아래 두 띠: 말판은 옅은 회색 띠, 단계 띠는 잉크색 띠(그림자 없음) */
-body.skin-st[data-scr=hub] .panel.route{background:var(--st-gray);border:0;border-radius:36px;box-shadow:none}
+body.skin-st[data-scr=hub] .panel.route{padding:24px;background:var(--st-gray);border:0;border-radius:var(--rd-xl);box-shadow:none}
 body.skin-st[data-scr=hub] .route .sp-dot{border-width:2px;box-shadow:none}
-body.skin-st[data-scr=hub] .band{border-radius:36px;box-shadow:none}
+body.skin-st[data-scr=hub] .band{padding:24px;border-radius:var(--rd-xl);box-shadow:none}
 body.skin-st[data-scr=hub] #app .band .btn.ghost{background:#fff;color:var(--ink);border-color:#fff}
+@media (max-width:480px){body.skin-st[data-scr=hub] :is(.panel.route,.band){padding:16px;border-radius:var(--rd-lg)}}
 
 /* =====================================================================
    3. 체험관 11곳: 머리띠, 스테이지 지도, 브리핑, 붙는 단추 줄, 결과, 생각 정리, 배지, 기록 내기 (라운드 안쪽은 그대로)
@@ -205,197 +244,237 @@ body.skin-st[data-scr=hall-drug]{--st-ht:#e3eed3;--st-ht2:var(--st-t-lav);--st-h
 /* 마음을 다루는 두 관: 차분한 스티커(하트, 체크, 방패)만 */
 body.skin-st:is([data-scr=hall-life],[data-scr=hall-family]){--st-hs2:var(--st-check);--st-now:var(--st-heart)}
 
-/* 머리띠: 관 색 틴트 + 잉크색 글자 + 2px 테두리 (도박·안전 관의 무늬 바탕도 틴트 한 색으로) */
-body.skin-st[data-scr^=hall-] .hall-head{background:var(--st-ht);color:var(--ink);border:var(--st-line);border-radius:20px;box-shadow:none}
+/* 머리띠: 관 색 틴트 + 잉크색 글자 + 2px 테두리, 카드 모서리 16px. 관 이름은 잘리지 않고 줄바꿈해요 */
+body.skin-st[data-scr^=hall-] .hall-head{background:var(--st-ht);color:var(--ink);border:var(--st-line);border-radius:var(--rd-md);box-shadow:none}
+body.skin-st[data-scr^=hall-] .hall-head.hh{gap:8px 12px;padding:8px 12px;margin-bottom:12px}
 body.skin-st[data-scr^=hall-] .hall-head h2{color:var(--ink);text-shadow:none}
-body.skin-st[data-scr^=hall-] .hall-head small{border-width:2px}
+body.skin-st[data-scr^=hall-] .hall-head.hh h2,
+body.skin-st[data-scr^=hall-] .hall-head.hh .hh-t small{white-space:normal;overflow:visible;text-overflow:clip}
+body.skin-st[data-scr^=hall-] .hall-head small{border:0;border-radius:var(--rd-xs);background:#fff;font-weight:600}
 body.skin-st[data-scr^=hall-] .hall-head .mark{border-width:2px;box-shadow:none}
-body.skin-st[data-scr^=hall-] .hall-head .lvtag{border-width:2px}
-body.skin-st[data-scr^=hall-] .hall-head .dots{border-width:2px}
+body.skin-st[data-scr^=hall-] .hall-head .lvtag{padding:2px 8px;border:0;border-radius:var(--rd-xs)}
+/* 진행 점 칸: 머리띠 안쪽 여백(8px)에 맞춰 16 − 8 = 8px 모서리, 테두리 없이 흰 칸 */
+body.skin-st[data-scr^=hall-] .hall-head .dots{border:0;border-radius:calc(var(--rd-md) - 8px);background:#fff}
+body.skin-st[data-scr^=hall-] .hall-head.hh .dots{padding:4px 12px}
 body.skin-st[data-scr^=hall-] .hall-head .dots b{border-width:2px}
 body.skin-st[data-scr^=hall-] .hall-head .btn.back{background:#fff;color:var(--ink)}
-body.skin-st[data-scr^=hall-] .hall-head+.stage{border-width:2px;border-radius:var(--r-pill);box-shadow:none}
-/* 라운드를 감싸는 판(바깥 테두리만): 2px, 그림자 없음. 안쪽 게임 조각은 그대로예요 */
-body.skin-st[data-scr^=hall-] #app>.game:not(.q-brief){border:var(--st-line);box-shadow:none}
+body.skin-st[data-scr^=hall-] .hall-head+.stage{margin:0 0 12px;padding:2px 12px;border-width:2px;border-radius:var(--rd-xs);box-shadow:none}
+/* 라운드를 감싸는 판(바깥 테두리만): 2px, 판 모서리 24px, 그림자 없음. 안쪽 게임 조각은 그대로예요 */
+body.skin-st[data-scr^=hall-] #app>.game:not(.q-brief){border:var(--st-line);border-radius:var(--rd-lg);box-shadow:none}
 
-/* 스테이지 지도 = 하늘색 띠, 흰 개념 카드, 통과 도장 옆 별(마음 관은 체크) 스티커, 지금 할 칸에 지도 핀(마음 관은 하트) */
-body.skin-st[data-scr^=hall-] .q-open{background:var(--st-sky);border:0;border-radius:36px;box-shadow:none}
-body.skin-st[data-scr^=hall-] .q-cover{background:#fff;border:var(--st-line);border-radius:20px;box-shadow:none}
+/* 스테이지 지도·브리핑 = 하늘색 띠(32px, 안쪽 여백 16px). 띠 안 카드는 32 − 16 = 16px(--in) */
+body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief){--o:var(--rd-xl);--p:16px;--in:max(4px,calc(var(--o) - var(--p)));padding:var(--p);background:var(--st-sky);border:0;border-radius:var(--o);box-shadow:none}
+body.skin-st[data-scr^=hall-] .q-cover{gap:16px;padding:16px;background:#fff;border:var(--st-line);border-radius:var(--in);box-shadow:none}
 body.skin-st[data-scr^=hall-] .q-pass{position:relative;border-width:2px;box-shadow:none}
 /* 통과 도장 오른쪽 위에 스티커(개념 카드 안쪽 여백 16px 안에 들어가요) */
 body.skin-st[data-scr^=hall-] .q-pass::after{content:"";position:absolute;top:-8px;right:-8px;width:28px;height:28px;background:var(--st-hs2) center/contain no-repeat;transform:rotate(14deg);pointer-events:none}
-body.skin-st[data-scr^=hall-] .q-tbtn{border:var(--st-line);border-radius:20px;box-shadow:none}
+/* 스테이지 칸: 그림은 칸 여백 8px 안에(모서리 16 − 8 = 8px), 글은 그 안에서 8px 더 들여 써서 카드 가장자리에서 16px.
+   상태(통과·지금·잠김)는 그림 위가 아니라 그림 아래 첫 줄 오른쪽에 아이콘 + 글자 이름표로 둬요(그림 속 글자를 덮지 않아요) */
+body.skin-st[data-scr^=hall-] .q-tbtn{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"img img" "day st" "no no" "ttl ttl" "what what";gap:4px 8px;align-content:start;padding:8px 8px 16px;border:var(--st-line);border-radius:var(--in);box-shadow:none}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-timg{grid-area:img;margin-bottom:4px;border-width:2px;border-radius:max(4px,calc(var(--in) - 8px))}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-tday{grid-area:day;align-self:center;margin-left:8px}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-tno{grid-area:no;margin:0 8px;color:var(--sub);font-weight:600}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-ttl{grid-area:ttl;margin:0 8px}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-twhat{grid-area:what;margin:0 8px;color:var(--sub)}
+body.skin-st[data-scr^=hall-] .q-tbtn>:is(.q-stamp,.q-lock),
+body.skin-st[data-scr^=hall-] .q-tile.now .q-tbtn::after{grid-area:st;position:static;justify-self:end;align-self:center;display:inline-flex;align-items:center;width:auto;height:auto;min-height:24px;margin:0 8px 0 0;padding:2px 8px 2px 24px;border:0;border-radius:var(--rd-xs);font-family:Jua,Pretendard,sans-serif;font-size:var(--fs-sm);line-height:1.3;white-space:nowrap;transform:none;opacity:1;z-index:auto;pointer-events:none}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-stamp{background:var(--st-ico-check) 4px 50%/16px 16px no-repeat var(--okbg);color:var(--ok)}
+body.skin-st[data-scr^=hall-] .q-tbtn>.q-lock{background:var(--st-ico-lock) 4px 50%/16px 16px no-repeat #e3e6ee;color:var(--sub)}
+body.skin-st[data-scr^=hall-] .q-tile.now .q-tbtn::after{content:"지금";background:var(--st-now) 4px 50%/16px 16px no-repeat var(--st-yellow);color:var(--ink)}
+/* 잠긴 칸: 그림을 덜 흐리게(무엇이 기다리는지 보이게) */
 body.skin-st[data-scr^=hall-] .q-tile.lock .q-tbtn{background:var(--st-gray)}
-body.skin-st[data-scr^=hall-] .q-timg{border-width:2px;border-radius:14px}
-body.skin-st[data-scr^=hall-] .q-tday{border-width:2px}
-body.skin-st[data-scr^=hall-] .q-twhat{color:#454a66}
-/* 지금 할 스테이지: 노란 고리 + 칸 오른쪽 위 모서리에 꽂힌 스티커(장면 그림 귀퉁이만 살짝 덮고 글자는 덮지 않아요. 지도 띠 안쪽 여백 안이에요) */
-body.skin-st[data-scr^=hall-] .q-tile.now .q-tbtn::after{content:"";position:absolute;top:-14px;right:-8px;z-index:2;width:30px;height:36px;background:var(--st-now) center/contain no-repeat;transform:rotate(10deg);pointer-events:none}
-body.skin-st[data-scr^=hall-] .q-open .goal-box{background:#fff}
-body.skin-st[data-scr^=hall-] .q-open>.hint{color:#3f4361;font-size:var(--fs-md)}
+body.skin-st[data-scr^=hall-] .q-tile.lock .q-timg{filter:grayscale(.6) opacity(.75)}
+/* 날·때 이름표(태그): 테두리 없이 6px */
+body.skin-st[data-scr^=hall-] .q-tday{padding:2px 8px;border:0;border-radius:var(--rd-xs);background:var(--st-t-yellow)}
+body.skin-st[data-scr^=hall-] .q-open>.goal-box{margin:0;background:#fff;border-radius:var(--in)}
+body.skin-st[data-scr^=hall-] .q-open>.goal-box::before{border-radius:var(--in) 0 0 var(--in)}
+body.skin-st[data-scr^=hall-] .q-open>.hint{margin:0;color:var(--sub);font-size:var(--fs-md)}
+@media (max-width:400px){
+  body.skin-st[data-scr^=hall-] .q-cover{padding:12px}
+  body.skin-st[data-scr^=hall-] .q-tbtn>:is(.q-tno,.q-ttl,.q-twhat){margin:0 4px}
+  body.skin-st[data-scr^=hall-] .q-tbtn>.q-tday{margin-left:4px}
+  body.skin-st[data-scr^=hall-] .q-tbtn>:is(.q-stamp,.q-lock),body.skin-st[data-scr^=hall-] .q-tile.now .q-tbtn::after{margin-right:4px}
+}
 
-/* 스테이지 브리핑 = 하늘색 띠, 장면은 흰 카드. 스티커는 글 칸 오른쪽 위에 떠 있어(float) 글자가 그 옆으로 비켜 흘러요 */
-body.skin-st[data-scr^=hall-] .q-brief{background:var(--st-sky);border:0;border-radius:36px;box-shadow:none}
-body.skin-st[data-scr^=hall-] .q-scene{position:relative;padding:12px;background:#fff;border:var(--st-line);border-radius:20px}
+/* 스테이지 브리핑: 장면 카드는 그림 쪽 여백 8px(그림 모서리 16 − 8 = 8px), 글 쪽 여백 16px. 스티커는 글 칸 오른쪽 위에 떠 있어 글자가 비켜 흘러요 */
+body.skin-st[data-scr^=hall-] .q-scene{position:relative;gap:16px;padding:8px 16px 8px 8px;background:#fff;border:var(--st-line);border-radius:var(--in)}
 body.skin-st[data-scr^=hall-] .q-bcap{display:block;min-width:0}
-body.skin-st[data-scr^=hall-] .q-bcap::before{content:"";float:right;width:34px;height:34px;margin:0 0 4px 8px;background:var(--st-hs) center/contain no-repeat;transform:rotate(-10deg);pointer-events:none}
-body.skin-st[data-scr^=hall-] .q-bcap>.q-tday{display:inline-block;margin:0 0 6px}
-body.skin-st[data-scr^=hall-] .q-bcap>b{display:block;margin:0 0 6px;line-height:1.25}
-body.skin-st[data-scr^=hall-] .q-bimg{border-width:2px;border-radius:14px}
-body.skin-st[data-scr^=hall-] .q-rlist li{background:#fff;font-size:var(--fs-md)}
-/* 비법 카드 앞면: 관 색 틴트(둘째 장은 다른 틴트) + 잉크색 글자(흰 글자 테두리 없이도 대비 AA) */
-body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc>span{border-width:2px;border-radius:20px;box-shadow:none}
+body.skin-st[data-scr^=hall-] .q-bcap::before{content:"";float:right;width:32px;height:32px;margin:0 0 4px 8px;background:var(--st-hs) center/contain no-repeat;transform:rotate(-10deg);pointer-events:none}
+body.skin-st[data-scr^=hall-] .q-bcap>.q-tday{display:inline-block;margin:0 0 4px}
+body.skin-st[data-scr^=hall-] .q-bcap>b{display:block;margin:0 0 4px;line-height:1.25}
+body.skin-st[data-scr^=hall-] .q-bimg{border-width:2px;border-radius:max(4px,calc(var(--in) - 8px))}
+/* 라운드 목록: 누르는 단추처럼 보이지 않게 테두리 없는 흰 이름표 */
+body.skin-st[data-scr^=hall-] .q-rlist{gap:8px}
+body.skin-st[data-scr^=hall-] .q-rlist li{padding:4px 12px;border:0;border-radius:var(--rd-xs);background:#fff;font-size:var(--fs-md)}
+/* 비법 카드 앞면: 관 색 틴트(둘째 장은 다른 틴트) + 잉크색 글자. 띠 안 카드라 --in(16px) */
+body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc>span{border-width:2px;border-radius:var(--in,var(--rd-md));box-shadow:none}
 body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc-f{background:var(--st-ht);color:var(--ink)}
 body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc:nth-child(even) .lc-f{background:var(--st-ht2)}
 body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc-f b{color:var(--ink);text-shadow:none}
-body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc-f small{color:#3f4361;text-shadow:none;opacity:1}
+body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc-f small{color:var(--sub);text-shadow:none;opacity:1;font-weight:600}
 body.skin-st[data-scr^=hall-] :is(.q-cards,.lc-wrap) .lc-f i{border-width:2px}
+@media (max-width:640px){
+  body.skin-st[data-scr^=hall-] .q-scene{gap:12px}
+  body.skin-st[data-scr^=hall-] .q-bcap::before{width:24px;height:24px;margin:0 0 4px 4px}
+}
+/* 좁은 화면: 그림과 글을 위아래로 쌓아요(나란히 두면 글 칸이 너무 좁아요) */
+@media (max-width:420px){
+  body.skin-st[data-scr^=hall-] .q-scene{grid-template-columns:minmax(0,1fr);padding:8px 8px 12px}
+  body.skin-st[data-scr^=hall-] .q-bcap{padding:0 4px}
+}
 
-/* 스테이지 결과, 라운드 결과 단추, 생각 정리 판 */
-body.skin-st[data-scr^=hall-] :is(.q-gate,.rf-panel,.rf-review){border-width:2px;border-radius:32px;box-shadow:none}
-body.skin-st[data-scr^=hall-] .q-gimg{border-width:2px;border-radius:14px}
-body.skin-st[data-scr^=hall-] .q-rows li{background:#fff}
-body.skin-st[data-scr^=hall-] .rf-panel textarea{border-width:2px;border-radius:16px;background:#fff}
+/* 스테이지 결과, 생각 정리 판: 테두리 있는 판(24px) */
+body.skin-st[data-scr^=hall-] :is(.q-gate,.rf-panel,.rf-review){padding:24px;border-width:2px;border-radius:var(--rd-lg);box-shadow:none}
+body.skin-st[data-scr^=hall-] .q-gimg{border-width:2px;border-radius:var(--rd-md)}
+/* 통과 도장: 그림 위가 아니라 판 오른쪽 위 여백에(그림 속 글자를 덮지 않아요). 좁은 화면에서는 그림 아래 흐름 속에 */
+body.skin-st[data-scr^=hall-] .q-bigstamp{top:16px;right:16px;left:auto;padding:4px 16px;border-width:3px;border-radius:var(--rd-sm);font-size:32px;line-height:1.2;transform:rotate(-8deg);animation:ststamp .4s ease-out both}
+@keyframes ststamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+@media (max-width:720px){body.skin-st[data-scr^=hall-] .q-bigstamp{position:static;justify-self:center;font-size:26px;transform:rotate(-4deg);animation:none}}
+body.skin-st[data-scr^=hall-] .q-rows{gap:4px}
+body.skin-st[data-scr^=hall-] .q-rows li{padding:8px 12px;border:0;border-radius:var(--rd-sm);background:var(--st-gray)}
+body.skin-st[data-scr^=hall-] .rf-panel textarea{border-width:2px;border-radius:var(--rd-sm);background:#fff}
 body.skin-st[data-scr^=hall-] .rf-tg{border-width:2px;box-shadow:none}
 body.skin-st[data-scr^=hall-] .rf-tg:active{transform:translateY(2px)}
-body.skin-st[data-scr^=hall-] .rf-guide{border-width:2px}
-body.skin-st[data-scr^=hall-] .rf-pic{border-width:2px;border-radius:20px}
-body.skin-st[data-scr^=hall-] .rf-ex{border-radius:16px}
-body.skin-st[data-scr^=hall-] .rf-mine{border-width:2px 2px 2px 8px;border-radius:16px}
-body.skin-st[data-scr^=hall-] .care{border-width:2px;border-radius:16px}
-/* 화면 아래에 붙는 주 단추 줄: 오프셋 그림자 대신 흰 테(스티커 칼선처럼)로 아래 내용과 떨어져 보여요 */
-body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.rf-panel)>.row-end .btn{box-shadow:0 0 0 4px #fff}
+body.skin-st[data-scr^=hall-] .rf-guide{border-width:2px;border-radius:var(--rd-md)}
+body.skin-st[data-scr^=hall-] .rf-pic{border-width:2px;border-radius:var(--rd-md)}
+body.skin-st[data-scr^=hall-] .rf-ex{border-radius:var(--rd-md)}
+body.skin-st[data-scr^=hall-] .rf-mine{border-width:2px 2px 2px 8px;border-radius:var(--rd-md)}
+body.skin-st[data-scr^=hall-] .care{border-width:2px;border-radius:var(--rd-md)}
+/* 화면 아래에 붙는 주 단추 줄: 도움 줄 + 안전 영역 + 12px 위에 떠요. 흰 테(스티커 칼선)와 부드러운 그림자로 아래 내용과 떨어져 보여요 */
+body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.rf-panel)>.row-end{bottom:calc(var(--hb,0px) + var(--sa) + 12px)}
+body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.rf-panel)>.row-end .btn{box-shadow:0 0 0 4px #fff,var(--st-soft)}
 body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.rf-panel)>.row-end .btn:hover:not(:disabled),
-body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.rf-panel)>.row-end .btn:active:not(:disabled){box-shadow:0 0 0 4px #fff}
+body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief,.rf-panel)>.row-end .btn:active:not(:disabled){box-shadow:0 0 0 4px #fff,var(--st-soft)}
 
 /* 배지 화면: 관 색 틴트 판(그라데이션 없이), 위 두 모서리 안쪽 여백에 스티커 두 장(가운데 메달·글자와 떨어져 있어요) */
-body.skin-st[data-scr^=hall-] .badge-wrap{background:var(--st-ht);border:var(--st-line);border-radius:32px;box-shadow:none}
+body.skin-st[data-scr^=hall-] .badge-wrap{background:var(--st-ht);border:var(--st-line);border-radius:var(--rd-lg);box-shadow:none}
 body.skin-st[data-scr^=hall-] .badge-wrap::before,
-body.skin-st[data-scr^=hall-] .badge-wrap::after{content:"";position:absolute;top:14px;z-index:0;width:34px;height:34px;background:center/contain no-repeat;pointer-events:none}
+body.skin-st[data-scr^=hall-] .badge-wrap::after{content:"";position:absolute;top:16px;z-index:0;width:32px;height:32px;background:center/contain no-repeat;pointer-events:none}
 body.skin-st[data-scr^=hall-] .badge-wrap::before{left:16px;background-image:var(--st-hs);transform:rotate(-12deg)}
 body.skin-st[data-scr^=hall-] .badge-wrap::after{right:16px;background-image:var(--st-hs2);transform:rotate(10deg)}
 body.skin-st[data-scr^=hall-] .badge-wrap .got{border-width:2px}
-body.skin-st[data-scr^=hall-] .badge-wrap .facts dt{color:#3f4361}
-body.skin-st[data-scr^=hall-] .badge-wrap .hint{color:#3f4361}
-body.skin-st[data-scr^=hall-] .rf-done{border-width:2px;border-radius:20px;box-shadow:none}
+body.skin-st[data-scr^=hall-] .badge-wrap .facts dt{color:var(--sub)}
+body.skin-st[data-scr^=hall-] .badge-wrap .hint{color:var(--sub)}
+body.skin-st[data-scr^=hall-] .rf-done{border-width:2px;border-radius:var(--rd-md);box-shadow:none}
 body.skin-st[data-scr^=hall-] .badge-wrap~.goal-box{background:#fff}
 
-@media (max-width:640px){
-  body.skin-st[data-scr^=hall-] .q-bcap::before{width:26px;height:26px;margin:0 0 2px 6px}
-}
 @media (max-width:560px){
-  body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief){border-radius:28px}
-  body.skin-st[data-scr^=hall-] .q-scene{padding:10px}
-  body.skin-st[data-scr^=hall-] .badge-wrap{border-radius:28px}
-  body.skin-st[data-scr^=hall-] .badge-wrap::before,body.skin-st[data-scr^=hall-] .badge-wrap::after{top:10px;width:28px;height:28px}
-  body.skin-st[data-scr^=hall-] .badge-wrap::before{left:10px}
-  body.skin-st[data-scr^=hall-] .badge-wrap::after{right:10px}
+  body.skin-st[data-scr^=hall-] :is(.q-open,.q-brief){--o:var(--rd-lg);--p:12px}
+  body.skin-st[data-scr^=hall-] .badge-wrap::before,body.skin-st[data-scr^=hall-] .badge-wrap::after{top:8px;width:24px;height:24px}
+  body.skin-st[data-scr^=hall-] .badge-wrap::before{left:8px}
+  body.skin-st[data-scr^=hall-] .badge-wrap::after{right:8px}
 }
+@media (max-width:480px){body.skin-st[data-scr^=hall-] :is(.q-gate,.rf-panel,.rf-review){padding:16px}}
 /* 아주 좁은 화면(400px 이하): 장면 카드의 글 칸이 좁아 스티커를 빼요 */
 @media (max-width:400px){body.skin-st[data-scr^=hall-] .q-bcap::before{content:none}}
 
 /* =====================================================================
    4. 선생님께 이수 기록 내기 (배지 화면, 이수증 화면)
    ===================================================================== */
-body.skin-st .rec-panel{border:var(--st-line);border-radius:20px;box-shadow:none}
-body.skin-st .rec-panel>summary{background:var(--st-t-yellow)}
+body.skin-st .rec-panel{border:var(--st-line);border-radius:var(--rd-md);box-shadow:none}
+body.skin-st .rec-panel>summary{padding:12px 16px;background:var(--st-t-yellow)}
 body.skin-st .rec-panel[open]>summary{border-bottom:var(--st-line)}
 body.skin-st .rec-ico{border-width:2px;border-radius:50%;background:#fff}
-body.skin-st .rec-send{border:var(--st-line);border-radius:20px;box-shadow:none}
-body.skin-st .rec-panel .rec-form input,body.skin-st .rec-out textarea{border-width:2px;border-radius:14px}
-body.skin-st .rec-gender span{border-width:2px;border-radius:var(--r-pill);box-shadow:none}
+body.skin-st .rec-send{border:var(--st-line);border-radius:var(--rd-md);box-shadow:none}
+body.skin-st .rec-panel .rec-form input,body.skin-st .rec-out textarea{border-width:2px;border-radius:var(--rd-sm)}
+body.skin-st .rec-gender span{border-width:2px;border-radius:var(--rd-pill);box-shadow:none}
 body.skin-st .rec-gender input:checked+span{background:var(--st-yellow)}
-body.skin-st .rec-me{border-width:2px;border-radius:20px}
-body.skin-st .rec-alt{border-width:2px;border-radius:20px}
-body.skin-st .rec-out{border-width:2px;border-radius:16px}
-body.skin-st .rec-notice{border-radius:16px}
-body.skin-st .rec-privacy ul{border-radius:14px}
+body.skin-st .rec-me{border-width:2px;border-radius:var(--rd-md)}
+body.skin-st .rec-alt{border-width:2px;border-radius:var(--rd-md)}
+body.skin-st .rec-out{border-width:2px;border-radius:var(--rd-md)}
+body.skin-st .rec-notice{border-radius:var(--rd-md)}
+body.skin-st .rec-privacy ul{border-radius:var(--rd-sm)}
 
 /* =====================================================================
    5. 선생님 쪽 화면: 선생님 화면(teacher), 교사 대시보드(records), 1차시 수업안(lesson), 영상 시청관(watch), 이수증(cert)
    화면에서만 바꿔요(@media screen). 수업안 종이(.ls-sheet)와 이수증(.certificate) 자체는 건드리지 않아 A4 인쇄 모양은 그대로예요.
    ===================================================================== */
 @media screen{
-  /* 큰 종이 판: 2px 테두리, 모서리 32px, 그림자 없음 */
-  body.skin-st:is([data-scr=teacher],[data-scr=records],[data-scr=lesson]) #app>.doc-page{border:var(--st-line);border-radius:32px;box-shadow:none}
-  /* 위쪽 하늘색 머리 띠: 선생님 화면·대시보드는 .en-band, 수업안은 고르는 칸(.ls-tools), 시청관은 .watch-head, 이수증은 이름 쓰는 판 */
-  body.skin-st :is(.en-band,.ls-tools,.watch-head){position:relative;margin:0 0 18px;padding:18px 22px 16px;border-radius:24px;background:var(--st-sky)}
+  /* 문서 종이 판: 2px 테두리, 판 모서리 24px, 안쪽 여백 24px(--dp), 그림자 없음 */
+  body.skin-st:is([data-scr=teacher],[data-scr=records],[data-scr=lesson]) #app>.doc-page{--dp:24px;padding:var(--dp);border:var(--st-line);border-radius:var(--rd-lg);box-shadow:none}
+  /* 위쪽 하늘색 머리 띠: 종이 판 맨 위에 가장자리까지 붙여(종이 안의 또 다른 카드가 아니라 판의 머리), 위 모서리는 판과 같게(24 − 테두리 2 = 22px) */
+  body.skin-st #app>.doc-page>:is(.en-band,.ls-tools):first-child{position:relative;margin:calc(-1 * var(--dp)) calc(-1 * var(--dp)) 24px;padding:16px var(--dp);border-radius:calc(var(--rd-lg) - 2px) calc(var(--rd-lg) - 2px) 0 0;background:var(--st-sky)}
+  /* 시청관 머리 띠는 판 밖에 홀로 있는 화면 띠(32px) */
+  body.skin-st .watch-head{position:relative;margin:0;padding:24px;border-radius:var(--rd-xl);background:var(--st-sky)}
   body.skin-st .en-band h1,body.skin-st .ls-tools h1,body.skin-st .watch-head h1{margin:0;line-height:1.15}
-  body.skin-st .en-band .crumb,body.skin-st .ls-tools .crumb{margin:0 0 4px;color:#3f4361}
+  body.skin-st .en-band .crumb,body.skin-st .ls-tools .crumb{margin:0 0 4px;color:var(--sub)}
   body.skin-st .en-band .lead{margin:8px 0 0}
   body.skin-st .ls-tools .lead{margin:8px 0 12px}
-  body.skin-st .watch-head{margin:0}
   body.skin-st .watch-head .lead{margin:8px 0 0}
   /* 머리 띠 오른쪽 위 스티커(제목 줄 오른쪽 여백 안: 제목은 오른쪽을 비워 둬요) */
-  body.skin-st :is(.en-band,.watch-head)::after{content:"";position:absolute;top:14px;right:18px;width:36px;height:36px;background:var(--st-star) center/contain no-repeat;transform:rotate(12deg);pointer-events:none}
+  body.skin-st :is(.en-band,.watch-head)::after{content:"";position:absolute;top:16px;right:16px;width:32px;height:32px;background:var(--st-star) center/contain no-repeat;transform:rotate(12deg);pointer-events:none}
   body.skin-st .watch-head::after{background-image:var(--st-pin)}
-  body.skin-st :is(.en-band,.watch-head) h1{padding-right:44px}
-  body.skin-st[data-scr=cert] #app>.panel:first-child{background:var(--st-sky);border:0;border-radius:32px;box-shadow:none}
+  body.skin-st :is(.en-band,.watch-head) h1{padding-right:48px}
+  body.skin-st[data-scr=cert] #app>.panel:first-child{padding:24px;background:var(--st-sky);border:0;border-radius:var(--rd-xl);box-shadow:none}
 
-  /* 3단계 줄: 옅은 틴트 카드 세 장 */
-  body.skin-st .en-steps li{border-width:2px;border-radius:20px;box-shadow:none;background:var(--st-t-blue)}
+  /* 3단계 줄: 옅은 틴트 카드 세 장(누르는 것이 아니라 테두리 없이), 설명은 보통 굵기 */
+  body.skin-st .en-steps li{border:0;border-radius:var(--rd-md);box-shadow:none;background:var(--st-t-blue)}
   body.skin-st .en-steps li:nth-child(2){background:var(--st-t-yellow)}
   body.skin-st .en-steps li:nth-child(3){background:var(--st-t-mint)}
-  body.skin-st .en-steps.en-mini li{border-radius:var(--r-pill)}
+  body.skin-st .en-steps span{font-weight:400}
+  body.skin-st .en-steps.en-mini li{border-radius:var(--rd-md)}
   body.skin-st .en-steps b{border-width:2px}
-  body.skin-st .rec-steps div{border-width:2px;border-radius:20px;background:var(--st-t-blue)}
+  body.skin-st .rec-steps div{border:0;border-radius:var(--rd-md);background:var(--st-t-blue)}
   body.skin-st .rec-steps b{border-width:2px}
-  body.skin-st .en-priv{border-radius:16px}
-  body.skin-st .rec-cta{border-width:2px;border-radius:20px;box-shadow:none;background:var(--st-t-yellow)}
+  body.skin-st .en-priv{border-radius:var(--rd-md)}
+  /* 누르는 카드(바로 가기)는 테두리를 남겨 내용 카드와 달라 보여요 */
+  body.skin-st .rec-cta{border-width:2px;border-radius:var(--rd-md);box-shadow:none;background:var(--st-t-yellow)}
   @media (hover:hover){body.skin-st .rec-cta:hover{transform:translateY(-2px);box-shadow:none;background:#fff0a8}}
   body.skin-st .rec-cta:active{transform:translateY(2px)}
   /* 접어 둔 안내 */
-  body.skin-st .en-more{border-width:2px;border-radius:20px}
+  body.skin-st .en-more{border-width:2px;border-radius:var(--rd-md)}
   body.skin-st .en-more>summary::after,body.skin-st .tregd>summary::after{border-width:2px}
-  body.skin-st .en-more .rec-warn.en-in{border-radius:0 0 18px 18px}
-  body.skin-st .goal-card{border:var(--st-line);border-top:10px solid var(--c,var(--ink));border-radius:20px;box-shadow:none}
-  body.skin-st .rec-warn{border-width:2px;border-radius:20px}
+  body.skin-st .en-more .rec-warn.en-in{border-radius:0 0 calc(var(--rd-md) - 2px) calc(var(--rd-md) - 2px)}
+  body.skin-st .goal-card{border:var(--st-line);border-top:8px solid var(--c,var(--ink));border-radius:var(--rd-md);box-shadow:none}
+  body.skin-st .rec-warn{border-width:2px;border-radius:var(--rd-md)}
   /* 등록·로그인 카드: 색 띠 대신 옅은 틴트 바탕, 입력 칸은 흰색 */
-  body.skin-st .tcard{border:var(--st-line);border-radius:20px;box-shadow:none}
+  body.skin-st .tcard{border:var(--st-line);border-radius:var(--rd-md);box-shadow:none}
   body.skin-st #tlog{background:var(--st-t-blue)}
   body.skin-st #treg{background:var(--st-t-yellow)}
-  body.skin-st .tregd{border-width:2px;border-radius:20px}
-  body.skin-st .tregd #treg{border:0;border-top:var(--st-line);border-radius:0 0 18px 18px}
-  body.skin-st .tcode-big{border-width:2px;border-radius:20px;box-shadow:none;background:var(--st-yellow)}
-  body.skin-st .tdash{border:var(--st-line);border-radius:20px;box-shadow:none}
-  body.skin-st .tdash-code{border-width:2px;border-radius:16px;background:var(--st-t-yellow)}
-  body.skin-st .rec-draft{border:var(--st-line);border-radius:20px;box-shadow:none}
+  body.skin-st .tregd{border-width:2px;border-radius:var(--rd-md)}
+  body.skin-st .tregd #treg{border:0;border-top:var(--st-line);border-radius:0 0 calc(var(--rd-md) - 2px) calc(var(--rd-md) - 2px)}
+  body.skin-st .tcode-big{border-width:2px;border-radius:var(--rd-md);box-shadow:none;background:var(--st-yellow)}
+  body.skin-st .tdash{border:var(--st-line);border-radius:var(--rd-md);box-shadow:none}
+  body.skin-st .tdash-code{border-width:2px;border-radius:var(--rd-sm);background:var(--st-t-yellow)}
+  body.skin-st .rec-draft{border:var(--st-line);border-radius:var(--rd-md);box-shadow:none}
   body.skin-st .rec-draft h3 span{border-width:2px}
   body.skin-st .rec-sum span{border-width:2px}
-  body.skin-st .rec-care{border-radius:14px}
-  body.skin-st .rec-bad{border-width:2px;border-radius:16px}
-  body.skin-st .rec-empty{border-radius:14px}
-  body.skin-st .records input[type=file]{border-width:2px;border-radius:14px}
-  /* 선생님 쪽 화면의 글 칸: 2px, 모서리 14px */
-  body.skin-st:is([data-scr=teacher],[data-scr=records],[data-scr=lesson],[data-scr=watch],[data-scr=cert]) #app :is(input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea,select){border-width:2px;border-radius:14px}
+  body.skin-st .rec-care{border-radius:var(--rd-sm)}
+  body.skin-st .rec-bad{border-width:2px;border-radius:var(--rd-md)}
+  body.skin-st .rec-empty{border-radius:var(--rd-sm)}
+  body.skin-st .records input[type=file]{border-width:2px;border-radius:var(--rd-sm)}
+  /* 선생님 쪽 화면의 글 칸: 2px, 입력 칸 모서리 10px */
+  body.skin-st:is([data-scr=teacher],[data-scr=records],[data-scr=lesson],[data-scr=watch],[data-scr=cert]) #app :is(input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea,select){border-width:2px;border-radius:var(--rd-sm)}
 
   /* 1차시 수업안: 고르는 칸만(종이는 그대로) */
   body.skin-st .ls-sel select{background-color:#fff}
 
-  /* 영상 시청관: 단계 알약, 주제 목록 카드, TV(소품이라 진한 틀은 두고 테두리만 2px) */
-  body.skin-st .watch-steps li{border-width:2px}
+  /* 영상 시청관: 단계 이름표, 주제 목록 카드, TV(소품이라 진한 틀은 두고 테두리만 2px) */
+  body.skin-st .watch-steps li{border-width:2px;border-radius:var(--rd-md)}
   body.skin-st .watch-steps b{border-width:2px}
-  body.skin-st .wl{border-width:2px;border-radius:20px;box-shadow:none}
+  body.skin-st .wl{border-width:2px;border-radius:var(--rd-md);box-shadow:none}
   body.skin-st .wl.on{background:var(--st-t-yellow);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-  body.skin-st .tv{border-width:2px;border-radius:32px;box-shadow:none}
-  body.skin-st .screen{border-radius:20px}
-  body.skin-st .tv-info{border-radius:20px}
+  body.skin-st .tv{border-width:2px;border-radius:var(--rd-xl);box-shadow:none}
+  body.skin-st .screen{border-radius:var(--rd-md)}
+  body.skin-st .tv-info{border-radius:var(--rd-md)}
   body.skin-st .poster-btn{border-width:2px;box-shadow:none}
-  body.skin-st .panel.swap{border-width:2px;border-radius:20px;box-shadow:none}
+  body.skin-st .panel.swap{border-width:2px;border-radius:var(--rd-md);box-shadow:none}
 
   /* 이수증: 화면에서만 오프셋 그림자를 빼요(테두리와 모양은 인쇄와 같게 그대로) */
   body.skin-st .certificate{box-shadow:none}
 
   @media (max-width:560px){
-    body.skin-st:is([data-scr=teacher],[data-scr=records],[data-scr=lesson]) #app>.doc-page{border-radius:24px}
-    body.skin-st :is(.en-band,.ls-tools,.watch-head){padding:14px 16px 12px;border-radius:20px}
+    body.skin-st:is([data-scr=teacher],[data-scr=records],[data-scr=lesson]) #app>.doc-page{--dp:16px}
+    body.skin-st #app>.doc-page>:is(.en-band,.ls-tools):first-child{padding:12px var(--dp)}
+    body.skin-st .watch-head{padding:16px;border-radius:var(--rd-lg)}
     body.skin-st :is(.en-band,.watch-head)::after{top:12px;right:12px;width:28px;height:28px}
-    body.skin-st :is(.en-band,.watch-head) h1{padding-right:34px}
-    body.skin-st[data-scr=cert] #app>.panel:first-child{border-radius:24px}
+    body.skin-st :is(.en-band,.watch-head) h1{padding-right:40px}
+    body.skin-st[data-scr=cert] #app>.panel:first-child{padding:16px;border-radius:var(--rd-lg)}
   }
 }
 
-/* 움직임 줄이기: 단추·카드가 뜨거나 내려가지 않게 */
+/* 움직임 줄이기: 단추·카드가 뜨거나 내려가지 않게, 통과 도장도 그대로 */
 @media (prefers-reduced-motion:reduce){
   body.skin-st #app .btn:is(:hover,:active),body.skin-st .modal .btn:is(:hover,:active),body.skin-st .en-card:is(:hover,:active),body.skin-st .hall-tile:hover,body.skin-st .rec-cta:is(:hover,:active),body.skin-st .rf-tg:active{transform:none}
+  body.skin-st[data-scr^=hall-] .q-bigstamp{animation:none}
 }
