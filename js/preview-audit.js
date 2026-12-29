@@ -1,7 +1,9 @@
 // PREVIEW ONLY - never merge. ?audit=1[&zoom=1.3][&halls=a,b] walks every hall: map, briefs, every round, gate, reflection.
 // Reports SIDE (page scrolls sideways), OUT (element past right edge, not inside a sideways scroller), CLIP (text cut inside a box with hidden overflow).
 (function(){
-  var Q=new URLSearchParams(location.search); if(Q.get('audit')!=='1') return;
+  var Q=new URLSearchParams(location.search);
+  if(Q.get('gate')){ var g=Q.get('gate').split('-'); setTimeout(function(){ location.hash='#hall-'+g[0]; setTimeout(function(){ var q=window.__q; if(!q) return; var k=+(g[1]||'1')-1, sc=g[2]==='no'?1:3; q.qBrief(k); q.ctx.results=[0,1,2,3].map(function(){return {score:sc,max:4};}); q.stage(99); window.scrollTo(0,0); },900); },1200); return; }
+  if(Q.get('audit')!=='1') return;
   var z=parseFloat(Q.get('zoom')||'1'); if(z!==1) document.documentElement.style.zoom=z;
   var out=[],W=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   function inScroller(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll')return true;}return false;}
