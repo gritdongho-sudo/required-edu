@@ -507,3 +507,5 @@ body.skin-st .ar-start>div>p{flex:0 1 auto;min-height:3em;overflow:auto}
 /* 선거관 명부 확인: 좁은 화면에서는 두 단추가 반씩 나눠 쓰고 글이 단추 안에서 줄바꿈돼요 */
 body.skin-st .rl-act{flex-wrap:wrap}
 body.skin-st .rl-act .btn{flex:1 1 0;min-width:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere}
+/* 선거관 비방 포스터: 검은 바탕 위 빨간 글이 단추 기본 글색에 덮이지 않게 */
+body.skin-st .el-fit .poster-c.k-smear{color:#ff5b5b}
