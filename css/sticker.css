@@ -494,5 +494,12 @@ body.skin-st .el-fit .ar-start .btn{font-family:Jua,Pretendard,sans-serif;font-w
 body.skin-st .ar-start{overflow:auto;place-items:safe center;padding:8px}
 body.skin-st .ar-start>div{width:min(440px,100%);max-width:100%}
 @media (max-width:480px){body.skin-st .ar-start>div{gap:8px;padding:16px 12px}body.skin-st .ar-start b{font-size:clamp(20px,6cqi,28px)}}
-/* 글자를 크게 키운 휴대폰: 위쪽 줄이 한 줄에 들어가게 로고 글자를 숨겨요(로고 표시는 남겨요) */
-@media (max-width:340px){body.skin-st .logo-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}body.skin-st .top{flex-wrap:nowrap}}
+/* 학생 위쪽 줄은 늘 한 줄: 자리가 모자라면 로고 글자가 말줄임으로 줄어요 */
+body.skin-st[data-role=student] .top{flex-wrap:nowrap}
+body.skin-st[data-role=student] .top-r{flex-wrap:nowrap;flex:none}
+body.skin-st .logo{min-width:0}
+body.skin-st .logo-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 시작 판이 무대보다 길면 설명만 스크롤되고 시작 단추는 늘 보여요 */
+body.skin-st .ar-start>div{display:flex;flex-direction:column;align-items:center;max-height:100%}
+body.skin-st .ar-start>div>*{flex:none}
+body.skin-st .ar-start>div>p{flex:0 1 auto;min-height:3em;overflow:auto}
