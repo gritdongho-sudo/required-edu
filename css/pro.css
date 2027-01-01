@@ -96,3 +96,13 @@ body.skin-pro .helpbar{background:#16181d}
 body.skin-pro .big-num{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 body.skin-pro .q-bigstamp{border-width:2px!important;font-weight:800}
 body.skin-pro footer{color:var(--sub)}
+/* 체험관 머리: 단계 점(지난 단계 ✓, 지금 단계는 테두리 굵게 + 글자), 관 기호는 선 그림 */
+body.skin-pro .dots li+li::before{height:2px!important;background:#e4e1db!important}
+body.skin-pro .dots li.done+li::before,body.skin-pro .dots li.done::before{background:var(--ink)!important}
+body.skin-pro .dots b{width:26px!important;height:26px!important;border:1px solid #cfcac1!important;background:#fff!important;color:var(--sub)!important;font-weight:700!important;font-size:12px!important;transform:none!important;animation:none!important}
+body.skin-pro .dots li.done b{border-color:var(--ink)!important;background:var(--ink)!important;color:#fff!important}
+body.skin-pro .dots li.now b{border:2px solid var(--ink)!important;color:var(--ink)!important}
+body.skin-pro .hall-head .mark{border:1px solid var(--line)!important;background:#fff!important;box-shadow:none!important}
+body.skin-pro .hall-head .mark svg *{fill:none!important;stroke:var(--c,var(--ink))!important;stroke-width:2.4!important}
+body.skin-pro .q-concept{padding:0!important;background:none!important;color:var(--ink)!important;font-weight:800!important}
+body.skin-pro .q-cover{border:1px solid var(--line)!important;border-radius:var(--rd-md)!important;background:#fff!important;box-shadow:none!important}
