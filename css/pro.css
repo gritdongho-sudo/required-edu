@@ -183,3 +183,15 @@ body.skin-pro #rf:focus{border-color:#15181d;outline:2px solid #15181d;outline-o
 body.skin-pro .rf-ex{border:1px solid #deded9;border-radius:10px;background:#f7f7f4}
 body.skin-pro .rf-ex p{border-radius:6px}
 body.skin-pro .rf-count b{font-weight:600}
+
+/* 배지 화면: 색종이, 햇살, 리본 대신 차분한 표지 */
+body.skin-pro .badge-wrap{background:var(--paper)!important;padding:32px 24px}
+body.skin-pro .badge-wrap::before,body.skin-pro .badge-wrap::after{display:none!important}
+body.skin-pro .medal-pro{display:grid;place-items:center;width:112px;height:112px;margin:0 auto 16px;border-radius:50%;border:1px solid #d6d6d1;background:#fff}
+body.skin-pro .medal-pro span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#15181d;color:#e8e5df}
+body.skin-pro .medal-pro svg{width:44px;height:44px}
+body.skin-pro .got{transform:none;animation:none;border:0;background:none;padding:0;font-family:inherit;font-size:var(--fs-xs);font-weight:700;color:#2f7d57;letter-spacing:.04em}
+body.skin-pro .badge-wrap h2{font-size:var(--fs-2xl);font-weight:700}
+body.skin-pro .badge-wrap .stars{letter-spacing:4px;font-size:var(--fs-lg)}
+body.skin-pro .facts dd{font-family:inherit;font-weight:700;font-size:var(--fs-lg);font-variant-numeric:tabular-nums}
+body.skin-pro .rf-mine{border:1px solid #deded9!important;border-left:3px solid #15181d!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important}

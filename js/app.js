@@ -388,7 +388,7 @@ function hallRun(h) {
     const d = S.done[h.id], stars = hubStars(d) || 1;
     const left = halls().filter(x => !S.done[x.id]);
     app.innerHTML = head(total - 1, '') + `<section class="badge-wrap${fresh ? '' : ' again'}" style="${sty}">
-      ${fresh ? ART.confetti() : ''}${ART.medal(h.id)}<p class="got">${fresh ? '배지 획득' : '이미 받은 배지'}</p><h2>${esc(h.badge)}</h2>
+      ${PRO ? `<div class="medal-pro" aria-hidden="true"><span>${h.badgeArtPro ? h.badgeArtPro() : ART.icon(h.id, 'emb big')}</span></div>` : `${fresh ? ART.confetti() : ''}${ART.medal(h.id)}`}<p class="got">${fresh ? '배지 획득' : '이미 받은 배지'}</p><h2>${esc(h.badge)}</h2>
       <p class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
       <dl class="facts"><div><dt>체험 점수</dt><dd>${d.score} / ${d.max}</dd></div>${d.xp != null ? `<div><dt>모은 경험치</dt><dd>${d.xp} XP</dd></div>` : ''}${fresh && ctx.endTitle ? `<div><dt>결말</dt><dd>${esc(d.ending)} · ${esc(ctx.endTitle)}</dd></div>` : `<div><dt>마친 날</dt><dd>${esc(d.at || '')}</dd></div>`}</dl>
       ${fresh ? '' : `<p class="hint">처음부터 다시 하지 않아도 아래에서 선생님께 기록을 보내거나 생각 정리를 고칠 수 있어요.</p>`}

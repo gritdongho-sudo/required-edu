@@ -20,6 +20,7 @@ HALLS.push({
   questArt: id => cqQuestArt(id),
   questArtPro: id => cqQuestPro(id),
   questHero: el => cqHero(el),
+  badgeArtPro: () => CPRO.icon('cpr', '#e36a5f'),
   quest: [
     { id: 'q1', tag: '알리기', day: '0:00', art: 'q1', title: '쓰러진 순간', what: '체육관을 살펴 두고, 쓰러진 분의 반응을 확인하고, 콕 집어 119와 자동심장충격기를 부탁해요',
       story: { e: '운동하기 전에 체육관을 둘러봐요. 그런데 배드민턴을 치던 어른이 갑자기 쓰러졌어요! 생명 시계가 0:00부터 흐르기 시작해요.', m: '경기 전에 체육관을 둘러봐요. 그런데 농구를 하던 어른이 갑자기 쓰러졌어요! 생명 시계가 0:00부터 흐르기 시작해요.' },
