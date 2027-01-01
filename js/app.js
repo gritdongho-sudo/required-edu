@@ -8,6 +8,9 @@ const app = document.getElementById('app');
 // 스티커북 스킨(디자인 미리보기): 규칙은 css/sticker.css 에서 body.skin-st 아래에만 있어요. 주소에 ?skin=0 을 붙이면 꺼져서 전후를 견줄 수 있어요.
 const SKIN = new URLSearchParams(location.search).get('skin') !== '0';
 if (SKIN) document.body.classList.add('skin-st');
+// 차분한 스킨(2027.1, 중학생 눈높이): css/pro.css 에서 body.skin-pro 아래에만. ?skin=st 면 스티커북 모습 그대로예요.
+const PRO = SKIN && new URLSearchParams(location.search).get('skin') !== 'st';
+if (PRO) document.body.classList.add('skin-pro');
 // 직접 그린 납작한 스티커(꾸밈용, 화면 읽기 프로그램은 건너뛰어요). 색 하나 + 잉크 테두리
 const STK = {
   shield: ['#4da2ff', '<path d="M24 4l15 5.5V22c0 10-6.5 17-15 21.5C15.5 39 9 32 9 22V9.5z"/><path d="M17 23.5l5 5 9-10" fill="none"/>'],
@@ -168,8 +171,8 @@ function roleScreen() {
     <p class="en-kicker">학교 필수교육 체험관</p>
     <h1 id="enh">누가 들어왔나요?</h1>
     <div class="en-cards">
-      <button type="button" class="en-card en-stu" data-role="student">${roleArt('student')}<strong>학생</strong><span>체험관을 돌며 게임으로 배우고 배지를 모아요.</span></button>
-      <button type="button" class="en-card en-tch" data-role="teacher">${roleArt('teacher')}<strong>선생님</strong><span>코드를 만들어 학생 기록을 받고, 수업 영상을 틀어요.</span></button>
+      <button type="button" class="en-card en-stu" data-role="student">${PRO ? '' : roleArt('student')}<strong>학생</strong><span>체험관을 돌며 게임으로 배우고 배지를 모아요.</span></button>
+      <button type="button" class="en-card en-tch" data-role="teacher">${PRO ? '' : roleArt('teacher')}<strong>선생님</strong><span>코드를 만들어 학생 기록을 받고, 수업 영상을 틀어요.</span></button>
     </div>
     <p class="hint en-hint">나중에 맨 위 ‘역할 바꾸기’로 언제든 바꿀 수 있어요.</p>
   </section>`;

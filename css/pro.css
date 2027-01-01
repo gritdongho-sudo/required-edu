@@ -1,0 +1,98 @@
+/* ===== 차분한 스킨 (2027.1): 중학생 눈높이 =====
+   body.skin-pro 일 때만 써요(스티커북 규칙 위에 덮어써요). 주소에 ?skin=st 를 붙이면 스티커북 모습으로 견줄 수 있어요.
+   - 글꼴은 Pretendard 하나(둥근 제목 글꼴 Jua 안 씀). 제목은 굵게, 글자 사이를 조금 좁혀요.
+   - 테두리는 1px 연한 선, 그림자는 아주 옅게. 파스텔 띠 대신 따뜻한 흰 종이(#f7f6f3)와 흰 카드.
+   - 색은 잉크(#16181d)와 관마다 한 가지 색만. 스티커 꾸밈은 숨겨요. 상태는 글자와 기호로도 알려요(색만 쓰지 않아요).
+   - 모서리: 태그 6px, 단추·입력 10px, 카드 14px, 큰 판 18px. 알약 모양은 학교급 고르기에만. */
+body.skin-pro{
+  --ink:#16181d;--sub:#5d636d;--line:#e4e1db;--paper:#f7f6f3;
+  --st-line:1px solid var(--line);
+  --st-sky:#fff;--st-gray:var(--paper);
+  --st-t-blue:#f3f1ec;--st-t-mint:#f3f1ec;--st-t-lav:#f3f1ec;--st-t-orange:#f3f1ec;--st-t-yellow:#f3f1ec;--st-t-violet:#f3f1ec;
+  --st-yellow:#16181d;--st-blue:#16181d;--st-mint:#16181d;
+  --st-star:none;--st-heart:none;--st-mega:none;--st-pin:none;--st-check:none;--st-shield:none;
+  --rd-xs:6px;--rd-sm:10px;--rd-md:14px;--rd-lg:18px;--rd-xl:20px;
+  --st-soft:0 1px 2px rgba(16,18,22,.05),0 6px 20px rgba(16,18,22,.05);
+  background:var(--paper);color:var(--ink);letter-spacing:-.01em;
+}
+body.skin-pro,body.skin-pro :where(h1,h2,h3,h4,p,span,b,strong,em,small,a,button,input,textarea,select,label,li,td,th,summary,div,text,tspan){font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif!important}
+body.skin-pro :where(h1,h2,h3){font-weight:800;letter-spacing:-.03em}
+body.skin-pro :where(.stk,.st-cl,.st-corner){display:none!important}
+
+/* 위쪽 줄 */
+body.skin-pro .top{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line)}
+body.skin-pro .logo-mark{border:0!important;border-radius:8px;background:var(--ink);color:#fff;font-weight:800}
+body.skin-pro .logo-tx{font-weight:800;letter-spacing:-.03em}
+body.skin-pro .top-link{border:1px solid transparent!important;border-radius:var(--rd-sm);font-weight:600;color:var(--ink)}
+body.skin-pro .top-link:hover{background:#f1efea}
+body.skin-pro .top-link.role-sw,body.skin-pro .top-link[aria-pressed]{border-color:var(--line)!important;background:#fff}
+
+/* 단추 */
+body.skin-pro .btn{border:1px solid #d8d4cc!important;border-radius:var(--rd-sm)!important;background:#fff;color:var(--ink);font-weight:700;box-shadow:none!important;text-shadow:none}
+body.skin-pro .btn:hover:not(:disabled){background:#f4f2ee;transform:none}
+body.skin-pro .btn:active:not(:disabled){transform:translateY(1px)}
+body.skin-pro #app .btn.primary,body.skin-pro .modal .btn.primary,body.skin-pro .btn.primary{border-color:var(--ink)!important;background:var(--ink)!important;color:#fff!important}
+body.skin-pro #app .btn.primary:hover:not(:disabled){background:#2a2d34!important}
+body.skin-pro .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body.skin-pro .seg{border:1px solid #d8d4cc!important;background:#fff}
+body.skin-pro .seg button{font-weight:700}
+body.skin-pro .seg button[aria-checked=true],body.skin-pro .seg .on{background:var(--ink)!important;color:#fff!important}
+body.skin-pro .seg button+button{border-left:1px solid #d8d4cc!important}
+
+/* 판과 카드: 굵은 잉크 테두리 대신 1px 선 */
+body.skin-pro #app :where(.panel,.hero,.hero-copy,.route,.band,.hub-strip,.en-role,.en-card,.hall-tile,.q-open,.q-tile,.q-brief,.q-gate,.round-end,.rf-panel,.rf-review,.badge-wrap,.certificate,.goal-card,.modal .box,.en-tbar,.st-how li,.steps-line>div,.stage){border:1px solid var(--line)!important;box-shadow:var(--st-soft)}
+body.skin-pro #app :where(.hero-copy,.en-role,.q-open,.q-brief,.route,.band){background:#fff}
+body.skin-pro .modal .box{border:1px solid var(--line)!important}
+
+/* ---- 첫 화면(역할 고르기) ---- */
+body.skin-pro .en-role{padding:56px 32px;border-radius:var(--rd-xl)!important;background:#fff!important;text-align:left;justify-items:start}
+body.skin-pro .en-kicker{border:0!important;background:none!important;padding:0!important;color:var(--sub);font-weight:700;font-size:14px;letter-spacing:0}
+body.skin-pro .en-role h1{font-size:clamp(32px,5vw,52px);margin:8px 0 28px}
+body.skin-pro .en-cards{width:100%;gap:16px}
+body.skin-pro .en-card{position:relative;min-height:180px;padding:24px;border-radius:var(--rd-lg)!important;background:var(--paper)!important;text-align:left;align-content:end;justify-items:start}
+body.skin-pro .en-card strong{font-size:28px;font-weight:800;letter-spacing:-.03em}
+body.skin-pro .en-card span{color:var(--sub);font-size:15px}
+body.skin-pro .en-card::after{content:"→";position:absolute;right:24px;top:22px;font-size:22px;color:var(--sub)}
+body.skin-pro .en-card:hover{background:#efece6!important;transform:none}
+body.skin-pro .en-card .en-art{display:none}
+
+/* ---- 체험관 목록(허브) ---- */
+body.skin-pro .hub-strip{border-radius:var(--rd-md)!important;background:#fff!important}
+body.skin-pro .hero{gap:24px}
+body.skin-pro .hero-copy{padding:32px!important;border-radius:var(--rd-xl)!important}
+body.skin-pro .st-kick{border:0!important;background:none!important;padding:0!important;color:var(--sub);font-weight:700}
+body.skin-pro .hero h1{font-size:clamp(30px,3.6vw,44px);line-height:1.15}
+body.skin-pro .hero h1 .st-l1,body.skin-pro .hero h1 .st-l2{display:block}
+body.skin-pro .hero-copy>p{color:var(--sub)}
+body.skin-pro .st-how{gap:8px}
+body.skin-pro .st-how li{counter-increment:how;justify-items:start;padding:12px 14px;border-radius:var(--rd-sm)!important;background:var(--paper)!important;box-shadow:none!important;font-weight:600}
+body.skin-pro .st-how{counter-reset:how}
+body.skin-pro .st-how li::before{content:counter(how,decimal-leading-zero);font-weight:800;font-variant-numeric:tabular-nums;color:var(--sub);font-size:12px}
+body.skin-pro .hall-tile{border-radius:var(--rd-md)!important;background:#fff!important;transition:border-color .15s,box-shadow .15s}
+body.skin-pro .hall-tile:hover{border-color:#cfcac1!important;transform:none!important;box-shadow:0 2px 4px rgba(16,18,22,.05),0 12px 28px rgba(16,18,22,.08)!important}
+body.skin-pro .hall-tile .tile-no{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--sub);font-weight:800;font-variant-numeric:tabular-nums;transform:none!important}
+body.skin-pro .hall-tile .topic{color:var(--c);font-weight:700}
+body.skin-pro .hall-tile strong{font-weight:800;letter-spacing:-.03em}
+body.skin-pro .hall-tile .mark{border:0!important;background:none!important;box-shadow:none!important}
+body.skin-pro .hall-tile .mark svg *,body.skin-pro .hs-badges svg *,body.skin-pro .path svg *{fill:none!important;stroke:var(--c,var(--ink))!important;stroke-width:2.4!important}
+body.skin-pro .hall-tile .sum{color:var(--sub)}
+body.skin-pro .tk-chips>*{border:0!important;background:var(--paper)!important;border-radius:var(--rd-xs)!important;color:var(--sub);font-weight:600}
+body.skin-pro .st-tag{border:0!important;border-radius:var(--rd-xs)!important;background:var(--ink)!important;color:#fff!important;transform:none!important;box-shadow:none!important}
+body.skin-pro .hall-tile.st-next{border-color:var(--ink)!important}
+body.skin-pro .steps-line>div{border-radius:var(--rd-sm)!important;background:#fff!important;box-shadow:none!important}
+body.skin-pro .steps-line b{background:none!important;border:0!important;color:var(--sub);font-variant-numeric:tabular-nums}
+
+/* ---- 체험관 안: 바깥 틀 ---- */
+body.skin-pro .hall-head{border:1px solid var(--line)!important;border-radius:var(--rd-md)!important;background:#fff!important;box-shadow:none!important}
+body.skin-pro .hall-head h2{font-weight:800;letter-spacing:-.03em}
+body.skin-pro .q-open,body.skin-pro .q-brief,body.skin-pro .q-gate{border-radius:var(--rd-xl)!important}
+body.skin-pro .q-concept,body.skin-pro .q-gno,body.skin-pro .lvtag,body.skin-pro .ar-rno{border:0!important;background:var(--paper)!important;border-radius:var(--rd-xs)!important;color:var(--sub)!important;font-weight:700}
+body.skin-pro .q-pass{border:1px solid var(--line)!important;background:#fff!important;box-shadow:none!important}
+body.skin-pro .q-tile{border-radius:var(--rd-md)!important;background:#fff!important}
+body.skin-pro .ar-start>div{border:1px solid var(--line)!important;border-radius:var(--rd-lg)!important;box-shadow:0 12px 40px rgba(16,18,22,.18)!important}
+body.skin-pro .ar-start b{font-weight:800;letter-spacing:-.03em}
+body.skin-pro .say,body.skin-pro .el-say,body.skin-pro [class*=say-bar]{border-width:1px!important;border-color:var(--line)!important;box-shadow:none!important}
+body.skin-pro .helpbar{background:#16181d}
+body.skin-pro .big-num{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+body.skin-pro .q-bigstamp{border-width:2px!important;font-weight:800}
+body.skin-pro footer{color:var(--sub)}
