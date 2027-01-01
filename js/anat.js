@@ -96,6 +96,8 @@ const ANAT = (() => {
   function make(host, opt = {}) {
     const cv = document.createElement('canvas');
     cv.className = 'anat-cv';
+    cv.style.cssText = 'position:absolute;left:0;top:0;display:block';
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     cv.setAttribute('role', 'img');
     cv.setAttribute('aria-label', '몸 안을 보여 주는 그림. 가슴을 누르면 심장이 눌려 피가 뇌와 몸으로 가고, 떼면 심장에 피가 다시 차요. 누르지 않으면 피가 흐르지 않아요.');
     host.appendChild(cv);
