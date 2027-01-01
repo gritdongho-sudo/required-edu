@@ -270,7 +270,7 @@ const ANAT = (() => {
     function drawSection(x, y, w, h) {
       c.save(); c.translate(x, y);
       panel(w, h, w < 210 ? '가슴 단면' : '가슴 단면 (발 쪽에서 본 모습)');
-      const cx = w * 0.56, rx = Math.min(w * 0.38, 96, (h - 96) / 1.25), ry = rx * 0.6, cy = Math.min(h - ry - 16, 48 + (h - 48) * 0.6);
+      const cx = w * 0.56, rx = Math.max(16, Math.min(w * 0.38, 96, (h - 60) / 1.25)), ry = rx * 0.6, cy = Math.max(30 + ry, Math.min(h - ry - 16, 48 + (h - 48) * 0.6));
       const px = (2 * ry) / 20; // 가슴 앞뒤 두께를 약 20cm로 잡아요
       const D = st.depth * px, y0 = cy - ry;
       const wall = th => D * Math.exp(-Math.pow((th + Math.PI / 2) / 0.62, 2));
@@ -394,7 +394,8 @@ const ANAT = (() => {
         const fx = pad + (fw - 340 * s) / 2, fy = (H - 470 * s) / 2;
         drawFigure(fx, fy, s); labels(fx, fy, s);
         const sx = W - side - pad, sh = (H - pad * 3) * 0.56;
-        drawSection(sx, pad, side, sh); drawGraph(sx, pad * 2 + sh, side, H - pad * 3 - sh);
+        if (H < 320) drawSection(sx, pad, side, H - pad * 2);
+        else { drawSection(sx, pad, side, sh); drawGraph(sx, pad * 2 + sh, side, H - pad * 3 - sh); }
       } else {
         // 세로 화면: 몸 그림은 흐려지는 아래쪽(y 390 아래)을 잘라 위 칸을 크게 쓰고, 아래에 단면과 그래프를 나란히
         const bottom = Math.max(150, Math.min(H * 0.4, 230)), fh = H - bottom - pad * 3, s = Math.min((W - pad * 2) / 340, fh / 390);
@@ -408,7 +409,8 @@ const ANAT = (() => {
       if (dead) return;
       if (!cv.isConnected) { destroy(); return; }
       const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016; last = ts;
-      try { step(dt); if (!paused) draw(); } catch (e) { if (!cv.dataset.err) { cv.dataset.err = 1; cv.setAttribute('aria-label', 'ERR ' + e.message + ' @ ' + String(e.stack).split('\n')[1]); } }
+      step(dt);
+      if (!paused) draw();
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
