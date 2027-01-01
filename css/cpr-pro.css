@@ -1,6 +1,6 @@
 /* 심폐소생술관 차분한 스킨(skin-pro): 모든 라운드를 같은 어두운 진료 화면 톤으로. 굵은 잉크 선, 사탕색 바탕, 딱딱한 그림자를 걷어요.
    body.skin-pro 일 때만 적용돼요(?skin=st 스티커, ?skin=0 예전 모습에는 영향 없음). */
-body.skin-pro .play-cpr{--cd:#15181d;--cd2:#1c2027;--cd3:#242a33;--cl:#2c323b;--ct:#e8e5df;--cs:#a3a9b3;--cr:#c9453d}
+body.skin-pro .play-cpr{--cd:#15181d;--cd2:#1c2027;--cd3:#242a33;--cl:#2c323b;--ct:#e8e5df;--cxs:#a3a9b3;--cr:#c9453d}
 body.skin-pro .play-cpr .el-scene *{border-width:1px!important;box-shadow:none!important;text-shadow:none!important}
 body.skin-pro .play-cpr .el-scene .cpq-pad,body.skin-pro .play-cpr .el-scene .cp-push{box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)!important}
 /* 무대 판: 어두운 진료 화면 */
@@ -36,7 +36,7 @@ body.skin-pro .play-cpr .cp-top{border-radius:12px;background:radial-gradient(12
 body.skin-pro .play-cpr .cp-top.cp-anat>.cp-body,body.skin-pro .play-cpr .cp-top.cp-anat>.cp-spot{display:none}
 body.skin-pro .play-cpr .cp-top.cp-anat{aspect-ratio:16/10}
 body.skin-pro .play-cpr .cp-beat i{border:0!important;background:var(--cr)!important}
-body.skin-pro .play-cpr .cp-beat small,body.skin-pro .play-cpr .cp-rate small{color:var(--cs)!important;font-weight:600}
+body.skin-pro .play-cpr .cp-beat small,body.skin-pro .play-cpr .cp-rate small{color:var(--cxs)!important;font-weight:600}
 body.skin-pro .play-cpr .cp-push{border:1px solid #5b2a2a!important;background:radial-gradient(circle at 40% 35%,#c2453d,#7f1d1d 75%)!important}
 body.skin-pro .play-cpr .cp-push b{font-weight:700;color:#fff}
 body.skin-pro .play-cpr .cp-scale{border:1px solid #3a404a!important;background:#0f1216!important;height:10px!important}
@@ -46,7 +46,7 @@ body.skin-pro .play-cpr .cp-rate b{font-weight:700;color:var(--ct);font-variant-
 /* 3. 패드 붙이기 */
 body.skin-pro .play-cpr .cpq-pads{background:var(--cd)!important}
 body.skin-pro .play-cpr .cpq-pbox{border:0!important;border-radius:10px!important;background:none!important}
-body.skin-pro .play-cpr .cpq-head{color:var(--cs)!important;font-weight:600!important}
+body.skin-pro .play-cpr .cpq-head{color:var(--cxs)!important;font-weight:600!important}
 body.skin-pro .play-cpr .cpq-ptok .cpro-pi{background:#1b1f26;border-radius:6px}
 /* 기계 안내(자동심장충격기) */
 body.skin-pro .play-cpr .cpq-dev{border:1px solid #2f7d57!important;border-radius:14px!important;background:linear-gradient(#1f4a39,#173a2d)!important;color:#e8f3ec!important}
@@ -62,17 +62,17 @@ body.skin-pro .play-cpr .cpq-ccount,body.skin-pro .play-cpr .cpq-ctitle{color:va
 /* 사례 카드(caseWave)와 결정 카드: 밝은 카드 한 장, 가는 선 */
 body.skin-pro .play-cpr .cw-in{border:1px solid var(--cl)!important;border-radius:14px!important;background:var(--cd2)!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .cw-card{border:1px solid #3a404a!important;border-radius:10px!important;background:var(--cd3)!important;color:var(--ct)!important}
-body.skin-pro .play-cpr .cw-card small{color:var(--cs)!important}
+body.skin-pro .play-cpr .cw-card small{color:var(--cxs)!important}
 body.skin-pro .play-cpr .cw-time{border:0!important;background:#0f1216!important;height:4px!important}
 body.skin-pro .play-cpr .cw-time i{background:#e8e5df!important}
-body.skin-pro .play-cpr .cw-why{color:var(--cs)!important}
+body.skin-pro .play-cpr .cw-why{color:var(--cxs)!important}
 /* 체육관 돋보기(찾기): 어두운 판 안의 노트 */
 body.skin-pro .play-cpr .hu-pic{border:1px solid var(--cl)!important;background:#1b1f26!important}
 body.skin-pro .play-cpr .hu-note{border:1px solid var(--cl)!important;background:var(--cd2)!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .hu-nt span{border-color:#3a404a!important;background:var(--cd3)!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .hu-note li.ok{background:#1c2a22!important}body.skin-pro .play-cpr .hu-note li.ok b{color:#8fd6a8!important}
-body.skin-pro .play-cpr .hu-note li.no{background:var(--cd3)!important;color:var(--cs)!important}
-body.skin-pro .play-cpr .hu-note li.empty{color:var(--cs)!important}
+body.skin-pro .play-cpr .hu-note li.no{background:var(--cd3)!important;color:var(--cxs)!important}
+body.skin-pro .play-cpr .hu-note li.empty{color:var(--cxs)!important}
 body.skin-pro .play-cpr .hu-give{border-color:#3a404a!important;background:var(--cd3)!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .ar-time i{background:#e8e5df!important}
 body.skin-pro .play-cpr .el-scene :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
@@ -82,29 +82,29 @@ body.skin-pro .play-cpr .dc-fig .cpro-bust{display:block;width:100%}
 body.skin-pro .play-cpr .dc-who b{border:1px solid #3a404a!important;border-radius:6px!important;background:var(--cd2)!important;color:var(--ct)!important;font-weight:600!important;padding:0 8px}
 body.skin-pro .play-cpr :is(.dc-bub,.dc-ms,.dc-res){border:1px solid var(--cl)!important;border-radius:12px!important;background:var(--cd2)!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .dc-bub::after,body.skin-pro .play-cpr .dc-bub::before{display:none}
-body.skin-pro .play-cpr .dc-bub small{border-radius:6px!important;background:var(--cd3)!important;color:var(--cs)!important;font-weight:600}
-body.skin-pro .play-cpr .dc-m{font-weight:600!important;color:var(--cs)}
+body.skin-pro .play-cpr .dc-bub small{border-radius:6px!important;background:var(--cd3)!important;color:var(--cxs)!important;font-weight:600}
+body.skin-pro .play-cpr .dc-m{font-weight:600!important;color:var(--cxs)}
 body.skin-pro .play-cpr .dc-m i{border:0!important;background:#0f1216!important;height:6px!important}
 body.skin-pro .play-cpr .dc-m b{background:#e8e5df!important}
 body.skin-pro .play-cpr .dc-m em{color:var(--ct)}
 body.skin-pro .play-cpr .dc-m s.up{color:#8fd6a8}body.skin-pro .play-cpr .dc-m s.down{color:#f3a093}
 body.skin-pro .play-cpr .dc-ch{border:1px solid #3a404a!important;border-radius:10px!important;background:var(--cd2)!important;color:var(--ct)!important;font-weight:600!important}
 body.skin-pro .play-cpr .dc-ch:hover:not(:disabled){background:var(--cd3)!important;transform:none}
-body.skin-pro .play-cpr .dc-ch i{border:1px solid #4a505a;background:transparent!important;color:var(--cs)!important;font-weight:700}
+body.skin-pro .play-cpr .dc-ch i{border:1px solid #4a505a;background:transparent!important;color:var(--cxs)!important;font-weight:700}
 body.skin-pro .play-cpr .dc-res>b{border-radius:6px!important;font-weight:700!important}
 body.skin-pro .play-cpr .dc-res.good{border-color:#3f6f58!important}body.skin-pro .play-cpr .dc-res.good>b{background:#2f7d57!important}
 body.skin-pro .play-cpr .dc-res.mid{border-color:#7a6232!important}body.skin-pro .play-cpr .dc-res.mid>b{background:#8a6a2a!important}
 body.skin-pro .play-cpr .dc-res.bad{border-color:#7a3a34!important}body.skin-pro .play-cpr .dc-res.bad>b{background:#9a3a33!important}
-body.skin-pro .play-cpr .dc-res :is(.dc-me,.dc-why){color:var(--cs)!important}
+body.skin-pro .play-cpr .dc-res :is(.dc-me,.dc-why){color:var(--cxs)!important}
 /* 기계 안내 순서 칸 */
-body.skin-pro .play-cpr .cpq-slots li{border:1px dashed #4a505a!important;border-radius:8px!important;background:var(--cd2)!important;color:var(--cs)!important}
-body.skin-pro .play-cpr .cpq-slots li i{border:1px solid #4a505a!important;background:transparent!important;color:var(--cs)!important;font-weight:700}
+body.skin-pro .play-cpr .cpq-slots li{border:1px dashed #4a505a!important;border-radius:8px!important;background:var(--cd2)!important;color:var(--cxs)!important}
+body.skin-pro .play-cpr .cpq-slots li i{border:1px solid #4a505a!important;background:transparent!important;color:var(--cxs)!important;font-weight:700}
 body.skin-pro .play-cpr .cpq-slots li.on{border-style:solid!important;border-color:#6fbf8e!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .cpq-slots li.on i{border-color:#6fbf8e!important;color:#8fd6a8!important}
 body.skin-pro .play-cpr .cpq-head{border:1px solid #3a404a!important;border-radius:6px!important;background:var(--cd2)!important}
-body.skin-pro .play-cpr .dc-m span,body.skin-pro .play-cpr .dc-res .dc-me,body.skin-pro .play-cpr .dc-res .dc-why{color:var(--cs)!important}
+body.skin-pro .play-cpr .dc-m span,body.skin-pro .play-cpr .dc-res .dc-me,body.skin-pro .play-cpr .dc-res .dc-why{color:var(--cxs)!important}
 body.skin-pro .play-cpr .dc-res p:not(.dc-me):not(.dc-why){color:var(--ct)!important}
-body.skin-pro .play-cpr .dc-bub small{color:var(--cs)!important;font-weight:600!important}
+body.skin-pro .play-cpr .dc-bub small{color:var(--cxs)!important;font-weight:600!important}
 /* 응급 천막 지붕: 사탕 줄무늬 대신 가라앉은 천 */
 body.skin-pro .play-cpr .cpq-tflap{border-bottom:1px solid var(--cl)!important;background:repeating-linear-gradient(90deg,#5a2a28 0 40px,#3a3f48 40px 80px)!important}
 body.skin-pro .play-cpr .cpq-tflap span{border:0!important;border-radius:6px!important;background:rgba(0,0,0,.45)!important;color:#e8e5df!important;font-weight:600!important}
@@ -120,5 +120,5 @@ body.skin-pro .prop-poster .kc-pts b{border:0!important;border-right:1px solid v
 body.skin-pro .prop-poster .kc-pts li.miss b{color:#b8433b!important}
 body.skin-pro .prop-poster .kc-pts span{font-weight:500!important}
 body.skin-pro .play-cpr .cpq-tfig{width:clamp(56px,14cqi,96px)!important;flex:none}
-body.skin-pro .play-cpr .cpq-ctitle{background:transparent!important;border:1px solid var(--cl)!important;color:var(--cs)!important;border-radius:6px}
-body.skin-pro .play-cpr :is(.cp-beat small,.cp-rate small){color:var(--cs)!important}
+body.skin-pro .play-cpr .cpq-ctitle{background:transparent!important;border:1px solid var(--cl)!important;color:var(--cxs)!important;border-radius:6px}
+body.skin-pro .play-cpr :is(.cp-beat small,.cp-rate small){color:var(--cxs)!important}
