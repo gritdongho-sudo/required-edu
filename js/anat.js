@@ -408,8 +408,7 @@ const ANAT = (() => {
       if (dead) return;
       if (!cv.isConnected) { destroy(); return; }
       const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016; last = ts;
-      step(dt);
-      if (!paused) draw();
+      try { step(dt); if (!paused) draw(); } catch (e) { if (!cv.dataset.err) { cv.dataset.err = 1; cv.setAttribute('aria-label', 'ERR ' + e.message + ' @ ' + String(e.stack).split('\n')[1]); } }
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
