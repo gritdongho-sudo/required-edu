@@ -417,7 +417,7 @@ function hallRun(h) {
   const qNext = () => Q.findIndex(q => !qDone(q));
   const qPct = rs => { const a = rs.reduce((x, r) => x + (r.score || 0), 0), b = rs.reduce((x, r) => x + (r.max || 0), 0); return b ? a / b : 1; };
   const qPass = () => h.questPass || 0.6;
-  const qImg = (q, cls) => q.img ? `<img class="${cls}" src="${esc(q.img)}" alt="" loading="lazy" decoding="async">` : h.questArt ? `<span class="${cls}">${h.questArt(q.art || q.id)}</span>` : `<span class="${cls} q-noimg">${ART.icon(h.id, 'emb big')}</span>`;
+  const qImg = (q, cls) => q.img ? `<img class="${cls}" src="${esc(q.img)}" alt="" loading="lazy" decoding="async">` : PRO && h.questArtPro ? `<span class="${cls} q-pro">${h.questArtPro(q.art || q.id)}</span>` : h.questArt ? `<span class="${cls}">${h.questArt(q.art || q.id)}</span>` : `<span class="${cls} q-noimg">${ART.icon(h.id, 'emb big')}</span>`;
   const qMap = () => {
     RETRY = null; ctx.again = false;
     const d = qSave(), nx = qNext(), allDone = nx < 0;

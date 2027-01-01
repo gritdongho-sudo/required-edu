@@ -18,6 +18,7 @@ HALLS.push({
   questPass: 0.6,
   // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/cpr/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
   questArt: id => cqQuestArt(id),
+  questArtPro: id => cqQuestPro(id),
   quest: [
     { id: 'q1', tag: '알리기', day: '0:00', art: 'q1', title: '쓰러진 순간', what: '체육관을 살펴 두고, 쓰러진 분의 반응을 확인하고, 콕 집어 119와 자동심장충격기를 부탁해요',
       story: { e: '운동하기 전에 체육관을 둘러봐요. 그런데 배드민턴을 치던 어른이 갑자기 쓰러졌어요! 생명 시계가 0:00부터 흐르기 시작해요.', m: '경기 전에 체육관을 둘러봐요. 그런데 농구를 하던 어른이 갑자기 쓰러졌어요! 생명 시계가 0:00부터 흐르기 시작해요.' },
@@ -1098,4 +1099,29 @@ function cqQuestArt(id) {
     <rect x="150" y="96" width="44" height="12" rx="6" fill="#ffe0c2" stroke="${K}" stroke-width="2.5"/><path d="M160 96 v12 M184 96 v12" stroke="#c08457" stroke-width="4"/>
     ${P('#0ea5e9', 'sad', 228, 74, .62)}${P('#dc2626', 'paper', 262, 70, .66)}
     ${watch(286, 40, '4:00', 1)}`, '응급 천막 지킴이: 구급함, 흐르는 물, 부목이 있는 천막에서 다친 사람을 돌봐요');
+}
+
+// 차분한 스킨(skin-pro)의 스테이지 그림: 어두운 모니터 판에 심장 리듬 선 하나(도형 만화 대신).
+// q1 멈춘 심장(평평한 선), q2 가슴압박 파형, q3 떨리는 리듬 -> 충격 -> 회복, q4 안정된 리듬.
+function cqQuestPro(id) {
+  const W = 320, H = 180, mid = 104;
+  const seg = [];
+  let x = 14;
+  const pt = (dx, y) => { x += dx; seg.push(`${x.toFixed(1)},${y.toFixed(1)}`); };
+  seg.push(`${x},${mid}`);
+  const beat = (a = 1) => { pt(10, mid); pt(4, mid - 4 * a); pt(4, mid); pt(5, mid); pt(3, mid + 6 * a); pt(4, mid - 46 * a); pt(4, mid + 14 * a); pt(4, mid); pt(10, mid); pt(6, mid - 8 * a); pt(8, mid); };
+  if (id === 'q1') { for (let i = 0; i < 24; i++) pt(12, mid + Math.sin(i * 1.7) * 1.2); }
+  else if (id === 'q2') { pt(16, mid); for (let i = 0; i < 9; i++) { pt(8, mid - 30); pt(8, mid + 4); pt(16, mid); } }
+  else if (id === 'q3') { for (let i = 0; i < 12; i++) pt(7, mid + Math.sin(i * 2.3) * 12 + Math.cos(i * 5.1) * 6); pt(3, mid - 70); pt(3, mid + 40); pt(6, mid); pt(14, mid); beat(0.8); beat(0.8); }
+  else { beat(); beat(); beat(); beat(); }
+  const grid = [];
+  for (let gx = 20; gx < W; gx += 20) grid.push(`<path d="M${gx} 0V${H}"/>`);
+  for (let gy = 20; gy < H; gy += 20) grid.push(`<path d="M0 ${gy}H${W}"/>`);
+  const label = { q1: '심장이 멈췄어요', q2: '가슴압박으로 피를 보내요', q3: '충격 뒤 리듬이 돌아와요', q4: '숨과 맥박이 돌아왔어요' }[id] || '';
+  return `<svg class="cq-pro" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <rect width="${W}" height="${H}" fill="#12151a"/>
+    <g stroke="#ffffff" stroke-opacity=".05" stroke-width="1">${grid.join('')}</g>
+    <polyline points="${seg.join(' ')}" fill="none" stroke="#ea5a4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="16" y="${H - 16}" fill="#ffffff" fill-opacity=".62" font-size="12" font-weight="600">${label}</text>
+  </svg>`;
 }
