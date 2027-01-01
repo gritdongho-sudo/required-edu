@@ -453,13 +453,20 @@ function cqBeat(el, done, ctx) {
   const T = new Array(N).fill(0), J = new Array(N).fill(null), downs = [], wrong = [];
   let seg = null, running = false, ended = false, downAt = null, downBeat = -1, lastPtr = -1e9, cnt = 0, swapOk = false, nextRing = 0;
   const now = () => performance.now();
-  const hands = `<g class="cpq-hands"><ellipse cx="86" cy="60" rx="17" ry="11" fill="#ffd2ad" stroke="#1f1b4d" stroke-width="3"/><ellipse cx="86" cy="54" rx="15" ry="9" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><path d="M74 53h24M76 57h20" stroke="#1f1b4d" stroke-width="1.6" opacity=".5"/></g>`;
-  const F = elFrame(el, `<div class="el-fit cpq-beat">
-      <div class="cpq-chest">${cprBody(hands)}<p class="cpq-call" id="cl" aria-live="polite">준비</p></div>
-      <div class="cpq-padwrap"><button class="cpq-pad" id="pd" aria-label="가슴 누르기. 고리가 닿을 때 꾹 눌렀다 떼요"><span class="cpq-ring" id="rg" aria-hidden="true"></span><span class="cpq-light" id="lt" aria-hidden="true"></span><b id="ct">0</b><small>꾹 눌렀다 떼기</small></button>
-        <p class="cpq-judge" id="jd" aria-live="polite"></p></div>
-      <div class="cpq-gauge"><span class="cpq-gt">깊이</span><div class="cpq-tube" aria-hidden="true"><i class="cpq-band"><em>5cm</em></i><b id="gv"></b></div><span class="cpq-gcm" id="gc">-</span><span class="cpq-bpm"><b id="bp">-</b><small>분당</small></span></div>
+  const F = elFrame(el, `<div class="el-fit cpq-beat cpq-anat">
+      <div class="cpq-vis" id="av"><p class="cpq-call" id="cl" aria-live="polite">준비</p><button type="button" class="cpq-pause" id="ap" aria-pressed="false">그림 멈춤</button></div>
+      <div class="cpq-side">
+        <div class="cpq-padwrap"><button class="cpq-pad" id="pd" aria-label="가슴 누르기. 고리가 닿을 때 꾹 눌렀다 떼요"><span class="cpq-ring" id="rg" aria-hidden="true"></span><span class="cpq-light" id="lt" aria-hidden="true"></span><b id="ct">0</b><small>꾹 눌렀다 떼기</small></button>
+          <p class="cpq-judge" id="jd" aria-live="polite"></p></div>
+        <div class="cpq-stats">
+          <div class="cpq-stat"><span>빠르기</span><b id="bp">-</b><small>분당 (100~120)</small></div>
+          <div class="cpq-stat cpq-gauge"><span class="cpq-gt">깊이</span><div class="cpq-tube" aria-hidden="true"><i class="cpq-band"><em>5cm</em></i><b id="gv"></b></div><b class="cpq-gcm" id="gc">-</b></div>
+        </div>
+      </div>
     </div>`, '');
+  const anat = typeof ANAT === 'object' ? ANAT.make(el.querySelector('#av')) : null;
+  const apb = el.querySelector('#ap');
+  if (apb) { if (!anat) apb.remove(); else apb.onclick = () => { const on = anat.pause(); apb.setAttribute('aria-pressed', on); apb.textContent = on ? '그림 다시 움직이기' : '그림 멈춤'; }; }
   const clock = cqClock(F, 40, 150);
   const $ = s => el.querySelector(s);
   const pd = $('#pd'), rg = $('#rg'), lt = $('#lt'), ct = $('#ct'), jd = $('#jd'), gv = $('#gv'), gc = $('#gc'), bp = $('#bp'), cl = $('#cl');
@@ -468,6 +475,7 @@ function cqBeat(el, done, ctx) {
   const showDepth = (h, live) => {
     const cm = h < dLo ? 2 + 3 * h / dLo : h <= dHi ? 5 + (h - dLo) / (dHi - dLo) : 6.5;
     gv.style.transform = `scaleY(${Math.min(1, cm / 7).toFixed(3)})`;
+    if (anat) anat.depth(live ? cm : 0);
     gv.className = live ? '' : depthOf(h);
     if (!live) gc.textContent = { shallow: '얕아요', ok: '약 5cm', long: '너무 길게' }[depthOf(h)];
   };
@@ -525,7 +533,7 @@ function cqBeat(el, done, ctx) {
   });
   pd.addEventListener('pointerup', up); pd.addEventListener('pointercancel', up);
   // 포인터 없이 눌린 경우(Enter 키 등)는 알맞은 깊이로 한 번 눌렀다고 봐요.
-  pd.onclick = () => { if (!running || now() - lastPtr < 800) return; const k = press(now()); release(0.35 * B, k); };
+  pd.onclick = () => { if (!running || now() - lastPtr < 800) return; const k = press(now()); if (anat) { anat.depth(5.2); later(el, 160, () => release(0.35 * B, k)); } else release(0.35 * B, k); };
   const isSp = e => e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar';
   const kd = e => {
     if (!el.isConnected) return off();
