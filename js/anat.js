@@ -136,10 +136,10 @@ const ANAT = (() => {
       if (st.depth < 0.6) st.fill = Math.min(1, st.fill + dt / 0.3);
       else if (st.depth < 1.4) st.fill = Math.min(1, st.fill + dt / 1.2);
       st.pulse *= Math.exp(-dt / 0.42);
-      st.brain += (Math.min(1.2, st.pulse) - st.brain) * (1 - Math.exp(-dt / 1.6));
+      st.brain += ((1 - Math.exp(-st.pulse * 0.9)) * 1.25 - st.brain) * (1 - Math.exp(-dt / 1.6));
       st.maxD = Math.max(st.maxD, st.depth);
       st.t += dt;
-      if (!st.hist.length || st.t - st.hist[st.hist.length - 1][0] > 0.05) { st.hist.push([st.t, Math.min(1, st.pulse)]); while (st.hist.length && st.t - st.hist[0][0] > 7) st.hist.shift(); }
+      if (!st.hist.length || st.t - st.hist[st.hist.length - 1][0] > 0.05) { st.hist.push([st.t, 1 - Math.exp(-st.pulse * 0.9)]); while (st.hist.length && st.t - st.hist[0][0] > 7) st.hist.shift(); }
       const sp = Math.min(1.4, st.pulse) * 0.16;
       for (const cl of cells) if (sp > 0.0005) cl.s = (cl.s + sp * dt * (110 / VES[cl.vi].path.len) * 6) % 1;
     }
@@ -153,11 +153,11 @@ const ANAT = (() => {
       c.bezierCurveTo(196, 10, 212, 30, 212, 58); c.bezierCurveTo(212, 80, 205, 96, 196, 106);
       c.bezierCurveTo(191, 112, 188, 118, 188, 126); c.bezierCurveTo(188, 138, 196, 146, 214, 152);
       c.bezierCurveTo(246, 160, 276, 164, 294, 176); c.bezierCurveTo(312, 188, 320, 210, 321, 240);
-      c.bezierCurveTo(322, 280, 318, 330, 314, 380); c.lineTo(290, 380);
-      c.bezierCurveTo(290, 330, 286, 290, 280, 262); c.bezierCurveTo(272, 320, 262, 400, 258, 470);
+      c.bezierCurveTo(322, 280, 318, 360, 314, 470); c.lineTo(290, 470);
+      c.bezierCurveTo(290, 360, 286, 300, 280, 262); c.bezierCurveTo(272, 320, 262, 400, 258, 470);
       c.lineTo(82, 470); c.bezierCurveTo(78, 400, 68, 320, 60, 262);
-      c.bezierCurveTo(54, 290, 50, 330, 50, 380); c.lineTo(26, 380);
-      c.bezierCurveTo(22, 330, 18, 280, 19, 240); c.bezierCurveTo(20, 210, 28, 188, 46, 176);
+      c.bezierCurveTo(54, 290, 50, 360, 50, 470); c.lineTo(26, 470);
+      c.bezierCurveTo(22, 360, 18, 280, 19, 240); c.bezierCurveTo(20, 210, 28, 188, 46, 176);
       c.bezierCurveTo(64, 164, 94, 160, 126, 152); c.bezierCurveTo(144, 146, 152, 138, 152, 126);
       c.bezierCurveTo(152, 118, 149, 112, 144, 106); c.bezierCurveTo(135, 96, 128, 80, 128, 58);
       c.bezierCurveTo(128, 30, 144, 10, 170, 10);
@@ -258,15 +258,15 @@ const ANAT = (() => {
       // 손 위치 표시(가슴 정중앙, 복장뼈 아래쪽 절반)
       c.beginPath(); c.ellipse(170, 256 + push * 0.25, 18, 12, 0, 0, Math.PI * 2);
       c.setLineDash([3, 3]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
-      const fade = c.createLinearGradient(0, 380, 0, 472); fade.addColorStop(0, 'rgba(18,21,26,0)'); fade.addColorStop(1, 'rgba(18,21,26,1)');
-      c.fillStyle = fade; c.fillRect(0, 380, 340, 94);
+      const fade = c.createLinearGradient(0, 360, 0, 472); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
+      c.globalCompositeOperation = 'destination-out'; c.fillStyle = fade; c.fillRect(-20, 360, 380, 120); c.globalCompositeOperation = 'source-over';
       c.restore();
     }
     // 가슴 단면(발 쪽에서 본 모습, 병원 CT처럼): 위가 가슴 앞, 아래가 등. 두 손이 복장뼈를 누르면 심장이 복장뼈와 척추 사이에서 눌려요.
     function drawSection(x, y, w, h) {
       c.save(); c.translate(x, y);
       panel(w, h, '가슴 단면 (발 쪽에서 본 모습)');
-      const cx = w * 0.56, rx = Math.min(w * 0.38, 96), ry = rx * 0.6, cy = Math.max(74 + ry, h - ry - 14);
+      const cx = w * 0.56, rx = Math.min(w * 0.38, 96, (h - 96) / 1.25), ry = rx * 0.6, cy = Math.min(h - ry - 16, 48 + (h - 48) * 0.6);
       const px = (2 * ry) / 20; // 가슴 앞뒤 두께를 약 20cm로 잡아요
       const D = st.depth * px, y0 = cy - ry;
       const wall = th => D * Math.exp(-Math.pow((th + Math.PI / 2) / 0.62, 2));
@@ -358,7 +358,7 @@ const ANAT = (() => {
         c.beginPath();
         st.hist.forEach(([t, v], i) => { const xx = gx + gw * (1 - (t1 - t) / 7), yy = gy + gh * (1 - v * 0.92); if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); });
         c.strokeStyle = '#ea5a4c'; c.lineWidth = 1.8; c.lineJoin = 'round'; c.stroke();
-        const lx = gx + gw, ly = gy + gh * (1 - Math.min(1, st.pulse) * 0.92);
+        const lx = gx + gw, ly = gy + gh * (1 - (1 - Math.exp(-st.pulse * 0.9)) * 0.92);
         c.fillStyle = '#ea5a4c'; c.beginPath(); c.arc(lx, ly, 2.6, 0, Math.PI * 2); c.fill();
       }
       c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.5)'; c.textBaseline = 'alphabetic';
