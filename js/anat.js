@@ -94,7 +94,11 @@ const ANAT = (() => {
   })();
 
   function make(host, opt = {}) {
-    const cv = document.createElement('canvas');
+    const probe = document.createElement('canvas');
+    let ok = false;
+    try { ok = !!(probe.getContext && probe.getContext('2d')); } catch (e) { ok = false; }
+    if (!ok) return null; // 캔버스를 못 쓰는 환경: 그림 없이 게임은 그대로
+    const cv = probe;
     cv.className = 'anat-cv';
     cv.style.cssText = 'position:absolute;left:0;top:0;display:block';
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
