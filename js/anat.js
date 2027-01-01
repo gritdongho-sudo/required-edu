@@ -366,7 +366,7 @@ const ANAT = (() => {
         c.fillStyle = '#ea5a4c'; c.beginPath(); c.arc(lx, ly, 2.6, 0, Math.PI * 2); c.fill();
       }
       c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.5)'; c.textBaseline = 'alphabetic';
-      c.fillText('누른 깊이와 다시 찬 양으로 만든 상대값', gx, h - 9);
+      c.fillText(w < 230 ? '깊이와 다시 찬 양으로 본 상대값' : '누른 깊이와 다시 찬 양으로 만든 상대값', gx, h - 9);
       c.restore();
     }
     function panel(w, h, title) {
