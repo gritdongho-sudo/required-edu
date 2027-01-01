@@ -121,3 +121,9 @@ body.skin-pro .hall-head .mark{border:1px solid var(--line)!important;background
 body.skin-pro .hall-head .mark svg *{fill:none!important;stroke:var(--c,var(--ink))!important;stroke-width:2.4!important}
 body.skin-pro .q-concept{padding:0!important;background:none!important;color:var(--ink)!important;font-weight:800!important}
 body.skin-pro .q-cover{border:1px solid var(--line)!important;border-radius:var(--rd-md)!important;background:#fff!important;box-shadow:none!important}
+/* 라운드 아래 안내 줄: 굵은 테두리·보라 바탕 대신 흰 바탕 1px 선 */
+body.skin-pro .el-bar{border:1px solid var(--line)!important;background:#fff!important;box-shadow:none!important}
+body.skin-pro .el-say{font-weight:700}
+body.skin-pro .el-say.good{color:#1c7c4a}body.skin-pro .el-say.bad{color:#b4231a}
+body.skin-pro .cpq-clock{border:1px solid var(--line)!important;background:var(--paper)!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+body.skin-pro .hub-strip b,body.skin-pro .hub-strip strong{color:var(--ink)!important}
