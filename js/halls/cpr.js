@@ -19,6 +19,7 @@ HALLS.push({
   // 스테이지 장면 그림. 그림 파일을 쓰려면 quest 항목에 img: 'img/cpr/q1.jpg' 처럼 넣어요 (없으면 아래 SVG).
   questArt: id => cqQuestArt(id),
   questArtPro: id => cqQuestPro(id),
+  questHero: el => cqHero(el),
   quest: [
     { id: 'q1', tag: '알리기', day: '0:00', art: 'q1', title: '쓰러진 순간', what: '체육관을 살펴 두고, 쓰러진 분의 반응을 확인하고, 콕 집어 119와 자동심장충격기를 부탁해요',
       story: { e: '운동하기 전에 체육관을 둘러봐요. 그런데 배드민턴을 치던 어른이 갑자기 쓰러졌어요! 생명 시계가 0:00부터 흐르기 시작해요.', m: '경기 전에 체육관을 둘러봐요. 그런데 농구를 하던 어른이 갑자기 쓰러졌어요! 생명 시계가 0:00부터 흐르기 시작해요.' },
@@ -1148,4 +1149,21 @@ function cqQuestPro(id) {
     <polyline points="${seg.join(' ')}" fill="none" stroke="#ea5a4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="24" y="${H - 30}" fill="#ffffff" fill-opacity=".62" font-size="12" font-weight="600">${label}</text>
   </svg>`;
+}
+
+// 체험관 첫 화면: 가슴압박이 피를 돌게 하는 모습을 분당 110회 박자로 보여 줘요 (새 디자인에서만)
+function cqHero(cover) {
+  if (typeof ANAT !== 'object' || !cover) return;
+  const box = document.createElement('figure');
+  box.className = 'cpr-hero';
+  box.innerHTML = '<div class="cpr-hero-c"></div><figcaption><b>가슴을 누르면 피가 돌아요</b><span>분당 100~120회, 약 5cm 깊이로 누를 때의 몸 안 모습</span></figcaption>';
+  cover.parentNode.insertBefore(box, cover);
+  const a = ANAT.make(box.querySelector('.cpr-hero-c'));
+  if (!a) { box.remove(); return; }
+  const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (rm) { a.depth(0); return; }
+  const t = setInterval(() => {
+    if (!box.isConnected) { clearInterval(t); return; }
+    a.depth(5.2); setTimeout(() => a.depth(0), 190);
+  }, 545);
 }

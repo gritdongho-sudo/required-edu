@@ -127,3 +127,10 @@ body.skin-pro .cpq-clock b{font-family:inherit;font-weight:600;font-size:var(--f
 body.skin-pro .cpq-clock.over i{background:conic-gradient(#b23a33 calc(var(--p) * 360deg),#f3dcd9 0)}
 body.skin-pro .play-cpr .cpq-vcard{font-weight:600!important;line-height:1.35}
 @container elscene (max-aspect-ratio:1/1){body.skin-pro .play-cpr .cpq-vcard{font-size:clamp(12px,3.2cqi,14px);padding:6px 8px}}
+/* 체험관 첫 화면 그림 */
+body.skin-pro .cpr-hero{margin:0 0 16px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 40% 35%,#1d222a 0%,#15181d 70%);color:#e8e5df}
+body.skin-pro .cpr-hero-c{position:relative;width:100%;aspect-ratio:16/9}
+body.skin-pro .cpr-hero figcaption{display:grid;gap:4px;padding:12px 16px 16px;border-top:1px solid #2c323b}
+body.skin-pro .cpr-hero figcaption b{font-size:var(--fs-md);font-weight:700}
+body.skin-pro .cpr-hero figcaption span{font-size:var(--fs-xs);color:#a3a9b3}
+@media (max-width:620px){body.skin-pro .cpr-hero-c{aspect-ratio:4/3}}

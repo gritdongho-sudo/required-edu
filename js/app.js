@@ -433,6 +433,7 @@ function hallRun(h) {
       <p class="hint">스테이지마다 라운드를 모두 하고 정답률 ${Math.round(qPass() * 100)}% 이상이면 도장을 받아요. 네 스테이지를 다 통과하고 생각 정리를 써야 배지가 나와요. 한 차시(40~45분) 분량이에요. 진행은 ${ACC.where()}</p>
       <div class="row-end">${nDone && !allDone ? '<button class="btn ghost" id="qrs">처음부터 다시</button>' : ''}<button class="btn primary big" id="go">${allDone ? '생각 정리 쓰러 가기' : nDone ? `이어서: 스테이지 ${nx + 1}` : esc(h.go || '스테이지 1 시작')}</button></div></section>`;
     window.scrollTo(0, 0);
+    if (PRO && h.questHero) h.questHero(app.querySelector('.q-cover'));
     app.querySelectorAll('.q-tbtn:not([disabled])').forEach(b => b.onclick = () => { const k = +b.dataset.k; qDone(Q[k]) ? qReview(k) : qBrief(k); });
     app.querySelector('#go').onclick = () => (allDone ? qAll() : qBrief(nx));
     const rs = app.querySelector('#qrs'); if (rs) rs.onclick = () => confirmBox('이 체험관 스테이지 기록을 지우고 처음부터 할까요?', () => { qReset(); qMap(); });
