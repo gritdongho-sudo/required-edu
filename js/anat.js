@@ -78,8 +78,8 @@ const ANAT = (() => {
   }
   // 갈비뼈(앞모습): 가운데 복장뼈에서 바깥으로 휘어 내려가요
   const RIBS = [0, 1, 2, 3, 4, 5, 6].map(i => {
-    const y = 168 + i * 21, spread = 66 + i * 7;
-    return [1, -1].map(s => smooth([[170 + s * 9, y], [170 + s * (spread * 0.55), y - 6], [170 + s * spread, y + 10 + i * 2], [170 + s * (spread + 6), y + 34 + i * 3], [170 + s * (spread - 8), y + 56 + i * 3]], 10));
+    const y = 174 + i * 19;
+    return [1, -1].map(sg => smooth([[170 + sg * 7, y], [170 + sg * (30 + i * 3), y - 5], [170 + sg * (58 + i * 5), y + 6 + i], [170 + sg * (76 + i * 4), y + 26 + i * 2], [170 + sg * (82 + i * 3), y + 48 + i * 3]], 10));
   });
   // 뇌 주름: 뇌 안쪽에 굽이치는 선(씨앗 고정)
   const GYRI = (() => {
@@ -145,22 +145,28 @@ const ANAT = (() => {
     // ---- 그리기 ----
     function drawFigure(x, y, s) {
       c.save(); c.translate(x, y); c.scale(s, s);
-      // 몸 윤곽(반투명 피부)
+      // 몸 윤곽(반투명 피부): 머리, 목, 어깨세모근, 어깨, 팔 윗부분, 옆구리
       c.beginPath();
-      c.moveTo(170, 8);
-      c.bezierCurveTo(206, 8, 222, 34, 220, 64); c.bezierCurveTo(219, 86, 210, 104, 196, 116);
-      c.bezierCurveTo(194, 128, 196, 140, 204, 148);
-      c.bezierCurveTo(240, 156, 278, 160, 300, 180); c.bezierCurveTo(318, 198, 322, 240, 322, 300);
-      c.lineTo(322, 470); c.lineTo(292, 470); c.bezierCurveTo(292, 380, 288, 320, 280, 300);
-      c.bezierCurveTo(274, 360, 262, 420, 258, 470); c.lineTo(82, 470);
-      c.bezierCurveTo(78, 420, 66, 360, 60, 300); c.bezierCurveTo(52, 320, 48, 380, 48, 470); c.lineTo(18, 470);
-      c.lineTo(18, 300); c.bezierCurveTo(18, 240, 22, 198, 40, 180); c.bezierCurveTo(62, 160, 100, 156, 136, 148);
-      c.bezierCurveTo(144, 140, 146, 128, 144, 116); c.bezierCurveTo(130, 104, 121, 86, 120, 64); c.bezierCurveTo(118, 34, 134, 8, 170, 8);
+      c.moveTo(170, 10);
+      c.bezierCurveTo(196, 10, 212, 30, 212, 58); c.bezierCurveTo(212, 80, 205, 96, 196, 106);
+      c.bezierCurveTo(191, 112, 188, 118, 188, 126); c.bezierCurveTo(188, 138, 196, 146, 214, 152);
+      c.bezierCurveTo(246, 160, 276, 164, 294, 176); c.bezierCurveTo(312, 188, 320, 210, 321, 240);
+      c.bezierCurveTo(322, 280, 318, 330, 314, 380); c.lineTo(290, 380);
+      c.bezierCurveTo(290, 330, 286, 290, 280, 262); c.bezierCurveTo(272, 320, 262, 400, 258, 470);
+      c.lineTo(82, 470); c.bezierCurveTo(78, 400, 68, 320, 60, 262);
+      c.bezierCurveTo(54, 290, 50, 330, 50, 380); c.lineTo(26, 380);
+      c.bezierCurveTo(22, 330, 18, 280, 19, 240); c.bezierCurveTo(20, 210, 28, 188, 46, 176);
+      c.bezierCurveTo(64, 164, 94, 160, 126, 152); c.bezierCurveTo(144, 146, 152, 138, 152, 126);
+      c.bezierCurveTo(152, 118, 149, 112, 144, 106); c.bezierCurveTo(135, 96, 128, 80, 128, 58);
+      c.bezierCurveTo(128, 30, 144, 10, 170, 10);
       c.closePath();
       const sk = c.createLinearGradient(0, 0, 340, 0);
-      sk.addColorStop(0, 'rgba(226,190,164,.05)'); sk.addColorStop(0.5, 'rgba(226,190,164,.13)'); sk.addColorStop(1, 'rgba(226,190,164,.05)');
+      sk.addColorStop(0, 'rgba(226,190,164,.04)'); sk.addColorStop(0.5, 'rgba(226,190,164,.12)'); sk.addColorStop(1, 'rgba(226,190,164,.04)');
       c.fillStyle = sk; c.fill();
-      c.lineWidth = 1.2; c.strokeStyle = 'rgba(232,204,182,.38)'; c.stroke();
+      c.lineWidth = 1.1; c.strokeStyle = 'rgba(232,204,182,.34)'; c.stroke();
+      // 얼굴 쪽 그늘(턱선과 광대)
+      c.beginPath(); c.moveTo(142, 96); c.bezierCurveTo(150, 112, 160, 118, 170, 118); c.bezierCurveTo(180, 118, 190, 112, 198, 96);
+      c.strokeStyle = 'rgba(232,204,182,.14)'; c.lineWidth = 1; c.stroke();
       // 폐(갈비뼈 뒤, 연한 분홍)
       const lung = (sx) => {
         c.beginPath();
@@ -177,8 +183,8 @@ const ANAT = (() => {
       // 뇌(산소가 줄면 잿빛으로)
       const ox = Math.max(0, Math.min(1, st.brain));
       c.save();
-      c.beginPath(); c.ellipse(170, 52, 41, 33, 0, 0, Math.PI * 2);
-      const br = c.createRadialGradient(160, 40, 4, 170, 54, 46);
+      c.beginPath(); c.ellipse(170, 50, 36, 30, 0, 0, Math.PI * 2);
+      const br = c.createRadialGradient(160, 38, 4, 170, 52, 42);
       const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
       const hi = mix([150, 146, 150], [236, 172, 168], ox), lo = mix([82, 80, 88], [150, 74, 86], ox);
       br.addColorStop(0, `rgb(${hi})`); br.addColorStop(1, `rgb(${lo})`);
@@ -186,7 +192,7 @@ const ANAT = (() => {
       c.clip();
       c.lineWidth = 1.1; c.strokeStyle = 'rgba(60,20,30,.35)'; c.lineCap = 'round';
       GYRI.forEach(g => { line(c, g); c.stroke(); });
-      c.beginPath(); c.moveTo(170, 20); c.bezierCurveTo(168, 40, 172, 60, 170, 86); c.strokeStyle = 'rgba(50,14,24,.45)'; c.lineWidth = 1.6; c.stroke();
+      c.beginPath(); c.moveTo(170, 20); c.bezierCurveTo(168, 38, 172, 58, 170, 80); c.strokeStyle = 'rgba(50,14,24,.45)'; c.lineWidth = 1.6; c.stroke();
       c.restore();
       // 혈관(관 모양: 어두운 바깥 + 밝은 가운데 줄)
       VES.forEach(v => {
@@ -237,88 +243,111 @@ const ANAT = (() => {
       // 갈비뼈와 복장뼈(앞쪽 뼈는 반투명이라 심장이 비쳐 보여요)
       c.lineCap = 'round';
       RIBS.forEach(pair => pair.forEach(r => {
-        line(c, r); c.strokeStyle = 'rgba(236,228,214,.16)'; c.lineWidth = 7; c.stroke();
-        c.strokeStyle = 'rgba(246,240,228,.30)'; c.lineWidth = 1.6; c.stroke();
+        line(c, r); c.strokeStyle = 'rgba(236,228,214,.10)'; c.lineWidth = 5; c.stroke();
+        c.strokeStyle = 'rgba(246,240,228,.22)'; c.lineWidth = 1.1; c.stroke();
       }));
       const push = st.depth * 1.2; // 앞모습에서도 복장뼈가 조금 가라앉아 보여요
       c.save(); c.translate(0, push * 0.25);
-      c.beginPath(); c.moveTo(163, 164); c.bezierCurveTo(160, 200, 161, 260, 166, 302); c.lineTo(174, 302); c.bezierCurveTo(179, 260, 180, 200, 177, 164); c.closePath();
-      c.fillStyle = 'rgba(240,232,218,.22)'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(246,240,228,.45)'; c.stroke();
+      c.beginPath(); c.moveTo(164, 166); c.bezierCurveTo(163, 200, 164, 250, 167, 284); c.lineTo(170, 292); c.lineTo(173, 284); c.bezierCurveTo(176, 250, 177, 200, 176, 166); c.closePath();
+      c.fillStyle = 'rgba(240,232,218,.10)'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(246,240,228,.30)'; c.stroke();
       c.restore();
       // 빗장뼈
-      [[1], [-1]].forEach(([s2]) => { c.beginPath(); c.moveTo(170 + s2 * 10, 160); c.bezierCurveTo(170 + s2 * 50, 150, 170 + s2 * 90, 156, 170 + s2 * 112, 164); c.strokeStyle = 'rgba(246,240,228,.30)'; c.lineWidth = 4; c.stroke(); });
+      [[1], [-1]].forEach(([s2]) => { c.beginPath(); c.moveTo(170 + s2 * 9, 164); c.bezierCurveTo(170 + s2 * 44, 152, 170 + s2 * 84, 156, 170 + s2 * 108, 166); c.strokeStyle = 'rgba(246,240,228,.22)'; c.lineWidth = 3.5; c.stroke(); });
       // 손 위치 표시(가슴 정중앙, 복장뼈 아래쪽 절반)
-      c.beginPath(); c.ellipse(170, 262 + push * 0.25, 20, 13, 0, 0, Math.PI * 2);
+      c.beginPath(); c.ellipse(170, 256 + push * 0.25, 18, 12, 0, 0, Math.PI * 2);
       c.setLineDash([3, 3]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
+      const fade = c.createLinearGradient(0, 380, 0, 472); fade.addColorStop(0, 'rgba(18,21,26,0)'); fade.addColorStop(1, 'rgba(18,21,26,1)');
+      c.fillStyle = fade; c.fillRect(0, 380, 340, 94);
       c.restore();
     }
-    // 옆에서 본 가슴 단면: 손이 복장뼈를 눌러 심장이 복장뼈와 척추 사이에서 눌려요
+    // 가슴 단면(발 쪽에서 본 모습, 병원 CT처럼): 위가 가슴 앞, 아래가 등. 두 손이 복장뼈를 누르면 심장이 복장뼈와 척추 사이에서 눌려요.
     function drawSection(x, y, w, h) {
       c.save(); c.translate(x, y);
-      panel(w, h, '옆에서 본 가슴');
-      const px = (h - 64) / 11, top0 = 56 + px * 0.5, cx = w * 0.56;
-      const d = st.depth, top = top0 + d * px;
-      const spineTop = top0 + px * 8.6, back = h - 12;
-      // 등과 척추
-      c.beginPath(); c.moveTo(cx - 80, back); c.quadraticCurveTo(cx, back + 6, cx + 80, back);
-      c.strokeStyle = 'rgba(232,204,182,.35)'; c.lineWidth = 1.2; c.stroke();
+      panel(w, h, '가슴 단면 (발 쪽에서 본 모습)');
+      const cx = w * 0.56, rx = Math.min(w * 0.38, 96), ry = rx * 0.6, cy = Math.max(74 + ry, h - ry - 14);
+      const px = (2 * ry) / 20; // 가슴 앞뒤 두께를 약 20cm로 잡아요
+      const D = st.depth * px, y0 = cy - ry;
+      const wall = th => D * Math.exp(-Math.pow((th + Math.PI / 2) / 0.62, 2));
+      const ptAt = (th, k) => [cx + rx * k * Math.cos(th), cy + ry * k * Math.sin(th) + wall(th) * (k > 0.8 ? 1 : k + 0.2)];
+      // 몸 바깥(살갗과 근육)
       c.beginPath();
-      c.moveTo(cx - 20, spineTop); c.bezierCurveTo(cx - 24, spineTop + 8, cx - 22, spineTop + px * 1.6, cx - 14, spineTop + px * 1.8);
-      c.lineTo(cx - 6, back - 4); c.lineTo(cx + 6, back - 4); c.lineTo(cx + 14, spineTop + px * 1.8);
-      c.bezierCurveTo(cx + 22, spineTop + px * 1.6, cx + 24, spineTop + 8, cx + 20, spineTop); c.closePath();
-      c.fillStyle = 'rgba(236,228,214,.28)'; c.fill(); c.strokeStyle = 'rgba(246,240,228,.5)'; c.lineWidth = 1; c.stroke();
-      // 가슴 앞쪽 살갗(누르면 가운데가 내려가요)
-      c.beginPath(); c.moveTo(cx - 90, top0 + px * 2.2);
-      c.bezierCurveTo(cx - 60, top0 + px * 0.2, cx - 30, top, cx, top);
-      c.bezierCurveTo(cx + 30, top, cx + 60, top0 + px * 0.2, cx + 90, top0 + px * 2.2);
-      c.strokeStyle = 'rgba(232,204,182,.55)'; c.lineWidth = 1.4; c.stroke();
-      // 복장뼈
-      const sb = top + px * 0.5;
-      rr(cx - 34, sb, 68, px * 0.9, 3); c.fillStyle = 'rgba(240,232,218,.45)'; c.fill();
-      // 심장(복장뼈와 척추 사이 공간에 맞춰 눌려요)
-      const hTop = sb + px * 1.1, hBot = spineTop - 4, hc = (hTop + hBot) / 2, hr = Math.max(4, (hBot - hTop) / 2);
-      const f = 0.5 + 0.5 * st.fill;
-      const g = c.createRadialGradient(cx - 10, hc - hr * 0.4, 2, cx, hc, 46);
-      g.addColorStop(0, `rgb(${Math.round(222 * f)},${Math.round(84 * f)},${Math.round(80 * f)})`); g.addColorStop(1, '#4a0a14');
-      c.beginPath(); c.ellipse(cx, hc, 40 + (1 - hr / (px * 3.5)) * 8, hr, 0, 0, Math.PI * 2); c.fillStyle = g; c.fill();
-      c.strokeStyle = 'rgba(30,4,10,.7)'; c.lineWidth = 1; c.stroke();
-      // 밀려 나가는 피(누르는 동안 화살표)
-      if (st.pulse > 0.08) {
-        const a = Math.min(1, st.pulse);
-        c.strokeStyle = `rgba(234,90,76,${0.35 + 0.5 * a})`; c.lineWidth = 2; c.lineCap = 'round';
-        [[1, -1], [-1, -1]].forEach(([sx2]) => { c.beginPath(); c.moveTo(cx + sx2 * 46, hc); c.lineTo(cx + sx2 * (58 + 10 * a), hc - 6); c.stroke(); });
+      for (let i = 0; i <= 72; i++) { const th = -Math.PI + i / 72 * Math.PI * 2, q = ptAt(th, 1); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+      c.closePath();
+      const tg = c.createRadialGradient(cx, cy, ry * 0.3, cx, cy, rx);
+      tg.addColorStop(0, 'rgba(150,120,110,.16)'); tg.addColorStop(1, 'rgba(226,190,164,.20)');
+      c.fillStyle = tg; c.fill(); c.strokeStyle = 'rgba(232,204,182,.5)'; c.lineWidth = 1.1; c.stroke();
+      // 폐(공기라 어둡게)
+      [-1, 1].forEach(sg => {
+        c.beginPath();
+        const lx = cx + sg * rx * 0.46, ly = cy + 2 + wall(-Math.PI / 2) * 0.15;
+        c.ellipse(lx, ly, rx * 0.36, ry * 0.66, sg * 0.15, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(14,17,22,.92)'; c.fill(); c.strokeStyle = 'rgba(210,180,176,.22)'; c.lineWidth = 1; c.stroke();
+        c.fillStyle = 'rgba(210,170,170,.14)';
+        for (let i = 0; i < 9; i++) { const a2 = i * 0.7, r2 = (i % 3 + 1) * rx * 0.08; c.beginPath(); c.arc(lx + Math.cos(a2) * r2, ly + Math.sin(a2) * r2 * 1.3, 1.1, 0, Math.PI * 2); c.fill(); }
+      });
+      // 갈비뼈 단면(둘레를 따라 작은 뼈)
+      c.fillStyle = 'rgba(238,230,216,.55)';
+      for (let i = 0; i < 12; i++) {
+        const th = -Math.PI / 2 + (i < 6 ? -1 : 1) * (0.55 + (i % 6) * 0.42);
+        const q = ptAt(th, 0.9);
+        c.save(); c.translate(q[0], q[1]); c.rotate(th + Math.PI / 2); c.beginPath(); c.ellipse(0, 0, 5.5, 2.4, 0, 0, Math.PI * 2); c.fill(); c.restore();
       }
-      // 두 팔과 두 손(팔꿈치를 펴고 위에서 곧게)
-      const hy = top - px * 0.15;
-      c.fillStyle = '#39404c';
-      c.beginPath(); c.moveTo(cx - 16, 24); c.lineTo(cx + 16, 24); c.lineTo(cx + 13, hy - 22); c.lineTo(cx - 13, hy - 22); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(cx - 4, 24, 3, hy - 46);
-      const skin = c.createLinearGradient(cx - 30, hy - 26, cx + 30, hy);
-      skin.addColorStop(0, '#e8b896'); skin.addColorStop(1, '#b98062');
-      // 아래 손(손바닥 아랫부분이 복장뼈에 닿아요)
-      c.beginPath(); c.moveTo(cx - 30, hy); c.bezierCurveTo(cx - 30, hy - 10, cx - 18, hy - 14, cx, hy - 14);
-      c.bezierCurveTo(cx + 22, hy - 14, cx + 38, hy - 10, cx + 40, hy - 4); c.bezierCurveTo(cx + 30, hy + 1, cx - 10, hy + 2, cx - 30, hy); c.closePath();
-      c.fillStyle = skin; c.fill(); c.strokeStyle = 'rgba(60,30,20,.55)'; c.lineWidth = 0.9; c.stroke();
-      // 위 손(깍지 낀 손가락)
-      c.beginPath(); c.moveTo(cx - 24, hy - 12); c.bezierCurveTo(cx - 22, hy - 24, cx - 8, hy - 28, cx + 8, hy - 26);
-      c.bezierCurveTo(cx + 24, hy - 24, cx + 34, hy - 18, cx + 36, hy - 10); c.bezierCurveTo(cx + 20, hy - 9, cx - 6, hy - 9, cx - 24, hy - 12); c.closePath();
-      c.fillStyle = skin; c.fill(); c.stroke();
-      c.strokeStyle = 'rgba(80,40,26,.45)'; c.lineWidth = 0.8;
-      for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(cx + 12 + i * 7, hy - 24 + i); c.quadraticCurveTo(cx + 16 + i * 7, hy - 17, cx + 12 + i * 7, hy - 10); c.stroke(); }
-      // 깊이 자(0~6cm), 약 5cm 띠
-      const rx = 18;
-      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(rx, top0); c.lineTo(rx, top0 + px * 6); c.stroke();
-      c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.6)'; c.textBaseline = 'middle';
-      for (let i = 0; i <= 6; i++) { const yy = top0 + i * px; c.beginPath(); c.moveTo(rx, yy); c.lineTo(rx + (i % 5 ? 4 : 8), yy); c.stroke(); if (i === 0 || i === 5) c.fillText(i + 'cm', rx + 11, yy); }
-      c.fillStyle = 'rgba(234,90,76,.22)'; c.fillRect(rx - 4, top0 + px * 4.6, 12, px * 0.8);
-      // 지금 깊이 표시
-      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(rx - 2, top); c.lineTo(rx - 9, top - 4); c.lineTo(rx - 9, top + 4); c.closePath(); c.fill();
+      // 척추뼈(몸통, 가시돌기, 가로돌기)와 그 옆 대동맥
+      const vy = cy + ry * 0.5, vr = ry * 0.22;
+      c.fillStyle = 'rgba(238,230,216,.6)';
+      c.beginPath(); c.arc(cx, vy, vr, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(cx - vr * 0.45, vy + vr * 0.8); c.lineTo(cx + vr * 0.45, vy + vr * 0.8); c.lineTo(cx + 2, cy + ry * 0.92); c.lineTo(cx - 2, cy + ry * 0.92); c.closePath(); c.fill();
+      c.beginPath(); c.ellipse(cx - vr * 1.2, vy + vr * 0.7, vr * 0.6, vr * 0.22, 0.4, 0, Math.PI * 2); c.ellipse(cx + vr * 1.2, vy + vr * 0.7, vr * 0.6, vr * 0.22, -0.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(18,21,26,.9)'; c.beginPath(); c.arc(cx, vy + vr * 1.05, vr * 0.32, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#a3262a'; c.beginPath(); c.arc(cx - vr * 1.45, vy - vr * 0.6, vr * 0.5, 0, Math.PI * 2); c.fill();
+      // 복장뼈(누르면 같이 내려가요)
+      const sy = y0 + D + ry * 0.1;
+      rr(cx - 13, sy, 26, 7, 3); c.fillStyle = 'rgba(238,230,216,.75)'; c.fill();
+      // 심장: 복장뼈와 척추 사이 공간에 맞춰 눌려요
+      const hTop = sy + 9, hBot = vy - vr - 3, hr = Math.max(5, (hBot - hTop) / 2), hc = (hTop + hBot) / 2, rest = (vy - vr - 3 - (y0 + ry * 0.1 + 9)) / 2;
+      const hx = cx + rx * 0.06, hw = rx * 0.34 + (rest - hr) * 0.55;
+      const f = 0.5 + 0.5 * st.fill;
+      const g = c.createRadialGradient(hx - hw * 0.3, hc - hr * 0.4, 2, hx, hc, hw * 1.1);
+      g.addColorStop(0, `rgb(${Math.round(226 * f)},${Math.round(90 * f)},${Math.round(84 * f)})`); g.addColorStop(1, '#4a0a14');
+      c.beginPath(); c.ellipse(hx, hc, hw, hr, -0.12, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+      c.strokeStyle = 'rgba(30,4,10,.75)'; c.lineWidth = 1; c.stroke();
+      c.beginPath(); c.moveTo(hx - hw * 0.1, hc - hr * 0.9); c.quadraticCurveTo(hx + hw * 0.1, hc, hx - hw * 0.05, hc + hr * 0.9);
+      c.strokeStyle = 'rgba(40,6,12,.55)'; c.lineWidth = 1.4; c.stroke();
+      if (st.pulse > 0.08) {
+        const a2 = Math.min(1, st.pulse);
+        c.strokeStyle = `rgba(234,90,76,${0.3 + 0.55 * a2})`; c.lineWidth = 1.8; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(hx - hw * 0.6, hc + hr * 0.5); c.quadraticCurveTo(cx - vr * 1.7, vy - vr * 1.4, cx - vr * 1.45, vy - vr * 1.15); c.stroke();
+      }
+      // 두 팔과 두 손: 팔꿈치를 펴고 어깨가 손 바로 위에(발 쪽에서 보면 두 팔이 겹쳐 보여요)
+      const hy = y0 + D;
+      const arm = c.createLinearGradient(cx - 14, 0, cx + 14, 0);
+      arm.addColorStop(0, '#2b313b'); arm.addColorStop(0.5, '#434b57'); arm.addColorStop(1, '#2b313b');
+      c.fillStyle = arm;
+      c.beginPath(); c.moveTo(cx - 15, 28); c.lineTo(cx + 15, 28); c.lineTo(cx + 12, hy - 30); c.lineTo(cx - 12, hy - 30); c.closePath(); c.fill();
+      const skin = c.createLinearGradient(cx - 24, hy - 30, cx + 24, hy);
+      skin.addColorStop(0, '#d9a583'); skin.addColorStop(1, '#a86f54');
+      c.fillStyle = skin;
+      c.beginPath(); c.moveTo(cx - 11, hy - 31); c.lineTo(cx + 11, hy - 31); c.lineTo(cx + 12, hy - 20); c.lineTo(cx - 12, hy - 20); c.closePath(); c.fill(); // 손목
+      // 위 손(깍지) + 아래 손(손바닥 아랫부분이 복장뼈 위)
+      c.beginPath(); c.moveTo(cx - 20, hy - 9); c.bezierCurveTo(cx - 20, hy - 18, cx - 10, hy - 22, cx, hy - 22); c.bezierCurveTo(cx + 10, hy - 22, cx + 20, hy - 18, cx + 20, hy - 9); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(cx - 24, hy); c.bezierCurveTo(cx - 24, hy - 8, cx - 12, hy - 11, cx, hy - 11); c.bezierCurveTo(cx + 12, hy - 11, cx + 24, hy - 8, cx + 24, hy); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(70,36,24,.55)'; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(cx - 20, hy - 9); c.bezierCurveTo(cx - 10, hy - 11, cx + 10, hy - 11, cx + 20, hy - 9); c.stroke();
+      for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(cx + i * 7, hy - 21); c.lineTo(cx + i * 7, hy - 12); c.stroke(); }
+      // 깊이 자(0~6cm)와 약 5cm 띠, 지금 깊이 표시
+      const rx0 = 16;
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(rx0, y0); c.lineTo(rx0, y0 + px * 6); c.stroke();
+      c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.62)'; c.textBaseline = 'middle'; c.textAlign = 'left';
+      for (let i = 0; i <= 6; i++) { const yy = y0 + i * px; c.beginPath(); c.moveTo(rx0, yy); c.lineTo(rx0 + (i % 5 ? 3 : 7), yy); c.stroke(); if (i === 0 || i === 5) c.fillText(i + 'cm', rx0 + 10, yy); }
+      c.fillStyle = 'rgba(143,214,168,.28)'; c.fillRect(rx0 - 3, y0 + px * 4.6, 10, px * 0.8);
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(rx0 - 2, y0 + D); c.lineTo(rx0 - 8, y0 + D - 4); c.lineTo(rx0 - 8, y0 + D + 4); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.textAlign = 'right'; c.fillText('등', w - 10, h - 10);
       c.restore();
     }
     function drawGraph(x, y, w, h) {
       c.save(); c.translate(x, y);
       panel(w, h, '뇌로 가는 피의 흐름');
-      const gx = 12, gy = 34, gw = w - 24, gh = h - 46;
+      const gx = 12, gy = 32, gw = w - 24, gh = h - 56;
       c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1;
       for (let i = 0; i <= 4; i++) { const yy = gy + gh * i / 4; c.beginPath(); c.moveTo(gx, yy); c.lineTo(gx + gw, yy); c.stroke(); }
       for (let i = 0; i <= 7; i++) { const xx = gx + gw * i / 7; c.beginPath(); c.moveTo(xx, gy); c.lineTo(xx, gy + gh); c.stroke(); }
@@ -331,7 +360,7 @@ const ANAT = (() => {
         c.fillStyle = '#ea5a4c'; c.beginPath(); c.arc(lx, ly, 2.6, 0, Math.PI * 2); c.fill();
       }
       c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.5)'; c.textBaseline = 'alphabetic';
-      c.fillText('누른 깊이와 다시 찬 양으로 만든 상대값', gx, h - 4);
+      c.fillText('누른 깊이와 다시 찬 양으로 만든 상대값', gx, h - 9);
       c.restore();
     }
     function panel(w, h, title) {
@@ -341,7 +370,7 @@ const ANAT = (() => {
     }
     function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
     function labels(x, y, s) {
-      const L = [['뇌', 218, 40, 240, 30], ['심장', 214, 282, 268, 306], ['폐', 110, 300, 60, 336]];
+      const L = [['뇌', 204, 40, 236, 26], ['심장', 210, 276, 262, 300], ['폐', 112, 296, 66, 322]];
       c.save(); c.font = '600 12px Pretendard, system-ui, sans-serif'; c.textBaseline = 'middle';
       L.forEach(([t, ax, ay, tx, ty]) => {
         const X = v => x + v * s, Y = v => y + v * s;
