@@ -396,8 +396,9 @@ const ANAT = (() => {
         const sx = W - side - pad, sh = (H - pad * 3) * 0.56;
         drawSection(sx, pad, side, sh); drawGraph(sx, pad * 2 + sh, side, H - pad * 3 - sh);
       } else {
-        const bottom = Math.min(H * 0.34, 210), fh = H - bottom - pad * 3, s = Math.min((W - pad * 2) / 340, fh / 470);
-        const fx = (W - 340 * s) / 2, fy = pad + (fh - 470 * s) / 2;
+        // 세로 화면: 몸 그림은 흐려지는 아래쪽(y 390 아래)을 잘라 위 칸을 크게 쓰고, 아래에 단면과 그래프를 나란히
+        const bottom = Math.max(150, Math.min(H * 0.4, 230)), fh = H - bottom - pad * 3, s = Math.min((W - pad * 2) / 340, fh / 390);
+        const fx = (W - 340 * s) / 2, fy = pad + Math.max(0, (fh - 390 * s) / 2);
         drawFigure(fx, fy, s); labels(fx, fy, s);
         const bw = (W - pad * 3) / 2, by = H - bottom - pad;
         drawSection(pad, by, bw, bottom); drawGraph(pad * 2 + bw, by, bw, bottom);
