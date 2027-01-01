@@ -84,21 +84,21 @@ HALLS.push({
   },
 });
 
-const cprBody = (extra = '') => `<svg class="cp-body" viewBox="0 0 200 120" aria-hidden="true">
+const cprBody = (extra = '', o = {}) => CPRO.on() ? `<svg class="cp-body cpro-body" viewBox="${CPRO.H_VB.join(' ')}" aria-hidden="true">${CPRO.torsoSide(o)}${extra}</svg>` : `<svg class="cp-body" viewBox="0 0 200 120" aria-hidden="true">
   <rect x="2" y="82" width="196" height="36" rx="6" fill="#c08a4d" opacity=".35"/>
   <path d="M40 60q0-26 30-26h70q30 0 30 26t-30 26H70q-30 0-30-26z" fill="#93c5fd" stroke="#1f1b4d" stroke-width="3"/>
   <circle cx="22" cy="60" r="16" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="3"/><path d="M16 56h4M16 64h4" stroke="#1f1b4d" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M70 36l-10-14M70 84l-10 14M150 36l14-10M150 84l14 10" stroke="#1f1b4d" stroke-width="7" stroke-linecap="round"/>${extra}</svg>`;
 
 function cprCall(el, done, ctx) {
-  const by = [{ id: 'red', n: '빨간 모자 학생', c: '#ef4444' }, { id: 'blue', n: '파란 티 어른', c: '#3b82f6' }, { id: 'green', n: '초록 가방 학생', c: '#22c55e' }];
+  const by = [{ id: 'red', n: '빨간 모자 학생', c: '#ef4444', pc: '#3d4656', po: { cap: '#b23a33' } }, { id: 'blue', n: '파란 티 어른', c: '#3b82f6', pc: '#4b6a93', po: {} }, { id: 'green', n: '초록 가방 학생', c: '#22c55e', pc: '#6b6f78', po: { bag: '#2f7d57' } }];
   const roles = { r119: '119에 신고해 주세요', raed: '자동심장충격기를 가져다주세요' };
   let checked = false, score = 0, shout = false; const given = {}, wrong = [];
   const F = elFrame(el, `<div class="el-fit cp-gym">
       <div class="cp-court" aria-hidden="true"></div>
       <div class="cp-aedbox" aria-hidden="true"><b>AED</b><small>자동심장충격기</small></div>
-      <button class="cp-down" id="dn" aria-label="쓰러진 어른">${cprBody()}<span class="cp-say" id="ds" hidden></span></button>
-      ${by.map((b, k) => `<button class="cp-by" data-b="${b.id}" style="left:${12 + k * 30}%"><span>${person(b.c)}</span><b>${esc(b.n)}</b><em hidden></em></button>`).join('')}
+      <button class="cp-down" id="dn" aria-label="쓰러진 어른">${cprBody('', { cloth: 'shirt', tone: 1 })}<span class="cp-say" id="ds" hidden></span></button>
+      ${by.map((b, k) => `<button class="cp-by" data-b="${b.id}" style="left:${12 + k * 30}%"><span>${CPRO.on() ? CPRO.bust(b.pc, b.po) : person(b.c)}</span><b>${esc(b.n)}</b><em hidden></em></button>`).join('')}
       <div class="cp-pick" id="pk" hidden></div>
     </div>`, `<button class="btn small" id="sh">"누가 좀 도와주세요!"</button>`);
   F.say('쓰러진 분을 눌러 반응을 확인해요');
@@ -148,17 +148,18 @@ function cprCall(el, done, ctx) {
 function cprPress(el, done, ctx) {
   const N = lv() === 'e' ? 20 : 30;
   const spots = [
-    { id: 'mid', x: 45, y: 50, ok: true, why: '가슴 정중앙이에요' },
-    { id: 'left', x: 45, y: 30, ok: false, why: '심장이 왼쪽이어도 누르는 곳은 가슴 정중앙이에요' },
-    { id: 'belly', x: 70, y: 50, ok: false, why: '배를 누르면 심장을 짜 줄 수 없어요. 가슴 정중앙이에요' },
-    { id: 'neck', x: 20, y: 50, ok: false, why: '목은 누르지 않아요. 가슴 정중앙이에요' },
+    { id: 'mid', x: 45, y: 50, fx: 50, fy: 48, ok: true, why: '가슴 정중앙이에요' },
+    { id: 'left', x: 45, y: 30, fx: 61, fy: 40, ok: false, why: '심장이 왼쪽이어도 누르는 곳은 가슴 정중앙이에요' },
+    { id: 'belly', x: 70, y: 50, fx: 50, fy: 73, ok: false, why: '배를 누르면 심장을 짜 줄 수 없어요. 가슴 정중앙이에요' },
+    { id: 'neck', x: 20, y: 50, fx: 50, fy: 21, ok: false, why: '목은 누르지 않아요. 가슴 정중앙이에요' },
   ];
+  if (CPRO.on()) spots.forEach(p => { [p.x, p.y] = CPRO.hPct(p.fx, p.fy); });
   const hands = shuffle([
     { id: 'lock', t: '두 손을 겹쳐 깍지 끼기', ok: true },
     { id: 'finger', t: '손가락 두 개로 콕콕', ok: false },
     { id: 'fist', t: '주먹으로 두드리기', ok: false },
   ]);
-  let score = 0, phase = 1, n = 0, times = [], spotMiss = false; const wrong = [];
+  let score = 0, phase = 1, n = 0, times = [], spotMiss = false, anat = null; const wrong = [];
   const F = elFrame(el, `<div class="el-fit cp-mat">
       <div class="cp-top">${cprBody()}
         ${spots.map(s => `<button class="cp-spot" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="누를 곳 후보"></button>`).join('')}
@@ -186,6 +187,11 @@ function cprPress(el, done, ctx) {
       if (!h.ok) { x.classList.add('miss'); x.disabled = true; if (!hm) { hm = true; wrong.push('hand'); } F.say('힘이 고르게 실리도록 두 손을 겹쳐 깍지 껴요', false); return; }
       if (!hm) score++;
       hd.hidden = true; phase = 3; setStep(2); el.querySelector('#rh').hidden = false;
+      if (CPRO.on() && typeof ANAT === 'object') {
+        const top = el.querySelector('.cp-top');
+        anat = ANAT.make(top);
+        if (anat) top.classList.add('cp-anat');
+      }
       F.say(`깍지 낀 손으로 박자에 맞춰 ${N}번 눌러요 (스페이스 키도 돼요)`, true);
       el.querySelector('#pu').focus({ preventScroll: true });
     });
@@ -195,6 +201,7 @@ function cprPress(el, done, ctx) {
     const t = performance.now(); times.push(t); n++;
     el.querySelector('#ct').textContent = n;
     const pu = el.querySelector('#pu'); pu.classList.remove('down'); void pu.offsetWidth; pu.classList.add('down');
+    if (anat) { anat.depth(5.2); later(el, 170, () => anat && anat.depth(0)); }
     if (times.length >= 3) {
       const recent = times.slice(-5), gaps = recent.slice(1).map((v, i) => v - recent[i]);
       const bpm = Math.round(60000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length));
@@ -249,7 +256,8 @@ function cprHunt(el, done, ctx) {
     { id: 'score', x: 140, y: 96, w: 120, h: 48, label: '점수판', art: `<g><rect x="146" y="100" width="108" height="40" rx="4" fill="#1e293b" stroke="${K}" stroke-width="2.5"/><text x="200" y="127" text-anchor="middle" font-family="Jua" font-size="15" fill="#facc15">12 : 10</text></g>` },
     { id: 'water', x: 280, y: 180, w: 48, h: 56, label: '물병', art: `<g><rect x="294" y="190" width="20" height="40" rx="5" fill="#bae6fd" stroke="${K}" stroke-width="2.5"/><rect x="298" y="182" width="12" height="9" fill="#0ea5e9" stroke="${K}" stroke-width="2"/></g>` },
   ];
-  const A = huArt('체육관 그림', bg, O);
+  if (CPRO.on()) O.forEach(o => { o.art = CPRO.calm(o.art); });
+  const A = huArt('체육관 그림', CPRO.on() ? CPRO.calm(bg) : bg, O);
   hunt(el, done, ctx, {
     scene: A.scene, spots: A.spots, noteTitle: '응급 준비 노트',
     targets: {
@@ -616,6 +624,10 @@ const CQ_SPOTS = [
   { id: 'rside', x: 28, y: 60, n: '환자의 오른쪽 옆구리' }, { id: 'lside', x: 72, y: 60, n: '환자의 왼쪽 젖꼭지 아래 옆구리' }, { id: 'belly', x: 50, y: 76, n: '배' },
 ];
 function cqPadArt(c, st) {
+  if (CPRO.on()) {
+    const cloth = c.prep === 'open' ? (st.prep ? 'open' : 'shirt') : '';
+    return `<svg viewBox="0 0 100 100" class="cpq-pb cpro-pb" aria-hidden="true"><rect x="0" y="0" width="100" height="100" rx="8" fill="${c.floor ? '#1d2630' : '#1b1f26'}"/>${CPRO.torsoTop({ cloth, wet: c.prep === 'towel' && !st.prep, tone: c.id === 'side' ? 1 : c.id === 'pool' ? 2 : 0 })}</svg>`;
+  }
   const K = '#1f1b4d', skin = '#ffe0c2';
   const drops = c.prep === 'towel' && !st.prep ? [[40, 40], [58, 52], [46, 62], [64, 38], [36, 56], [54, 70]].map(([x, y]) => `<path class="cpq-drop" d="M${x} ${y - 4} q3 4 0 6 q-3 -2 0 -6z" fill="#38bdf8" stroke="${K}" stroke-width=".8"/>`).join('') : '';
   const shirt = c.prep === 'open' && !st.prep ? `<path d="M23 26 q27 -9 54 0 l5 62 q-32 7 -64 0z" fill="#60a5fa" stroke="${K}" stroke-width="2.5"/><path d="M42 24 q8 8 16 0" fill="none" stroke="${K}" stroke-width="2"/><path d="M50 32 v50" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3"/>` : '';
@@ -632,6 +644,10 @@ function cqPadArt(c, st) {
     ${shirt}${open}${drops}</svg>`;
 }
 function cqPadIcon(which) {
+  if (CPRO.on()) {
+    const p = which === 1 ? [30, 29] : [63, 50];
+    return `<svg viewBox="12 0 76 76" class="cpq-pi cpro-pi" aria-hidden="true">${CPRO.torsoTop({})}<rect x="${p[0]}" y="${p[1]}" width="12" height="9" rx="1.6" fill="#f1ede6" stroke="#2b2f36" stroke-width=".8"/><path d="M${p[0] + 3} ${p[1] + 4.5}h6" stroke="#b8433b" stroke-width="1.2"/></svg>`;
+  }
   const K = '#1f1b4d', p = which === 1 ? [10, 9] : [24, 21];
   return `<svg viewBox="0 0 40 34" class="cpq-pi" aria-hidden="true"><rect x="1" y="1" width="38" height="32" rx="7" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M9 8 q11 -4 22 0 l2 22 q-13 3 -26 0z" fill="#ffe0c2" stroke="${K}" stroke-width="1.6"/><circle cx="20" cy="5" r="3.4" fill="#ffe0c2" stroke="${K}" stroke-width="1.4"/><rect x="${p[0]}" y="${p[1]}" width="8" height="6" rx="1.5" fill="#dc2626" stroke="${K}" stroke-width="1.2"/></svg>`;
 }
@@ -825,6 +841,7 @@ function cqVoice(el, done, ctx) {
   };
 }
 function cqActIcon(id) {
+  if (CPRO.on()) return CPRO.icon(id === 'clear' ? 'clear' : id === 'shock' ? 'shock' : 'push');
   const K = '#1f1b4d';
   if (id === 'clear') return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 30 v-14 q0 -3 3 -3 q3 0 3 3 v-6 q0 -3 3 -3 q3 0 3 3 v6 q0 -3 3 -3 q3 0 3 3 v12 q0 8 -9 8 h-3 q-6 0 -9 -6z" fill="#ffe0c2" stroke="${K}" stroke-width="2.2"/></svg>`;
   if (id === 'shock') return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#f97316" stroke="${K}" stroke-width="2.5"/><path d="M22 7 l-9 15 h7 l-3 11 l10 -15 h-7z" fill="#fef08a" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
@@ -843,6 +860,7 @@ const CQ_TOOLS = [
   { id: 'cpr', t: '119 · 가슴압박 · 충격기', c: '#bbf7d0' },
 ];
 function cqToolIcon(id) {
+  if (CPRO.on()) return CPRO.icon(id);
   const K = '#1f1b4d', s = inner => `<svg viewBox="0 0 40 40" aria-hidden="true">${inner}</svg>`;
   return {
     press: s(`<rect x="8" y="14" width="24" height="16" rx="3" fill="#fff" stroke="${K}" stroke-width="2.2"/><path d="M12 19h16M12 24h16" stroke="#cbd5e1" stroke-width="2"/><path d="M20 4 v8 M16 8 l4 4 l4 -4" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`),
@@ -878,7 +896,7 @@ function cqTriage(el, done, ctx) {
     if (k >= cards.length) return end();
     const c = cards[k]; live = true;
     tc.className = 'cpq-tcard in';
-    tc.innerHTML = `<span class="cpq-tfig">${person(c.c, 'sad')}</span><div><small>${k + 1} / ${cards.length} · ${esc(c.who)}</small><p>${esc(c.q)}</p></div>`;
+    tc.innerHTML = `<span class="cpq-tfig">${CPRO.on() ? CPRO.bust({ cut: '#8a5a44', burn: '#4b6a93', wrist: '#3f6f58' }[c.id] || '#5a6b86', { sad: 1 }) : person(c.c, 'sad')}</span><div><small>${k + 1} / ${cards.length} · ${esc(c.who)}</small><p>${esc(c.q)}</p></div>`;
     F.say('알맞은 응급처치 단추를 눌러요');
     el.querySelectorAll('.cpq-tl').forEach(b => b.classList.remove('right', 'wrong'));
     A.timer(sec, () => pick(null));
@@ -918,6 +936,7 @@ function cqTriage(el, done, ctx) {
 // 1세 미만 영아는 복부 밀어내기를 하지 않고 등 두드리기 5회와 가슴 밀어내기 5회를 번갈아요(중·고등 퀴즈로만 나와요).
 // 정확히 5번 세고 바꾸는 것이 이 판의 핵심이에요. 몸 그림의 알맞은 곳을 눌러 세요.
 function cqChokeArt(view) {
+  if (CPRO.on()) return CPRO.standing({ view: view === 'back' ? 'back' : 'front', pose: view === 'back' ? 'down' : 'throat', color: '#5d5a7a' }).replace('class="cpro-fig"', 'class="cpq-cb cpro-fig"').replace('viewBox="0 0 64 96"', 'viewBox="-18 -6 100 120"');
   const K = '#1f1b4d', skin = '#ffe0c2', shirt = '#a78bfa';
   const legs = `<rect x="38" y="84" width="10" height="30" rx="3" fill="#334155" stroke="${K}" stroke-width="2.5"/><rect x="52" y="84" width="10" height="30" rx="3" fill="#334155" stroke="${K}" stroke-width="2.5"/>`;
   if (view === 'back') return `<svg viewBox="0 0 100 120" class="cpq-cb" aria-hidden="true">${legs}
@@ -948,6 +967,10 @@ function cqChoke(el, done, ctx) {
   const mark = (tag, ok) => { if (ok) score++; else { miss.add(tag); if (!wrong.includes(tag)) wrong.push(tag); } };
   const BACK = [{ id: 'neck', n: '목', x: 50, y: 20, why: '목을 치면 위험해요. 등 위쪽 날개뼈(어깨뼈) 부분이에요' }, { id: 'blade', n: '등 위쪽 날개뼈(어깨뼈) 부분', x: 50, y: 38, ok: true }, { id: 'low', n: '허리', x: 50, y: 64, why: '허리가 아니라 등 위쪽 날개뼈(어깨뼈) 부분이에요' }];
   const BELLY = [{ id: 'chest', n: '가슴 한가운데', x: 50, y: 37, why: '거기는 가슴압박 자리예요. 배 밀어내기는 명치와 배꼽 사이예요' }, { id: 'mid', n: '명치와 배꼽 사이', x: 50, y: 46, ok: true }, { id: 'under', n: '배꼽 아래', x: 50, y: 64, why: '배꼽 아래가 아니라 명치와 배꼽 사이예요' }];
+  if (CPRO.on()) { // 새 그림(서 있는 사람)의 실제 자리에 맞춰요
+    const Y = { neck: 30, blade: 43, low: 72, chest: 44, mid: 58, under: 73 };
+    [...BACK, ...BELLY].forEach(p => { if (Y[p.id] != null) p.y = Y[p.id]; });
+  }
   // 몸 그림과 누를 곳. kind: back(등 두드리기), belly(배 밀어내기). onDone(): 5번 세고 바꾸기 단추를 눌렀을 때.
   const body = (kind, onDone, stopAt) => {
     const S = kind === 'back' ? BACK : BELLY, name = kind === 'back' ? '등 두드리기' : '배 밀어내기';

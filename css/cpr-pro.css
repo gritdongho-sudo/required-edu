@@ -1,0 +1,68 @@
+/* 심폐소생술관 차분한 스킨(skin-pro): 모든 라운드를 같은 어두운 진료 화면 톤으로. 굵은 잉크 선, 사탕색 바탕, 딱딱한 그림자를 걷어요.
+   body.skin-pro 일 때만 적용돼요(?skin=st 스티커, ?skin=0 예전 모습에는 영향 없음). */
+body.skin-pro .play-cpr{--cd:#15181d;--cd2:#1c2027;--cd3:#242a33;--cl:#2c323b;--ct:#e8e5df;--cs:#a3a9b3;--cr:#c9453d}
+body.skin-pro .play-cpr .el-scene *{border-width:1px!important;box-shadow:none!important;text-shadow:none!important}
+body.skin-pro .play-cpr .el-scene .cpq-pad,body.skin-pro .play-cpr .el-scene .cp-push{box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16)!important}
+/* 무대 판: 어두운 진료 화면 */
+body.skin-pro .play-cpr .el-fit{border:1px solid var(--cl)!important;border-radius:16px!important;background:var(--cd)!important;color:var(--ct);box-shadow:0 8px 28px rgba(10,12,16,.22)!important}
+body.skin-pro .play-cpr .el-fit :is(p,b,small,span,em,h3,h4,li,label){color:inherit}
+/* 단추와 고르기 카드 */
+body.skin-pro .play-cpr .el-scene :is(.cp-role,.cp-hand,.cpq-tool,.cpq-ptok,.cpq-act,.cpq-tl,.cp-pick .btn,.cpq-swap .cp-role){border:1px solid #3a404a!important;border-radius:10px!important;background:var(--cd2)!important;color:var(--ct)!important;font-weight:600!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-role,.cp-hand,.cpq-tool,.cpq-ptok,.cpq-act):hover:not(:disabled){background:var(--cd3)!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-role,.cp-hand,.cpq-tool,.cpq-ptok,.cpq-act).right,body.skin-pro .play-cpr .el-scene .on{border-color:#6fbf8e!important;background:#1c2a22!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-role,.cp-hand,.cpq-tool,.cpq-ptok,.cpq-act).miss{border-color:#d26a5f!important;background:#2a1d1c!important}
+body.skin-pro .play-cpr .el-scene .cpq-tool span{display:none}
+/* 말풍선, 고르기 창 */
+body.skin-pro .play-cpr .el-scene :is(.cp-pick,.cp-hands,.cpq-swap,.cpq-tcard,.cpq-vcard){border:1px solid var(--cl)!important;border-radius:14px!important;background:var(--cd2)!important;color:var(--ct)!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-say,.cpq-cbub){border:1px solid #d9d4cc!important;border-radius:10px!important;background:#f4f1ec!important;color:#1b1d22!important;font-weight:600!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-say,.cpq-cbub)::after{border-color:#d9d4cc!important;background:#f4f1ec!important}
+/* 누를 곳 후보: 점선 고리(몸 그림 위) */
+body.skin-pro .play-cpr .el-scene :is(.cp-spot,.cp-pad-spot,.cpq-spot,.cpq-cspot){border:1.5px dashed rgba(255,255,255,.75)!important;background:rgba(255,255,255,.12)!important;backdrop-filter:blur(1px)}
+body.skin-pro .play-cpr .el-scene :is(.cp-spot,.cpq-spot,.cpq-cspot):hover{background:rgba(255,255,255,.26)!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-spot,.cpq-spot,.cpq-cspot).right{border-style:solid!important;border-color:#8fd6a8!important;background:rgba(143,214,168,.25)!important}
+body.skin-pro .play-cpr .el-scene :is(.cp-spot,.cpq-spot,.cpq-cspot).miss{border-color:#f3a093!important;background:rgba(243,160,147,.22)!important}
+/* 1. 신고: 체육관 바닥을 위에서 본 모습(어두운 나무 바닥) */
+body.skin-pro .play-cpr .cp-gym{background:#1f2227 repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.035) 46px 47px)!important}
+body.skin-pro .play-cpr .cp-court,body.skin-pro .play-cpr .cp-court::after{border:1px solid rgba(255,255,255,.22)!important}
+body.skin-pro .play-cpr .cp-aedbox{border:1px solid #2f7d57!important;border-radius:8px!important;background:#18342a!important;color:#cfe9da!important}
+body.skin-pro .play-cpr .cp-aedbox b{font-weight:800}
+body.skin-pro .play-cpr .cp-by span{width:64%}
+body.skin-pro .play-cpr .cp-by .cpro-bust{width:100%;display:block}
+body.skin-pro .play-cpr .cp-by b{border:1px solid #3a404a!important;border-radius:6px!important;background:var(--cd2)!important;color:var(--ct)!important;font-weight:600!important}
+body.skin-pro .play-cpr .cp-by em{border-radius:6px!important;background:#1c2a22!important;color:#8fd6a8!important}
+/* 2. 누르기: 누를 곳 - 손 모양 - 리듬 */
+body.skin-pro .play-cpr .cp-mat{background:var(--cd)!important}
+body.skin-pro .play-cpr .cp-top{border-radius:12px;background:radial-gradient(120% 90% at 45% 45%,#1d222a 0%,#15181d 70%)}
+body.skin-pro .play-cpr .cp-top.cp-anat>.cp-body,body.skin-pro .play-cpr .cp-top.cp-anat>.cp-spot{display:none}
+body.skin-pro .play-cpr .cp-top.cp-anat{aspect-ratio:16/10}
+body.skin-pro .play-cpr .cp-beat i{border:0!important;background:var(--cr)!important}
+body.skin-pro .play-cpr .cp-beat small,body.skin-pro .play-cpr .cp-rate small{color:var(--cs)!important;font-weight:600}
+body.skin-pro .play-cpr .cp-push{border:1px solid #5b2a2a!important;background:radial-gradient(circle at 40% 35%,#c2453d,#7f1d1d 75%)!important}
+body.skin-pro .play-cpr .cp-push b{font-weight:700;color:#fff}
+body.skin-pro .play-cpr .cp-scale{border:1px solid #3a404a!important;background:#0f1216!important;height:10px!important}
+body.skin-pro .play-cpr .cp-scale .ok{background:rgba(143,214,168,.22)!important;border-color:#8fd6a8!important}
+body.skin-pro .play-cpr .cp-scale i{background:#fff!important}
+body.skin-pro .play-cpr .cp-rate b{font-weight:700;color:var(--ct);font-variant-numeric:tabular-nums}
+/* 3. 패드 붙이기 */
+body.skin-pro .play-cpr .cpq-pads{background:var(--cd)!important}
+body.skin-pro .play-cpr .cpq-pbox{border:0!important;border-radius:10px!important;background:none!important}
+body.skin-pro .play-cpr .cpq-head{color:var(--cs)!important;font-weight:600!important}
+body.skin-pro .play-cpr .cpq-ptok .cpro-pi{background:#1b1f26;border-radius:6px}
+/* 기계 안내(자동심장충격기) */
+body.skin-pro .play-cpr .cpq-dev{border:1px solid #2f7d57!important;border-radius:14px!important;background:linear-gradient(#1f4a39,#173a2d)!important;color:#e8f3ec!important}
+body.skin-pro .play-cpr .cpq-scr{border:1px solid #0e1a15!important;border-radius:8px!important;background:#0f1a15!important;color:#b8f0cf!important;font-weight:600!important;font-family:ui-monospace,Menlo,Consolas,monospace}
+body.skin-pro .play-cpr .cpq-dlogo{color:#cfe9da!important;font-weight:800}
+body.skin-pro .play-cpr .cpq-spk{border:1px solid #0e1a15!important;background:repeating-radial-gradient(circle,#0f1a15 0 2px,#1f4a39 2px 4px)!important}
+body.skin-pro .play-cpr .cpq-act .cpro-ic,body.skin-pro .play-cpr .cpq-tool .cpro-ic{width:28px;height:28px;color:var(--ct)}
+/* 4. 응급 천막, 목 막힘 */
+body.skin-pro .play-cpr .cpq-tfig .cpro-bust{width:100%;display:block}
+body.skin-pro .play-cpr .cpq-cfig .cpro-fig{display:block;width:100%;height:100%}
+body.skin-pro .play-cpr .cpq-cscene{background:radial-gradient(120% 90% at 50% 40%,#1d222a 0%,#15181d 70%)!important;border-radius:12px}
+body.skin-pro .play-cpr .cpq-ccount,body.skin-pro .play-cpr .cpq-ctitle{color:var(--ct)!important}
+/* 사례 카드(caseWave)와 결정 카드: 밝은 카드 한 장, 가는 선 */
+body.skin-pro .play-cpr .cw-in{border:1px solid var(--cl)!important;border-radius:14px!important;background:var(--cd2)!important;color:var(--ct)!important}
+body.skin-pro .play-cpr .cw-card{border:1px solid #3a404a!important;border-radius:10px!important;background:var(--cd3)!important;color:var(--ct)!important}
+body.skin-pro .play-cpr .cw-card small{color:var(--cs)!important}
+body.skin-pro .play-cpr .cw-time{border:0!important;background:#0f1216!important;height:4px!important}
+body.skin-pro .play-cpr .cw-time i{background:#e8e5df!important}
+body.skin-pro .play-cpr .cw-why{color:var(--cs)!important}

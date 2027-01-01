@@ -716,6 +716,6 @@ ACC.start();
 // 위쪽 소리 단추
 (() => {
   const b = document.getElementById('mute'); if (!b) return;
-  const show = () => { const t = SFX.muted ? '소리 꺼짐' : '소리 켜짐'; b.innerHTML = `<i class="tl-ic" aria-hidden="true">${SFX.muted ? '🔇' : '🔊'}</i><span class="tl-x">${t}</span>`; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', String(SFX.muted)); };
+  const show = () => { const t = SFX.muted ? '소리 꺼짐' : '소리 켜짐'; b.innerHTML = `<i class="tl-ic" aria-hidden="true">${PRO && typeof CPRO === 'object' ? CPRO.icon(SFX.muted ? 'mute' : 'speaker') : SFX.muted ? '🔇' : '🔊'}</i><span class="tl-x">${t}</span>`; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', String(SFX.muted)); };
   b.onclick = () => { SFX.toggle(); show(); }; show();
 })();

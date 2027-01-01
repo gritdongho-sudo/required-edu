@@ -136,3 +136,13 @@ body.skin-pro .q-timg .cq-pro,body.skin-pro .q-bimg .cq-pro,body.skin-pro .q-gim
 /* 시작 카드 뒤 가림막: 보라빛 대신 중성 회색 */
 body.skin-pro .keycard,body.skin-pro .booth-in,body.skin-pro .ar-start{background:rgba(18,20,24,.5)!important}
 body.skin-pro .keycard .btn,body.skin-pro .keycard button{box-shadow:none!important;outline-offset:2px}
+/* 공통 게임 부품: 단계 표시, 하트, 소리 아이콘 (모든 관) */
+body.skin-pro .tl-ic .cpro-ic{width:20px;height:20px;display:block;color:var(--ink)}
+body.skin-pro .el-steps li{border:1px solid var(--line)!important;border-radius:6px!important;background:#fff!important;color:var(--sub)!important;font-weight:600!important}
+body.skin-pro .el-steps li.now{border-color:var(--ink)!important;color:var(--ink)!important;font-weight:700!important}
+body.skin-pro .el-steps li.done{border-color:var(--ink)!important;background:var(--ink)!important;color:#fff!important}
+body.skin-pro .el-steps li+li::before{color:var(--sub)!important}
+body.skin-pro .ar-hearts i{width:18px;height:16px;background:#c9453d;clip-path:path("M9 15.6C2.6 10.8 0 7.4 0 4.6A4.5 4.5 0 0 1 9 2.9 4.5 4.5 0 0 1 18 4.6C18 7.4 15.4 10.8 9 15.6z")}
+body.skin-pro .ar-hearts i.lost{background:#d6d1c8;transform:none;opacity:1}
+body.skin-pro .ar-combo{font-weight:700;color:var(--ink)}
+@media (max-width:620px){body.skin-pro .el-steps li:not(.now){width:8px!important;height:8px!important;border-radius:50%!important;padding:0!important}}
