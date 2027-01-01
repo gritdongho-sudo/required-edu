@@ -1122,6 +1122,6 @@ function cqQuestPro(id) {
     <rect width="${W}" height="${H}" fill="#12151a"/>
     <g stroke="#ffffff" stroke-opacity=".05" stroke-width="1">${grid.join('')}</g>
     <polyline points="${seg.join(' ')}" fill="none" stroke="#ea5a4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="16" y="${H - 16}" fill="#ffffff" fill-opacity=".62" font-size="12" font-weight="600">${label}</text>
+    <text x="24" y="${H - 30}" fill="#ffffff" fill-opacity=".62" font-size="12" font-weight="600">${label}</text>
   </svg>`;
 }
