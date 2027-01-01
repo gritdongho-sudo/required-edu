@@ -131,5 +131,20 @@ const CPRO = (() => {
       .replace(/font-family="Jua"/g, 'font-family="Pretendard, system-ui, sans-serif" font-weight="600"')
       .replace(/(fill|stroke)="(#[0-9a-fA-F]{6})"/g, (m, a, c) => `${a}="${CALM[c.toLowerCase()] || c}"`);
   }
-  return { on, torsoTop, torsoSide, hPct, H_VB, standing, bust, icon, calm };
+  // 체육관 벽과 나무 바닥(400 × 250). 물건 그림에 쓸 부드러운 그림자 필터(#cpro-sh)도 같이 넣어요.
+  function gym() {
+    const planks = Array.from({ length: 14 }, (_, i) => `<path d="M${-40 + i * 34} 250 L${40 + i * 26} 150" stroke="#000" stroke-opacity=".07" stroke-width="1"/>`).join('');
+    return `<defs><linearGradient id="cpro-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcd7cf"/><stop offset="1" stop-color="#c8c1b6"/></linearGradient>
+      <linearGradient id="cpro-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7a58"/><stop offset="1" stop-color="#b48e68"/></linearGradient>
+      <radialGradient id="cpro-lamp" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="cpro-sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter></defs>
+      <rect width="400" height="150" fill="url(#cpro-wall)"/><rect width="400" height="150" fill="url(#cpro-lamp)"/>
+      ${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 50 + 25} 0 V144" stroke="#000" stroke-opacity=".035"/>`).join('')}
+      <rect y="142" width="400" height="8" fill="#6f665c"/>
+      <rect y="150" width="400" height="100" fill="url(#cpro-floor)"/>${planks}
+      <path d="M0 150h400" stroke="#4d4640" stroke-width="1"/>
+      <path d="M200 150v100M140 205a60 24 0 1 0 120 0a60 24 0 1 0 -120 0" fill="none" stroke="#f3efe8" stroke-opacity=".75" stroke-width="1.4"/>
+      <text x="200" y="20" text-anchor="middle" font-family="Pretendard, system-ui, sans-serif" font-weight="600" font-size="11" fill="#4a4540">운동 전에 체육관을 둘러봐요</text>`;
+  }
+  return { on, gym, torsoTop, torsoSide, hPct, H_VB, standing, bust, icon, calm };
 })();

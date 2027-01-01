@@ -256,8 +256,8 @@ function cprHunt(el, done, ctx) {
     { id: 'score', x: 140, y: 96, w: 120, h: 48, label: '점수판', art: `<g><rect x="146" y="100" width="108" height="40" rx="4" fill="#1e293b" stroke="${K}" stroke-width="2.5"/><text x="200" y="127" text-anchor="middle" font-family="Jua" font-size="15" fill="#facc15">12 : 10</text></g>` },
     { id: 'water', x: 280, y: 180, w: 48, h: 56, label: '물병', art: `<g><rect x="294" y="190" width="20" height="40" rx="5" fill="#bae6fd" stroke="${K}" stroke-width="2.5"/><rect x="298" y="182" width="12" height="9" fill="#0ea5e9" stroke="${K}" stroke-width="2"/></g>` },
   ];
-  if (CPRO.on()) O.forEach(o => { o.art = CPRO.calm(o.art); });
-  const A = huArt('체육관 그림', CPRO.on() ? CPRO.calm(bg) : bg, O);
+  if (CPRO.on()) O.forEach(o => { o.art = `<g filter="url(#cpro-sh)">${CPRO.calm(o.art)}</g>`; });
+  const A = huArt('체육관 그림', CPRO.on() ? CPRO.gym() : bg, O);
   hunt(el, done, ctx, {
     scene: A.scene, spots: A.spots, noteTitle: '응급 준비 노트',
     targets: {

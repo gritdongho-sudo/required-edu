@@ -146,3 +146,19 @@ body.skin-pro .ar-hearts i{width:18px;height:16px;background:#c9453d;clip-path:p
 body.skin-pro .ar-hearts i.lost{background:#d6d1c8;transform:none;opacity:1}
 body.skin-pro .ar-combo{font-weight:700;color:var(--ink)}
 @media (max-width:620px){body.skin-pro .el-steps li:not(.now){width:8px!important;height:8px!important;border-radius:50%!important;padding:0!important}}
+/* 공통: 그림 속 찾기(수사 노트) */
+body.skin-pro .hu-pic{border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+body.skin-pro .hu-hit:hover{border-color:rgba(22,24,29,.3)!important}
+body.skin-pro .hu-spot.found{border:1.5px solid #2f8a57!important;background:rgba(47,138,87,.14)!important}
+body.skin-pro .hu-spot.found::after{border:0!important;background:#2f8a57!important;color:#fff!important;font-family:Pretendard,system-ui,sans-serif!important}
+body.skin-pro .hu-spot.nope{border:1.5px dashed #9aa0a8!important}
+body.skin-pro .hu-spot.missed{border:1.5px dashed #c9453d!important}
+body.skin-pro .hu-note{border:1px solid var(--line)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+body.skin-pro .hu-nt{font-weight:700!important}
+body.skin-pro .hu-nt span{border:1px solid var(--line)!important;border-radius:6px!important;background:var(--paper)!important;font-variant-numeric:tabular-nums}
+body.skin-pro .hu-note li b{font-weight:700!important}
+body.skin-pro .hu-give{border:1px solid var(--line)!important;border-radius:8px!important;background:#fff!important;font-weight:600!important}
+body.skin-pro .hu-swipe{border:0!important;border-radius:8px!important;background:rgba(22,24,29,.72)!important;color:#fff!important;font-weight:600!important;box-shadow:none!important}
+body.skin-pro .hu-pop{border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
+body.skin-pro .ar-time,body.skin-pro .ar-bar{border:0!important}
+body.skin-pro .ar-time i,body.skin-pro .ar-bar i{background:var(--ink)!important}
