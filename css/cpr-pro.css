@@ -109,3 +109,13 @@ body.skin-pro .play-cpr .dc-bub small{color:var(--cs)!important;font-weight:600!
 body.skin-pro .play-cpr .cpq-tflap{border-bottom:1px solid var(--cl)!important;background:repeating-linear-gradient(90deg,#5a2a28 0 40px,#3a3f48 40px 80px)!important}
 body.skin-pro .play-cpr .cpq-tflap span{border:0!important;border-radius:6px!important;background:rgba(0,0,0,.45)!important;color:#e8e5df!important;font-weight:600!important}
 body.skin-pro .play-cpr .cpq-tfig{background:none!important}
+/* 핵심 정리 카드(응급처치 안내): 빨간 포스터 대신 흰 종이에 얇은 선, 진료 화면색 머리 */
+body.skin-pro .pp.prop-poster{--pp-acc:#b8433b;--pp-line:#e4e1db;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 16px 40px rgba(0,0,0,.28)!important;overflow:hidden}
+body.skin-pro .pp-posthead{background:#15181d!important;color:#e8e5df!important;border-bottom:2px solid #b8433b}
+body.skin-pro .pp-posthead b{font-weight:800!important;font-size:18px!important}
+body.skin-pro .prop-poster .kc-tag,body.skin-pro .prop-poster .pp-tag{border:1px solid var(--line)!important;border-radius:6px!important;background:var(--paper)!important;color:var(--sub)!important;font-weight:600!important}
+body.skin-pro .prop-poster h3{font-weight:800!important;color:var(--ink)!important}
+body.skin-pro .prop-poster .kc-pts li::before{width:24px!important;height:24px!important;border:1px solid var(--ink);background:#fff!important;color:var(--ink)!important;font-weight:700!important;font-size:13px}
+body.skin-pro .prop-poster .kc-pts b{border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font-weight:700!important;text-align:left}
+body.skin-pro .prop-poster .kc-pts li.miss b{color:#b8433b!important}
+body.skin-pro .prop-poster .kc-pts span{font-weight:500!important}
