@@ -120,3 +120,5 @@ body.skin-pro .prop-poster .kc-pts b{border:0!important;border-right:1px solid v
 body.skin-pro .prop-poster .kc-pts li.miss b{color:#b8433b!important}
 body.skin-pro .prop-poster .kc-pts span{font-weight:500!important}
 body.skin-pro .play-cpr .cpq-tfig{width:clamp(56px,14cqi,96px)!important;flex:none}
+body.skin-pro .play-cpr .cpq-ctitle{background:transparent!important;border:1px solid var(--cl)!important;color:var(--cs)!important;border-radius:6px}
+body.skin-pro .play-cpr :is(.cp-beat small,.cp-rate small){color:var(--cs)!important}
