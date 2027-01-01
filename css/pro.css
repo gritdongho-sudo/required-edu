@@ -127,3 +127,5 @@ body.skin-pro .el-say{font-weight:700}
 body.skin-pro .el-say.good{color:#1c7c4a}body.skin-pro .el-say.bad{color:#b4231a}
 body.skin-pro .cpq-clock{border:1px solid var(--line)!important;background:var(--paper)!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
 body.skin-pro .hub-strip b,body.skin-pro .hub-strip strong{color:var(--ink)!important}
+/* 라운드 이름 줄: 칩 대신 보조 글자 */
+body.skin-pro .game>.hint{display:block!important;padding:0!important;margin:0 0 12px!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px!important;font-weight:700!important;color:var(--sub)!important;transform:none!important}
