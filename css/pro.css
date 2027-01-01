@@ -162,3 +162,6 @@ body.skin-pro .hu-swipe{border:0!important;border-radius:8px!important;backgroun
 body.skin-pro .hu-pop{border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
 body.skin-pro .ar-time,body.skin-pro .ar-bar{border:0!important}
 body.skin-pro .ar-time i,body.skin-pro .ar-bar i{background:var(--ink)!important}
+/* 공통: 아래 막대의 개수 표시, 버튼 포커스 */
+body.skin-pro .gb-count,body.skin-pro .gb-debt{border:1px solid var(--line)!important;border-radius:6px!important;background:var(--paper)!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+body.skin-pro .btn:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px;box-shadow:none!important}

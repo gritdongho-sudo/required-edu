@@ -102,3 +102,10 @@ body.skin-pro .play-cpr .cpq-slots li i{border:1px solid #4a505a!important;backg
 body.skin-pro .play-cpr .cpq-slots li.on{border-style:solid!important;border-color:#6fbf8e!important;color:var(--ct)!important}
 body.skin-pro .play-cpr .cpq-slots li.on i{border-color:#6fbf8e!important;color:#8fd6a8!important}
 body.skin-pro .play-cpr .cpq-head{border:1px solid #3a404a!important;border-radius:6px!important;background:var(--cd2)!important}
+body.skin-pro .play-cpr .dc-m span,body.skin-pro .play-cpr .dc-res .dc-me,body.skin-pro .play-cpr .dc-res .dc-why{color:var(--cs)!important}
+body.skin-pro .play-cpr .dc-res p:not(.dc-me):not(.dc-why){color:var(--ct)!important}
+body.skin-pro .play-cpr .dc-bub small{color:var(--cs)!important;font-weight:600!important}
+/* 응급 천막 지붕: 사탕 줄무늬 대신 가라앉은 천 */
+body.skin-pro .play-cpr .cpq-tflap{border-bottom:1px solid var(--cl)!important;background:repeating-linear-gradient(90deg,#5a2a28 0 40px,#3a3f48 40px 80px)!important}
+body.skin-pro .play-cpr .cpq-tflap span{border:0!important;border-radius:6px!important;background:rgba(0,0,0,.45)!important;color:#e8e5df!important;font-weight:600!important}
+body.skin-pro .play-cpr .cpq-tfig{background:none!important}
