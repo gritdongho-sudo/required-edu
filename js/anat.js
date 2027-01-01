@@ -269,7 +269,7 @@ const ANAT = (() => {
     // 가슴 단면(발 쪽에서 본 모습, 병원 CT처럼): 위가 가슴 앞, 아래가 등. 두 손이 복장뼈를 누르면 심장이 복장뼈와 척추 사이에서 눌려요.
     function drawSection(x, y, w, h) {
       c.save(); c.translate(x, y);
-      panel(w, h, '가슴 단면 (발 쪽에서 본 모습)');
+      panel(w, h, w < 210 ? '가슴 단면' : '가슴 단면 (발 쪽에서 본 모습)');
       const cx = w * 0.56, rx = Math.min(w * 0.38, 96, (h - 96) / 1.25), ry = rx * 0.6, cy = Math.min(h - ry - 16, 48 + (h - 48) * 0.6);
       const px = (2 * ry) / 20; // 가슴 앞뒤 두께를 약 20cm로 잡아요
       const D = st.depth * px, y0 = cy - ry;
@@ -366,7 +366,7 @@ const ANAT = (() => {
         c.fillStyle = '#ea5a4c'; c.beginPath(); c.arc(lx, ly, 2.6, 0, Math.PI * 2); c.fill();
       }
       c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.5)'; c.textBaseline = 'alphabetic';
-      c.fillText(w < 230 ? '깊이와 다시 찬 양으로 본 상대값' : '누른 깊이와 다시 찬 양으로 만든 상대값', gx, h - 9);
+      c.fillText(w < 170 ? '상대값' : w < 230 ? '깊이와 다시 찬 양으로 본 상대값' : '누른 깊이와 다시 찬 양으로 만든 상대값', gx, h - 9);
       c.restore();
     }
     function panel(w, h, title) {
