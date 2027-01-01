@@ -77,3 +77,28 @@ body.skin-pro .play-cpr .hu-give{border-color:#3a404a!important;background:var(-
 body.skin-pro .play-cpr .ar-time i{background:#e8e5df!important}
 body.skin-pro .play-cpr .el-scene :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 body.skin-pro .play-cpr .el-scene .cp-spot:focus:not(:focus-visible){outline:0}
+/* 결정의 순간(공원): 어두운 카드, 흉상, 한 가지 색 막대 */
+body.skin-pro .play-cpr .dc-fig .cpro-bust{display:block;width:100%}
+body.skin-pro .play-cpr .dc-who b{border:1px solid #3a404a!important;border-radius:6px!important;background:var(--cd2)!important;color:var(--ct)!important;font-weight:600!important;padding:0 8px}
+body.skin-pro .play-cpr :is(.dc-bub,.dc-ms,.dc-res){border:1px solid var(--cl)!important;border-radius:12px!important;background:var(--cd2)!important;color:var(--ct)!important}
+body.skin-pro .play-cpr .dc-bub::after,body.skin-pro .play-cpr .dc-bub::before{display:none}
+body.skin-pro .play-cpr .dc-bub small{border-radius:6px!important;background:var(--cd3)!important;color:var(--cs)!important;font-weight:600}
+body.skin-pro .play-cpr .dc-m{font-weight:600!important;color:var(--cs)}
+body.skin-pro .play-cpr .dc-m i{border:0!important;background:#0f1216!important;height:6px!important}
+body.skin-pro .play-cpr .dc-m b{background:#e8e5df!important}
+body.skin-pro .play-cpr .dc-m em{color:var(--ct)}
+body.skin-pro .play-cpr .dc-m s.up{color:#8fd6a8}body.skin-pro .play-cpr .dc-m s.down{color:#f3a093}
+body.skin-pro .play-cpr .dc-ch{border:1px solid #3a404a!important;border-radius:10px!important;background:var(--cd2)!important;color:var(--ct)!important;font-weight:600!important}
+body.skin-pro .play-cpr .dc-ch:hover:not(:disabled){background:var(--cd3)!important;transform:none}
+body.skin-pro .play-cpr .dc-ch i{border:1px solid #4a505a;background:transparent!important;color:var(--cs)!important;font-weight:700}
+body.skin-pro .play-cpr .dc-res>b{border-radius:6px!important;font-weight:700!important}
+body.skin-pro .play-cpr .dc-res.good{border-color:#3f6f58!important}body.skin-pro .play-cpr .dc-res.good>b{background:#2f7d57!important}
+body.skin-pro .play-cpr .dc-res.mid{border-color:#7a6232!important}body.skin-pro .play-cpr .dc-res.mid>b{background:#8a6a2a!important}
+body.skin-pro .play-cpr .dc-res.bad{border-color:#7a3a34!important}body.skin-pro .play-cpr .dc-res.bad>b{background:#9a3a33!important}
+body.skin-pro .play-cpr .dc-res :is(.dc-me,.dc-why){color:var(--cs)!important}
+/* 기계 안내 순서 칸 */
+body.skin-pro .play-cpr .cpq-slots li{border:1px dashed #4a505a!important;border-radius:8px!important;background:var(--cd2)!important;color:var(--cs)!important}
+body.skin-pro .play-cpr .cpq-slots li i{border:1px solid #4a505a!important;background:transparent!important;color:var(--cs)!important;font-weight:700}
+body.skin-pro .play-cpr .cpq-slots li.on{border-style:solid!important;border-color:#6fbf8e!important;color:var(--ct)!important}
+body.skin-pro .play-cpr .cpq-slots li.on i{border-color:#6fbf8e!important;color:#8fd6a8!important}
+body.skin-pro .play-cpr .cpq-head{border:1px solid #3a404a!important;border-radius:6px!important;background:var(--cd2)!important}

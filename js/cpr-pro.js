@@ -146,5 +146,11 @@ const CPRO = (() => {
       <path d="M200 150v100M140 205a60 24 0 1 0 120 0a60 24 0 1 0 -120 0" fill="none" stroke="#f3efe8" stroke-opacity=".75" stroke-width="1.4"/>
       <text x="200" y="20" text-anchor="middle" font-family="Pretendard, system-ui, sans-serif" font-weight="600" font-size="11" fill="#4a4540">운동 전에 체육관을 둘러봐요</text>`;
   }
-  return { on, gym, torsoTop, torsoSide, hPct, H_VB, standing, bust, icon, calm };
+  // 밝은 색을 회색 쪽으로 가라앉혀요(옷 색 등)
+  function mute(hex) {
+    const n = parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16), g = [90, 96, 112];
+    const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v, i) => Math.round(v * 0.55 + g[i] * 0.45));
+    return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  return { on, gym, mute, torsoTop, torsoSide, hPct, H_VB, standing, bust, icon, calm };
 })();

@@ -249,7 +249,7 @@ function decide(el, done, ctx, D) {
   };
   const show = () => {
     const n = D.nodes[id];
-    el.querySelector('#fg').innerHTML = person(n.c || '#64748b', n.item || '');
+    el.querySelector('#fg').innerHTML = D.fig ? D.fig(n) : person(n.c || '#64748b', n.item || '');
     el.querySelector('#wh').textContent = byLv(n.who);
     el.querySelector('#sn').textContent = `장면 ${step + 1}`;
     el.querySelector('#tx').textContent = byLv(n.text);

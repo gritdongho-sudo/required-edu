@@ -275,6 +275,7 @@ function cprHunt(el, done, ctx) {
 }
 
 const CPR_DC = {
+  fig: n => CPRO.on() ? CPRO.bust(CPRO.mute(n.c || '#64748b'), { sad: /쓰러진/.test(n.who) }) : person(n.c || '#64748b', n.item || ''),
   bg: '#fef2f2', start: 'n1', steps: 5, timer: { e: 18, m: 13, h: 10 },
   meters: [{ id: 'fast', label: '빠르기', color: '#dc2626' }, { id: 'right', label: '정확', color: '#0ea5e9' }, { id: 'team', label: '함께', color: '#16a34a' }],
   nodes: {
