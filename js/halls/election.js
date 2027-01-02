@@ -858,11 +858,12 @@ function electionMeeting(el, done, ctx) {
   let t = 0, score = 0, lock = true, over = false, li = 0; const wrong = [];
   // 회의 전에 이미 많이 말한 친구를 만들어 둬요
   said[1] = 2; said[4] = 1;
-  const F = elFrame(el, `<div class="el-fit mt">
+  const MTH = `<div class="el-fit mt">
       <div class="mt-board"><b>안건: 체육대회 우리 반 종목</b><span id="mtn"></span></div>
       <div class="mt-room">${kids.map((k, n) => `<button class="mt-kid" data-n="${n}" disabled><span class="mt-hand" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M6 28V12a2 2 0 0 1 4 0v-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v10l2-3a2 2 0 0 1 3 2l-5 9v4z" fill="#ffe0c2" stroke="#1f1b4d" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mt-shout" aria-hidden="true">!!</span>${ELX.fig(k.c)}<b>${k.n}</b><i class="mt-cnt" id="mc${n}">${said[n]}</i><span class="bub"></span></button>`).join('')}</div>
       <p class="mt-tip">숫자는 오늘 말한 횟수예요</p>
-    </div>`);
+    </div>`;
+  const F = typeof elOn === 'function' && elOn() ? elMeetFrame(el, MTH, kids) : elFrame(el, MTH);
   const A = arcade(F, { lives: 3 });
   const btns = [...el.querySelectorAll('.mt-kid')];
   let raised = [], shouter = -1;

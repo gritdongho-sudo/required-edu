@@ -1165,3 +1165,17 @@ body.skin-pro .pg-act .cp-role.right{border-color:#5a9b72;background:#eef6f0}
 body.skin-pro .pg-act .cp-role.miss{border-color:#c9675c;background:#fbefed}
 body.skin-pro .pg-act .cp-role.dim{opacity:.55}
 @media (max-width:420px){body.skin-pro .elg-pn .elg-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 선거관 학급 회의: 친구 이름 버튼은 장면 밖 */
+body.skin-pro .gp-pn.elm-pn{padding:12px}
+body.skin-pro .elm-pn .elm-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+body.skin-pro .elm-pn .mt-kid{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;margin:0;padding:6px 10px;border:1px solid #dedad3;border-radius:8px;background:#fff;box-shadow:none;transform:none;animation:none;font:inherit;color:#1b1d22;cursor:pointer}
+body.skin-pro .elm-pn .mt-kid>svg,body.skin-pro .elm-pn .mt-kid .mt-hand,body.skin-pro .elm-pn .mt-kid .mt-shout,body.skin-pro .elm-pn .mt-kid .bub,body.skin-pro .elm-pn .mt-kid>span:not(.bub):not(.mt-hand):not(.mt-shout){display:none}
+body.skin-pro .elm-pn .mt-kid b{font-size:14px;font-weight:700}
+body.skin-pro .elm-pn .mt-kid .mt-cnt{position:static;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:4px;background:#23262c;color:#fff;font-style:normal;font-size:12px;font-weight:700}
+body.skin-pro .elm-pn .mt-kid:disabled{opacity:.5;cursor:default}
+body.skin-pro .elm-pn .mt-kid.up:not(:disabled)::before{content:"손 듦";position:absolute;top:-8px;left:8px;padding:0 4px;border-radius:3px;background:#2f6b47;color:#fff;font-size:10px;font-weight:700;line-height:16px}
+body.skin-pro .elm-pn .mt-kid.yell:not(:disabled)::before{content:"소리침";position:absolute;top:-8px;left:8px;padding:0 4px;border-radius:3px;background:#a33a2e;color:#fff;font-size:10px;font-weight:700;line-height:16px}
+body.skin-pro .elm-pn .mt-kid.talk{border-color:#5a9b72;background:#eef6f0;opacity:1}
+body.skin-pro .elm-pn .mt-kid.bad{border-color:#c9675c;background:#fbefed;opacity:1}
+body.skin-pro .elm-pn .elm-tip{margin:8px 0 0;font-size:12px;color:#6b6f76}
+@media (max-width:420px){body.skin-pro .elm-pn .mt-kid{padding:6px 8px}body.skin-pro .elm-pn .mt-kid b{font-size:13px}}

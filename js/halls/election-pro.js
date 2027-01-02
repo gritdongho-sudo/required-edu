@@ -668,7 +668,7 @@ function elCountFrame(el, inner, left) {
 
 // ---- 4-2. 공약 지킴이: 학생회 게시판에 공약 칸 셋. 소식 카드를 꽂고, 소문은 통에 버려요 ----
 function elPledgeFrame(el, inner, left, PL) {
-  const CX = [78, 148, 218], CW = 66, CY = 56, IX = 290, IY = 158, BX = 282;
+  const CX = [78, 148, 218], CW = 66, CY = 56, IX = 290, IY = 144, BX = 282;
   const F = gpFrame(el, `<defs><linearGradient id="elgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elgl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world"><rect width="400" height="250" fill="url(#elgw)"/><path d="M0 214 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 214 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
       ${elCork(42, 22, 212, 184)}<rect x="88" y="26" width="120" height="16" rx="2" fill="#fbfaf6"/>${elT(148, 37.6, '학생회 공약 점검판', { s: 8, w: 800 })}
@@ -708,6 +708,58 @@ function elPledgeFrame(el, inner, left, PL) {
     const M = { x: 354, y: 240, s: .62, flip: true };
     $('.elg-me').innerHTML = elP(inc ? PV.reachTo("stand", M, IX + 32, IY + 6) : fly ? PV.reachTo('stand', M, fly.to < 3 ? 270 : BX + 20, fly.to < 3 ? 80 : 190) : 'idle', { x: M.x, y: M.y, scale: M.s, flip: true, ...ELV.me });
     $('.elg-in').innerHTML = inc; $('.elg-fx').innerHTML = fx;
+  });
+  return F;
+}
+
+// ---- 4-3. 학급 회의: 나는 진행자. 손 든 친구 가운데 덜 말한 친구에게 발언권을 줘요 ----
+function elMeetFrame(el, inner, kids) {
+  const SEAT = [[180, 196, .5], [236, 196, .5], [292, 196, .5], [348, 196, .5], [150, 240, .62], [214, 240, .62], [278, 240, .62], [342, 240, .62]];
+  const LOOK = kids.map((k, n) => n < 6 ? ELV.kids[n] : Object.assign({}, ELV.kids[n - 4], { shirt: ['#7b8a62', '#9a6b7c'][n - 6] }));
+  const F = gpFrame(el, `${elRoom('', { window: true, door: false })}
+    <g class="pv-world"><rect x="136" y="72" width="128" height="16" rx="2" fill="#fbfaf6" opacity=".92"/>${elT(200, 83.4, '안건: 체육대회 우리 반 종목', { s: 7.6, w: 800 })}
+      <g class="elm-n"></g><g class="elm-act"></g><g class="elm-fx"></g></g>`, '', 'elm');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '교실 학급 회의. 칠판 앞에 진행자인 내가 서 있고, 친구 여덟 명이 두 줄로 앉아 있어요. 책상에 이름과 오늘 말한 횟수가 적혀 있어요');
+  const P = gpPanel(F, `<div class="rp-sr">${inner}</div><div class="elm-btns"></div><p class="elm-tip">숫자는 오늘 말한 횟수예요. 손 든 친구만 누를 수 있어요</p>`, 'elm-pn');
+  const BT = P.querySelector('.elm-btns');
+  const btns = [...P.querySelectorAll('.mt-kid')];
+  btns.forEach(b => BT.appendChild(b));
+  const nEl = P.querySelector('#mtn');
+  elTapTo(svg, P, 'data-elm', n => `.mt-kid[data-n="${n}"]`);
+  let talkAt = -1, lastTalk = -1;
+  PV.loop(svg, t => {
+    $('.elm-n').innerHTML = nEl && nEl.textContent ? `<rect x="230" y="96" width="38" height="13" rx="2" fill="#2a3f3a"/>${elT(249, 105.2, nEl.textContent.replace('발언 ', ''), { s: 7, c: '#dfe8e2', w: 700 })}` : '';
+    const st = btns.map(b => ({ up: b.classList.contains('up'), yell: b.classList.contains('yell'), talk: b.classList.contains('talk'), bad: b.classList.contains('bad'), c: (b.querySelector('.mt-cnt') || {}).textContent || '0', bub: (b.querySelector('.bub') || {}).textContent || '', on: !b.disabled }));
+    const tk = st.findIndex(s => s.talk); if (tk !== lastTalk) { lastTalk = tk; talkAt = t; }
+    const out = [];
+    // 나 (진행자): 발언권 준 친구를 손으로 가리켜요
+    const M = { x: 104, y: 192, s: .58 };
+    const mp = tk >= 0 ? PV.reachTo('point', M, SEAT[tk][0] - 20, SEAT[tk][1] - 90 * SEAT[tk][2]) : st.some(s => s.bad) ? 'think' : st.some(s => s.up) ? 'hip' : 'idle';
+    out.push([M.y, elP(mp, { x: M.x, y: M.y, scale: M.s, ...ELV.me })]);
+    st.forEach((s, n) => {
+      const [x, y, k] = SEAT[n], bob = Math.sin(t * 5 + n) * 1.2;
+      let pose = Object.assign({}, PV.POSE.sit);
+      if (s.up) pose = Object.assign(pose, { nh: [6, -150 - bob * 2], head: -6 });
+      if (s.talk) pose = Object.assign(pose, { nh: [24, -96 + Math.sin(t * 7) * 3], head: -4 });
+      if (s.bad) pose = Object.assign(pose, { head: 20 });
+      let fig = s.yell ? elP(Object.assign({}, PV.POSE.shout, { hip: [0, -84 + Math.abs(Math.sin(t * 9)) * 2] }), { x, y, scale: k, flip: true, ...LOOK[n] }) : elP(pose, { x, y, scale: k, flip: true, ...LOOK[n] });
+      // 책상 (아이 앞, 왼쪽): 이름과 말한 횟수
+      const dx0 = x - 58 * k, dw = 36 * k, dy = y - 68 * k;
+      const desk = `<g><rect x="${elF(dx0)}" y="${elF(dy)}" width="${elF(dw)}" height="${elF(5 * k)}" fill="#c4a27c"/><rect x="${elF(dx0 + 2 * k)}" y="${elF(dy + 5 * k)}" width="${elF(dw - 4 * k)}" height="${elF(30 * k)}" fill="#a98562"/><path d="M${elF(dx0 + 4 * k)} ${elF(dy + 35 * k)} V${elF(y)} M${elF(dx0 + dw - 4 * k)} ${elF(dy + 35 * k)} V${elF(y)}" stroke="#7b6248" stroke-width="${elF(2.4 * k)}"/>
+        <rect x="${elF(dx0 + 3 * k)}" y="${elF(dy + 8 * k)}" width="${elF(dw - 6 * k)}" height="${elF(14 * k)}" rx="1" fill="#fbfaf6"/>${elT(dx0 + dw / 2 - 4 * k, dy + 18 * k, kids[n].n, { s: 9 * k, w: 800 })}<circle cx="${elF(dx0 + dw - 2 * k)}" cy="${elF(dy + 15 * k)}" r="${elF(7 * k)}" fill="#23262c"/>${elT(dx0 + dw - 2 * k, dy + 18.2 * k, s.c, { s: 9 * k, c: '#fff', w: 800 })}</g>`;
+      let fx = '';
+      if (s.bad) fx += `<ellipse cx="${elF(x - 8 * k)}" cy="${elF(y - 60 * k)}" rx="${elF(46 * k)}" ry="${elF(74 * k)}" fill="none" stroke="#c9675c" stroke-width="2" stroke-dasharray="4 3"/>`;
+      if (s.on && !s.yell) fx += `<ellipse cx="${elF(x - 8 * k)}" cy="${elF(y - 60 * k)}" rx="${elF(46 * k)}" ry="${elF(74 * k)}" fill="#fff" opacity="${elF(.06 + .05 * Math.sin(t * 4))}"/>`;
+      if (s.yell) fx += `<g transform="translate(${elF(x + 12 * k)} ${elF(y - 178 * k)})">${[0, 1, 2].map(i => `<path d="M${6 + i * 5} ${-i * 4} l6 -5" stroke="#a33a2e" stroke-width="1.6" stroke-linecap="round" opacity="${elF(.5 + .5 * Math.sin(t * 10 + i))}"/>`).join('')}</g>`;
+      const hit = `<rect data-elm="${n}" x="${elF(x - 50 * k)}" y="${elF(y - 170 * k)}" width="${elF(84 * k)}" height="${elF(170 * k)}" fill="#fff" opacity="0" style="cursor:${s.on ? 'pointer' : 'default'}"/>`;
+      out.push([y, `${desk}${fig}${fx}${hit}`]);
+    });
+    $('.elm-act').innerHTML = out.sort((a, b) => a[0] - b[0]).map(o => o[1]).join('');
+    // 말풍선은 사람들 위에
+    const bubs = [];
+    st.forEach((s, n) => { if (s.bub && (s.talk || s.yell)) { const [x, y, k] = SEAT[n], fresh = s.talk ? Math.min(1, (t - talkAt) / .25) : 1; bubs.push(`<g opacity="${elF(fresh)}">${elTag(Math.min(330, Math.max(80, x - 10)), y - 168 * k - 18 - (n < 4 ? 0 : 0), s.bub, { s: 6.8, tx: x - 4, ty: y - 132 * k, c: s.yell ? '#8a2f24' : '#23262c' })}</g>`); } });
+    $('.elm-fx').innerHTML = bubs.join('');
   });
   return F;
 }
