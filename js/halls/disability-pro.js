@@ -349,7 +349,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
   const gui = PV.actor({ x: SX(1) - 14, y: LY(1) + 4, s: LS(1), pose: 'idle', look: DSV.kids[3], sp: 120 });
   const har = PV.actor({ x: SX(2), y: LY(2), s: LS(2), pose: 'idle', look: DSV.har, sp: 120 });
   const me = PV.actor({ x: SX(3), y: LY(3), s: LS(3), pose: 'idle', look: DSV.me, sp: 120 });
-  const starter = PV.actor({ x: 36, y: 236, s: .62, pose: 'idle', look: DSV.staff });
+  const starter = PV.actor({ x: 44, y: 236, s: .62, pose: 'idle', look: DSV.staff });
   let on = new Set(), running = false, runT = 0, last = 0, seen = '';
   const deco = () => {
     let s = '';
@@ -389,7 +389,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
     const tether = doh.op > .1 ? `<path d="M${dsF(gui.x + 10 * gui.s)} ${dsF(gui.y - 74 * gui.s)} Q${dsF((gui.x + doh.x) / 2)} ${dsF(doh.y - 60 * doh.s)} ${dsF(doh.x - 4 * doh.s)} ${dsF(doh.y - 76 * doh.s)}" stroke="#d9b24a" stroke-width="1.2" fill="none"/>` : '';
     $('.dsr-run').innerHTML = PV.drawActor(starter, t) + [seo, gui, doh, har, me].sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') + tether + dsAid(har.x, har.y, har.s, har.flip);
     const rt = running ? t - (runT - (performance.now() / 1000 - t)) : 0;
-    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(56, 140, '탕!', { s: 10, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(56, 140, '깃발!', { s: 9, c: '#2f6b47', w: 800 })}</g>` : '';
+    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(86, 112, '탕!', { s: 11, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(86, 112, '깃발!', { s: 10, c: '#2f6b47', w: 800 })}</g>` : '';
   });
   sync();
   return F;
