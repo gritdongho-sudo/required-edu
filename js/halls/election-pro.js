@@ -668,13 +668,13 @@ function elCountFrame(el, inner, left) {
 
 // ---- 4-2. 공약 지킴이: 학생회 게시판에 공약 칸 셋. 소식 카드를 꽂고, 소문은 통에 버려요 ----
 function elPledgeFrame(el, inner, left, PL) {
-  const CX = [78, 148, 218], CW = 66, CY = 56, IX = 306, IY = 112;
+  const CX = [78, 148, 218], CW = 66, CY = 56, IX = 300, IY = 118, BX = 282;
   const F = gpFrame(el, `<defs><linearGradient id="elgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elgl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world"><rect width="400" height="250" fill="url(#elgw)"/><path d="M0 214 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 214 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
       ${elCork(42, 22, 212, 184)}<rect x="88" y="26" width="120" height="16" rx="2" fill="#fbfaf6"/>${elT(148, 37.6, '학생회 공약 점검판', { s: 8, w: 800 })}
       ${PL.map((p, k) => `<g><rect x="${CX[k] - CW / 2}" y="${CY - 8}" width="${CW}" height="16" rx="1.5" fill="${ELC[[1, 0, 2][k]]}"/>${elT(CX[k], CY + 3, p.t, { s: 6.6, c: '#fff', w: 800 })}</g>`).join('')}
-      <g class="elg-cards"></g><g transform="translate(330 214)"><path d="M-16 -30 L16 -30 L12 0 L-12 0 Z" fill="#6f7f8c"/><rect x="-18" y="-34" width="36" height="5" rx="1" fill="#56646f"/>${elT(0, -12, '소문', { s: 7, c: '#fff', w: 800 })}</g>
-      <g class="elg-in"></g><g class="elg-fx"></g><rect width="400" height="250" fill="url(#elgl)" pointer-events="none"/></g>`, left, 'elg');
+      <g class="elg-cards"></g><g transform="translate(282 214)"><path d="M-16 -30 L16 -30 L12 0 L-12 0 Z" fill="#6f7f8c"/><rect x="-18" y="-34" width="36" height="5" rx="1" fill="#56646f"/>${elT(0, -12, '소문', { s: 7, c: '#fff', w: 800 })}</g>
+      <g class="elg-me"></g><g class="elg-in"></g><g class="elg-fx"></g><rect width="400" height="250" fill="url(#elgl)" pointer-events="none"/></g>`, left, 'elg');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '학생회 게시판. 공약 세 칸이 있고, 새 소식 카드를 맞는 칸에 꽂아요. 오른쪽 아래에 소문을 버리는 통이 있어요');
   const P = gpPanel(F, `<div class="rp-sr">${inner}</div><div class="elg-btns"></div>`, 'elg-pn');
@@ -703,8 +703,10 @@ function elPledgeFrame(el, inner, left, PL) {
     const L = lists();
     $('.elg-cards').innerHTML = L.map((l, i) => l.slice(-5).map((it, j) => `<g transform="translate(${CX[i] - CW / 2 + 4} ${CY + 12 + j * 26}) rotate(${[-1.5, 1, -.5, 1.5, 0][j]})"><rect width="${CW - 8}" height="22" rx="1.5" fill="#fbfaf6"/><rect width="3" height="22" fill="${stc[it.st]}"/>${elT(7, 9, rpWrap(it.t, 9)[0], { s: 5.8, a: 'start', w: 600 })}${elT(7, 18, stl[it.st], { s: 5.8, c: stc[it.st], a: 'start', w: 800 })}</g>`).join('')).join('');
     let fx = '', inc = '';
-    if (fly) { const p = Math.min(1, (t - fly.t0) / .6), e = PV.ease(p), tx = fly.to < 3 ? CX[fly.to] : 330, ty = fly.to < 3 ? CY + 30 : 196; fx = draw(fly.c, IX + (tx - IX) * e, IY + (ty - IY) * e - Math.sin(p * Math.PI) * 24, 1 - e * .7, e * (fly.to < 3 ? 6 : 140)); if (p >= 1) fly = null; }
-    const c = readCard(); if (c && !(fly && fly.c.t === c.t)) inc = draw(c, IX, IY, .92, -2) + elT(IX, IY - 44, '새 소식', { s: 7, c: '#6b6f76', w: 700 }) + (/shake/.test(c.cls) ? '' : '');
+    if (fly) { const p = Math.min(1, (t - fly.t0) / .6), e = PV.ease(p), tx = fly.to < 3 ? CX[fly.to] : BX, ty = fly.to < 3 ? CY + 30 : 196; fx = draw(fly.c, IX + (tx - IX) * e, IY + (ty - IY) * e - Math.sin(p * Math.PI) * 24, 1 - e * .7, e * (fly.to < 3 ? 6 : 140)); if (p >= 1) fly = null; }
+    const c = readCard(); if (c && !(fly && fly.c.t === c.t)) inc = draw(c, IX, IY, .8, -4) + (/shake/.test(c.cls) ? '' : '');
+    const M = { x: 346, y: 240, s: .62, flip: true };
+    $('.elg-me').innerHTML = elP(inc ? PV.reachTo('stand', M, IX + 30, IY + 20) : fly ? PV.reachTo('stand', M, fly.to < 3 ? 270 : BX + 20, fly.to < 3 ? 80 : 190) : 'idle', { x: M.x, y: M.y, scale: M.s, flip: true, ...ELV.me });
     $('.elg-in').innerHTML = inc; $('.elg-fx').innerHTML = fx;
   });
   return F;
