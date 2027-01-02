@@ -678,7 +678,7 @@ function dpScratchRound(el, done, ctx) {
     $('.dps-holes').innerHTML = '';
     $('.dps-coat').innerHTML = on ? `<g mask="url(#dpsm)"><rect x="${PX0 + 8}" y="${CY0 - 2}" width="${PX1 - PX0 - 16}" height="${CY1 - CY0 + 4}" rx="5" fill="url(#dpsf)"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(k => `<path d="M${PX0 + 14 + k * 10} ${CY0} l-6 ${CY1 - CY0}" stroke="#fff" stroke-opacity=".35"/>`).join('')}
-      ${dpT(200, CY0 + 17, phase === 'scratch' ? '여기를 긁어요' : '먼저 맞는지 골라요', { s: 8, c: '#5b5f66', w: 800 })}</g>` : '';
+      <g class="dps-lab">${dpT(200, CY0 + 17, phase === 'scratch' ? '여기를 긁어요' : '먼저 맞는지 골라요', { s: 8, c: '#5b5f66', w: 800 })}</g></g>` : '';
     $('.dps-coat').style.cursor = phase === 'scratch' ? 'crosshair' : 'default';
   };
   const show = (slide) => {
@@ -712,7 +712,7 @@ function dpScratchRound(el, done, ctx) {
   });
   const RUB = 3, PX = 60;
   const toSvg = e => { const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m || !svg.createSVGPoint) return [200, (CY0 + CY1) / 2]; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; };
-  const hole = (x, y, r = 9) => { $('.dps-holes').insertAdjacentHTML('beforeend', `<circle cx="${gpF(x)}" cy="${gpF(y)}" r="${r}" fill="#000"/>`); };
+  const hole = (x, y, r = 9) => { const lb = $('.dps-lab'); if (lb) lb.remove(); $('.dps-holes').insertAdjacentHTML('beforeend', `<circle cx="${gpF(x)}" cy="${gpF(y)}" r="${r}" fill="#000"/>`); };
   const scratch = amt => {
     if (phase !== 'scratch') return;
     rub = Math.min(RUB, rub + amt);
