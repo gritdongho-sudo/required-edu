@@ -91,7 +91,7 @@ function dpCabinetRound(el, done, ctx) {
   const F = gpFrame(el, `<defs>${dpCabDefs(g)}${dpItemDefs(g)}</defs>
     <g class="pv-world">${dpBath(g)}
       <g class="dp-cab"></g>
-      <g class="dp-tray"><rect x="202" y="163" width="42" height="7" rx="2" fill="#d6d0c4"/>${dpT(223, 161, '먹을 약', { s: 6, c: '#5b5348', w: 700 })}</g>
+      <g class="dp-tray"></g>
       ${dpBin(232, 238)}
       <g class="dp-mom"></g><g class="dp-me"></g><g class="dp-fly"></g>
     </g>`, elDots(items.length));
@@ -102,7 +102,7 @@ function dpCabinetRound(el, done, ctx) {
   const box = gpPanel(F, `<div class="cp-pick dp-pk" id="pk" hidden></div><p class="dp-hint" id="hn">약장 문을 눌러 열어요</p>`);
   const pk = box.querySelector('#pk'), hn = box.querySelector('#hn');
   const itemG = (it, p) => `<g class="dp-it${busy && cur === it.id ? ' on' : ''}" data-i="${it.id}" role="button" tabindex="0" aria-label="${esc(it.n)}" transform="translate(${gpF(p.x)} ${gpF(p.y)}) scale(${gpF(p.s)})" style="cursor:pointer">
-      <rect x="-18" y="-40" width="36" height="42" fill="#fff" opacity="0"/>${dpItem(it.k, DP_TAG[it.id] || '', g)}</g>`;
+      <rect x="-19" y="-41" width="38" height="44" rx="6" fill="#fff3cf" opacity="${busy && cur === it.id ? .85 : 0}"/>${dpItem(it.k, DP_TAG[it.id] || '', g)}</g>`;
   let cur = '';
   const drawCab = () => {
     const inner = open > .3 ? order.filter(it => pos[it.id].on && !pos[it.id].fly).map(it => itemG(it, pos[it.id])).join('') : '';
@@ -141,7 +141,7 @@ function dpCabinetRound(el, done, ctx) {
     });
   };
   const drawPlaced = () => {
-    $('.dp-tray').innerHTML = `<rect x="202" y="163" width="42" height="7" rx="2" fill="#d6d0c4"/>${dpT(223, 161, '먹을 약', { s: 6, c: '#5b5348', w: 700 })}${placed.take.map((it, i) => `<g transform="translate(${212 + i * 20} 166) scale(.55)">${dpItem(it.k, '', g)}</g>`).join('')}`;
+    $('.dp-tray').innerHTML = `<rect x="202" y="163" width="42" height="7" rx="2" fill="#d6d0c4"/><rect x="204" y="184" width="38" height="11" rx="2" fill="#f7f5ef"/>${dpT(223, 192, '먹을 약', { s: 6.4, c: '#5b5348', w: 700 })}${placed.take.map((it, i) => `<g transform="translate(${212 + i * 20} 166) scale(.55)">${dpItem(it.k, '', g)}</g>`).join('')}`;
   };
   let last = 0;
   PV.loop(svg, t => {
@@ -303,4 +303,74 @@ function dpLabelRound(el, done, ctx) {
     }, () => done({ score, max, wrong, skipEnd: true }));
   };
   startPad(F, '약 상자 라벨 돋보기', `질문 ${Q.length}개. 라벨 칸을 눌러 확대하고, 맞는 칸이면 "여기예요!". 찾은 뒤에는 먹어도 되는지 판단해요.`, ask);
+}
+
+// ---- 미션 A-3. 약 시간표: 창밖 하늘과 벽시계가 흐르고, 고른 행동대로 하늘이가 움직여요 (timeRush 장면) ----
+const DP_SKY = [[6, '#f3c9a0', '#fde7c9'], [9, '#9cc3e4', '#dcebf5'], [13, '#7fb2df', '#cfe3f3'], [17, '#e7a876', '#f6d7b0'], [19, '#6a5b8c', '#c98f7d'], [21, '#1f2a48', '#3a4668'], [24, '#151c33', '#262f4a']];
+function dpSkyAt(h) {
+  let a = DP_SKY[0], b = DP_SKY[DP_SKY.length - 1];
+  for (let i = 0; i < DP_SKY.length - 1; i++) if (h >= DP_SKY[i][0] && h <= DP_SKY[i + 1][0]) { a = DP_SKY[i]; b = DP_SKY[i + 1]; break; }
+  const k = (h - a[0]) / Math.max(.01, b[0] - a[0]);
+  const mix = (c1, c2) => '#' + [1, 3, 5].map(j => Math.round(parseInt(c1.substr(j, 2), 16) * (1 - k) + parseInt(c2.substr(j, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  return [mix(a[1], b[1]), mix(a[2], b[2])];
+}
+function dpTimeScene(fit) {
+  fit.classList.add('pv-tm');
+  const g = 'dpt';
+  fit.insertAdjacentHTML('afterbegin', `<svg class="tm-pv" viewBox="0 30 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="집 식탁 옆 창밖으로 하루가 흘러가요. 벽시계가 움직여요" data-calm="1"><defs>
+      <linearGradient id="${g}sky" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0" stop-color="#9cc3e4"/><stop class="s1" offset="1" stop-color="#dcebf5"/></linearGradient>
+      <linearGradient id="${g}wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6d8"/><stop offset="1" stop-color="#e2d6c4"/></linearGradient>
+      <radialGradient id="${g}lamp" cx=".7" cy=".1" r=".7"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".0" class="lp"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world">
+      <rect width="400" height="250" fill="url(#${g}wall)"/>
+      <g class="dp-win"><rect x="46" y="50" width="128" height="100" fill="#8a6c52"/><rect x="52" y="56" width="116" height="88" fill="url(#${g}sky)"/>
+        <g class="dp-sun"></g><path d="M52 124 Q80 112 110 120 T168 116 V144 H52 Z" fill="#8aa39a" opacity=".55"/><path d="M52 132 H168 V144 H52 Z" fill="#6f8579" opacity=".6"/>
+        <path d="M110 56 V144 M52 100 H168" stroke="#8a6c52" stroke-width="4"/><rect x="42" y="148" width="136" height="6" rx="2" fill="#a0806a"/></g>
+      <g class="dp-clock" transform="translate(236 78)"><circle r="21" fill="#fbfaf7" stroke="#6b5a4a" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 -17 V-14" stroke="#6b5a4a" stroke-width="${i % 3 ? 1 : 2}" transform="rotate(${i * 30})"/>`).join('')}<g class="dp-hands"></g><circle r="1.8" fill="#3b2f28"/></g>
+      <path d="M0 196 H400 V250 H0 Z" fill="#b59b7f"/><path d="M0 196 H400" stroke="#9c8268" stroke-width="2"/>
+      <g class="dp-table"><rect x="198" y="168" width="150" height="8" rx="2" fill="#8d6a4e"/><rect x="206" y="176" width="6" height="52" fill="#6f523c"/><rect x="334" y="176" width="6" height="52" fill="#6f523c"/></g>
+      <g class="dp-meal"></g><g class="dp-bag"></g><g class="dp-mom"></g><g class="dp-me"></g><g class="dp-fx"></g>
+      <rect class="dp-night" width="400" height="250" fill="#1a2238" opacity="0"/>
+      <rect width="400" height="250" fill="url(#${g}lamp)"/>
+    </g></svg>`);
+  const svg = fit.querySelector('.tm-pv'), $ = s => svg.querySelector(s);
+  let tag = '', k = 0, P = 0, seg = null, act = '', actT = 0;
+  const me = PV.actor({ x: 280, y: 232, s: .78, flip: true, pose: 'sit', look: DPV.me });
+  const mom = PV.actor({ x: 440, y: 232, s: .78, flip: true, pose: 'idle', look: DPV.mom });
+  const H0 = { time: 7, miss: 15, gap: 12 }, H1 = { time: 22, miss: 22, gap: 17 };
+  const hourAt = () => (H0[tag] ?? 7) + ((H1[tag] ?? 22) - (H0[tag] ?? 7)) * P;
+  let last = 0;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    const h = hourAt(), [c0, c1] = dpSkyAt(h);
+    $('.s0').setAttribute('stop-color', c0); $('.s1').setAttribute('stop-color', c1);
+    const night = h >= 19 ? Math.min(.28, (h - 19) * .1) : 0;
+    $('.dp-night').setAttribute('opacity', gpF(night));
+    const sunX = 52 + (h - 6) / 14 * 116, sunY = 130 - Math.sin(Math.max(0, Math.min(1, (h - 6) / 14)) * Math.PI) * 60;
+    $('.dp-sun').innerHTML = h < 19.5 ? `<circle cx="${gpF(sunX)}" cy="${gpF(sunY)}" r="9" fill="#fff2c4" opacity=".9"/>` : `<circle cx="140" cy="76" r="8" fill="#e9e6d8"/><circle cx="144" cy="73" r="7" fill="${c0}"/>${[[70, 70], [92, 86], [156, 96], [120, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".8"/>`).join('')}`;
+    const mAng = (h % 1) * 360, hAng = (h % 12) / 12 * 360;
+    $('.dp-hands').innerHTML = `<path d="M0 0 V-10" stroke="#3b2f28" stroke-width="2.6" stroke-linecap="round" transform="rotate(${gpF(hAng)})"/><path d="M0 0 V-15" stroke="#3b2f28" stroke-width="1.6" stroke-linecap="round" transform="rotate(${gpF(mAng)})"/>`;
+    const sid = seg ? seg.id : '', meal = ['am', 'lu', 'di'].includes(sid), away = sid === 'sc';
+    $('.dp-meal').innerHTML = meal ? `<ellipse cx="300" cy="166" rx="16" ry="4" fill="#f4f2ee"/><path d="M288 164 Q300 152 312 164 Z" fill="#fbfaf7"/><path d="M290 160 Q300 150 310 160" fill="#f1e7c8"/><ellipse cx="324" cy="166" rx="9" ry="3" fill="#e8e2d6"/><rect x="320" y="156" width="8" height="10" rx="2" fill="#cfe3ee" opacity=".9"/>` : '';
+    $('.dp-bag').innerHTML = away ? '' : `<g transform="translate(366 228)"><path d="M-12 0 V-22 Q-12 -30 0 -30 Q12 -30 12 -22 V0 Z" fill="#4f6f95"/><rect x="-8" y="-16" width="16" height="9" rx="2" fill="#3f5a7a"/></g>`;
+    me.gop = away ? 0 : 1;
+    if (actT > 0) { actT -= dt; if (actT <= 0) act = ''; }
+    if (act === 'take') me.pose = { hip: [0, -48], tilt: 4, head: -8, nf: [40, -4], ff: [36, -4], nh: [24, -112], fh: [30, -78], chair: true };
+    else if (act === 'ask' || act === 'tell') me.pose = PV.reachTo(Object.assign({}, PV.POSE.sit, { chair: true }), me, 330, 150);
+    else if (act === 'bad') me.pose = { hip: [0, -48], tilt: 10, head: 14, nf: [40, -4], ff: [36, -4], nh: [30, -70], fh: [26, -72], chair: true };
+    else me.pose = 'sit';
+    PV.stepActor(me, dt); PV.stepActor(mom, dt);
+    $('.dp-me').innerHTML = PV.drawActor(me, t) + (act === 'take' ? `<g transform="translate(${gpF(me.x - 20)} ${gpF(me.y - 92)})"><rect x="-3" y="-8" width="7" height="10" rx="1.5" fill="#cfe3ee" opacity=".95"/></g>` : '');
+    $('.dp-mom').innerHTML = PV.drawActor(mom, t);
+  });
+  return {
+    start(R) { tag = R.tag; k = 0; P = 0; act = ''; mom.gx = 440; mom.gop = 1; },
+    tick(p, s) { P = p; seg = s; },
+    step(kk, id) {
+      k = kk; act = id === 'take' ? 'take' : (id === 'ask' || id === 'tell') ? 'ask' : ''; actT = 1.6;
+      if (act === 'ask') Object.assign(mom, { gx: 350, gy: 232, sp: 120, then: m => { m.pose = PV.reachTo('reach', m, 320, 150); } });
+      $('.dp-fx').innerHTML = act === 'take' ? `<g>${dpT(me.x - 10, 110, '물과 함께 한 봉', { s: 8, c: '#2f6b47', w: 700 })}</g>` : '';
+      later(svg, 1500, () => { $('.dp-fx').innerHTML = ''; });
+    },
+  };
 }

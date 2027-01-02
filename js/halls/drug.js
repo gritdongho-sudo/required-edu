@@ -416,7 +416,7 @@ function drTime(el, done, ctx) {
   const DOUBLE = { id: 'double', t: '두 봉 한꺼번에 먹기', why: '한 번에 정해진 양만 먹어요. 많이 먹는다고 빨리 낫지 않아요' };
   const SHARE = { id: 'share', t: '친구에게 내 약 나눠 주기', why: '처방받은 약은 처방받은 사람만 먹어요' };
   timeRush(el, done, ctx, {
-    cls: 'tm-drug', pop: '시간 딱!',
+    cls: 'tm-drug', pop: '시간 딱!', scene: (typeof dpOn === 'function' && dpOn()) ? dpTimeScene : null,
     rounds: [
       { tag: 'time', who: '하늘이의 약봉투', q: '감기약 약봉투에 "하루 3번, 식후 30분"이라고 적혀 있어요. 하루가 흘러가요.',
         sec: { e: 16, m: 13, h: 11 },
