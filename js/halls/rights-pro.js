@@ -85,8 +85,8 @@ function rpOfficeBg(g) {
     <rect x="144" y="26" width="112" height="82" rx="2" fill="#8d7a66"/><rect x="148" y="30" width="104" height="74" fill="url(#${g}s)"/><ellipse cx="228" cy="96" rx="30" ry="18" fill="#93ad8a"/><ellipse cx="172" cy="100" rx="22" ry="12" fill="#a9bf9d"/>
     <path d="M200 30 V104 M148 66 H252" stroke="#8d7a66" stroke-width="3"/><path d="M148 104 L120 170 H280 L252 104 Z" fill="#fff6dc" opacity=".16"/>
     <g><rect x="16" y="46" width="84" height="126" fill="#8a6a4e"/><rect x="20" y="50" width="76" height="118" fill="#6f523c"/>${[88, 128].map(y => `<rect x="20" y="${y + 4}" width="76" height="4" fill="#8a6a4e"/>`).join('')}${books}</g>
-    <g><rect x="276" y="32" width="100" height="24" rx="3" fill="#2f3a40"/>${rpT(326, 48, '권리 상담소', { s: 9.6, c: '#f1ead9', w: 800 })}
-      <rect x="284" y="64" width="84" height="52" fill="#fbfaf6"/>${rpT(326, 78, '혼자 참지 않기', { s: 7, w: 800 })}${rpT(326, 92, '고민 1388', { s: 6.6, c: '#4b5060' })}${rpT(326, 104, '일터 1350', { s: 6.6, c: '#4b5060' })}<circle cx="326" cy="64" r="1.8" fill="#a33a2e"/></g>
+    <g><rect x="262" y="22" width="92" height="22" rx="3" fill="#2f3a40"/>${rpT(308, 37, '권리 상담소', { s: 9, c: '#f1ead9', w: 800 })}
+      <rect x="270" y="50" width="76" height="40" fill="#fbfaf6"/>${rpT(308, 62, '혼자 참지 않기', { s: 6.6, w: 800 })}${rpT(290, 78, '1388', { s: 6.6, c: '#4b5060' })}${rpT(326, 78, '1350', { s: 6.6, c: '#4b5060' })}<circle cx="308" cy="50" r="1.8" fill="#a33a2e"/></g>
     <g transform="translate(372 176)"><path d="M-12 0 L-9 -22 H9 L12 0 Z" fill="#a0785a"/><ellipse cx="-6" cy="-34" rx="9" ry="14" fill="#6f8f68"/><ellipse cx="6" cy="-38" rx="8" ry="16" fill="#5d7d58"/><ellipse cx="0" cy="-30" rx="7" ry="11" fill="#7d9c74"/></g>
     <ellipse cx="200" cy="60" rx="150" ry="90" fill="url(#${g}l)"/>`;
 }
@@ -457,7 +457,7 @@ function rpOrderFrame(el) {
     const k = [no, q, chk, all].join('|'); if (k === seen) return; seen = k;
     const idx = /손님 2/.test(no) ? 1 : 0, lk = idx ? RPV.bora : RPV.haneul;
     if (!guest || guest.look !== lk) { guest = PV.actor({ x: 40, y: 200, s: .8, pose: 'idle', look: lk }); Object.assign(guest, { gx: 118, sp: 70, then: a => { a.pose = Object.assign({}, RSIT, { head: 14, nh: [30, -74], fh: [26, -76] }); a.y = 200; } }); }
-    const name = `<g><rect x="12" y="12" width="${[...no].length * 6.6 + 14}" height="16" rx="3" fill="#2f3a40"/>${rpT(19, 23.4, no, { s: 7, c: '#f1ead9', w: 700, a: 'start' })}</g>`;
+    const name = `<g><rect x="152" y="6" width="${[...no].length * 6.6 + 14}" height="16" rx="3" fill="#2f3a40"/>${rpT(159, 17.4, no, { s: 7, c: '#f1ead9', w: 700, a: 'start' })}</g>`;
     if (!chk) fx = name + rpBub(150, 34, [w, ...rpWrap(q, 14)], { s: 7.8, tx: 124, ty: 104 });
     else if (all) { guest.pose = Object.assign({}, PV.POSE.cheer, { nh: [20, -150], fh: [8, -90] }); guest.y = 204; fx = name + rpBub(150, 40, ['"이제 무엇부터 할지', '알겠어요. 고마워요!"'], { s: 7.8, c: '#2f6b47', tx: 124, ty: 98 }); }
     else { guest.pose = Object.assign({}, RSIT, { head: 24, tilt: 12, nh: 'mouth' }); fx = name + rpBub(150, 40, ['"음, 그 순서로 하면', '될까요?"'], { s: 7.8, c: '#8a5a0b', tx: 124, ty: 104 }); }
