@@ -89,32 +89,32 @@ function fmZone(zi, ph, t) {
   let fx = '', who = '';
   if (zi === 0) {
     const n = Math.min(3, Math.floor(ph * 4.2)), L = ['계절에 안 맞는 옷', '잦은 지각과 결석', '"집에 가기 싫어"'];
-    fx = `${fmDesk(150, 280, 184)}<g transform="translate(176 104)"><rect x="2" y="3" width="96" height="74" rx="2" fill="#1f160e" opacity=".14"/><rect width="96" height="74" rx="2" fill="#fbfaf6"/><rect x="38" y="-4" width="20" height="7" rx="2" fill="#8a6a4e"/>${fmT(48, 15, '하린이 걱정 신호', { s: 7.4, w: 800 })}
+    fx = `${fmDesk(126, 262, 184)}<g transform="translate(136 104)"><rect x="2" y="3" width="96" height="74" rx="2" fill="#1f160e" opacity=".14"/><rect width="96" height="74" rx="2" fill="#fbfaf6"/><rect x="38" y="-4" width="20" height="7" rx="2" fill="#8a6a4e"/>${fmT(48, 15, '하린이 걱정 신호', { s: 7.4, w: 800 })}
       ${L.map((l, i) => `<g>${fmT(10, 32 + i * 14, l, { s: 6.4, a: 'start', c: '#3a3f46' })}${i < n ? `<path d="M80 ${28 + i * 14} l3 3 l6 -6" stroke="#2f6b47" stroke-width="1.6" fill="none"/>` : `<rect x="80" y="${24 + i * 14}" width="8" height="8" fill="none" stroke="#c9c2b4" stroke-width=".8"/>`}</g>`).join('')}</g>`;
-    const M = { x: 262, y: 240, s: .84, flip: true }, px = 254, py = 130 + Math.min(2, n) * 14 + Math.sin(t * 2) * 1.5;
+    const M = { x: 278, y: 240, s: .84, flip: true }, px = 236, py = 130 + Math.min(2, n) * 14 + Math.sin(t * 2) * 1.5;
     who = fmP(PV.reachTo('stand', M, px, py), { x: M.x, y: M.y, scale: M.s, flip: true, ...FMV.me });
   } else if (zi === 1) {
     const T = [['무서워', '#b8aecb'], ['외로워', '#a9bccd'], ['걱정돼', '#aec4ad'], ['내 탓 같아', '#d7b1a8']], n = Math.min(4, 1 + Math.floor(ph * 4));
     fx = `<path d="M150 84 Q214 100 280 84" stroke="#8d8578" stroke-width="1.2" fill="none"/>` + T.slice(0, n).map(([tx, c], i) => { const x = 164 + i * 30, sw = Math.sin(t * 1.2 + i) * 3; return `<g transform="translate(${x} ${88 + Math.sin(i * 1.7) * 3}) rotate(${fmF(sw)})"><path d="M0 0 V6" stroke="#8d8578" stroke-width=".8"/><rect x="-13" y="6" width="26" height="30" rx="2" fill="#fbfaf6"/><rect x="-13" y="6" width="26" height="5" fill="${c}"/>${fmT(0, 24, tx.length > 3 ? tx.slice(0, 2) : tx, { s: 6.2, w: 700 })}${tx.length > 3 ? fmT(0, 32, tx.slice(3), { s: 6.2, w: 700 }) : ''}</g>`; }).join('')
       + fmTag(214, 146, '어떤 마음도 괜찮아', { s: 7 });
     const M = { x: 272, y: 240, s: .84, flip: true };
-    who = fmP(PV.reachTo('stand', M, 164 + (n - 1) * 30 + 4, 104), { x: M.x, y: M.y, scale: M.s, flip: true, ...FMV.me });
+    who = fmP(PV.reachTo("stand", M, 164 + (n - 1) * 30 + 2, 90), { x: M.x, y: M.y, scale: M.s, flip: true, ...FMV.me });
   } else if (zi === 2) {
-    const q = PV.ease(Math.min(1, Math.max(0, (ph - .25) / .5))), sx = 250, sy = 128, tx = 190, ty = 130;
+    const q = PV.ease(Math.min(1, Math.max(0, (ph - .25) / .5))), sx = 262, sy = 128, tx = 204, ty = 130;
     const ex = sx + (tx - sx) * q, ey = sy + (ty - sy) * q - Math.sin(q * Math.PI) * 26;
-    fx = fmPost(160, 196, .9, { lab: '학교', sub: '평일 낮', c: '#b08a4e' }) + fmPost(196, 196, .9, { lab: '1388', sub: '24시간', c: '#4f8060', glow: q > .95 ? .7 : 0 }) + fmPost(232, 196, .9, { lab: '112', sub: '지금 위험', c: '#3f7391' })
-      + (q < .98 ? fmEnv(ex, ey, .9, -10 + q * 20) : '') + (q > .95 ? fmTag(196, 90, '밤에도 열려 있어요', { s: 7, c: '#2f6b47', tx: 196, ty: 108 }) : '');
-    const M = { x: 276, y: 240, s: .84, flip: true };
+    fx = fmPost(164, 196, .9, { lab: '학교', sub: '평일 낮', c: '#b08a4e' }) + fmPost(206, 196, .9, { lab: '1388', sub: '24시간', c: '#4f8060', glow: q > .95 ? .7 : 0 }) + fmPost(248, 196, .9, { lab: '112', sub: '지금 위험', c: '#3f7391' })
+      + (q < .98 ? fmEnv(ex, ey, .9, -10 + q * 20) : '') + (q > .95 ? fmTag(206, 90, '밤에도 열려 있어요', { s: 7, c: '#2f6b47', tx: 206, ty: 108 }) : '');
+    const M = { x: 284, y: 240, s: .84, flip: true };
     who = fmP(q < .3 ? PV.reachTo('stand', M, sx, sy + 6) : 'idle', { x: M.x, y: M.y, scale: M.s, flip: true, ...FMV.me });
   } else {
     const up = PV.ease(Math.min(1, ph * 1.6)), give = PV.ease(Math.min(1, Math.max(0, (ph - .2) / .3)));
-    fx = `<g><rect x="150" y="196" width="130" height="6" rx="2" fill="#8a6a4e"/><path d="M158 202 V224 M272 202 V224" stroke="#6f523c" stroke-width="4"/><rect x="150" y="176" width="130" height="5" rx="2" fill="#8a6a4e" opacity=".8"/></g>`
-      + `<g transform="translate(286 190)"><path d="M-5 0 h10 l-1 -12 h-8 Z" fill="#d8cdb8"/>${[0, 1].map(i => `<path d="M${-2 + i * 4} -14 q-2 -5 0 -10" stroke="#fff" stroke-opacity="${fmF(.4 + .3 * Math.sin(t * 1.5 + i))}" stroke-width="1" fill="none"/>`).join('')}</g>`;
-    const H = { x: 244, y: 236, s: .8, flip: true }, M = { x: 184, y: 236, s: .8 };
+    fx = `<g><rect x="118" y="196" width="170" height="6" rx="2" fill="#8a6a4e"/><path d="M126 202 V224 M280 202 V224" stroke="#6f523c" stroke-width="4"/><rect x="118" y="176" width="170" height="5" rx="2" fill="#8a6a4e" opacity=".8"/></g>`
+      + `<g transform="translate(212 195)"><path d="M-5 0 h10 l-1 -12 h-8 Z" fill="#d8cdb8"/>${[0, 1].map(i => `<path d="M${-2 + i * 4} -14 q-2 -5 0 -10" stroke="#fff" stroke-opacity="${fmF(.4 + .3 * Math.sin(t * 1.5 + i))}" stroke-width="1" fill="none"/>`).join('')}</g>`;
+    const H = { x: 266, y: 236, s: .8, flip: true }, M = { x: 150, y: 236, s: .8 };
     who = fmP(fmSit({ head: 24 - up * 20, tilt: 10 - up * 6, nh: [34 - give * 10, -76 - give * 8] }), { x: H.x, y: H.y, scale: H.s, flip: true, ...FMV.harin })
       + fmP(fmSit({ nh: [34 + give * 22, -84 - give * 6] }), { x: M.x, y: M.y, scale: M.s, ...FMV.me })
       + (give > .1 ? fmEnv(M.x + (34 + give * 22) * M.s + 6, M.y - (84 + give * 6) * M.s, .7, -6, { seal: true }) : '')
-      + (ph > .45 ? fmSay({ x: M.x, y: M.y, s: M.s }, '선생님께 같이 가자') : '') + (ph > .72 ? fmTag(244, 96, '응', { tx: 244, ty: 110 }) : '');
+      + (ph > .45 ? fmSay({ x: M.x, y: M.y, s: M.s }, '선생님께 같이 가자') : '') + (ph > .72 ? fmTag(266, 96, '응', { tx: 266, ty: 110 }) : '');
   }
   return { fx, who };
 }
