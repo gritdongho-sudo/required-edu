@@ -152,7 +152,7 @@ const VPM_Z = {
   cheer: { x: 74, y: 140, r: [34, 90, 84, 70], lab: [74, 84] },
   photo: { x: 150, y: 140, r: [120, 100, 62, 56], lab: [150, 94] },
   door: { x: 276, y: 110, r: [252, 60, 50, 66], lab: [276, 52] },
-  water: { x: 326, y: 176, r: [294, 124, 66, 72], lab: [326, 118] },
+  water: { x: 326, y: 176, r: [294, 124, 66, 72], lab: [314, 118] },
   relay: { x: 218, y: 212, r: [176, 150, 90, 86], lab: [218, 146] },
   phone: { x: 90, y: 222, r: [54, 160, 74, 80], lab: [90, 154] },
 };
@@ -178,7 +178,7 @@ function vpMapBg(g) {
 }
 function vpMapFrame(el, ctx, ZONES) {
   const g = 'vpm';
-  const F = gpFrame(el, `<g class="pv-world">${vpMapBg(g)}<g class="vpm-glow"></g><g class="vpm-act"></g><g class="vpm-tag"></g><g class="vpm-th">${vpThermo(132, 24, 44, vqTemp(ctx), g, 1)}</g></g>`, '', 'vp-map');
+  const F = gpFrame(el, `<g class="pv-world">${vpMapBg(g)}<g class="vpm-glow"></g><g class="vpm-act"></g><g class="vpm-tag"></g><g class="vpm-th">${vpThermo(128, 30, 34, vqTemp(ctx), g, 1)}</g></g>`, '', 'vp-map');
   const svg = F.svg, fit = el.querySelector('.gp-fit');
   svg.setAttribute('aria-label', '체육대회 날 운동장. 응원석 천막, 단체 사진 자리, 탈의실 앞, 물 마시는 곳, 계주 출발선, 벤치가 있어요');
   fit.insertAdjacentHTML('beforeend', `<div class="vpm-hits">${ZONES.map(z => `<button type="button" class="vq-zone vpm-z" data-z="${z.id}" aria-label="${z.n}, 괜찮아요"><span class="vq-zq" hidden></span><i class="vq-fuse" aria-hidden="true"></i></button>`).join('')}</div>`);
@@ -219,7 +219,7 @@ function vpMapFrame(el, ctx, ZONES) {
     });
   }) : null;
   if (obs) obs.observe(fit.querySelector('.vpm-hits'), { subtree: true, attributes: true, attributeFilter: ['class'] });
-  const thObs = typeof MutationObserver === 'function' ? new MutationObserver(() => { svg.querySelector('.vpm-th').innerHTML = vpThermo(132, 24, 44, ctx.state.temp, g, 1); }) : null;
+  const thObs = typeof MutationObserver === 'function' ? new MutationObserver(() => { svg.querySelector('.vpm-th').innerHTML = vpThermo(128, 30, 34, ctx.state.temp, g, 1); }) : null;
   if (thObs) thObs.observe(el.querySelector('#th'), { childList: true, subtree: true });
   let last = 0;
   PV.loop(svg, t => {
@@ -243,6 +243,46 @@ function vpMapFrame(el, ctx, ZONES) {
     svg.querySelector('.vpm-glow').innerHTML = glow;
     svg.querySelector('.vpm-act').innerHTML = all.sort((p, q) => p.y - q.y).map(a => PV.drawActor(a, t)).join('');
     svg.querySelector('.vpm-tag').innerHTML = tag;
+  });
+  return F;
+}
+
+// ---- 2-2. 말 방패: 교실 뒷줄 친구들 자리에서 말이 날아와 앞자리 지호에게 가요. 막으면 부서지고, 닿으면 지호 자세가 달라져요 ----
+function vpShieldFrame(el, people) {
+  const g = 'vpsh', U = [.12, .31, .5, .69, .88], D = .6;
+  const seat = i => ({ x: PV.floorX(U[i], D + .06), y: PV.floorY(D + .06), s: PV.scaleAt(D + .06) * .92 });
+  const looks = [VPV.junseo, VPV.haeun, VPV.minjae, VPV.kids[1], VPV.kids[3]];
+  const back = people.map((p, i) => { const s = seat(i); return vpP(Object.assign({}, PV.POSE.sit), { x: s.x + 12 * s.s, y: s.y, scale: s.s, flip: i > 2, ...looks[i] }); }).join('') + U.map(u => PV.desk(u, D)).join('');
+  const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, boardText: '체육대회 다음 날' })}${PV.desk(.5, .86)}${PV.desk(.2, .86)}${PV.desk(.8, .86)}${back}
+      ${people.map((p, i) => { const s = seat(i); return `<g transform="translate(${vpF(s.x)} ${vpF(s.y - 118 * s.s)})"><rect x="-13" y="-7" width="26" height="12" rx="3" fill="#fbfaf6" opacity=".92"/>${vpT(0, 2, p.n, { s: 6.4, w: 700 })}</g>`; }).join('')}
+      <g class="vpsh-glow"></g><g class="vpsh-jh"></g>${PV.desk(.5, .08)}</g>`, '', 'vp-shield');
+  const svg = F.svg, fit = el.querySelector('.gp-fit');
+  svg.setAttribute('aria-label', '체육대회 다음 날 교실. 뒷줄에 친구 다섯 명이 앉아 있고, 맨 앞자리에 지호가 앉아 있어요');
+  fit.insertAdjacentHTML('beforeend', '<div class="v-sky vpsh-sky" id="sk" aria-live="polite"></div>');
+  gpPanel(F, `<div class="vpsh-mood"><span>지호 마음</span><div class="vpsh-bar"><i id="hp"></i></div><b id="mv">30</b></div><div id="jf" hidden></div>`, 'vpsh-pn');
+  const JX = 204, JY = 246, JS = .96;
+  const map = (x, y) => { const w = fit.clientWidth, h = fit.clientHeight, k = Math.max(w / 400, h / 250); return [(w - 400 * k) / 2 + x * k, (h - 250 * k) / 2 + y * k]; };
+  const sk = el.querySelector('#sk');
+  const aim = b => {
+    const i = Math.max(0, Math.min(4, Math.round((parseFloat(b.style.getPropertyValue('--x')) - 10) / 20))), s = seat(i);
+    const [sx, sy] = map(s.x, s.y - 100 * s.s), [ex, ey] = map(JX - 10, JY - 150 * JS);
+    b.style.setProperty('--sx', sx + 'px'); b.style.setProperty('--sy', sy + 'px'); b.style.setProperty('--ex', ex + 'px'); b.style.setProperty('--ey', ey + 'px');
+  };
+  if (typeof MutationObserver === 'function') new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.classList && n.classList.contains('v-word') && aim(n)))).observe(sk, { childList: true });
+  let mood = 30, last = 0, hit = 0, hurt = 0;
+  const jh = PV.actor({ x: JX, y: JY, s: JS, pose: Object.assign({}, PV.POSE.sit, { head: 26, tilt: 14 }), look: VPV.jiho });
+  const pose = () => { const k = mood / 100; jh.pose = Object.assign({}, PV.POSE.sit, { tilt: vpF(16 - k * 12), head: vpF(32 - k * 36), nh: [34, vpF(-70 - k * 8)], fh: [30, vpF(-72 - k * 8)] }); };
+  pose();
+  const hp = el.querySelector('#hp');
+  if (typeof MutationObserver === 'function') new MutationObserver(() => {
+    const m = Math.round((parseFloat((hp.style.transform.match(/scaleX\(([\d.]+)\)/) || [])[1]) || 0) * 100);
+    if (m !== mood) { if (m > mood) hit = performance.now(); else hurt = performance.now(); mood = m; pose(); el.querySelector('#mv').textContent = m; }
+  }).observe(hp, { attributes: true, attributeFilter: ['style'] });
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; PV.stepActor(jh, dt);
+    const now = performance.now(), warm = Math.max(0, 1 - (now - hit) / 1200), cold = Math.max(0, 1 - (now - hurt) / 1200);
+    svg.querySelector('.vpsh-jh').innerHTML = PV.drawActor(jh, t);
+    svg.querySelector('.vpsh-glow').innerHTML = (warm ? `<ellipse cx="${JX}" cy="${JY - 70}" rx="${vpF(70 + warm * 20)}" ry="60" fill="#f4d48a" opacity="${vpF(warm * .45)}"/>` : '') + (cold ? `<rect width="400" height="250" fill="#283040" opacity="${vpF(cold * .22)}"/>` : '');
   });
   return F;
 }

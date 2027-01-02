@@ -199,7 +199,7 @@ function violenceClass(el, done, ctx) {
   const q = shuffle(HURT.map(x => ({ ...x, hurt: true })).concat(KIND));
   const SPD = { e: [1500, 4200], m: [1250, 3500], h: [1000, 2900] }[lv()];
   let sent = 0, live = 0, mood = 30, score = 0, over = false; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit v-room v-shield">
+  const F = typeof vpOn === 'function' && vpOn() ? vpShieldFrame(el, people) : elFrame(el, `<div class="el-fit v-room v-shield">
       <div class="v-board">칠판 <small>${lv() === 'e' ? '5학년 2반' : '2학년 3반'}</small></div>
       <div class="v-desks v-row">${people.map(p => `<div class="v-desk"><span class="v-fig">${person(p.c)}</span><b>${p.n}</b></div>`).join('')}</div>
       <div class="v-sky" id="sk" aria-live="polite"></div>
