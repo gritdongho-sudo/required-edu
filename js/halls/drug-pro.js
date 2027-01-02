@@ -1,0 +1,307 @@
+// 내 몸 지킴 작전(약물·흡연·음주 예방관) 새 디자인. body.skin-pro 일 때만 쓰여요. 판정과 점수는 drug.js 와 같아요.
+// 장면 그림은 pro-scene.js(PV)와 gamble-pro.js 의 틀(gpFrame, gpPanel)을 씁니다. 모든 인물, 약 이름, 가게는 가상입니다.
+const dpOn = () => typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on() && typeof gpFrame === 'function';
+const DPV = {
+  me: { shirt: '#5e7f63', pants: '#2f3540', tone: 0, style: 'bob', hair: 1 },
+  mom: { shirt: '#8c6a7a', pants: '#3b3a44', tone: 0, style: 'bob', hair: 1, sleeve: 'long' },
+  sis: { shirt: '#b08a4e', pants: '#3a3f48', tone: 0, style: 'long', hair: 2 },
+  senior: { shirt: '#3f4a5c', pants: '#2b2f36', tone: 1, style: 'short', hair: 0 },
+  senior2: { shirt: '#7a4f45', pants: '#2f3036', tone: 2, style: 'short', hair: 2 },
+  friend: { shirt: '#c07c52', pants: '#343a44', tone: 1, style: 'tail', hair: 1 },
+  clerk: { shirt: '#4f7a6a', pants: '#2b2f36', tone: 2, style: 'short', hair: 1, sleeve: 'long' },
+  man: { shirt: '#5b5f66', pants: '#2b2f36', tone: 1, style: 'short', hair: 2, sleeve: 'long' },
+  man2: { shirt: '#6c5b7a', pants: '#2f3540', tone: 2, style: 'short', hair: 0, sleeve: 'long' },
+  kids: [
+    { shirt: '#8a5a64', tone: 1, style: 'tail', hair: 1 }, { shirt: '#5d7d68', tone: 2, style: 'short', hair: 2 },
+    { shirt: '#7a6b94', tone: 0, style: 'bob' }, { shirt: '#b08a4e', tone: 1, style: 'short' }, { shirt: '#4d6a86', tone: 2, style: 'long', hair: 3 },
+    { shirt: '#9c6b4a', tone: 0, style: 'short', hair: 1 },
+  ],
+};
+const dpT = (x, y, t, o = {}) => PV.text(x, y, esc(String(t)), Object.assign({ c: '#23262c' }, o));
+
+// ---- 약과 먹을거리 그림: 바닥 가운데가 (0, 0) ----
+function dpItem(k, tag, g) {
+  const lab = (y, w, t, c = '#3b3f46') => `<rect x="${-w / 2}" y="${y}" width="${w}" height="9" rx="1.2" fill="#fbfaf6"/>${dpT(0, y + 6.6, t, { s: 5.6, c, w: 700 })}`;
+  return {
+    bottle: `<ellipse cx="0" cy="0" rx="12" ry="2.4" fill="#000" opacity=".18"/><rect x="-10" y="-30" width="20" height="30" rx="3.5" fill="url(#${g}amber)"/><rect x="-7" y="-36" width="14" height="7" rx="1.6" fill="#f3f1ec"/><path d="M-7 -33 h14" stroke="#d6d2c8" stroke-width=".8"/>${lab(-22, 18, tag)}<rect x="-8" y="-29" width="3" height="26" rx="1.5" fill="#fff" opacity=".25"/>`,
+    box: `<ellipse cx="0" cy="0" rx="16" ry="2.4" fill="#000" opacity=".18"/><path d="M-15 0 V-26 L-11 -30 H17 V-4 L13 0 Z" fill="#dfe4ea"/><rect x="-15" y="-26" width="28" height="26" fill="#f7f8fa"/><path d="M13 -26 L17 -30 V-4 L13 0 Z" fill="#c7cdd5"/><rect x="-15" y="-19" width="28" height="5" fill="#6f8fb0"/>${lab(-12, 24, tag)}`,
+    pouch: `<ellipse cx="0" cy="0" rx="13" ry="2.4" fill="#000" opacity=".18"/><path d="M-12 0 L-13 -28 L-10 -31 L-7 -28 L-4 -31 L-1 -28 L2 -31 L5 -28 L8 -31 L11 -28 L13 -31 L12 0 Z" fill="url(#${g}foil)"/><ellipse cx="0" cy="-19" rx="6" ry="5" fill="#f7c7d6"/><circle cx="-2" cy="-20" r="1.6" fill="#e27d9c"/><circle cx="2" cy="-18" r="1.6" fill="#f0a35e"/>${lab(-11, 22, tag, '#8a2f4a')}`,
+    pill: `<ellipse cx="0" cy="0" rx="12" ry="2.4" fill="#000" opacity=".18"/><path d="M-11 0 V-27 H11 V0 Z" fill="#eef2f4" opacity=".92"/><path d="M-11 -27 H11 V-23 H-11 Z" fill="#c23b3b"/><ellipse cx="-4" cy="-14" rx="3.2" ry="2" fill="#f2f2f2" stroke="#c9cdd2" stroke-width=".6"/><ellipse cx="3" cy="-11" rx="3.2" ry="2" fill="#f4d46a"/><ellipse cx="4" cy="-17" rx="3.2" ry="2" fill="#f2f2f2" stroke="#c9cdd2" stroke-width=".6"/>${lab(-8, 20, tag, '#7a2323')}`,
+    candy: `<ellipse cx="0" cy="0" rx="14" ry="2.4" fill="#000" opacity=".16"/><g transform="translate(0 -9)"><path d="M-7 0 L-15 -5 L-14 5 Z M7 0 L15 -5 L14 5 Z" fill="#f2c14e"/><ellipse cx="0" cy="0" rx="8" ry="6.5" fill="#d9584b"/><path d="M-4 -3 Q0 -6 4 -3" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/></g>${lab(-27, 20, tag)}`,
+  }[k] || '';
+}
+const dpItemDefs = g => `<linearGradient id="${g}amber" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b26b22"/><stop offset=".5" stop-color="#d48a35"/><stop offset="1" stop-color="#8f4f18"/></linearGradient>
+  <linearGradient id="${g}foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dbe6"/><stop offset=".5" stop-color="#d9a9c0"/><stop offset="1" stop-color="#b27a96"/></linearGradient>`;
+const DP_TAG = { mine: '처방 · 하늘', sis: '처방 · 바다', old: '기한 지남', study: '공부약', jelly: '젤리', candy: '사탕', cold: '어린이용' };
+
+// ---- 욕실: 거울 약장, 세면대, 문 옆 엄마, 폐의약품 수거함 ----
+function dpBath(g) {
+  let tiles = '';
+  for (let y = 0; y < 196; y += 22) for (let x = (y / 22) % 2 ? -11 : 0; x < 400; x += 22) tiles += `<rect x="${x + .6}" y="${y + .6}" width="20.8" height="20.8" fill="#e3e8ea"/>`;
+  return `<rect width="400" height="250" fill="#cdd5d8"/>${tiles}
+    <rect width="400" height="250" fill="url(#${g}lite)"/>
+    <path d="M0 196 H400 V250 H0 Z" fill="#b9b2a6"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<path d="M${i * 48 - 20} 196 L${i * 56 - 60} 250" stroke="#a39b8e" stroke-width="1"/>`).join('')}<path d="M0 214 H400 M0 234 H400" stroke="#a39b8e" stroke-width=".8"/>
+    <path d="M0 196 H400" stroke="#9a9286" stroke-width="2"/>
+    <g class="dp-door"><rect x="316" y="40" width="70" height="158" fill="#8a6c52"/><rect x="320" y="44" width="62" height="154" fill="#a5856a"/><rect x="326" y="52" width="50" height="60" rx="2" fill="#977860"/><rect x="326" y="122" width="50" height="66" rx="2" fill="#977860"/><circle cx="328" cy="124" r="2.6" fill="#d6c39a"/></g>
+    <g class="dp-sink"><rect x="70" y="170" width="188" height="12" rx="3" fill="#f4f4f1"/><rect x="82" y="182" width="164" height="16" fill="#e7e6e1"/><path d="M130 170 Q164 180 198 170" fill="#d9dcdb"/><path d="M160 158 V170 M160 158 H172 V162" stroke="#b9c0c6" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="92" y="160" width="10" height="10" rx="2" fill="#7fb3c9"/><path d="M212 170 V150 L218 146" stroke="#e4b24e" stroke-width="3" fill="none"/><rect x="226" y="158" width="14" height="12" rx="2" fill="#f0efe9"/></g>`;
+}
+// 거울 약장. open 0~1: 문이 열리는 정도
+function dpCab(g, open, inner) {
+  const X0 = 96, X1 = 236, Y0 = 30, Y1 = 150, W = (X1 - X0) / 2, o = Math.max(0, Math.min(1, open));
+  const door = (x, dir) => {
+    const w = W * (1 - o * .82), x2 = dir < 0 ? x - w : x + w, sk = o * 10;
+    return `<path d="M${x} ${Y0} L${gpF(x2)} ${gpF(Y0 - sk * .4)} L${gpF(x2)} ${gpF(Y1 + sk * .4)} L${x} ${Y1} Z" fill="url(#${g}mir)" stroke="#9aa3a9" stroke-width="1.2"/>
+      <path d="M${gpF(x + (x2 - x) * .2)} ${Y0 + 8} L${gpF(x + (x2 - x) * .55)} ${Y0 + 8} L${gpF(x + (x2 - x) * .25)} ${Y1 - 10} L${gpF(x + (x2 - x) * .08)} ${Y1 - 10} Z" fill="#fff" opacity="${gpF(.28 - o * .18)}"/>
+      <rect x="${gpF(x2 + (dir < 0 ? 4 : -7))}" y="${(Y0 + Y1) / 2 - 8}" width="3" height="16" rx="1.5" fill="#c3c8cc" opacity="${gpF(1 - o)}"/>`;
+  };
+  return `<rect x="${X0 - 4}" y="${Y0 - 4}" width="${X1 - X0 + 8}" height="${Y1 - Y0 + 8}" rx="3" fill="#000" opacity=".12" transform="translate(3 4)"/>
+    <rect x="${X0 - 4}" y="${Y0 - 4}" width="${X1 - X0 + 8}" height="${Y1 - Y0 + 8}" rx="3" fill="#f1f0ec"/>
+    <rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="#d9d6ce"/>
+    <rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="8" fill="#000" opacity=".1"/>
+    ${[70, 110].map(y => `<rect x="${X0}" y="${y}" width="${X1 - X0}" height="4" fill="#f4f3ef"/><rect x="${X0}" y="${y + 4}" width="${X1 - X0}" height="2" fill="#000" opacity=".12"/>`).join('')}
+    <g class="dp-inside">${inner}</g>
+    ${o < 1 ? door(X0 + W, -1) + door(X0 + W, 1) : door(X0, 1) + door(X1, -1)}`;
+}
+const dpCabDefs = g => `<linearGradient id="${g}mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7eef2"/><stop offset=".5" stop-color="#c8d3da"/><stop offset="1" stop-color="#aebcc5"/></linearGradient>
+  <radialGradient id="${g}lite" cx=".4" cy=".1" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+// 폐의약품 수거함
+const dpBin = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="26" ry="4" fill="#000" opacity=".2"/><path d="M-22 0 V-42 H22 V0 Z" fill="#3f7a58"/><path d="M22 -42 L28 -46 V-4 L22 0 Z" fill="#2f5e43"/><path d="M-22 -42 L-16 -46 H28 L22 -42 Z" fill="#4f9169"/>
+  <rect x="-12" y="-38" width="24" height="4" rx="2" fill="#1f3d2c"/><rect x="-18" y="-28" width="36" height="16" rx="2" fill="#f3f1ea"/>${dpT(0, -22.4, '폐의약품', { s: 5.8, c: '#2f5e43', w: 800 })}${dpT(0, -15.6, '수거함', { s: 5.8, c: '#2f5e43', w: 800 })}</g>`;
+
+// ---- 미션 A-1. 우리 집 약장 ----
+function dpCabinetRound(el, done, ctx) {
+  const ACT = { take: '설명대로 먹어도 돼요', tell: '먹지 않고 어른에게 알려요', ret: '약국·보건소 수거함에 가져가요' };
+  const HINT = { take: '이건 먹으면 안 되는 것이에요', tell: '이건 정해진 대로 쓰면 되는 약이에요', ret: '버리기 전에 생각해 봐요. 이건 지금 먹으면 안 되는 것이에요' };
+  const items = pickLv([
+    { id: 'mine', k: 'bottle', n: '처방약 · 김하늘(나)', a: 'take', why: '내 처방약은 의사, 약사가 알려 준 양과 때에 맞춰 먹어요' },
+    { id: 'sis', k: 'box', n: '처방약 · 김바다(언니)', a: 'tell', why: '처방약은 그 사람 몸과 증상에 맞춘 약이에요. 비슷하게 아파도 남의 약은 먹지 않아요' },
+    { id: 'old', k: 'bottle', n: '사용기한 지난 감기약', a: 'ret', why: '사용기한이 지난 약은 먹지 않고, 약국이나 보건소 같은 폐의약품 수거함에 가져가요' },
+    { id: 'study', k: 'pill', n: '친구가 준 "공부 잘되는 약"', a: 'tell', why: '처방 없이 먹는 집중력 약은 몸에 위험하고 법에 어긋날 수 있어요', lv: 'mh' },
+    { id: 'jelly', k: 'pouch', n: 'SNS에서 산 "살 빠지는 젤리"', a: 'tell', why: '어디서 만들었는지 모르는 제품에는 위험한 성분이 들어 있을 수 있어요', lv: 'mh' },
+    { id: 'candy', k: 'candy', n: '모르는 사람이 준 사탕', a: 'tell', why: '모르는 사람이 준 먹을거리는 먹지 않고 어른에게 알려요', lv: 'e' },
+    { id: 'cold', k: 'box', n: '어린이 감기약 (어른과 함께)', a: 'take', why: '어른과 함께 설명서의 양과 때를 지켜 먹어요', lv: 'e' },
+  ]);
+  const order = shuffle(items), g = 'dpc';
+  // 선반 자리: 위 칸 2개, 가운데 칸 2개, 아래 칸 1~2개
+  const SLOT = [[130, 70], [200, 70], [130, 110], [200, 110], [166, 150], [214, 150]];
+  const DEST = { take: [222, 168], tell: [348, 120], ret: [286, 204] };
+  const pos = {}; order.forEach((it, i) => { pos[it.id] = { x: SLOT[i][0], y: SLOT[i][1], s: 1, on: true, fly: null }; });
+  let open = 0, opening = false, cnt = 0, score = 0, busy = false; const wrong = [], placed = { take: [], tell: [], ret: [] };
+  const F = gpFrame(el, `<defs>${dpCabDefs(g)}${dpItemDefs(g)}</defs>
+    <g class="pv-world">${dpBath(g)}
+      <g class="dp-cab"></g>
+      <g class="dp-tray"><rect x="202" y="163" width="42" height="7" rx="2" fill="#d6d0c4"/>${dpT(223, 161, '먹을 약', { s: 6, c: '#5b5348', w: 700 })}</g>
+      ${dpBin(286, 236)}
+      <g class="dp-mom"></g><g class="dp-me"></g><g class="dp-fly"></g>
+    </g>`, elDots(items.length));
+  F.svg.setAttribute('aria-label', '욕실 거울 약장 앞에 내가 서 있어요. 문 옆에 엄마가 있고, 바닥에 폐의약품 수거함이 있어요');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  const me = PV.actor({ x: 262, y: 240, s: .82, flip: true, pose: 'idle', look: DPV.me });
+  const mom = PV.actor({ x: 352, y: 228, s: .74, flip: true, pose: 'idle', look: DPV.mom });
+  const box = gpPanel(F, `<div class="cp-pick dp-pk" id="pk" hidden></div><p class="dp-hint" id="hn">약장 문을 눌러 열어요</p>`);
+  const pk = box.querySelector('#pk'), hn = box.querySelector('#hn');
+  const itemG = (it, p) => `<g class="dp-it${busy && cur === it.id ? ' on' : ''}" data-i="${it.id}" role="button" tabindex="0" aria-label="${esc(it.n)}" transform="translate(${gpF(p.x)} ${gpF(p.y)}) scale(${gpF(p.s)})" style="cursor:pointer">
+      <rect x="-18" y="-40" width="36" height="42" fill="#fff" opacity="0"/>${dpItem(it.k, DP_TAG[it.id] || '', g)}</g>`;
+  let cur = '';
+  const drawCab = () => {
+    const inner = open > .3 ? order.filter(it => pos[it.id].on && !pos[it.id].fly).map(it => itemG(it, pos[it.id])).join('') : '';
+    $('.dp-cab').innerHTML = `<g role="button" tabindex="0" aria-label="약장 문 열기" class="dp-cabbtn" style="cursor:pointer">${dpCab(g, open, inner)}</g>`;
+    $('.dp-cab').querySelectorAll('.dp-it').forEach(b => { b.onclick = e => { e.stopPropagation(); choose(b.dataset.i); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(b.dataset.i); } }; });
+  };
+  const openCab = () => {
+    if (open > 0 || opening) return; opening = true; SFX.card && SFX.card();
+    me.pose = PV.reachTo('reach', me, 170, 92);
+    PV.tween(svg, 650, k => { open = PV.ease(k); drawCab(); }, () => { open = 1; me.pose = 'idle'; drawCab(); hn.textContent = '약과 먹을거리를 하나씩 눌러 살펴봐요'; F.say('약과 먹을거리를 하나씩 눌러 살펴봐요', true); });
+  };
+  svg.addEventListener('click', e => { if (e.target.closest('.dp-cabbtn') && !e.target.closest('.dp-it')) openCab(); });
+  svg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('dp-cabbtn')) { e.preventDefault(); openCab(); } });
+  F.say('감기 기운이 있어요. 약장 문을 눌러 열어요');
+  const choose = id => {
+    if (open < 1 || busy) return;
+    const it = items.find(x => x.id === id); if (!pos[id].on) return;
+    busy = true; cur = id; drawCab(); hn.textContent = '';
+    me.pose = PV.reachTo('reach', me, pos[id].x, pos[id].y - 14);
+    pickAsk(F, pk, it.n, Object.keys(ACT).map(a => ({ t: ACT[a], ok: a === it.a, why: a === it.a ? it.why : HINT[a] })), first => {
+      if (first) score++; else wrong.push(it.id);
+      const p = pos[id], d = DEST[it.a], n = placed[it.a].length, x0 = p.x, y0 = p.y;
+      const tx = d[0] + (it.a === 'take' ? (n - .5) * 12 : it.a === 'ret' ? 0 : -14), ty = d[1];
+      p.fly = true; drawCab();
+      me.pose = it.a === 'tell' ? PV.reachTo('point', me, 330, 150) : 'idle';
+      if (it.a === 'tell') { mom.pose = PV.reachTo('reach', mom, 330, 150); }
+      PV.tween(svg, 700, k => {
+        const e = PV.ease(k), x = x0 + (tx - x0) * e, y = y0 + (ty - y0) * e - Math.sin(k * Math.PI) * 40, s = 1 - (it.a === 'ret' ? .5 : .25) * e;
+        $('.dp-fly').innerHTML = `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})">${dpItem(it.k, DP_TAG[it.id] || '', g)}</g>`;
+      }, () => {
+        $('.dp-fly').innerHTML = ''; p.on = false; p.fly = null; placed[it.a].push(it);
+        mom.pose = it.a === 'tell' ? 'idle' : mom.pose; busy = false; cur = '';
+        cnt++; elFill(F, cnt); drawCab(); drawPlaced();
+        if (cnt === items.length) later(el, 1100, end); else hn.textContent = '다음 것을 눌러요';
+      });
+    });
+  };
+  const drawPlaced = () => {
+    $('.dp-tray').innerHTML = `<rect x="202" y="163" width="42" height="7" rx="2" fill="#d6d0c4"/>${dpT(223, 161, '먹을 약', { s: 6, c: '#5b5348', w: 700 })}${placed.take.map((it, i) => `<g transform="translate(${212 + i * 20} 166) scale(.55)">${dpItem(it.k, '', g)}</g>`).join('')}`;
+  };
+  let last = 0;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    PV.stepActor(me, dt, t); PV.stepActor(mom, dt, t);
+    const momHold = placed.tell.length ? placed.tell.slice(-3).map((it, i) => `<g transform="translate(${326 - i * 8} ${170 - i * 4}) scale(.5)">${dpItem(it.k, '', g)}</g>`).join('') : '';
+    $('.dp-mom').innerHTML = PV.drawActor(mom, t) + momHold;
+    $('.dp-me').innerHTML = PV.drawActor(me, t);
+  });
+  drawCab(); drawPlaced();
+  let extra = 0;
+  const end = () => { box.remove(); caseWave(F, { title: '약을 먹는 순간', skin: 'paper', say: '약을 먹을 때 생기는 일이에요. 안전한 쪽을 골라요', cases: DR_CAB_CASES }, w => {
+    score += w.score; wrong.push(...w.wrong); extra = w.max; fin();
+  }); };
+  const fin = () => {
+    F.say('');
+    keyCard(F, {
+      title: '약을 안전하게',
+      points: [
+        { i: '내 약만', t: '처방약은 그 사람에게 맞춘 약이에요. 남의 약은 먹지 않아요', miss: wrong.includes('sis') },
+        { i: '양과 때', t: '의사, 약사, 설명서가 알려 준 양과 때를 지켜요', miss: wrong.includes('mine') || wrong.includes('cold') },
+        { i: '수상한 것', t: lv() === 'e' ? '모르는 사람이 준 먹을거리는 먹지 않고 어른에게 알려요' : '"공부약", "살 빠지는 젤리"처럼 출처 모를 약은 먹지 않고 알려요', miss: ['study', 'jelly', 'candy'].some(w => wrong.includes(w)) },
+        { i: '반납', t: '다 쓴 약이나 기한 지난 약은 폐의약품 수거함으로', miss: wrong.includes('old') },
+      ],
+      note: `점수 ${score} / ${items.length + extra} · 삼켰거나 쓰러지면 바로 119에 전화해요`, next: '라벨 돋보기로', four: true,
+    }, () => done({ score, max: items.length + extra, wrong, skipEnd: true }));
+  };
+}
+
+// 글을 한 줄 n 글자 안팎으로 나눠요 (띄어쓰기에서 끊어요)
+function dpWrap(t, n) {
+  const out = []; let line = '';
+  String(t).split(' ').forEach(w => {
+    if (!line) { line = w; return; }
+    if ((line + ' ' + w).length > n) { out.push(line); line = w; } else line += ' ' + w;
+  });
+  if (line) out.push(line);
+  return out.flatMap(l => (l.length > n + 4 ? [l.slice(0, n), l.slice(n)] : [l]));
+}
+
+// ---- 미션 A-2. 약 상자 라벨 돋보기 ----
+function dpLabelRound(el, done, ctx) {
+  const NO = { y: '네, 먹어요', n: '아니요' };
+  const src = bqLabelQs();
+  const Q = shuffle(pickLv(src));
+  const box = pickLv(BQ_BOX);
+  let k = 0, score = 0, max = 0, first = true, phase = 'idle', cur = null, lensAt = null, lensK = 0; const wrong = [];
+  const g = 'dpl';
+  const X0 = 62, X1 = 270, CY0 = 80, CH = 36, CW = (X1 - X0 - 12) / 2;
+  const cells = box.map((b, i) => ({ b, x: X0 + 4 + (i % 2) * (CW + 4), y: CY0 + Math.floor(i / 2) * (CH + 3) }));
+  const filler = [];
+  for (let i = box.length; i < 8; i++) filler.push({ x: X0 + 4 + (i % 2) * (CW + 4), y: CY0 + Math.floor(i / 2) * (CH + 3), i });
+  const F = gpFrame(el, `<defs>
+      <linearGradient id="${g}desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48a62"/><stop offset="1" stop-color="#8d6646"/></linearGradient>
+      <radialGradient id="${g}lamp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff3d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${g}side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d1da"/><stop offset="1" stop-color="#aab4bf"/></linearGradient>
+      <radialGradient id="${g}glass" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef4f7"/></radialGradient>
+    </defs>
+    <g class="pv-world">
+      <rect width="400" height="250" fill="url(#${g}desk)"/>${[40, 96, 150, 208].map(y => `<path d="M0 ${y} Q200 ${y + 6} 400 ${y - 2}" stroke="#7d5a3e" stroke-width=".8" fill="none" opacity=".5"/>`).join('')}
+      <rect width="400" height="250" fill="url(#${g}lamp)"/>
+      <g class="dp-sachet" transform="translate(300 196) rotate(-12)"><rect x="-22" y="-14" width="44" height="28" rx="3" fill="#f4f2ee"/><rect x="-22" y="-14" width="44" height="8" rx="3" fill="#e0a13f"/>${dpT(0, 6, '1포', { s: 7, c: '#7a5a2a', w: 700 })}</g>
+      <g class="dp-sachet" transform="translate(338 214) rotate(8)"><rect x="-22" y="-14" width="44" height="28" rx="3" fill="#f4f2ee"/><rect x="-22" y="-14" width="44" height="8" rx="3" fill="#e0a13f"/></g>
+      <g class="dp-calendar" transform="translate(296 40)"><rect x="4" y="6" width="80" height="86" rx="4" fill="#000" opacity=".18"/><rect width="80" height="86" rx="4" fill="#fbfaf7"/><rect width="80" height="20" rx="4" fill="#b8473c"/><rect y="14" width="80" height="6" fill="#b8473c"/>
+        ${dpT(40, 14, '2026년 12월', { s: 7.6, c: '#fff', w: 700 })}${dpT(40, 62, '20', { s: 34, c: '#23262c', w: 800 })}${dpT(40, 80, '오늘', { s: 7.6, c: '#6b6f76', w: 700 })}
+        <circle cx="20" cy="2" r="3" fill="#6b6f76"/><circle cx="60" cy="2" r="3" fill="#6b6f76"/></g>
+      <g class="dp-box">
+        <rect x="${X0 + 8}" y="40" width="${X1 - X0}" height="${CY0 + 4 * (CH + 3) - 30}" fill="#000" opacity=".22" transform="translate(6 8)"/>
+        <path d="M${X1} 30 L${X1 + 22} 18 V${CY0 + 4 * (CH + 3) - 6} L${X1} ${CY0 + 4 * (CH + 3) + 6} Z" fill="url(#${g}side)"/>
+        <path d="M${X0} 30 L${X0 + 22} 18 H${X1 + 22} L${X1} 30 Z" fill="#e8ecf0"/>
+        <rect x="${X0}" y="30" width="${X1 - X0}" height="${CY0 + 4 * (CH + 3) - 24}" fill="#fbfcfd"/>
+        <rect x="${X0}" y="30" width="${X1 - X0}" height="42" fill="#e0a13f"/><rect x="${X0}" y="68" width="${X1 - X0}" height="4" fill="#c4872c"/>
+        ${dpT(X0 + 12, 54, '말랑 감기시럽', { s: 15, c: '#fff', w: 800, a: 'start' })}${dpT(X1 - 10, 52, '가상 약 · 10포', { s: 7, c: '#fff8e8', w: 600, a: 'end' })}
+        ${filler.map(f => f.i % 2 ? `<g transform="translate(${gpF(f.x)} ${gpF(f.y)})"><rect width="${gpF(CW)}" height="${CH}" rx="2" fill="#f3f4f6"/>${Array.from({ length: 24 }, (_, j) => `<rect x="${8 + j * 3.6}" y="8" width="${j % 3 ? 1.2 : 2.2}" height="18" fill="#2b2f36"/>`).join('')}</g>`
+          : `<g transform="translate(${gpF(f.x)} ${gpF(f.y)})"><rect width="${gpF(CW)}" height="${CH}" rx="2" fill="#f3f4f6"/><rect x="12" y="8" width="22" height="20" rx="3" fill="#e0a13f" opacity=".8"/><rect x="38" y="8" width="22" height="20" rx="3" fill="#e0a13f" opacity=".8"/><rect x="64" y="8" width="22" height="20" rx="3" fill="#e0a13f" opacity=".5"/></g>`).join('')}
+        ${cells.map(c => `<g class="dp-cell" data-b="${c.b.id}" role="button" tabindex="0" aria-label="${esc(c.b.h)} 칸 확대" transform="translate(${gpF(c.x)} ${gpF(c.y)})" style="cursor:pointer">
+          <rect class="dp-cbg" width="${gpF(CW)}" height="${CH}" rx="2" fill="#f3f4f6"/>
+          ${dpT(6, 11, c.b.h, { s: 7.2, c: '#23262c', w: 800, a: 'start' })}
+          ${dpWrap(byLv(c.b.t), 24).slice(0, 2).map((ln, j) => dpT(6, 21 + j * 7, ln, { s: 4.6, c: '#8a8f96', w: 500, a: 'start' })).join('')}</g>`).join('')}
+      </g>
+      <g class="dp-lens"></g><g class="dp-hand"></g>
+    </g>`, elDots(Q.length));
+  F.svg.setAttribute('aria-label', '책상 위에 감기시럽 약 상자와 오늘 날짜 달력이 있어요. 약 상자 칸을 눌러 돋보기로 봐요');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  const pn = gpPanel(F, `<div class="dp-q" id="qc" aria-live="polite"></div><div class="dp-lact" id="la"></div>`);
+  const qc = pn.querySelector('#qc'), la = pn.querySelector('#la');
+  const mark = (id, cls) => { svg.querySelectorAll('.dp-cell').forEach(c => c.classList.toggle(cls, c.dataset.b === id)); };
+  const lensSvg = (c, k2) => {
+    const r = 64, cx = Math.min(250, Math.max(120, c.x + CW / 2 + 40)), cy = Math.min(170, Math.max(92, c.y + CH / 2 - 10));
+    const sx = c.x + CW / 2, sy = c.y + CH / 2, x = gpF(sx + (cx - sx) * k2), y = gpF(sy + (cy - sy) * k2), rr = gpF(18 + (r - 18) * k2);
+    const L = dpWrap(byLv(c.b.t), 14).slice(0, 6);
+    return `<line x1="${gpF(x + rr * .7)}" y1="${gpF(y + rr * .7)}" x2="${gpF(x + rr * .7 + 34 * k2)}" y2="${gpF(y + rr * .7 + 34 * k2)}" stroke="#3b2f28" stroke-width="${gpF(9 * k2)}" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y}" r="${rr}" fill="#000" opacity=".2" transform="translate(4 6)"/>
+      <circle cx="${x}" cy="${y}" r="${rr}" fill="url(#${g}glass)" stroke="#2f3338" stroke-width="5"/>
+      <g opacity="${gpF(k2)}">${dpT(x, y - (L.length * 5) - 4, c.b.h, { s: 10, c: '#b36a12', w: 800 })}${L.map((ln, j) => dpT(x, y - L.length * 5 + 10 + j * 11, ln, { s: 8.4, c: '#23262c', w: 600 })).join('')}</g>
+      <path d="M${gpF(x - rr * .6)} ${gpF(y - rr * .4)} A${rr} ${rr} 0 0 1 ${gpF(x - rr * .1)} ${gpF(y - rr * .8)}" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`;
+  };
+  const showLens = (id, on) => {
+    const c = cells.find(x => x.b.id === id);
+    if (!on) { PV.tween(svg, 220, kk => { $('.dp-lens').innerHTML = lensSvg(c, 1 - kk); }, () => { $('.dp-lens').innerHTML = ''; lensAt = null; }); return; }
+    lensAt = id; SFX.card && SFX.card();
+    PV.tween(svg, 320, kk => { $('.dp-lens').innerHTML = lensSvg(c, PV.ease(kk)); });
+  };
+  const ask = () => {
+    if (k >= Q.length) { phase = 'idle'; return end(); }
+    cur = Q[k]; first = true; phase = 'find'; max++;
+    qc.innerHTML = `<small>질문 ${k + 1} / ${Q.length}</small><p>${esc(byLv(cur.q))}</p>`;
+    la.innerHTML = '';
+    F.say('약 상자에서 알맞은 칸을 눌러 돋보기로 봐요');
+  };
+  const lens = id => {
+    if (lensAt) { $('.dp-lens').innerHTML = ''; lensAt = null; }
+    mark(id, 'on'); showLens(id, true);
+    la.innerHTML = `<button class="btn primary" data-l="yes">여기예요!</button><button class="btn ghost" data-l="no">다른 칸 보기</button>`;
+    la.querySelector('[data-l="no"]').onclick = () => { showLens(id, false); mark('', 'on'); la.innerHTML = ''; };
+    la.querySelector('[data-l="yes"]').onclick = () => pickCell(id);
+  };
+  const pickCell = id => {
+    if (phase !== 'find' || !cur) return;
+    if (id !== cur.id) {
+      buzz(false); if (first) wrong.push('f-' + cur.id); first = false;
+      mark(id, 'miss'); later(svg, 900, () => mark('', 'miss'));
+      showLens(id, false); mark('', 'on'); la.innerHTML = '';
+      F.say(`여기는 "${box.find(x => x.id === id).h}" 칸이에요. 다시 찾아봐요`, false);
+      return;
+    }
+    buzz(true); if (first) score++;
+    mark(id, 'found');
+    phase = 'judge'; max++;
+    const j = cur.j;
+    la.innerHTML = `<p class="dp-jq">${esc(byLv(j.q))}</p><div class="dp-jb"><button class="btn" data-j="y">${esc(j.y || NO.y)}</button><button class="btn" data-j="n">${esc(j.n || NO.n)}</button></div>`;
+    F.say('찾았어요! 이제 판단해요', true);
+    la.querySelectorAll('[data-j]').forEach(b => b.onclick = () => judge(b.dataset.j, b));
+  };
+  const judge = (a, b) => {
+    if (phase !== 'judge') return; phase = 'wait';
+    const ok = a === cur.j.ok; buzz(ok);
+    la.querySelectorAll('[data-j]').forEach(x => { x.disabled = true; if (x.dataset.j === cur.j.ok) x.classList.add('right'); });
+    if (ok) score++; else { wrong.push('j-' + cur.id); b.classList.add('miss'); }
+    F.say(byLv(cur.j.why), ok);
+    k++; elFill(F, k);
+    later(el, ok ? 1800 : 3000, () => { if (lensAt) showLens(lensAt, false); mark('', 'on'); mark('', 'found'); ask(); });
+  };
+  svg.querySelectorAll('.dp-cell').forEach(b => {
+    b.onclick = () => { if (phase === 'find') lens(b.dataset.b); };
+    b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && phase === 'find') { e.preventDefault(); lens(b.dataset.b); } };
+  });
+  const end = () => {
+    const has = id => wrong.includes('f-' + id) || wrong.includes('j-' + id);
+    F.say(''); pn.remove();
+    keyCard(F, {
+      title: '약 상자 읽는 법',
+      points: [
+        { i: '사용기한', t: lv() === 'e' ? '언제까지 먹는지 보고, 지난 약은 수거함으로' : '뜯기 전 기준이에요. 지난 약은 먹지 않고 수거함으로', miss: has('exp') || has('open') },
+        { i: '용법·용량', t: '적힌 양과 때를 지켜요. 많이 먹어도 빨리 낫지 않아요', miss: has('dose') || has('name') },
+        { i: '주의사항', t: lv() === 'e' ? '같이 먹으면 안 되는 약, 조심할 점을 읽어요' : '같이 먹으면 안 되는 약, 졸림, 술 금지를 확인해요', miss: has('warn') },
+        { i: '보관·효능', t: '실온에, 햇빛을 피해 두고, 맞는 증상에만 먹어요', miss: has('store') || has('eff') },
+      ],
+      note: `점수 ${score} / ${max} · 헷갈리면 약사에게 물어요`, next: '약 시간표로', four: true,
+    }, () => done({ score, max, wrong, skipEnd: true }));
+  };
+  startPad(F, '약 상자 라벨 돋보기', `질문 ${Q.length}개. 라벨 칸을 눌러 확대하고, 맞는 칸이면 "여기예요!". 찾은 뒤에는 먹어도 되는지 판단해요.`, ask);
+}

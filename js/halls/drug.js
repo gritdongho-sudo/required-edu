@@ -96,6 +96,7 @@ const drItemSvg = k => `<svg viewBox="0 0 40 48" aria-hidden="true">${{
 }[k]}</svg>`;
 
 function drCabinet(el, done, ctx) {
+  if (typeof dpOn === 'function' && dpOn() && typeof dpCabinetRound === 'function') return dpCabinetRound(el, done, ctx);
   const ACT = { take: '설명대로 먹어도 돼요', tell: '먹지 않고 어른에게 알려요', ret: '약국·보건소 수거함에 가져가요' };
   const HINT = { take: '이건 먹으면 안 되는 것이에요', tell: '이건 정해진 대로 쓰면 되는 약이에요', ret: '버리기 전에 생각해 봐요. 이건 지금 먹으면 안 되는 것이에요' };
   const items = pickLv([
@@ -493,9 +494,8 @@ const BQ_BOX = [
   { id: 'exp', h: '사용기한', t: '2026. 11. 30. 까지 (뜯기 전 기준)' },
   { id: 'open', h: '개봉일', t: '처음 뜯은 날: 직접 적어요 ( 월 일 )', lv: 'mh' },
 ];
-function bqLabel(el, done, ctx) {
-  const NO = { y: '네, 먹어요', n: '아니요' };
-  const Q = shuffle(pickLv([
+function bqLabelQs() {
+  return [
     { id: 'exp', q: '이 약을 언제까지 먹을 수 있는지 찾아요', j: { q: '오늘은 2026년 12월 20일이에요. 이 시럽을 먹어도 될까요?', ok: 'n', y: '먹어요', n: '먹지 않고 수거함에', why: '사용기한이 지난 약은 먹지 않아요. 약국이나 보건소 같은 폐의약품 수거함에 가져가요.' } },
     { id: 'dose', q: '한 번에 얼마나, 하루 몇 번 먹는지 찾아요', j: { q: '저녁을 먹고 30분이 지났어요. 물과 함께 1포를 먹어도 될까요?', ok: 'y', y: '네, 1포 먹어요', n: '아니요', why: '적힌 때(식후 30분)에 적힌 양(1포)을 물과 함께 먹어요.' } },
     { id: 'warn', q: { e: '같이 먹으면 안 되는 것과 조심할 점을 찾아요', m: '같이 먹으면 안 되는 것과 조심할 점을 찾아요' }, j: { q: { e: '빨리 나으려고 다른 감기약도 같이 먹어도 될까요?', m: '이 시럽을 먹고 졸려요. 자전거를 타고 학원에 가도 될까요?' }, ok: 'n', y: '네', n: '아니요', why: { e: '감기약끼리는 같은 성분이 겹칠 수 있어요. 같이 먹지 않아요.', m: '졸린 채로 자전거를 타면 다칠 수 있어요. 주의사항을 지켜 걷거나 어른과 함께 가요.' } } },
@@ -503,7 +503,12 @@ function bqLabel(el, done, ctx) {
     { id: 'eff', q: '어떤 증상에 먹는 약인지 찾아요', j: { q: '배탈이 나서 배가 아파요. 이 시럽을 먹어도 될까요?', ok: 'n', y: '네', n: '아니요', why: '효능·효과에 맞는 증상에만 먹어요. 배탈은 다른 약이 필요해요. 어른이나 약사에게 물어요.' } },
     { id: 'name', q: '처방전 없이 살 수 있는 약인지 알려 주는 말을 찾아요', lv: 'mh', j: { q: '일반의약품이니까 많이 먹어도 괜찮을까요?', ok: 'n', y: '네', n: '아니요', why: '처방 없이 사는 약도 용법·용량을 지켜요. 많이 먹으면 몸을 해칠 수 있어요.' } },
     { id: 'open', q: '시럽을 처음 뜯은 날을 적는 칸을 찾아요', lv: 'mh', j: { q: '뜯은 지 오래된 시럽이에요. 사용기한이 남았으니 그냥 먹어도 될까요?', ok: 'n', y: '그냥 먹어요', n: '약사에게 물어요', why: '적힌 사용기한은 뜯기 전 기준이에요. 뜯은 뒤에는 먹을 수 있는 기간이 달라지니 약사에게 물어요.' } },
-  ]));
+  ];
+}
+function bqLabel(el, done, ctx) {
+  if (typeof dpOn === 'function' && dpOn() && typeof dpLabelRound === 'function') return dpLabelRound(el, done, ctx);
+  const NO = { y: '네, 먹어요', n: '아니요' };
+  const Q = shuffle(pickLv(bqLabelQs()));
   const box = pickLv(BQ_BOX);
   let k = 0, score = 0, max = 0, first = true, phase = 'idle', cur = null; const wrong = [];
   const F = elFrame(el, `<div class="el-fit bq-lab">

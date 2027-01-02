@@ -487,3 +487,27 @@ body.skin-pro .gp-k.del{font-size:var(--fs-sm);font-weight:500}
 body.skin-pro .gp-k.call{background:#2f6b47;border-color:#2f6b47;color:#fff;font-size:var(--fs-sm)}
 body.skin-pro .gp-who2{margin:8px 0 0}
 body.skin-pro .gp-who2 .pv-ico svg{height:32px}
+/* 약물 예방관 새 디자인: 장면 밖 상자 */
+body.skin-pro .gp-pn .dp-pk{position:static;translate:none;width:auto;display:grid;gap:6px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body.skin-pro .gp-pn .dp-pk[hidden]{display:none}
+body.skin-pro .gp-pn .dp-pk p{margin:0 0 2px;font-size:var(--fs-sm);font-weight:700;text-align:left;color:#1b1d22}
+body.skin-pro .gp-pn .dp-pk .cp-role{min-height:40px;padding:8px 12px;border:1px solid #dedad3;border-radius:10px;background:#fff;box-shadow:none;font-size:var(--fs-sm);font-weight:500!important;color:#1b1d22}
+body.skin-pro .gp-pn .dp-pk .cp-role:hover:not(:disabled){background:#f6f4f0}
+body.skin-pro .gp-pn .dp-pk .cp-role.miss{border-color:#c9675c;background:#fbefed;text-decoration:line-through}
+body.skin-pro .gp-pn .dp-hint{margin:0;font-size:var(--fs-sm);color:#5b6270}
+body.skin-pro .gp-pn .dp-hint:empty{display:none}
+body.skin-pro .gp-pn .dp-q{display:grid;gap:4px}
+body.skin-pro .gp-pn .dp-q small{font-size:var(--fs-xs);color:#6b7280;font-weight:600}
+body.skin-pro .gp-pn .dp-q p{margin:0;font-size:var(--fs-sm);font-weight:700;color:#1b1d22;line-height:1.45}
+body.skin-pro .gp-pn .dp-lact{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+body.skin-pro .gp-pn .dp-lact:empty{display:none}
+body.skin-pro .gp-pn .dp-lact .btn{min-height:40px;border-radius:10px}
+body.skin-pro .gp-pn .dp-jq{flex:1 1 100%;margin:0;font-size:var(--fs-sm);line-height:1.45;color:#1b1d22}
+body.skin-pro .gp-pn .dp-jb{display:flex;gap:8px;flex-wrap:wrap}
+body.skin-pro .gp-pn .dp-jb .btn.right{border-color:#5a9b72;background:#eef6f0;color:#1b1d22}
+body.skin-pro .gp-pn .dp-jb .btn.miss{border-color:#c9675c;background:#fbefed;color:#1b1d22}
+body.skin-pro .dp-cell.on .dp-cbg{fill:#fff3dc;stroke:#c98a2c;stroke-width:1.2}
+body.skin-pro .dp-cell.found .dp-cbg{fill:#eef6f0;stroke:#5a9b72;stroke-width:1.4}
+body.skin-pro .dp-cell.miss .dp-cbg{fill:#fbefed;stroke:#c9675c;stroke-width:1.2}
+body.skin-pro .dp-cell:focus-visible .dp-cbg,body.skin-pro .dp-it:focus-visible rect{stroke:#1b1d22;stroke-width:1.6}
+body.skin-pro .dp-it:hover{filter:brightness(1.06)}
