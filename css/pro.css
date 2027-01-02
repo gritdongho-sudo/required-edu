@@ -511,3 +511,6 @@ body.skin-pro .dp-cell.found .dp-cbg{fill:#eef6f0;stroke:#5a9b72;stroke-width:1.
 body.skin-pro .dp-cell.miss .dp-cbg{fill:#fbefed;stroke:#c9675c;stroke-width:1.2}
 body.skin-pro .dp-cell:focus-visible .dp-cbg,body.skin-pro .dp-it:focus-visible rect{stroke:#1b1d22;stroke-width:1.6}
 body.skin-pro .dp-it:hover{filter:brightness(1.06)}
+body.skin-pro .found-dots{gap:4px;align-items:center}
+body.skin-pro .found-dots i{width:10px;height:10px;border:1.5px solid #b9b4ab;background:transparent}
+body.skin-pro .found-dots i.on{border-color:#2f6b47;background:#2f6b47}

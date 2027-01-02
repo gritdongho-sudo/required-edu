@@ -85,20 +85,20 @@ function dpCabinetRound(el, done, ctx) {
   const order = shuffle(items), g = 'dpc';
   // 선반 자리: 위 칸 2개, 가운데 칸 2개, 아래 칸 1~2개
   const SLOT = [[130, 70], [200, 70], [130, 110], [200, 110], [166, 150], [214, 150]];
-  const DEST = { take: [222, 168], tell: [348, 120], ret: [286, 204] };
+  const DEST = { take: [222, 168], tell: [348, 120], ret: [232, 204] };
   const pos = {}; order.forEach((it, i) => { pos[it.id] = { x: SLOT[i][0], y: SLOT[i][1], s: 1, on: true, fly: null }; });
   let open = 0, opening = false, cnt = 0, score = 0, busy = false; const wrong = [], placed = { take: [], tell: [], ret: [] };
   const F = gpFrame(el, `<defs>${dpCabDefs(g)}${dpItemDefs(g)}</defs>
     <g class="pv-world">${dpBath(g)}
       <g class="dp-cab"></g>
       <g class="dp-tray"><rect x="202" y="163" width="42" height="7" rx="2" fill="#d6d0c4"/>${dpT(223, 161, '먹을 약', { s: 6, c: '#5b5348', w: 700 })}</g>
-      ${dpBin(286, 236)}
+      ${dpBin(232, 238)}
       <g class="dp-mom"></g><g class="dp-me"></g><g class="dp-fly"></g>
     </g>`, elDots(items.length));
   F.svg.setAttribute('aria-label', '욕실 거울 약장 앞에 내가 서 있어요. 문 옆에 엄마가 있고, 바닥에 폐의약품 수거함이 있어요');
   const svg = F.svg, $ = s => svg.querySelector(s);
-  const me = PV.actor({ x: 262, y: 240, s: .82, flip: true, pose: 'idle', look: DPV.me });
-  const mom = PV.actor({ x: 352, y: 228, s: .74, flip: true, pose: 'idle', look: DPV.mom });
+  const me = PV.actor({ x: 290, y: 242, s: .82, flip: true, pose: 'idle', look: DPV.me });
+  const mom = PV.actor({ x: 358, y: 226, s: .74, flip: true, pose: 'idle', look: DPV.mom });
   const box = gpPanel(F, `<div class="cp-pick dp-pk" id="pk" hidden></div><p class="dp-hint" id="hn">약장 문을 눌러 열어요</p>`);
   const pk = box.querySelector('#pk'), hn = box.querySelector('#hn');
   const itemG = (it, p) => `<g class="dp-it${busy && cur === it.id ? ' on' : ''}" data-i="${it.id}" role="button" tabindex="0" aria-label="${esc(it.n)}" transform="translate(${gpF(p.x)} ${gpF(p.y)}) scale(${gpF(p.s)})" style="cursor:pointer">
@@ -107,15 +107,15 @@ function dpCabinetRound(el, done, ctx) {
   const drawCab = () => {
     const inner = open > .3 ? order.filter(it => pos[it.id].on && !pos[it.id].fly).map(it => itemG(it, pos[it.id])).join('') : '';
     $('.dp-cab').innerHTML = `<g role="button" tabindex="0" aria-label="약장 문 열기" class="dp-cabbtn" style="cursor:pointer">${dpCab(g, open, inner)}</g>`;
-    $('.dp-cab').querySelectorAll('.dp-it').forEach(b => { b.onclick = e => { e.stopPropagation(); choose(b.dataset.i); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(b.dataset.i); } }; });
   };
   const openCab = () => {
     if (open > 0 || opening) return; opening = true; SFX.card && SFX.card();
     me.pose = PV.reachTo('reach', me, 170, 92);
-    PV.tween(svg, 650, k => { open = PV.ease(k); drawCab(); }, () => { open = 1; me.pose = 'idle'; drawCab(); hn.textContent = '약과 먹을거리를 하나씩 눌러 살펴봐요'; F.say('약과 먹을거리를 하나씩 눌러 살펴봐요', true); });
+    PV.tween(svg, 650, k => { open = PV.ease(k); drawCab(); }, () => { open = 1; me.pose = 'idle'; drawCab(); hn.textContent = ''; F.say('약과 먹을거리를 하나씩 눌러 살펴봐요', true); });
   };
-  svg.addEventListener('click', e => { if (e.target.closest('.dp-cabbtn') && !e.target.closest('.dp-it')) openCab(); });
-  svg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('dp-cabbtn')) { e.preventDefault(); openCab(); } });
+  const act = t => { const it = t.closest && t.closest('.dp-it'); if (it) return choose(it.dataset.i); if (t.closest && t.closest('.dp-cabbtn')) openCab(); };
+  svg.addEventListener('click', e => act(e.target));
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(e.target); } });
   F.say('감기 기운이 있어요. 약장 문을 눌러 열어요');
   const choose = id => {
     if (open < 1 || busy) return;
@@ -190,7 +190,7 @@ function dpLabelRound(el, done, ctx) {
   const box = pickLv(BQ_BOX);
   let k = 0, score = 0, max = 0, first = true, phase = 'idle', cur = null, lensAt = null, lensK = 0; const wrong = [];
   const g = 'dpl';
-  const X0 = 62, X1 = 270, CY0 = 80, CH = 36, CW = (X1 - X0 - 12) / 2;
+  const X0 = 50, X1 = 252, CY0 = 80, CH = 36, CW = (X1 - X0 - 12) / 2;
   const cells = box.map((b, i) => ({ b, x: X0 + 4 + (i % 2) * (CW + 4), y: CY0 + Math.floor(i / 2) * (CH + 3) }));
   const filler = [];
   for (let i = box.length; i < 8; i++) filler.push({ x: X0 + 4 + (i % 2) * (CW + 4), y: CY0 + Math.floor(i / 2) * (CH + 3), i });
@@ -205,7 +205,7 @@ function dpLabelRound(el, done, ctx) {
       <rect width="400" height="250" fill="url(#${g}lamp)"/>
       <g class="dp-sachet" transform="translate(300 196) rotate(-12)"><rect x="-22" y="-14" width="44" height="28" rx="3" fill="#f4f2ee"/><rect x="-22" y="-14" width="44" height="8" rx="3" fill="#e0a13f"/>${dpT(0, 6, '1포', { s: 7, c: '#7a5a2a', w: 700 })}</g>
       <g class="dp-sachet" transform="translate(338 214) rotate(8)"><rect x="-22" y="-14" width="44" height="28" rx="3" fill="#f4f2ee"/><rect x="-22" y="-14" width="44" height="8" rx="3" fill="#e0a13f"/></g>
-      <g class="dp-calendar" transform="translate(296 40)"><rect x="4" y="6" width="80" height="86" rx="4" fill="#000" opacity=".18"/><rect width="80" height="86" rx="4" fill="#fbfaf7"/><rect width="80" height="20" rx="4" fill="#b8473c"/><rect y="14" width="80" height="6" fill="#b8473c"/>
+      <g class="dp-calendar" transform="translate(284 40)"><rect x="4" y="6" width="80" height="86" rx="4" fill="#000" opacity=".18"/><rect width="80" height="86" rx="4" fill="#fbfaf7"/><rect width="80" height="20" rx="4" fill="#b8473c"/><rect y="14" width="80" height="6" fill="#b8473c"/>
         ${dpT(40, 14, '2026년 12월', { s: 7.6, c: '#fff', w: 700 })}${dpT(40, 62, '20', { s: 34, c: '#23262c', w: 800 })}${dpT(40, 80, '오늘', { s: 7.6, c: '#6b6f76', w: 700 })}
         <circle cx="20" cy="2" r="3" fill="#6b6f76"/><circle cx="60" cy="2" r="3" fill="#6b6f76"/></g>
       <g class="dp-box">
@@ -285,10 +285,9 @@ function dpLabelRound(el, done, ctx) {
     k++; elFill(F, k);
     later(el, ok ? 1800 : 3000, () => { if (lensAt) showLens(lensAt, false); mark('', 'on'); mark('', 'found'); ask(); });
   };
-  svg.querySelectorAll('.dp-cell').forEach(b => {
-    b.onclick = () => { if (phase === 'find') lens(b.dataset.b); };
-    b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && phase === 'find') { e.preventDefault(); lens(b.dataset.b); } };
-  });
+  const cellAt = t => t.closest && t.closest('.dp-cell');
+  svg.addEventListener('click', e => { const c = cellAt(e.target); if (c && phase === 'find') lens(c.dataset.b); });
+  svg.addEventListener('keydown', e => { const c = cellAt(e.target); if (c && (e.key === 'Enter' || e.key === ' ') && phase === 'find') { e.preventDefault(); lens(c.dataset.b); } });
   const end = () => {
     const has = id => wrong.includes('f-' + id) || wrong.includes('j-' + id);
     F.say(''); pn.remove();
