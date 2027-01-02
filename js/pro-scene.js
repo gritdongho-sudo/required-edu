@@ -130,7 +130,7 @@ const PV = (() => {
       <ellipse cx="${f1(eye[0])}" cy="${f1(eye[1])}" rx="1.1" ry="1.5" fill="#2b211c"/>
       <path d="M${f1(brow[0][0])} ${f1(brow[0][1])} L${f1(brow[1][0])} ${f1(brow[1][1])}" stroke="${shade(hair, 1)}" stroke-width="1.3" stroke-linecap="round"/>
       ${p.cloth || o.cloth ? '' : `<path d="M${f1(mouth[0][0])} ${f1(mouth[0][1])} L${f1(mouth[1][0])} ${f1(mouth[1][1])}" stroke="#9a5d4e" stroke-width="1" stroke-linecap="round"/>`}${cloth}`;
-    const itemSvg = (p.item || o.item) === 'phone' ? `<rect x="${f1(nw[0] - 3)}" y="${f1(nw[1] - 7)}" width="6" height="11" rx="1.4" fill="#22262c" transform="rotate(${f1(p.tilt + p.head)} ${f1(nw[0])} ${f1(nw[1])})"/>` : '';
+    const itemSvg = (p.item || o.item) === 'phone' ? `<rect x="${f1(nw[0] - 3)}" y="${f1(nw[1] - 7)}" width="6" height="11" rx="1.4" fill="#22262c" transform="rotate(${f1(p.tilt + p.head)} ${f1(nw[0])} ${f1(nw[1])})"/>` : (p.item || o.item) === 'clip' ? `<g transform="translate(${f1(nw[0] + 2)} ${f1(nw[1] - 20)}) rotate(8)"><rect width="18" height="25" rx="1.6" fill="#a2825e"/><rect x="2" y="4" width="14" height="19" fill="#f6f3ec"/><rect x="5" y="-1" width="8" height="4" rx="1" fill="#7b8087"/><path d="M4.5 9 h9 M4.5 13 h9 M4.5 17 h6" stroke="#9aa0a8" stroke-width="1"/></g>` : '';
     const g = id('g'), sk = id('s');
     const defs = `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${f1(H[0] - 12)}" y1="0" x2="${f1(H[0] + 12)}" y2="0"><stop offset="0" stop-color="${shade(shirt, .84)}"/><stop offset=".55" stop-color="${shirt}"/><stop offset="1" stop-color="${shade(shirt, 1.08)}"/></linearGradient>
       <linearGradient id="${sk}" gradientUnits="userSpaceOnUse" x1="${f1(C[0] - 12)}" y1="0" x2="${f1(C[0] + 14)}" y2="0"><stop offset="0" stop-color="${s1}"/><stop offset=".6" stop-color="${s0}"/><stop offset="1" stop-color="${s0}"/></linearGradient></defs>`;
@@ -197,7 +197,7 @@ const PV = (() => {
       <path d="M${W} 0 L${bx1} ${by0} V${by1} L${W} ${H} Z" fill="url(#${g}right)"/>
       <path d="M0 ${H} L${bx0} ${by1} H${bx1} L${W} ${H} Z" fill="url(#${g}floor)"/>${floorLines}
       <path d="M0 ${H - 2} L${bx0} ${by1 - 1} H${bx1} L${W} ${H - 2}" fill="none" stroke="#7c6a58" stroke-opacity=".35" stroke-width="3"/>
-      <g class="pv-cab"><rect x="${bx1 - 30}" y="${by1 - 56}" width="26" height="56" fill="#a9aeb3"/><rect x="${bx1 - 30}" y="${by1 - 56}" width="26" height="3" fill="#c3c7cb"/><path d="M${bx1 - 17} ${by1 - 52} V${by1 - 2}" stroke="#8b9096" stroke-width="1"/><rect class="pv-cabtop" x="${bx1 - 28}" y="${by1 - 66}" width="8" height="10" fill="#a9483d"/><rect x="${bx1 - 19}" y="${by1 - 64}" width="12" height="8" fill="#4f6f95"/></g>
+      ${o.cab === false ? '' : `<g class="pv-cab"><rect x="${bx1 - 30}" y="${by1 - 56}" width="26" height="56" fill="#a9aeb3"/><rect x="${bx1 - 30}" y="${by1 - 56}" width="26" height="3" fill="#c3c7cb"/><path d="M${bx1 - 17} ${by1 - 52} V${by1 - 2}" stroke="#8b9096" stroke-width="1"/><rect class="pv-cabtop" x="${bx1 - 28}" y="${by1 - 66}" width="8" height="10" fill="#a9483d"/><rect x="${bx1 - 19}" y="${by1 - 64}" width="12" height="8" fill="#4f6f95"/></g>`}
       ${board}${win}${door}${lockers}${lamps}`;
   }
   const vignette = () => `<rect class="pv-vig" width="${RM.W}" height="${RM.H}" fill="url(#${'pvvig'})" pointer-events="none"/>`;

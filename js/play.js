@@ -228,7 +228,13 @@ function pickAsk(F, pk, q, opts, cb) {
 function decide(el, done, ctx, D) {
   const N = D.steps || 4, val = {}, wrong = []; let id = D.start, step = 0, score = 0;
   D.meters.forEach(m => { val[m.id] = 50; });
-  const F = elFrame(el, `<div class="el-fit dc-stage" style="--dbg:${D.bg || '#e0f2fe'}">
+  // D.scene 이 있으면(새 디자인) 그림은 장면 한 장, 게이지·선택지는 장면 밖 아래에 놓아요
+  const SC = D.scene ? D.scene() : null;
+  const side = `<div class="dc-ms">${D.meters.map(m => `<div class="dc-m" data-m="${m.id}" style="--mc:${m.color}"><span>${esc(m.label)}</span><i><b></b></i><em>50</em><s aria-hidden="true"></s></div>`).join('')}</div>
+        <div class="dc-chs" id="cs" role="group" aria-label="나의 선택"></div>
+        <div class="dc-res" id="rs" hidden></div>`;
+  const F = SC ? elFrame(el, `<div class="el-fit pv-fit pv-dcf"><svg class="pv-svg" data-calm="1" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img"></svg></div>`, `<span class="gb-count" id="ct">결정 1 / ${N}</span>`)
+  : elFrame(el, `<div class="el-fit dc-stage" style="--dbg:${D.bg || '#e0f2fe'}">
       <div class="dc-scene"><div class="dc-who"><span class="dc-fig" id="fg"></span><b id="wh"></b></div>
         <div class="dc-bub"><small id="sn"></small><p id="tx"></p></div></div>
       <div class="dc-side">
@@ -237,6 +243,12 @@ function decide(el, done, ctx, D) {
         <div class="dc-res" id="rs" hidden></div>
       </div>
     </div>`, `<span class="gb-count" id="ct">결정 1 / ${N}</span>`);
+  if (SC) {
+    const box = document.createElement('div'); box.className = 'pv-pick pv-dcb';
+    box.innerHTML = `<div class="dc-cap"><small id="sn"></small><b id="wh"></b><p id="tx"></p></div>${side}<span id="fg" hidden></span>`;
+    F.st.querySelector('.el-bar').insertBefore(box, F.act);
+    SC.mount(el.querySelector('.pv-svg'));
+  }
   const T = D.timer ? arcadeTimerOnly(F) : null;
   const paint = (fx) => {
     D.meters.forEach(m => {
@@ -250,7 +262,7 @@ function decide(el, done, ctx, D) {
   };
   const show = () => {
     const n = D.nodes[id];
-    el.querySelector('#fg').innerHTML = D.fig ? D.fig(n) : person(n.c || '#64748b', n.item || '');
+    if (SC) SC.show(id, n); else el.querySelector('#fg').innerHTML = D.fig ? D.fig(n) : person(n.c || '#64748b', n.item || '');
     el.querySelector('#wh').textContent = byLv(n.who);
     el.querySelector('#sn').textContent = `장면 ${step + 1}`;
     el.querySelector('#tx').textContent = byLv(n.text);
@@ -259,7 +271,7 @@ function decide(el, done, ctx, D) {
     rs.hidden = true; cs.hidden = false; F.act.innerHTML = '';
     F.say(step === 0 ? '정답 맞히기가 아니에요. 나라면 어떻게 할지 골라요' : '이번엔 어떻게 할까요?');
     cs.innerHTML = shuffle(n.choices).map((c, i) => `<button class="dc-ch" data-k="${n.choices.indexOf(c)}"><i aria-hidden="true">${'ABC'[i]}</i>${esc(byLv(c.t))}</button>`).join('');
-    const bub = el.querySelector('.dc-bub'); bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
+    const bub = el.querySelector('.dc-bub, .dc-cap'); bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
     cs.querySelectorAll('.dc-ch').forEach(b => b.onclick = () => { if (T) T.stop(); pick(n.choices[+b.dataset.k]); });
     const f = cs.querySelector('.dc-ch'); if (f) f.focus({ preventScroll: true });
     if (T) T.timer(byLv(D.timer), () => {
@@ -271,6 +283,7 @@ function decide(el, done, ctx, D) {
     const cs = el.querySelector('#cs'), rs = el.querySelector('#rs');
     cs.querySelectorAll('button').forEach(b => b.disabled = true);
     if (!late) buzz(c.tag === 'good', c.tag === 'mid');
+    if (SC) SC.react(id, c);
     Object.keys(c.fx || {}).forEach(k => { val[k] = Math.max(0, Math.min(100, val[k] + c.fx[k])); });
     paint(c.fx);
     if (c.tag === 'good') score += 2; else { if (c.tag === 'mid') score += 1; wrong.push(id); }
@@ -285,6 +298,7 @@ function decide(el, done, ctx, D) {
   };
   const end = () => {
     F.act.innerHTML = ''; F.say('');
+    if (SC) { const b = F.st.querySelector('.pv-dcb'); if (b) b.remove(); }
     const avg = Math.round(D.meters.reduce((a, m) => a + val[m.id], 0) / D.meters.length);
     const e = D.endings.find(x => avg >= x.min) || D.endings[D.endings.length - 1];
     keyCard(F, {

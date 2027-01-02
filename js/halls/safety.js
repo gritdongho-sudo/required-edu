@@ -310,6 +310,7 @@ function safetyHunt(el, done, ctx) {
 }
 
 const SAFETY_DC = {
+  scene: () => (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) ? sdcScene() : null,
   bg: '#fffbeb', start: 'n1', steps: 5, timer: { e: 18, m: 13, h: 10 },
   meters: [{ id: 'fast', label: '빠른 판단', color: '#f59e0b' }, { id: 'safe', label: '안전', color: '#16a34a' }, { id: 'team', label: '함께 대피', color: '#0ea5e9' }],
   nodes: {
@@ -1769,11 +1770,11 @@ function sfpPlan(MAP) {
 const sfpTop = (color = '#b98a4e') => `<svg viewBox="-20 -20 40 40" class="sp-tok" aria-hidden="true"><ellipse cx="0" cy="3" rx="15" ry="9" fill="#000" opacity=".18"/><ellipse cx="0" cy="0" rx="14" ry="8" fill="${color}"/><circle cx="0" cy="-1" r="6.6" fill="#2a2420"/><path d="M-4 -6 a6 6 0 0 1 8 0" fill="#e4b794"/></svg>`;
 
 // 문손잡이(새 디자인): 복도의 실제 문. 확인하면 쪼그려 앉은 내가 손등을 손잡이에 대요. 뜨거운 문은 틈이 붉게 빛나고, 연기 문은 아래 틈으로 연기가 새요
-function sfpDoorArt(d, rev) {
+function sfpDoorArt(d, rev, noMe) {
   const hot = rev && d.hot;
   const T = (x, y, t, s = 11, c = '#fff') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${c}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
   const puffs = d.smoke ? `<g filter="url(#sdb)" class="sd-smk">${[0, 1, 2, 3, 4].map(i => `<ellipse class="sd-p" style="animation-delay:${-i * .6}s" cx="${140 + i * 26}" cy="200" rx="26" ry="10" fill="#585c63" opacity=".75"/>`).join('')}</g>` : '';
-  const me = rev ? PV.person({ hip: [-10, -58], tilt: 30, head: -18, nf: [18, -4], ff: [-22, -4], nh: [52, -106], fh: [24, -60], cloth: true }, Object.assign({ x: 272, y: 240, scale: .86, flip: true }, SFP.me)) : '';
+  const me = rev && !noMe ? PV.person({ hip: [-10, -58], tilt: 30, head: -18, nf: [18, -4], ff: [-22, -4], nh: [52, -106], fh: [24, -60], cloth: true }, Object.assign({ x: 272, y: 240, scale: .86, flip: true }, SFP.me)) : '';
   return `<svg viewBox="0 0 400 250" class="sq-dsvg pv-dsvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-calm="1"><defs>
       <linearGradient id="sdw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e3da"/><stop offset="1" stop-color="#d5cec2"/></linearGradient>
       <linearGradient id="sdd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${d.fire ? '#8f979e' : '#9a7a5e'}"/><stop offset=".5" stop-color="${d.fire ? '#a7afb6' : '#b48f6e'}"/><stop offset="1" stop-color="${d.fire ? '#8f979e' : '#9a7a5e'}"/></linearGradient>
@@ -1878,4 +1879,161 @@ function sfpTownArt() {
     <rect x="212" y="140" width="172" height="98" fill="#c7a77f"/><rect x="230" y="156" width="136" height="66" rx="33" fill="none" stroke="#efe8dc" stroke-width="2.6"/><rect x="242" y="168" width="112" height="42" rx="21" fill="#86a76a"/><rect x="346" y="146" width="32" height="16" fill="#e8e1d4"/>
     <g transform="translate(178 104)"><path d="M0 14 l22 -16 l22 16 v18 h-44z" fill="#f3efe6"/><path d="M-3 15 l25 -19 l25 19" fill="none" stroke="#a0473a" stroke-width="4"/><rect x="17" y="20" width="10" height="12" fill="#8d6e55"/></g>
   </svg>`;
+}
+
+
+// 결정의 순간(새 디자인): 장면마다 실제 공간을 그리고, 고른 행동대로 사람이 움직여요
+function sdcScene() {
+  let svg = null, LP = null, S = null, last = 0, t0 = 0;
+  const f1 = v => Math.round(v * 10) / 10;
+  const A = (o) => Object.assign({ x: 0, y: 240, s: .8, gx: null, gy: null, gs: null, op: 1, gop: 1, pose: 'idle', flip: false, sp: 90, crouch: false, wait: 0, then: null }, o);
+  // 사람을 목표 자리로 옮겨요. 움직이는 동안은 걷는 자세예요
+  const step = (a, dt, t) => {
+    if (a.wait > 0) { a.wait -= dt; return false; }
+    let moving = false;
+    if (a.gx != null) {
+      const dx = a.gx - a.x, dy = (a.gy ?? a.y) - a.y, d = Math.hypot(dx, dy);
+      if (d > 1) { const k = Math.min(1, dt * a.sp / d); a.x += dx * k; a.y += dy * k; if (a.gs != null) a.s += (a.gs - a.s) * k; a.flip = dx < -.3 ? true : dx > .3 ? false : a.flip; moving = true; }
+      else { a.x = a.gx; a.y = a.gy ?? a.y; if (a.gs != null) a.s = a.gs; a.gx = a.gy = a.gs = null; if (a.then) { const f = a.then; a.then = null; f(a); } }
+    }
+    if (Math.abs(a.gop - a.op) > .01) a.op += Math.sign(a.gop - a.op) * Math.min(Math.abs(a.gop - a.op), dt * 1.2);
+    return moving;
+  };
+  const drawA = (a, t, look) => {
+    if (a.op <= .02) return '';
+    const mv = a._mv, pose = mv ? PV.walkPose(t * (a.crouch ? 8 : 10) + a.x * .01, a.crouch) : a.pose;
+    const fig = PV.person(pose, Object.assign({ x: a.x, y: a.y, scale: a.s, flip: a.flip }, look));
+    return a.op < .99 ? `<g opacity="${f1(a.op)}">${fig}</g>` : fig;
+  };
+  const txt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 9}" font-weight="${o.w || 600}" fill="${o.c || '#fff'}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
+
+  // ---- 장면 배경 ----
+  const BG = {
+    n1: () => `${PV.room({ board: false, window: false, door: false, cab: false })}
+      <rect x="168" y="84" width="64" height="84" fill="#3b3733"/><rect x="168" y="84" width="64" height="84" fill="url(#sdcfire)"/>
+      <path d="M96 44 V168 M304 44 V168" stroke="#c9c1b4" stroke-width="2"/>
+      <path d="M22 236 L22 74 L58 66 L58 190 Z" fill="#8f7560"/><path d="M22 74 L58 66 V190" fill="none" stroke="#6a5546" stroke-width="2"/>
+      <path d="M26 56 L54 50 L54 62 L26 68 Z" fill="#3f6f9a"/>${txt(40, 63, '화장실', { s: 6 })}
+      <path d="M72 204 L72 96 L90 92 L90 176 Z" fill="#9a7e68"/>
+      <g class="sdc-bell"><path d="M338 112 L352 110 L352 132 L338 133 Z" fill="#c63a2f"/><circle cx="345" cy="121" r="4" fill="#e9e2d6"/><circle class="sdc-bellglow" cx="345" cy="121" r="16" fill="#ff5a3c" opacity="0"/></g>
+      <path d="M358 176 L366 175 L366 204 L358 206 Z" fill="#c63a2f"/>
+      <path d="M320 60 L348 56 L348 66 L320 70 Z" fill="#2f9e62"/>${txt(334, 66, '비상구 →', { s: 5.5 })}`,
+    n2: () => `${PV.room({ board: false, window: false, door: false, cab: false })}
+      <rect x="128" y="70" width="80" height="98" fill="#8e959b"/><rect x="134" y="76" width="68" height="92" fill="#2c3137"/>
+      <g class="sdc-el"><rect class="sdc-l" x="134" y="76" width="34" height="92" fill="url(#sdcmet)"/><rect class="sdc-r" x="168" y="76" width="34" height="92" fill="url(#sdcmet)"/></g>
+      <rect x="150" y="56" width="36" height="12" rx="2" fill="#1f2328"/><text class="sdc-ind" x="168" y="65" text-anchor="middle" font-size="8" font-weight="700" fill="#f2b440" font-family="Pretendard, system-ui, sans-serif">3</text>
+      <rect x="216" y="112" width="8" height="16" rx="2" fill="#b7bdc2"/><circle class="sdc-btn" cx="220" cy="119" r="2.4" fill="#e6e1d7"/>
+      <rect x="244" y="86" width="44" height="82" fill="#6d5b4c"/><rect x="248" y="90" width="36" height="78" fill="#9a7a5e"/><circle cx="278" cy="130" r="2" fill="#d6d0c2"/>
+      <rect x="244" y="70" width="44" height="12" rx="2" fill="#2f9e62"/>${txt(266, 79, '계단 →', { s: 7 })}
+      <rect x="112" y="120" width="10" height="8" fill="#c63a2f"/>${txt(168, 48, '불이 나면 엘리베이터 사용 금지', { s: 5.5, c: '#5b6270', w: 500 })}
+      <rect class="sdc-dim" width="400" height="250" fill="#0d0f12" opacity="0"/>`,
+    n3: () => sfpDoorArt({ hot: true, fire: true, smoke: true }, true, true).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
+      + `<rect class="sdc-gap" x="136" y="32" width="0" height="154" fill="#2a2320"/><rect class="sdc-gapf" x="136" y="32" width="0" height="154" fill="url(#sdcfire)"/>`,
+    n4: () => `${PV.room({ board: false, door: false, cab: false })}
+      <rect x="112" y="58" width="96" height="34" rx="2" fill="#f4efe4"/>${txt(160, 71, '오늘의 급식', { s: 8, c: '#5b4a3a', w: 700 })}<path d="M124 80 h40 M124 86 h56" stroke="#b9ab96" stroke-width="2"/>
+      <rect x="104" y="128" width="196" height="40" fill="#b9bfc4"/><rect x="104" y="124" width="196" height="6" fill="#d9dde0"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${116 + i * 36}" y="116" width="26" height="8" rx="2" fill="#c8ced3"/>`).join('')}
+      <g class="sdc-tb2">${sdcTable(.16, .84, .58)}</g>`,
+    n5: () => sfpField([]),
+  };
+  function sdcTable(u0, u1, d, trays) {
+    const y = PV.floorY(d), s = PV.scaleAt(d), x0 = PV.floorX(u0, d), x1 = PV.floorX(u1, d), h = 56 * s, dp = 26 * s, top = '#d8cfc0';
+    const k = ((x0 + x1) / 2 - 200) / 200 * 6 * s;
+    const legs = [x0 + 6 * s, x1 - 6 * s, (x0 + x1) / 2].map(x => `<path d="M${f1(x)} ${f1(y)} v${f1(-h)}" stroke="#7d848d" stroke-width="${f1(3 * s)}"/>`).join('');
+    const tr = trays ? Array.from({ length: trays }, (_, i) => { const tx = x0 + (i + .5) * (x1 - x0) / trays; return `<g class="sdc-tray" data-i="${i}" data-x="${f1(tx)}"><rect x="${f1(tx - 14 * s)}" y="${f1(y - h - dp * .5)}" width="${f1(28 * s)}" height="${f1(9 * s)}" rx="${f1(2 * s)}" fill="#9fb0bc"/><circle cx="${f1(tx - 6 * s)}" cy="${f1(y - h - dp * .32)}" r="${f1(3 * s)}" fill="#f1efe8"/><rect x="${f1(tx + 1 * s)}" y="${f1(y - h - dp * .45)}" width="${f1(9 * s)}" height="${f1(4 * s)}" fill="#c9843e"/></g>`; }).join('') : '';
+    return `${legs}<path d="M${f1(x0)} ${f1(y - h)} L${f1(x1)} ${f1(y - h)} L${f1(x1 - 5 * s - k)} ${f1(y - h - dp * .6)} L${f1(x0 + 5 * s - k)} ${f1(y - h - dp * .6)} Z" fill="${top}"/><rect x="${f1(x0)}" y="${f1(y - h)}" width="${f1(x1 - x0)}" height="${f1(4 * s)}" fill="#a99f8f"/>${tr}`;
+  }
+  const FALL = { hip: [0, -16], tilt: 86, head: 84, nf: [54, -3], ff: [48, -6], nh: [70, -4], fh: [62, -12] };
+  const CALL = Object.assign({}, PV.POSE.phone);
+
+  const build = (id) => {
+    const defs = `<defs>${PV.smokeDefs()}<radialGradient id="sdcfire" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".85"/><stop offset=".55" stop-color="#c2452a" stop-opacity=".35"/><stop offset="1" stop-color="#c2452a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sdcmet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7aeb4"/><stop offset=".5" stop-color="#cfd4d8"/><stop offset="1" stop-color="#a0a7ad"/></linearGradient></defs>`;
+    const smk = ['n1', 'n2', 'n3'].includes(id) ? PV.smoke(14) : '';
+    svg.innerHTML = `${defs}<g class="pv-world">${BG[id]()}<g class="sdc-act"></g><g class="sdc-front"></g></g>${smk}<rect class="sdc-flash" width="400" height="250" fill="#ff3b2f" opacity="0" pointer-events="none"/>`;
+    S = { id, smoke: 0, gsmoke: 0, amp: 0, flash: 0, el: 0, gel: 0, dim: 0, gap: 0, ggap: 0, a: {}, lampDrop: 0, trays: 0 };
+    const me = SFP.me, K = SFP.kids, T = SFP.teacher;
+    if (id === 'n1') { S.smoke = S.gsmoke = 46; S.a.me = A({ x: 128, y: 240, s: .8, look: me }); svg.setAttribute('aria-label', '학교 복도. 복도 끝에서 연기가 나오고 벽에 비상벨이 있어요'); }
+    if (id === 'n2') { S.smoke = S.gsmoke = 24; S.a.fr = A({ x: 196, y: 206, s: .6, pose: 'reach', look: K[0] }); S.a.me = A({ x: 96, y: 240, s: .8, look: me }); svg.setAttribute('aria-label', '엘리베이터 앞. 친구가 버튼을 누르고, 오른쪽에 계단 문이 있어요'); }
+    if (id === 'n3') { S.smoke = S.gsmoke = 20; S.a.me = A({ x: 272, y: 240, s: .86, flip: true, pose: { hip: [-10, -58], tilt: 30, head: -18, nf: [18, -4], ff: [-22, -4], nh: [52, -106], fh: [24, -60], cloth: true }, look: me }); svg.setAttribute('aria-label', '계단 문 앞. 문틈이 붉고 손잡이가 뜨거워요. 나는 낮은 자세로 손등을 대 봐요'); }
+    if (id === 'n4') {
+      S.amp = 2.4; S.trays = 1;
+      S.a.k1 = A({ x: PV.floorX(.3, .58), y: PV.floorY(.58) + 2, s: PV.scaleAt(.58) * .78, pose: 'sit', look: K[1] });
+      S.a.k2 = A({ x: PV.floorX(.66, .58), y: PV.floorY(.58) + 2, s: PV.scaleAt(.58) * .78, pose: 'sit', flip: true, look: K[3] });
+      S.a.me = A({ x: 132, y: 244, s: .8, pose: 'carry', look: me });
+      svg.setAttribute('aria-label', '흔들리는 급식실. 전등이 흔들리고 식판이 미끄러져요');
+    }
+    if (id === 'n5') {
+      const xs = [96, 136, 216, 256, 296];
+      xs.forEach((x, i) => { S.a['k' + i] = A({ x, y: 198, s: .5, pose: 'stand', look: K[i % 4] }); });
+      S.a.te = A({ x: 340, y: 204, s: .56, pose: 'carry', flip: true, look: Object.assign({ item: 'clip' }, T) });
+      S.a.me = A({ x: 150, y: 244, s: .8, look: me });
+      svg.setAttribute('aria-label', '운동장에 반 친구들이 줄을 섰어요. 줄 가운데가 한 자리 비어 있고, 선생님이 명단을 들고 있어요');
+    }
+  };
+  const render = (t, dt) => {
+    const $ = s => svg.querySelector(s);
+    if (S.amp) PV.shake(svg, t, S.amp);
+    if (Math.abs(S.gsmoke - S.smoke) > .5) S.smoke += Math.sign(S.gsmoke - S.smoke) * Math.min(Math.abs(S.gsmoke - S.smoke), dt * 60);
+    if (svg.querySelector('.pv-smoke')) PV.smokeTo(svg, S.smoke, t);
+    const fl = $('.sdc-flash'); if (fl) fl.setAttribute('opacity', S.flash ? f1((.5 + .5 * Math.sin(t * 7)) * .22) : '0');
+    const bg = $('.sdc-bellglow'); if (bg) bg.setAttribute('opacity', S.flash ? f1(.4 + .4 * Math.sin(t * 7)) : '0');
+    if (S.id === 'n2') {
+      S.el += (S.gel - S.el) * Math.min(1, dt * 2.2);
+      $('.sdc-l').setAttribute('transform', `translate(${f1(-31 * S.el)} 0)`); $('.sdc-r').setAttribute('transform', `translate(${f1(31 * S.el)} 0)`);
+      $('.sdc-dim').setAttribute('opacity', S.dim ? f1(.18 + .14 * (Math.sin(t * 19) > .3 ? 1 : 0)) : '0');
+    }
+    if (S.id === 'n3') {
+      S.gap += (S.ggap - S.gap) * Math.min(1, dt * 3);
+      $('.sdc-gap').setAttribute('width', f1(S.gap)); $('.sdc-gapf').setAttribute('width', f1(S.gap));
+    }
+    let act = '', front = '';
+    const order = Object.values(S.a).sort((p, q) => p.y - q.y);
+    order.forEach(a => { a._mv = step(a, dt, t); });
+    if (S.id === 'n4') {
+      const me = S.a.me, under = me.pose === 'duck', tb = sdcTable(.08, .6, .1, 3);
+      act = order.filter(a => a !== me).map(a => drawA(a, t, a.look)).join('');
+      front = under ? drawA(me, t, me.look) + tb : tb + drawA(me, t, me.look);
+      if (S.lampDrop) { const L = svg.querySelector('.pv-lamp[data-i="0"]'); if (L) L.style.transform = `translateY(${f1(Math.min(1, S.lampDrop) * 40)}px) rotate(${f1(Math.sin(t * 6) * 20)}deg)`; S.lampDrop += dt * .8; }
+    } else order.forEach(a => { act += drawA(a, t, a.look); });
+    $('.sdc-act').innerHTML = act; $('.sdc-front').innerHTML = front;
+    if (S.trays) svg.querySelectorAll('.sdc-tray').forEach(g => { const i = +g.dataset.i; g.setAttribute('transform', `translate(${f1(Math.sin(t * 5 + i * 1.7) * 6 * S.amp / 2.4)} 0)`); });
+  };
+
+  return {
+    mount(el) { svg = el; },
+    show(id) {
+      if (LP) LP.stop();
+      build(id); last = 0;
+      LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); });
+    },
+    react(id, c) {
+      const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
+      if (id === 'n1') {
+        if (good) { me.pose = 'shout'; S.flash = 0; me.wait = .9; Object.assign(me, { gx: 316, gy: 238, then: m => { m.pose = 'reach'; S.flash = 1; } }); }
+        else if (bad) Object.assign(me, { gx: 196, gy: 182, gs: .46, sp: 50, then: m => { m.pose = 'bend'; S.gsmoke = 150; } });
+        else Object.assign(me, { gx: 62, gy: 222, gs: .7, gop: 0, sp: 70 });
+        if (!good) S.gsmoke = Math.max(S.gsmoke, 90);
+      }
+      if (id === 'n2') {
+        if (good) { Object.assign(me, { gx: 166, gy: 212, gs: .64, then: m => { a.fr.pose = 'idle'; a.fr.wait = .2; Object.assign(a.fr, { gx: 262, gy: 178, gs: .5, gop: 0, sp: 60 }); Object.assign(m, { wait: .35, gx: 250, gy: 180, gs: .5, gop: 0, sp: 60 }); } }); }
+        else if (bad) { S.gel = 1; Object.assign(me, { gx: 168, gy: 208, gs: .62, then: m => { a.fr.pose = 'idle'; Object.assign(a.fr, { gx: 160, gy: 178, gs: .5, gop: 0, sp: 40 }); Object.assign(m, { gx: 176, gy: 178, gs: .5, gop: 0, sp: 40, then: () => { S.gel = 0; S.dim = 1; const ind = svg.querySelector('.sdc-ind'); if (ind) ind.textContent = '멈춤'; } }); } }); }
+        else { a.fr.pose = 'reach'; Object.assign(me, { gx: 260, gy: 180, gs: .5, gop: 0, sp: 80 }); }
+      }
+      if (id === 'n3') {
+        if (good) { me.crouch = true; me.pose = 'crouch'; Object.assign(me, { gx: 40, gy: 240, gop: 0, sp: 60 }); }
+        else if (bad) { S.ggap = 34; S.gsmoke = 170; me.pose = 'bend'; me.flip = false; me.x = 250; }
+        else { me.pose = 'stand'; S.gsmoke = 110; }
+      }
+      if (id === 'n4') {
+        if (good) { Object.assign(me, { gx: PV.floorX(.34, .1) - 4, gy: PV.floorY(.1) - 2, gs: .8, then: m => { m.pose = 'duck'; m.flip = false; } }); a.k1.pose = 'duck'; a.k2.pose = 'duck'; }
+        else if (/휴대폰|찍/.test(c.t)) { me.pose = 'phone'; S.lampDrop = .01; S.amp = 3.2; }
+        else { me.sp = 160; Object.assign(me, { gx: 330, gy: 244, then: m => { m.pose = FALL; S.amp = 3; } }); }
+      }
+      if (id === 'n5') {
+        if (good) Object.assign(me, { gx: 300, gy: 238, then: m => { m.pose = 'point'; m.flip = false; a.te.pose = CALL; } });
+        else if (bad) Object.assign(me, { gx: 200, gy: 138, gs: .3, sp: 70, gop: 0 });
+        else { me.pose = 'stand'; a.k1.flip = true; a.k2.pose = 'idle'; }
+      }
+    },
+  };
 }

@@ -333,3 +333,29 @@ body.skin-pro .pv-tm .tm-act.right{border-color:#5a9b72!important;background:#ee
 body.skin-pro .pv-tm .tm-act.miss{border-color:#c9675c!important;background:#fbefed!important}
 body.skin-pro .pv-tm .tm-q{border:1px solid #e4e0d9!important;box-shadow:none!important}
 body.skin-pro .pv-tm .tm-track{border:1px solid #d6d1c8!important;box-shadow:none!important}
+/* 결정의 순간(새 디자인): 장면 아래 얇은 선의 설명, 게이지, 선택지 */
+body.skin-pro .pv-dcb{display:grid;gap:8px}
+body.skin-pro .pv-dcb .dc-cap{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 8px}
+body.skin-pro .pv-dcb .dc-cap.in{animation:none}
+body.skin-pro .pv-dcb .dc-cap small{padding:2px 8px;border-radius:6px;background:#eceae5;color:#4a505a;font:600 12px/1.4 Pretendard,system-ui,sans-serif}
+body.skin-pro .pv-dcb .dc-cap b{font-size:12px;font-weight:500;color:#6b7280}
+body.skin-pro .pv-dcb .dc-cap p{grid-column:1/-1;margin:0;font-size:15px;font-weight:600;line-height:1.45;color:#1f2329;word-break:keep-all}
+body.skin-pro .pv-dcb .dc-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding:0;border:0!important;background:none!important}
+body.skin-pro .pv-dcb .dc-m{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;font-size:12px;font-weight:500!important;color:#5b6270}
+body.skin-pro .pv-dcb .dc-m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.skin-pro .pv-dcb .dc-m em{font-weight:600;color:#1f2329}
+body.skin-pro .pv-dcb .dc-m i{grid-column:1/-1;height:6px!important;border:0!important;border-radius:3px!important;background:#e6e2db!important}
+body.skin-pro .pv-dcb .dc-m b{border-radius:3px}
+body.skin-pro .pv-dcb .dc-m s{position:absolute;right:0;top:-14px;font:600 11px Pretendard,system-ui,sans-serif}
+body.skin-pro .pv-dcb .dc-chs{gap:6px}
+body.skin-pro .pv-dcb .dc-ch{min-height:44px;padding:10px 12px;border:1px solid #dedad3!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important;font-weight:500!important;font-size:14px!important;line-height:1.4;text-align:left;color:#1f2329}
+body.skin-pro .pv-dcb .dc-ch:hover:not(:disabled){background:#f6f4f0!important;transform:none}
+body.skin-pro .pv-dcb .dc-ch i{width:22px!important;border-radius:6px!important;background:#eceae5!important;color:#4a505a!important;font:600 12px Pretendard,system-ui,sans-serif!important}
+body.skin-pro .pv-dcb .dc-res{gap:4px;padding:12px;border:1px solid #dedad3!important;border-radius:12px!important;background:#fff!important;animation:none}
+body.skin-pro .pv-dcb .dc-res>b{padding:2px 8px;border-radius:6px!important;font:600 12px Pretendard,system-ui,sans-serif!important;color:#fff}
+body.skin-pro .pv-dcb .dc-res.good{border-color:#a9cdb6!important}body.skin-pro .pv-dcb .dc-res.good>b{background:#3f8a5e}
+body.skin-pro .pv-dcb .dc-res.mid{border-color:#e0c98f!important}body.skin-pro .pv-dcb .dc-res.mid>b{background:#9a7426}
+body.skin-pro .pv-dcb .dc-res.bad{border-color:#e3b2ab!important}body.skin-pro .pv-dcb .dc-res.bad>b{background:#b0483d}
+body.skin-pro .pv-dcb .dc-res p{margin:0;font-size:14px;line-height:1.45;color:#1f2329;word-break:keep-all}
+body.skin-pro .pv-dcb .dc-res :is(.dc-me,.dc-why){font-size:13px;color:#5b6270}
+body.skin-pro .el-stage:has(.pv-dcb) .el-say{display:none}
