@@ -665,3 +665,47 @@ function elCountFrame(el, inner, left) {
   });
   return F;
 }
+
+// ---- 4-2. 공약 지킴이: 학생회 게시판에 공약 칸 셋. 소식 카드를 꽂고, 소문은 통에 버려요 ----
+function elPledgeFrame(el, inner, left, PL) {
+  const CX = [78, 148, 218], CW = 66, CY = 56, IX = 306, IY = 112;
+  const F = gpFrame(el, `<defs><linearGradient id="elgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elgl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world"><rect width="400" height="250" fill="url(#elgw)"/><path d="M0 214 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 214 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
+      ${elCork(42, 22, 212, 184)}<rect x="88" y="26" width="120" height="16" rx="2" fill="#fbfaf6"/>${elT(148, 37.6, '학생회 공약 점검판', { s: 8, w: 800 })}
+      ${PL.map((p, k) => `<g><rect x="${CX[k] - CW / 2}" y="${CY - 8}" width="${CW}" height="16" rx="1.5" fill="${ELC[[1, 0, 2][k]]}"/>${elT(CX[k], CY + 3, p.t, { s: 6.6, c: '#fff', w: 800 })}</g>`).join('')}
+      <g class="elg-cards"></g><g transform="translate(330 214)"><path d="M-16 -30 L16 -30 L12 0 L-12 0 Z" fill="#6f7f8c"/><rect x="-18" y="-34" width="36" height="5" rx="1" fill="#56646f"/>${elT(0, -12, '소문', { s: 7, c: '#fff', w: 800 })}</g>
+      <g class="elg-in"></g><g class="elg-fx"></g><rect width="400" height="250" fill="url(#elgl)" pointer-events="none"/></g>`, left, 'elg');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '학생회 게시판. 공약 세 칸이 있고, 새 소식 카드를 맞는 칸에 꽂아요. 오른쪽 아래에 소문을 버리는 통이 있어요');
+  const P = gpPanel(F, `<div class="rp-sr">${inner}</div><div class="elg-btns"></div>`, 'elg-pn');
+  const BT = P.querySelector('.elg-btns');
+  P.querySelectorAll('.pg-col, .pg-trash').forEach(b => BT.appendChild(b));
+  const pc = P.querySelector('#pc');
+  let card = null, key = '', fly = null, last = 0, curT = 0, cnt = {};
+  const stc = { go: '#2f6b47', slow: '#8a5a0b', stop: '#a33a2e' }, stl = { go: '진행', slow: '늦어짐', stop: '멈춤' };
+  const readCard = () => { const c = pc.querySelector('.pg-card'); if (!c) return null; return { m: (c.querySelector('.pg-m') || {}).textContent || '', src: (c.querySelector('small') || {}).textContent || '', t: (c.querySelector('p') || {}).textContent || '', cls: c.className }; };
+  const lists = () => PL.map(p => [...P.querySelectorAll('#pl-' + p.id + ' li')].map(li => ({ t: li.textContent, st: (li.className.match(/st-(\w+)/) || [])[1] || 'go' })));
+  const draw = (c, x, y, s = 1, r = 0) => { const L = rpWrap(c.t, 11).slice(0, 3); return `<g transform="translate(${elF(x)} ${elF(y)}) rotate(${elF(r)}) scale(${elF(s)})"><rect x="-56" y="-38" width="112" height="76" rx="2" fill="#1f160e" opacity=".15" transform="translate(2 3)"/><rect x="-56" y="-38" width="112" height="76" rx="2" fill="#fbfaf6" stroke="#d6cfc2"/><rect x="-50" y="-32" width="22" height="12" rx="2" fill="#3f4650"/>${elT(-39, -23.4, c.m, { s: 7, c: '#fff', w: 800 })}${elT(-24, -23, c.src, { s: 6.2, c: /모름|익명/.test(c.src) ? '#a33a2e' : '#6b6f76', a: 'start' })}${L.map((l, i) => elT(0, -4 + i * 12, l, { s: 8.2, w: 700 })).join('')}</g>`; };
+  const sync = () => {
+    const c = readCard(), k2 = c ? c.m + c.t : '';
+    if (c && /go|shake/.test(c.cls) && card && !fly) {
+      const k = [...BT.querySelectorAll('button')].findIndex(b => b === document.activeElement);
+      void k;
+    }
+    if (k2 !== key) { key = k2; card = c; }
+    const L = lists(), n = L.map(l => l.length);
+    PL.forEach((p, i) => { if ((cnt[i] || 0) < n[i] && card) fly = { to: i, c: Object.assign({}, card), t0: curT }; cnt[i] = n[i]; });
+    if (c && /go/.test(c.cls) && !fly && /소문|모름|익명/.test(c.src) && card && card.done !== 1) { card.done = 1; fly = { to: 3, c: Object.assign({}, card), t0: curT }; }
+  };
+  if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(P, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; curT = t; void dt;
+    const L = lists();
+    $('.elg-cards').innerHTML = L.map((l, i) => l.slice(-5).map((it, j) => `<g transform="translate(${CX[i] - CW / 2 + 4} ${CY + 12 + j * 26}) rotate(${[-1.5, 1, -.5, 1.5, 0][j]})"><rect width="${CW - 8}" height="22" rx="1.5" fill="#fbfaf6"/><rect width="3" height="22" fill="${stc[it.st]}"/>${elT(7, 9, rpWrap(it.t, 9)[0], { s: 5.8, a: 'start', w: 600 })}${elT(7, 18, stl[it.st], { s: 5.8, c: stc[it.st], a: 'start', w: 800 })}</g>`).join('')).join('');
+    let fx = '', inc = '';
+    if (fly) { const p = Math.min(1, (t - fly.t0) / .6), e = PV.ease(p), tx = fly.to < 3 ? CX[fly.to] : 330, ty = fly.to < 3 ? CY + 30 : 196; fx = draw(fly.c, IX + (tx - IX) * e, IY + (ty - IY) * e - Math.sin(p * Math.PI) * 24, 1 - e * .7, e * (fly.to < 3 ? 6 : 140)); if (p >= 1) fly = null; }
+    const c = readCard(); if (c && !(fly && fly.c.t === c.t)) inc = draw(c, IX, IY, .92, -2) + elT(IX, IY - 44, '새 소식', { s: 7, c: '#6b6f76', w: 700 }) + (/shake/.test(c.cls) ? '' : '');
+    $('.elg-in').innerHTML = inc; $('.elg-fx').innerHTML = fx;
+  });
+  return F;
+}

@@ -778,11 +778,12 @@ function electionPledge(el, done, ctx) {
     { m: '6월', k: 'f', src: '학생회 회의록', t: '의견함 결과를 매달 첫 주에 알리기로 함', st: 'go', lv: 'mh' },
   ]);
   let i = 0, score = 0, busy = true; const wrong = [], got = { u: [], f: [], r: [] };
-  const F = elFrame(el, `<div class="el-fit pg">
+  const PGH = `<div class="el-fit pg">
       <div class="pg-top"><div class="pg-feed"><p class="pg-h">들어온 소식 <small id="pn"></small></p><div class="pg-slot" id="pc"></div></div>
         <button class="pg-trash" data-k="trash"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="12" width="22" height="24" rx="3" fill="#e2e8f0" stroke="#1f1b4d" stroke-width="3"/><rect x="6" y="7" width="28" height="6" rx="2" fill="#94a3b8" stroke="#1f1b4d" stroke-width="3"/><path d="M16 18v13M24 18v13" stroke="#1f1b4d" stroke-width="2.5"/></svg><b>소문은 버리기</b></button></div>
       <div class="pg-cols">${PL.map(p => `<button class="pg-col" data-k="${p.id}" style="--pc:${p.c}"><b>${p.t}</b><ul id="pl-${p.id}"></ul></button>`).join('')}</div>
-    </div>`, `<span class="el-chip">${ctx.state.winner != null ? `당선자 ${ELX.cands[ctx.state.winner].name}의 공약` : '새 학생회의 공약'}</span>`);
+    </div>`, PGL = `<span class="el-chip">${ctx.state.winner != null ? `당선자 ${ELX.cands[ctx.state.winner].name}의 공약` : '새 학생회의 공약'}</span>`;
+  const F = typeof elOn === 'function' && elOn() ? elPledgeFrame(el, PGH, PGL, PL) : elFrame(el, PGH, PGL);
   const pc = el.querySelector('#pc');
   const show = () => {
     if (i >= news.length) return result();
