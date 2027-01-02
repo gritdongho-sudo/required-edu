@@ -290,6 +290,7 @@ function cyDay(el, done, ctx) {
 
 // ---- 라운드를 늘린 부분: 피드 돋보기, 댓글창 지키기, 결정의 순간 ----
 function cyHunt(el, done, ctx) {
+  if (typeof cpOn === 'function' && cpOn() && typeof cpHuntRound === 'function') return cpHuntRound(el, done, ctx);
   const K = '#1f1b4d';
   const bg = `<rect width="400" height="250" fill="#ecfeff"/><rect x="100" y="4" width="200" height="242" rx="18" fill="#1e293b" stroke="${K}" stroke-width="3"/><rect x="108" y="16" width="184" height="222" rx="8" fill="#f8fafc"/>
     <text x="200" y="30" text-anchor="middle" font-family="Jua" font-size="9" fill="#0e7490">가상톡 피드</text>`;

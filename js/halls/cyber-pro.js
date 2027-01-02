@@ -193,7 +193,7 @@ function cpLockRound(el, done, ctx) {
     last = t; let out = '';
     flights.forEach(f => {
       const p = Math.min(1, (t - f.t0) / .7), side = f.side, sx = side < 0 ? -10 : 410, sy = 40 + f.k * 24 % 150;
-      const tx = f.ok ? (side < 0 ? 108 : 292) : 200, ty = 120 + (f.k % 3 - 1) * 24;
+      const tx = f.ok ? (side < 0 ? 96 : 304) : 200, ty = 120 + (f.k % 3 - 1) * 24;
       const e = PV.ease(p); let cx = sx + (tx - sx) * e, cy = sy + (ty - sy) * e - Math.sin(p * Math.PI) * 16, op = 1;
       if (p >= 1) {
         const q = Math.min(1, (t - f.t0 - .7) / .9);
@@ -201,7 +201,7 @@ function cpLockRound(el, done, ctx) {
         else { op = 1 - q; out += `<rect x="${x}" y="${y}" width="${w}" height="232" rx="12" fill="#d9584b" opacity="${gpF(.28 * (1 - q))}"/>`; }
         if (q >= 1) return;
       }
-      out += `<g transform="translate(${gpF(cx)} ${gpF(cy)})" opacity="${gpF(op)}"><circle r="13" fill="${f.ok ? '#2d333b' : '#5a2a26'}" opacity=".85"/>${CP_ATK_ICO[f.id] || CP_ATK_ICO.dm}</g>`;
+      out += `<g transform="translate(${gpF(cx)} ${gpF(cy)})" opacity="${gpF(op)}"><circle r="16" fill="#fff" opacity=".18"/><circle r="13" fill="${f.ok ? "#2d333b" : "#5a2a26"}" opacity=".9"/>${CP_ATK_ICO[f.id] || CP_ATK_ICO.dm}</g>`;
     });
     fxG.innerHTML = out;
   });
@@ -251,5 +251,43 @@ function cpLockRound(el, done, ctx) {
         four: true, note: `점수 ${score} / ${max}`, next: '사건 정리로',
       }, () => done({ score, max, wrong, skipEnd: true, summary: `안전한 설정 ${okRows} / ${R.length}` }));
     });
+  });
+}
+
+// ---- 사건 2. 피드 돋보기: 두 손에 든 휴대폰 피드와 책상 위 가정통신문 ----
+function cpHuntArt() {
+  const g = 'cphu', X = 124, W = 152;
+  const card = (y, h, x = X, w = W, fill = '#fff') => `<rect x="${x + .5}" y="${y + 1.5}" width="${w}" height="${h}" rx="6" fill="#000" opacity=".06"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}"/>`;
+  const av = (x, y, c, ch = '') => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>${ch}`;
+  const t = (x, y, s, c, txt, w = 600, a = 'start') => cpT(x, y, txt, { s, c, w, a });
+  const O = [
+    { id: 'nosrc', x: X, y: 40, w: W, h: 42, label: '속보 게시물', art: `${card(40, 42)}${av(X + 9, 50, '#c9675c')}${t(X + 18, 52, 6.2, '#6b7280', '@소식왕 · 공유 3.2천')}${t(X + 8, 66, 8, '#b63a2e', '[속보] 내일 전국 학교 휴교!', 800)}${t(X + 8, 77, 6.2, '#8a8f96', '출처: 아는 사람')}` },
+    { id: 'weather', x: X, y: 86, w: W, h: 30, label: '날씨 게시물', art: `${card(86, 30)}${av(X + 9, 96, '#4d7fa8', `<path d="M${X + 6.6} 96 l1.8 1.8 l3.4 -3.6" stroke="#fff" stroke-width="1.2" fill="none"/>`)}${t(X + 18, 98, 6.2, '#6b7280', '@기상청 날씨')}${t(X + 8, 110, 7.4, '#23262c', '내일 맑음, 낮 12도', 700)}` },
+    { id: 'link', x: X, y: 120, w: W, h: 34, label: '선물 링크 게시물', art: `${card(120, 34)}${av(X + 9, 130, '#d49a3a')}${t(X + 18, 132, 6.2, '#6b7280', '@공짜이벤트')}${t(X + 8, 146, 7.2, '#2f5f9a', '기프티콘 받기 → 가짜링크.예시', 700)}<path d="M${X + 8} 148 H${X + 140}" stroke="#2f5f9a" stroke-width=".6"/>` },
+    { id: 'photo', x: X, y: 158, w: 74, h: 52, label: '친구 사진', art: `${card(158, 52, X, 74)}${t(X + 6, 167, 6, '#6b7280', '@반친구')}<rect x="${X + 6}" y="170" width="62" height="28" rx="3" fill="#d9d2c6"/><rect x="${X + 6}" y="188" width="62" height="10" fill="#b9c8d8"/><circle cx="${X + 30}" cy="183" r="8" fill="#e6bb9a"/><path d="M${X + 22} 181 Q${X + 30} 170 ${X + 38} 181 Q${X + 30} 176 ${X + 22} 181 Z" fill="#3a2c25"/><path d="M${X + 26} 184 q1.6 1.4 3 0 M${X + 32} 184 q1.6 1.4 3 0" stroke="#3a2c25" stroke-width=".9" fill="none"/>${t(X + 46, 184, 6, '#6b7280', 'Zz', 700)}${t(X + 6, 206, 6.6, '#23262c', '자는 민지 ㅋㅋ', 700)}` },
+    { id: 'pup', x: X + 78, y: 158, w: 74, h: 52, label: '강아지 사진', art: `${card(158, 52, X + 78, 74)}${t(X + 84, 167, 6, '#6b7280', '@우리집')}<rect x="${X + 84}" y="170" width="62" height="28" rx="3" fill="#cfe0c4"/><ellipse cx="${X + 112}" cy="190" rx="11" ry="6" fill="#b98a5a"/><circle cx="${X + 124}" cy="184" r="5.4" fill="#c99a68"/><path d="M${X + 121} 180 q-3 4 -1 8" stroke="#8a6440" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="${X + 126}" cy="183" r=".9" fill="#2b211c"/><path d="M${X + 101} 188 q-5 -4 -3 -9" stroke="#b98a5a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${X + 106} 195 v3 M${X + 118} 195 v3" stroke="#8a6440" stroke-width="2"/>${t(X + 84, 206, 6.6, '#23262c', '산책 중!', 700)}` },
+    { id: 'info', x: X, y: 214, w: 74, h: 32, label: '이벤트 설문', art: `${card(214, 32, X, 74, '#fbf3d6')}${t(X + 6, 227, 6.8, '#23262c', '이름·학교·번호', 700)}${t(X + 6, 239, 6.8, '#8a5a0b', '적으면 경품!', 800)}` },
+    { id: 'hate', x: X + 78, y: 214, w: 74, h: 32, label: '댓글', art: `${card(214, 32, X + 78, 74, '#fbefed')}${t(X + 84, 227, 6.8, '#a33a2e', '↳ 못생긴 게', 700)}${t(X + 84, 239, 6.8, '#a33a2e', '왜 올림?', 700)}` },
+    { id: 'notice', x: 298, y: 146, w: 94, h: 52, label: '가정통신문', art: `<g transform="rotate(-4 345 172)"><rect x="300" y="148" width="90" height="50" rx="2" fill="#000" opacity=".18" transform="translate(2 3)"/><rect x="300" y="148" width="90" height="50" rx="2" fill="#fbfaf6"/><circle cx="345" cy="152" r="2.6" fill="#4d7fa8"/>${t(345, 166, 8, '#23262c', '가정통신문', 800, 'middle')}${t(345, 179, 6.6, '#3b3f46', '체험학습 안내', 600, 'middle')}${t(345, 191, 6, '#6b7280', '가상중학교', 500, 'middle')}</g>` },
+  ];
+  const scr = `<rect x="${GP_SCR.x}" y="${GP_SCR.y}" width="${GP_SCR.w}" height="${GP_SCR.h}" fill="#eef0f3"/>${cpT(200, 33, '가상톡 피드', { s: 7.6, c: '#2f6b7a', w: 800 })}<path d="M${GP_SCR.x} 37 H${GP_SCR.x + GP_SCR.w}" stroke="#dde0e5"/>`;
+  return { bg: gpPhoneScene(g, scr, { bg: '#eef0f3' }), O };
+}
+function cpHuntRound(el, done, ctx) {
+  const P = cpHuntArt(), A = huArt('두 손에 든 휴대폰 속 SNS 피드. 옆 책상에는 가정통신문이 놓여 있어요', P.bg, P.O);
+  A.scene = A.scene.replace('class="hu-art"', 'class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice"').replace(/<text /g, '<text data-fit="1" ');
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, noteTitle: '디지털 점검 노트',
+    targets: {
+      nosrc: { n: '출처 없는 속보', t: '출처가 "아는 사람"이면 믿고 퍼뜨리지 말고 공식 발표를 확인해요.' },
+      link: { n: '수상한 링크', t: '공짜 선물 링크는 개인정보를 빼 가거나 악성 앱을 깔 수 있어요.' },
+      photo: { n: '몰래 찍은 친구 사진', t: { e: '허락 없이 친구 사진을 올리면 안 돼요. 놀림이 되면 사이버폭력이에요.', m: '동의 없이 친구 사진을 올리면 초상권 침해예요. 놀림이 되면 사이버폭력이에요.' } },
+      info: { n: '개인정보 요구', t: '이름, 학교, 전화번호를 함부로 적지 않아요.' },
+      hate: { n: '외모 악플', t: '외모를 깎아내리는 댓글은 사이버폭력이에요. 신고하고 퍼뜨리지 않아요.' },
+    },
+    decoys: { weather: '공식 기관의 날씨 정보예요.', pup: '내 강아지 사진은 괜찮아요.', notice: '학교 가정통신문은 믿을 수 있는 안내예요.' },
+    title: '피드 돋보기: 멈춰야 할 게시물',
+    intro: '휴대폰 피드에 그냥 넘기면 안 되는 것 5가지가 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.',
+    say: '멈춰야 할 게시물을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
   });
 }
