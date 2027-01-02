@@ -1136,18 +1136,18 @@ function ddcScene() {
 
 // ---- 첫 화면 움직이는 그림: 내 몸 지도. 네 구역이 차례로 켜지고, 그 구역을 지키는 행동이 움직여요 ----
 function dpOrgans(x, y, s, lit) {
-  const L = k => lit === k ? 1 : .32;
+  const L = k => lit === k ? .92 : .2, st = k => lit === k ? ' stroke="#fff" stroke-width="1" stroke-opacity=".8"' : '';
   return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})">
-    <g opacity="${L('q3')}"><path d="M-14 -182 C-16 -196 -4 -204 4 -200 C14 -206 24 -194 20 -182 C24 -172 14 -166 4 -170 C-6 -164 -18 -170 -14 -182 Z" fill="#e8a7b8"/><path d="M-8 -186 q6 -6 12 0 M2 -178 q6 -6 12 0 M4 -198 V-172" stroke="#c97f93" stroke-width="1.4" fill="none"/></g>
-    <g opacity="${L('q2')}"><path d="M-2 -140 C-18 -144 -26 -126 -26 -108 C-26 -98 -18 -96 -8 -100 C-2 -102 -2 -112 -2 -124 Z M6 -140 C22 -144 30 -126 30 -108 C30 -98 22 -96 12 -100 C6 -102 6 -112 6 -124 Z" fill="#e7a7a4"/><path d="M2 -156 V-136 M2 -138 Q-4 -134 -8 -128 M2 -138 Q8 -134 12 -128" stroke="#b98f88" stroke-width="2" fill="none"/></g>
-    <g opacity="${L('q4')}"><path d="M2 -118 C-2 -126 -14 -124 -12 -114 C-10 -106 2 -100 2 -100 C2 -100 14 -106 16 -114 C18 -124 6 -126 2 -118 Z" fill="#c25d6a"/></g>
-    <g opacity="${L('q1')}"><path d="M-12 -92 C-18 -80 -10 -68 4 -70 C18 -72 22 -84 14 -92 C8 -98 -6 -98 -12 -92 Z" fill="#e3b277"/></g></g>`;
+    <path opacity="${L('q3')}"${st('q3')} d="M-6 -153 C-7 -159 -1 -162 2 -160 C6 -163 11 -158 9 -153 C11 -148 6 -145 2 -147 C-2 -145 -8 -148 -6 -153 Z" fill="#e8a7b8"/>
+    <g opacity="${L('q2')}"><path${st('q2')} d="M-1 -126 C-10 -128 -14 -118 -14 -108 C-14 -102 -9 -100 -4 -102 C-1 -103 -1 -110 -1 -118 Z M5 -126 C14 -128 18 -118 18 -108 C18 -102 13 -100 8 -102 C5 -103 5 -110 5 -118 Z" fill="#e7a7a4"/><path d="M2 -137 V-124 M2 -125 Q-1 -123 -3 -120 M2 -125 Q5 -123 7 -120" stroke="#b98f88" stroke-width="1.2" fill="none"/></g>
+    <path opacity="${L('q4')}"${st('q4')} d="M4 -110 C2 -114 -3 -113 -2 -108 C-1 -105 4 -102 4 -102 C4 -102 9 -105 10 -108 C11 -113 6 -114 4 -110 Z" fill="#c25d6a"/>
+    <path opacity="${L('q1')}"${st('q1')} d="M-6 -92 C-10 -84 -5 -76 3 -77 C11 -78 13 -86 8 -91 C4 -95 -2 -95 -6 -92 Z" fill="#e3b277"/></g>`;
 }
 if (typeof HERO === 'object') HERO.drug = cover => {
   if (!cover || typeof PV !== 'object' || !HERO.mount) return;
   const Z = [['q1', '배', '약은 내 것만, 설명서대로'], ['q2', '폐', '연기는 피해서 지나가요'], ['q3', '뇌', '"아니, 안 마셔." 분명하게'], ['q4', '마음', '미끼 문구는 칠해서 걸러요']];
   const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 몸 지도. 학생의 몸 안 배, 폐, 뇌, 마음 구역이 차례로 켜지고, 옆에서 그 구역을 지키는 행동이 움직여요">
-    <defs><linearGradient id="dph0w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1ec"/><stop offset="1" stop-color="#dde3da"/></linearGradient>${dpItemDefs('dph0')}</defs>
+    <defs>${PV.smokeDefs()}<linearGradient id="dph0w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1ec"/><stop offset="1" stop-color="#dde3da"/></linearGradient>${dpItemDefs('dph0')}</defs>
     <rect width="400" height="250" fill="url(#dph0w)"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 56} 14 V250" stroke="#d3d9cf" stroke-width="1"/>`).join('')}
     <path d="M0 214 H400 V250 H0 Z" fill="#c9cfc3"/>
     <g class="who"></g><g class="org"></g><g class="vig"></g><g class="lab"></g></svg>`;
@@ -1160,7 +1160,7 @@ if (typeof HERO === 'object') HERO.drug = cover => {
     s.querySelector('.org').innerHTML = dpOrgans(mx + 1, me.y, me.s, z);
     let v = '';
     if (z === 'q1') v = `<g transform="translate(206 ${gpF(196 - Math.sin(ph * Math.PI) * 4)})">${dpItem('box', '', 'dph0')}</g><g transform="translate(${gpF(196 + Math.sin(ph * 6) * 8)} 160)"><circle r="14" fill="#fff" fill-opacity=".35" stroke="#5b6270" stroke-width="3"/><path d="M10 10 l12 12" stroke="#5b6270" stroke-width="4" stroke-linecap="round"/></g>`;
-    if (z === 'q2') v = [0, 1, 2, 3].map(i => { const p = (ph * 1.2 + i / 4) % 1; return `<circle cx="${gpF(230 + p * 50)}" cy="${gpF(120 - p * 30 + Math.sin(p * 7 + i) * 6)}" r="${gpF(8 + p * 14)}" fill="#8e949b" opacity="${gpF((1 - p) * .55)}"/>`; }).join('');
+    if (z === 'q2') v = [0, 1, 2, 3].map(i => { const p = (ph * 1.2 + i / 4) % 1; return `<circle cx="${gpF(230 + p * 50)}" cy="${gpF(120 - p * 30 + Math.sin(p * 7 + i) * 6)}" r="${gpF(8 + p * 14)}" fill="#8e949b" opacity="${gpF((1 - p) * .6)}" filter="url(#pvblur)"/>`; }).join('');
     if (z === 'q3') v = `<g transform="translate(${gpF(206 + ph * 30)} 206) rotate(${gpF(ph * 12)})"><path d="M-6 -20 h12 l-2 20 h-8 z" fill="#f4f2ee" opacity=".92"/><path d="M-5.4 -12 h10.8 l-1.2 12 h-8.4 z" fill="#d9a23a"/></g><rect x="188" y="206" width="80" height="6" rx="2" fill="#8d6a4e"/>`;
     if (z === 'q4') v = `<g transform="translate(176 110)"><rect x="-4" y="0" width="92" height="40" rx="8" fill="#fff"/><rect x="6" y="9" width="${gpF(60 * Math.min(1, ph * 1.6))}" height="8" rx="2" fill="#f4e36a"/>${dpT(8, 16, '공부 잘되는 약 있어요', { s: 7.4, w: 700, a: 'start' })}${dpT(8, 30, '궁금한 건 물어보세요', { s: 7.4, w: 500, c: '#5b6270', a: 'start' })}</g>`;
     s.querySelector('.vig').innerHTML = v;
