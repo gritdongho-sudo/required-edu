@@ -1038,3 +1038,98 @@ function dpLureRound(el, done, ctx) {
   };
   startPad(F, '미끼 문구 형광펜', `메시지 ${M.length}개. 미끼 문구만 눌러 칠하고 "다 칠했어요"를 눌러요. 괜찮은 말을 칠하면 점수가 줄어요.`, show);
 }
+
+// ---- 결정의 순간: 하늘이의 한 달. 장면마다 한 장의 그림, 고른 것에 따라 사람들이 움직여요 ----
+function ddcScene() {
+  let svg = null, LP = null, S = null, last = 0;
+  const street = () => `<defs><linearGradient id="ddsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b98f"/><stop offset="1" stop-color="#f4dcc0"/></linearGradient></defs>
+    <rect width="400" height="250" fill="url(#ddsk)"/>
+    <rect x="20" y="30" width="230" height="170" fill="#cdbfae"/><rect x="20" y="30" width="230" height="8" fill="#b3a490"/>
+    <rect x="48" y="50" width="150" height="26" rx="3" fill="#2f4f6f"/>${dpT(123, 68, lv() === 'e' ? '놀이터 가는 길' : '바른 수학 학원', { s: 11, c: '#fff', w: 800 })}
+    ${[40, 100, 160, 212].map(x => `<rect x="${x}" y="92" width="34" height="40" fill="#e9eef2"/><path d="M${x + 17} 92 V132" stroke="#b3a490"/>`).join('')}
+    <rect x="96" y="146" width="44" height="54" fill="#6f5f52"/><rect x="100" y="150" width="36" height="50" fill="#a9c2cf" opacity=".6"/>
+    <rect x="262" y="60" width="138" height="140" fill="#d9cdbd"/>${[276, 330].map(x => `<rect x="${x}" y="80" width="40" height="30" fill="#e9eef2"/>`).join('')}
+    <path d="M340 200 V100" stroke="#5d6168" stroke-width="3"/><path d="M340 100 q14 0 18 8" stroke="#5d6168" stroke-width="3" fill="none"/><ellipse cx="358" cy="110" rx="8" ry="3" fill="#f4e6b8"/>
+    <path d="M0 200 H400 V250 H0 Z" fill="#b5aca0"/><path d="M0 200 H400" stroke="#9b9185" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${i * 66} 200 L${i * 76 - 30} 250" stroke="#a39a8e"/>`).join('')}`;
+  const home = () => `<defs><linearGradient id="ddhw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7da"/><stop offset="1" stop-color="#e3d8c6"/></linearGradient></defs>
+    <rect width="400" height="250" fill="url(#ddhw)"/>
+    <rect x="248" y="24" width="96" height="74" rx="2" fill="#7a6350"/><rect x="252" y="28" width="88" height="66" fill="#bfd6e2"/><path d="M296 28 V94 M252 61 H340" stroke="#7a6350" stroke-width="3"/>
+    <rect x="30" y="96" width="120" height="6" rx="2" fill="#a68a72"/>${[40, 60, 82, 104, 124].map((x, i) => `<rect x="${x}" y="${78 + (i % 2) * 4}" width="13" height="${18 - (i % 2) * 4}" rx="1.5" fill="${['#c9a45c', '#7fa3c2', '#d98b6a', '#9cb88a', '#b98fb0'][i]}"/>`).join('')}
+    <path d="M0 196 H400 V250 H0 Z" fill="#b89c80"/><path d="M0 196 H400" stroke="#9e8368" stroke-width="2"/>`;
+  const sofa = `<g><rect x="8" y="142" width="110" height="40" rx="8" fill="#7d8f8a"/><rect x="4" y="128" width="118" height="26" rx="10" fill="#8ea19b"/><rect x="12" y="180" width="6" height="14" fill="#5d4a3a"/><rect x="108" y="180" width="6" height="14" fill="#5d4a3a"/></g>`;
+  const feast = `<g><ellipse cx="200" cy="222" rx="72" ry="10" fill="#000" opacity=".1"/><rect x="132" y="194" width="136" height="9" rx="3" fill="#8d6a4e"/><rect x="140" y="203" width="6" height="20" fill="#6f523c"/><rect x="254" y="203" width="6" height="20" fill="#6f523c"/>
+    <ellipse cx="166" cy="192" rx="16" ry="4" fill="#f4f2ee"/><path d="M154 190 q12 -10 24 0 z" fill="#d98b6a"/><ellipse cx="206" cy="192" rx="14" ry="4" fill="#f4f2ee"/>${[198, 204, 210].map((x, i) => `<circle cx="${x}" cy="187" r="3.4" fill="${['#e0603c', '#f2b84a', '#9cb88a'][i]}"/>`).join('')}<rect x="236" y="176" width="9" height="16" rx="2" fill="#5f8a63"/></g>`;
+  const desk = `<g><rect x="60" y="150" width="120" height="8" rx="2" fill="#8d6a4e"/><rect x="66" y="158" width="6" height="40" fill="#6f523c"/><rect x="168" y="158" width="6" height="40" fill="#6f523c"/><path d="M96 150 v-26 l-14 -6" stroke="#8d8578" stroke-width="2.4" fill="none"/><path d="M76 116 l14 -8 l10 10 z" fill="#e7dcc6"/></g>`;
+  const hall = () => `${PV.room({ board: false, window: true, door: false, cab: false, lockers: true })}<rect x="250" y="84" width="46" height="86" fill="#8a7461"/><rect x="254" y="88" width="38" height="82" fill="#a58b72"/><circle cx="286" cy="130" r="2" fill="#e0d9cc"/><rect x="248" y="70" width="50" height="12" rx="2" fill="#2f6b47"/>${dpT(273, 79, '보건실', { s: 7.6, c: '#fff', w: 800 })}<g><rect x="110" y="178" width="96" height="8" rx="2" fill="#9b7a58"/><path d="M116 186 v18 M200 186 v18" stroke="#6f523c" stroke-width="4"/></g>`;
+  const night = `<rect width="400" height="250" fill="#1d2433" opacity=".45"/>`;
+  const BG = {
+    street, home: () => home() + sofa + feast, room: () => home() + desk + night, hall,
+    med: () => home() + `<g><rect x="60" y="150" width="130" height="8" rx="2" fill="#8d6a4e"/><rect x="66" y="158" width="6" height="40" fill="#6f523c"/><rect x="178" y="158" width="6" height="40" fill="#6f523c"/><g transform="translate(150 140) scale(.6)">${dpItem('box', '', 'ddm')}</g><rect x="92" y="138" width="26" height="12" rx="2" fill="#f4f2ee"/><path d="M92 141 h26" stroke="#c23b3b" stroke-width="2"/></g>`,
+  };
+  const SEN = lv() === 'e' ? DPV.senior2 : DPV.senior;
+  const SETS = {
+    n1: { bg: 'street', aria: '학원 앞 길. 선배가 전자담배를 내밀고, 나는 그 앞에 서 있어요', a: { sn: { x: 170, y: 236, s: .8, pose: 'reach', look: SEN }, me: { x: 256, y: 236, s: .8, flip: true, pose: 'idle', look: DPV.me } }, prop: lv() === 'e' ? 'cig' : 'vape' },
+    n2: { bg: 'med', aria: '거실 식탁 옆. 친구가 약통에서 꺼낸 알약을 건네요', a: { fr: { x: 214, y: 236, s: .8, pose: 'reach', look: DPV.kids[1] }, me: { x: 292, y: 236, s: .8, flip: true, pose: 'idle', look: DPV.me } }, prop: 'pill' },
+    n3: { bg: 'home', aria: '명절 거실. 친척 어른이 잔을 내밀어요', a: { un: { x: 110, y: 240, s: .84, pose: 'reach', look: DPV.man }, me: { x: 300, y: 238, s: .8, flip: true, pose: 'idle', look: DPV.me } }, prop: 'glass' },
+    n4: { bg: 'room', aria: '밤, 내 방. 나는 휴대폰으로 광고를 보고 있어요', a: { me: { x: 230, y: 238, s: .82, pose: 'phone', look: DPV.me } } },
+    n5: { bg: 'hall', aria: '복도 의자에 친구가 고개를 숙이고 앉아 있어요. 옆에 보건실 문이 있어요', a: { fr: { x: 150, y: 206, s: .62, pose: { hip: [0, -46], tilt: 20, head: 34, nf: [36, -4], ff: [30, -4], nh: [26, -60], fh: [20, -62] }, look: DPV.kids[3] }, me: { x: 110, y: 238, s: .8, pose: 'idle', look: DPV.me } } },
+  };
+  const propAt = (a, k) => {
+    const h = [a.x + (a.flip ? -1 : 1) * 44 * a.s, a.y - 92 * a.s];
+    if (k === 'vape') return `<rect x="${gpF(h[0] - 2)}" y="${gpF(h[1] - 8)}" width="5" height="12" rx="2" fill="#f3a6bf"/>`;
+    if (k === 'cig') return `<path d="M${gpF(h[0])} ${gpF(h[1])} l${a.flip ? -8 : 8} -2" stroke="#f3efe6" stroke-width="2" stroke-linecap="round"/><circle cx="${gpF(h[0] + (a.flip ? -8 : 8))}" cy="${gpF(h[1] - 2)}" r="1.3" fill="#e2683c"/>`;
+    if (k === 'pill') return `<g transform="translate(${gpF(h[0])} ${gpF(h[1] - 3)})"><rect x="-5" y="-2" width="10" height="4.4" rx="2.2" fill="#fff"/><rect x="0" y="-2" width="5" height="4.4" rx="2.2" fill="#e27b6a"/></g>`;
+    if (k === 'glass') return `<g transform="translate(${gpF(h[0])} ${gpF(h[1])})"><path d="M-4 -10 h8 l-1 11 h-6 z" fill="#f4f2ee" opacity=".9"/><path d="M-3.6 -5 h7.2 l-.8 6 h-5.6 z" fill="#d9a23a"/></g>`;
+    return '';
+  };
+  const note = (x, y, txt, col = '#2f6b47') => () => `<g><rect x="${x - 56}" y="${y - 12}" width="112" height="18" rx="4" fill="#fbfaf7" opacity=".95"/>${dpT(x, y + 1, txt, { s: 8, c: col, w: 700 })}</g>`;
+  const puff = a => t => [0, 1, 2].map(i => { const p = (t * .6 + i / 3) % 1; return `<circle cx="${gpF(a.x - 6 + Math.sin(p * 6 + i) * 6)}" cy="${gpF(a.y - 118 * a.s - p * 50)}" r="${gpF(5 + p * 12)}" fill="#8e949b" opacity="${gpF((1 - p) * .5)}"/>`; }).join('');
+  const glow = (a, col) => t => `<circle cx="${gpF(a.x + 16 * a.s)}" cy="${gpF(a.y - 128 * a.s)}" r="${gpF((22 + Math.sin(t * 8) * 4) * a.s)}" fill="${col}" opacity=".35"/>`;
+  const build = id => {
+    const st = SETS[id] || SETS.n1;
+    svg.innerHTML = `<g class="pv-world">${BG[st.bg]()}<g class="ddc-act"></g><g class="ddc-fx"></g></g><rect class="ddc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
+    S = { id, a: {}, dim: 0, gdim: 0, fx: null, prop: st.prop || '', holder: null };
+    Object.entries(st.a).forEach(([k, o]) => { S.a[k] = PV.actor(Object.assign({}, o)); });
+    S.holder = S.a.sn || S.a.fr || S.a.un || null;
+    if (id === 'n5') S.holder = null;
+    svg.setAttribute('aria-label', st.aria);
+  };
+  const render = (t, dt) => {
+    const order = Object.values(S.a).sort((p, q) => p.y - q.y);
+    order.forEach(a => PV.stepActor(a, dt));
+    svg.querySelector('.ddc-act').innerHTML = order.map(a => PV.drawActor(a, t) + (a === S.holder && S.prop ? propAt(a, S.prop) : '')).join('');
+    S.dim += (S.gdim - S.dim) * Math.min(1, dt * 2); svg.querySelector('.ddc-dim').setAttribute('opacity', gpF(S.dim));
+    svg.querySelector('.ddc-fx').innerHTML = S.fx ? S.fx(t) : '';
+  };
+  const no = m => PV.reachTo('stand', m, m.x + (m.flip ? -30 : 30), m.y - 96 * m.s);
+  return {
+    mount(el) { svg = el; },
+    show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
+    react(id, c) {
+      const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
+      if (id === 'n1') {
+        if (good) { me.pose = no(me); S.fx = note(210, 40, '"아니, 안 해."'); later(svg, 900, () => { me.pose = 'idle'; Object.assign(me, { gx: 440, sp: 100 }); a.sn.pose = 'sad'; S.prop = ''; }); }
+        else if (bad) { S.holder = me; me.pose = PV.reachTo('stand', me, me.x - 8, me.y - 98 * me.s); a.sn.pose = 'cheer'; S.fx = puff(me); S.gdim = .18; later(svg, 1500, () => { me.pose = 'bend'; S.fx = note(256, 40, '목이 따갑고 어지러워요', '#a3463b'); }); }
+        else { me.pose = 'hip'; S.fx = note(210, 40, '"나중에..." 다음 날 또 권했어요', '#8a5a0b'); }
+      }
+      if (id === 'n2') {
+        if (good) { me.pose = no(me); S.fx = note(250, 40, '"남의 약은 안 먹어"'); later(svg, 1000, () => { a.mom = PV.actor({ x: 440, y: 238, s: .84, flip: true, pose: 'idle', look: DPV.mom, gx: 350, sp: 110, then: m => { m.pose = PV.reachTo('reach', m, 230, 150); S.prop = ''; S.fx = note(250, 40, '어른이 약을 치웠어요'); } }); }); }
+        else if (bad) { S.holder = me; me.pose = PV.reachTo('stand', me, me.x - 6, me.y - 100 * me.s); S.gdim = .22; later(svg, 1300, () => { me.pose = 'sad'; S.fx = note(292, 40, '심장이 두근거려요', '#a3463b'); }); }
+        else { S.holder = me; me.pose = PV.reachTo('stand', me, me.x + 4, me.y - 60 * me.s); S.fx = note(250, 40, '주머니 속 약, 누가 먹을 뻔했어요', '#8a5a0b'); }
+      }
+      if (id === 'n3') {
+        if (good) { me.pose = PV.reachTo('stand', me, me.x - 20, me.y - 110 * me.s); S.fx = () => `<g transform="translate(${gpF(me.x - 20 * me.s / .8 * 1)} ${gpF(me.y - 110 * me.s)})"><path d="M-4 -10 h8 l-1 11 h-6 z" fill="#f4f2ee"/><path d="M-3.6 -6 h7.2 l-.8 7 h-5.6 z" fill="#f2a33a"/></g>` + note(200, 40, '"저는 주스 마실게요"')(); later(svg, 1000, () => { a.un.pose = 'cheer'; S.prop = ''; }); }
+        else { S.holder = me; Object.assign(me, { gx: 190, sp: 80, then: m => { m.pose = PV.reachTo('stand', m, m.x - 6, m.y - 100 * m.s); S.gdim = bad ? .25 : .12; later(svg, 1200, () => { m.pose = bad ? 'bend' : 'sad'; S.fx = note(200, 40, bad ? '속이 울렁거려요' : '머리가 아파요', '#a3463b'); }); } }); }
+      }
+      if (id === 'n4') {
+        if (good) { me.pose = 'stand'; S.fx = note(230, 40, '성분 모르는 제품은 안 사요'); later(svg, 900, () => { me.pose = 'hip'; }); }
+        else if (bad) { S.fx = glow(me, '#e24b3c'); S.gdim = .2; later(svg, 1500, () => { me.pose = 'sad'; }); }
+        else { S.fx = t => glow(me, '#f2b84a')(t) + note(230, 40, '후기도 광고일 수 있어요', '#8a5a0b')(); }
+      }
+      if (id === 'n5') {
+        if (good) Object.assign(me, { gx: 196, gy: 206, gs: .62, then: m => { m.pose = 'point'; m.flip = true; S.fx = note(180, 40, '"보건 선생님께 같이 가 보자"'); later(svg, 1200, () => { a.fr.pose = 'stand'; Object.assign(a.fr, { gx: 262, gy: 176, gs: .5, sp: 50 }); Object.assign(m, { pose: 'idle', wait: .4, gx: 236, gy: 180, gs: .5, sp: 50 }); }); } });
+        else { me.pose = bad ? 'point' : 'arms'; a.fr.pose = { hip: [0, -46], tilt: 26, head: 40, nf: [36, -4], ff: [30, -4], nh: [20, -50], fh: [16, -52] }; S.fx = note(150, 40, bad ? '친구가 말을 멈췄어요' : '혼자 애쓰다 다시 피웠어요', '#a3463b'); }
+      }
+    },
+  };
+}

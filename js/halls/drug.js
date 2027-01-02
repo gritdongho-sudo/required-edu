@@ -293,6 +293,7 @@ function drPop(el, done, ctx) {
 }
 
 const DRUG_DC = {
+  scene: () => (typeof dpOn === 'function' && dpOn() && typeof ddcScene === 'function') ? ddcScene() : null,
   bg: '#f7fee7', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
   meters: [{ id: 'body', label: '내 몸', color: '#65a30d' }, { id: 'refuse', label: '거절 힘', color: '#0ea5e9' }, { id: 'check', label: '따져 보기', color: '#f59e0b' }],
   nodes: {
