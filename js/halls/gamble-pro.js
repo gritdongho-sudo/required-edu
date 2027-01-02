@@ -103,7 +103,7 @@ function gpMonitorSet(svg, x, y, w, h, vals, lo, hi, base, label) {
 function gpLab(o = {}) {
   const { bx0, by1 } = PV.RM;
   return `${PV.room({ board: false, cab: false, door: o.door !== false, window: o.window !== false })}
-    <rect x="${bx0 + 14}" y="58" width="64" height="16" rx="2" fill="#f3efe6"/>${PV.text(bx0 + 46, 69, o.board || '확률 실험실', { s: 8, c: '#4b4237', w: 700 })}
+    ${o.board === false ? '' : `<rect x="${bx0 + 14}" y="58" width="64" height="16" rx="2" fill="#f3efe6"/>${PV.text(bx0 + 46, 69, o.board || '확률 실험실', { s: 8, c: '#4b4237', w: 700 })}`}
     <g class="gp-bench"><rect x="${bx0 + 6}" y="${by1 - 30}" width="96" height="30" fill="#6f665c"/><rect x="${bx0 + 4}" y="${by1 - 34}" width="100" height="5" fill="#3d3f44"/>
       <path d="M${bx0 + 20} ${by1 - 34} v-14 h6 v14 M${bx0 + 17} ${by1 - 48} h12" stroke="#cdd6da" stroke-width="1.4" fill="none"/><path d="M${bx0 + 40} ${by1 - 34} l4 -12 h6 l4 12 z" fill="#b9d5c4" opacity=".8"/>
       <rect x="${bx0 + 62}" y="${by1 - 44}" width="14" height="10" rx="2" fill="#d9a94a" opacity=".85"/><path d="M${bx0 + 14} ${by1 - 24} h80 M${bx0 + 14} ${by1 - 12} h80" stroke="#5d554c" stroke-width="1"/></g>`;
@@ -118,7 +118,7 @@ function gpMachineRound(el, done, ctx) {
   let coins = 100, n = 0, score = 0, busy = false, guess = 1000; const hist = [100], wrong = [];
   const g = 'gpm', MX = 146, MY = 232, MS = .86;
   const F = gpFrame(el, `<defs>${gpMachineDefs(g)}<radialGradient id="${g}pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>
-    <g class="pv-world">${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인')}
+    <g class="pv-world">${gpLab({ board: false })}${gpMonitor(206, 58, 88, 60, '내 코인')}
       <ellipse class="gp-pool" cx="${MX}" cy="${MY - 4}" rx="90" ry="20" fill="url(#${g}pool)"/>
       <g transform="translate(${MX} ${MY}) scale(${MS})">${gpMachine(g)}</g>
       <g class="gp-me"></g><g class="gp-fly"></g>
@@ -793,8 +793,8 @@ function gpDebtRound(el, done, ctx) {
     <g class="pv-world"><rect width="400" height="250" fill="url(#${gg}sky)"/>
       <path d="M0 96 L60 88 L110 96 L170 84 L230 98 L300 90 L400 100 V150 H0 Z" fill="#c8d2da"/>
       <path d="M0 118 Q60 96 130 110 T260 100 T400 108 V170 H0 Z" fill="#c9d3db"/>
-      ${[24, 62, 108, 176, 214, 250, 300, 344, 382].map((x, i) => { const h = 30 + (i * 11) % 18, b = 124 + (i * 7) % 10; return `<g opacity="${i % 2 ? .62 : .78}"><rect x="${x - 1.5}" y="${b - 4}" width="3" height="8" fill="#5d5046"/><path d="M${x} ${b - h} L${x + h * .32} ${b} H${x - h * .32} Z" fill="#5f7a6c"/><path d="M${x} ${b - h} L${x + h * .16} ${b - h * .5} Q${x} ${b - h * .42} ${x - h * .16} ${b - h * .5} Z" fill="#f4f7f9"/><path d="M${x - h * .3} ${b - 2} Q${x} ${b - 7} ${x + h * .3} ${b - 2}" fill="none" stroke="#f4f7f9" stroke-width="2"/></g>`; }).join('')}
-      <g transform="translate(150 106)" opacity=".8"><rect x="0" y="0" width="34" height="22" fill="#b98f73"/><path d="M-4 1 L17 -14 L38 1 Z" fill="#f4f7f9"/><rect x="6" y="7" width="7" height="7" fill="#f3d58a"/><rect x="21" y="9" width="7" height="13" fill="#6e5546"/></g>
+      ${[24, 62, 108, 176, 214, 238, 318, 352, 386].map((x, i) => { const h = 30 + (i * 11) % 18, b = 124 + (i * 7) % 10; return `<g opacity="${i % 2 ? .62 : .78}"><rect x="${x - 1.5}" y="${b - 4}" width="3" height="8" fill="#5d5046"/><path d="M${x} ${b - h} L${x + h * .32} ${b} H${x - h * .32} Z" fill="#5f7a6c"/><path d="M${x} ${b - h} L${x + h * .16} ${b - h * .5} Q${x} ${b - h * .42} ${x - h * .16} ${b - h * .5} Z" fill="#f4f7f9"/><path d="M${x - h * .3} ${b - 2} Q${x} ${b - 7} ${x + h * .3} ${b - 2}" fill="none" stroke="#f4f7f9" stroke-width="2"/></g>`; }).join('')}
+      <g transform="translate(262 112)" opacity=".8"><rect x="0" y="0" width="34" height="22" fill="#b98f73"/><path d="M-4 1 L17 -14 L38 1 Z" fill="#f4f7f9"/><rect x="6" y="7" width="7" height="7" fill="#f3d58a"/><rect x="21" y="9" width="7" height="13" fill="#6e5546"/></g>
       <path d="M-10 70 C80 90 190 150 300 196 C340 212 370 222 410 226 V260 H-10 Z" fill="url(#${gg}snow)"/>
       <path d="M-10 70 C80 90 190 150 300 196 C340 212 370 222 410 226" fill="none" stroke="#fff" stroke-width="2"/>
       <path d="M0 236 H400 V250 H0 Z" fill="#cfd6dc"/>
@@ -1060,7 +1060,7 @@ function gdcScene() {
         else { a.k1.pose = 'sit'; a.k1.flip = false; me.pose = 'point'; a.dy.gop = .35; S.fx = note(150, 110, '소문이 퍼졌어요', '#a3463b'); }
       }
       if (id === 'n3') {
-        if (good) { Object.assign(me, { gx: 150, gy: 206, gs: .64, then: m => { a.dy.pose = 'stand'; a.dy.wait = .3; Object.assign(a.dy, { gx: 246, gy: 176, gs: .5, sp: 50 }); Object.assign(m, { wait: .5, gx: 232, gy: 180, gs: .5, sp: 50 }); } }); }
+        if (good) { Object.assign(me, { gx: 150, gy: 206, gs: .64, then: m => { a.dy.pose = 'stand'; a.dy.wait = .3; Object.assign(a.dy, { gx: 266, gy: 176, gs: .5, sp: 50 }); Object.assign(m, { wait: .5, gx: 218, gy: 184, gs: .52, sp: 50 }); } }); }
         else if (/모아/.test(c.t)) { a.k1 = PV.actor({ x: -20, y: 236, s: .8, pose: 'idle', look: K[1], gx: 50 }); me.pose = PV.reachTo('reach', me, 150, 170); S.fx = note(164, 110, '빚은 잠깐 줄었지만...', '#a3463b'); }
         else { a.dy.pose = 'phone'; S.fx = glowAt(a.dy, '#e24b3c'); S.gdim = .2; }
       }
@@ -1085,7 +1085,7 @@ if (typeof HERO === 'object') HERO.gamble = cover => {
   // 한 판에 10코인, 가끔 당첨. 오래 할수록 줄어드는 정해진 흐름
   const RUN = [100]; [0, 0, 60, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0].forEach(w => RUN.push(RUN[RUN.length - 1] - 10 + w));
   const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="과학실 코인 기계 앞에서 학생이 버튼을 누르고, 벽 화면의 코인 그래프가 오르내리다 점점 내려가는 그림">
-    <defs>${gpMachineDefs(g)}</defs>${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인')}
+    <defs>${gpMachineDefs(g)}</defs>${gpLab({ board: false })}${gpMonitor(206, 58, 88, 60, '내 코인')}
     <g transform="translate(${MX} ${MY}) scale(${MS})">${gpMachine(g)}</g><g class="who"></g></svg>`;
   HERO.mount(cover, { svg, title: '오래 할수록, 코인은 줄어요', sub: '가끔 당첨되어 선이 오르지만, 판이 쌓일수록 기계를 만든 쪽이 이기도록 짜여 있어요', period: 13, still: .8, tick(s, k) {
     const n = Math.min(RUN.length - 1, Math.floor(k * 1.08 * (RUN.length - 1)));
@@ -1108,7 +1108,7 @@ function gpQuestPro(id) {
   if (id === 'q1') {
     const g = 'gq1', line = [100, 90, 80, 140, 130, 120, 110, 100, 160, 150, 140, 130, 120, 110, 100, 90, 80, 70, 60];
     const pts = line.map((v, i) => `${gpF(210 + i / (line.length - 1) * 80)},${gpF(72 + (1 - (v - 40) / 130) * 40)}`).join(' ');
-    return wrap(`<defs>${gpMachineDefs(g)}</defs>${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인').replace('points=""', `points="${pts}"`)}
+    return wrap(`<defs>${gpMachineDefs(g)}</defs>${gpLab({ board: false })}${gpMonitor(206, 58, 88, 60, '내 코인').replace('points=""', `points="${pts}"`)}
       <g transform="translate(150 232) scale(.86)">${gpMachine(g)}</g>${PV.person('think', Object.assign({ x: 240, y: 238, scale: .8, flip: true }, GPV.me))}`, '실험 1: 과학실 코인 기계와 내려가는 코인 그래프');
   }
   if (id === 'q2') {
