@@ -41,6 +41,12 @@ function lpBench(x0, x1, fy, s = .8, c = '#7a5c44') {
 }
 const fmShade = c => (typeof PV === 'object' && PV.shade) ? PV.shade(c, 1.12) : c;
 const lpSit = (o = {}) => fmSit(o);
+// 앉은 채 별을 가리켜요. 손은 어깨에서 별 쪽으로 팔 길이만큼 뻗어요
+function lpPoint(M, tx, ty) {
+  const sx = M.x, sy = M.y - 98 * M.s, dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1, L = 50 * M.s;
+  const fx = M.flip ? Math.min(0, dx) : Math.max(0, dx), k = Math.hypot(fx, dy) || 1;
+  return PV.reachTo(lpSit({ head: -30, tilt: -4 }), M, sx + fx / k * L, sy + dy / k * L);
+}
 const lpSay = (a, txt, col) => fmSay(a, txt, col);
 // 해 질 녘 운동장: 먼 학교 건물, 울타리, 나무
 function lpYard(g, o = {}) {
@@ -63,10 +69,9 @@ function lpZone(zi, ph, t) {
   const lit = k => k < zi ? 1 : k === zi ? PV.ease(Math.min(1, ph * 1.4)) : 0;
   const cons = LP_CON.map(([x, y, n], k) => lpCon(x, y, n, Math.round(lit(k) * n), LP_WARM, k === zi ? .5 + .5 * Math.sin(t * 1.4) : 0)).join('');
   if (zi === 0) {
-    bg = lpHill() + lpBench(130, 250, 214, .78, '#5e4a3a');
-    const M = { x: 150, y: 214, s: .78 }, D = { x: 232, y: 214, s: .78, flip: true }, n = Math.min(3, Math.floor(ph * 4.2)), tg = lpConPts(70, 48, 3)[Math.max(0, n - 1)];
-    who = fmP(PV.reachTo(lpSit({ head: -26, tilt: 0 }), M, tg[0] * .5 + M.x * .5, 120), { x: M.x, y: M.y, scale: M.s, ...LPV.me }) + fmP(lpSit({ head: -10 - ph * 12, tilt: 4 }), { x: D.x, y: D.y, scale: D.s, flip: true, ...LPV.do });
-    fx = n ? `<path d="M${fmF(M.x + 40)} ${fmF(M.y - 100)} Q${fmF((tg[0] + M.x) / 2)} ${fmF(tg[1] + 40)} ${tg[0]} ${tg[1]}" stroke="${LP_WARM}" stroke-width=".9" stroke-dasharray="2 4" fill="none" opacity=".6"/>` : '';
+    bg = lpHill() + lpBench(112, 272, 214, .78, '#5e4a3a');
+    const D = { x: 140, y: 214, s: .78 }, M = { x: 246, y: 214, s: .78, flip: true }, n = Math.min(3, Math.floor(ph * 4.2)), tg = lpConPts(70, 48, 3)[Math.max(0, n - 1)];
+    who = fmP(lpSit({ head: -10 - ph * 14, tilt: 4 }), { x: D.x, y: D.y, scale: D.s, ...LPV.do }) + fmP(n ? lpPoint(M, tg[0], tg[1]) : lpSit({ head: -24 }), { x: M.x, y: M.y, scale: M.s, flip: true, ...LPV.me });
   } else if (zi === 1) {
     bg = lpHill('#3a473f', '#2f3b35') + lpBench(120, 270, 216, .8, '#5e4a3a');
     const M = { x: 146, y: 216, s: .8 }, D = { x: 246, y: 216, s: .8 }, talk = ph > .2 && ph < .8;
@@ -122,18 +127,18 @@ if (typeof HALLS === 'object') { const H = HALLS.find(h => h.id === 'life'); if 
 // ---- 1-1. 신호 별 잇기: 밤 언덕 벤치에서 올려다본 하늘. 고른 신호 별이 별자리에 켜지고 선이 이어져요 ----
 function lpStarsFrame(el, inner, left) {
   const g = 'lps';
-  const F = gpFrame(el, `<g class="pv-world">${lpSkyBg(g)}<g class="lps-st"></g><g class="lps-con"></g>${lpHill()}${lpBench(140, 262, 222, .8, '#5e4a3a')}<g class="lps-who"></g><g class="lps-fx"></g></g>`, left, 'lps-f');
+  const F = gpFrame(el, `<g class="pv-world">${lpSkyBg(g)}<g class="lps-st"></g><g class="lps-con"></g>${lpHill()}${lpBench(118, 282, 222, .8, '#5e4a3a')}<g class="lps-who"></g><g class="lps-fx"></g></g>`, left, 'lps-f');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '밤 언덕 벤치에 나와 도윤이가 앉아 하늘을 올려다봐요. 고른 마음 신호 별이 별자리에 하나씩 켜져요');
   const P = gpPanel(F, inner.replace('el-fit lfq-stars', 'lfq-stars lps-pn'), 'lps-box');
   fmHide(P.querySelector('.lfq-cons'));
   const C = [...P.querySelectorAll('.lfq-con')].map((b, k) => ({ b, n: b.querySelectorAll('.lfq-cs').length, name: b.querySelector('b').textContent, x: [82, 200, 318][k], y: [54, 40, 58][k] }));
   let onN = C.map(() => 0), fly = null, pulse = C.map(() => 0);
-  const M = { x: 164, y: 222, s: .8 }, D = { x: 240, y: 222, s: .8 };
+  const M = { x: 250, y: 222, s: .8, flip: true }, D = { x: 150, y: 222, s: .8 };
   new MutationObserver(() => {
     C.forEach((c, k) => { const n = c.b.querySelectorAll('.lfq-cs.on').length; if (n > onN[k]) { const [tx, ty] = lpConPts(c.x, c.y, c.n)[n - 1]; fly = { k, tx, ty, t0: 0, n }; } });
   }).observe(P, { subtree: true, attributes: true, attributeFilter: ['class'] });
-  let point = 0;
+  let point = 0, lastT = null;
   fmLive(svg, (t, dt) => {
     $('.lps-st').innerHTML = lpStars(t);
     pulse = pulse.map(p => Math.max(0, p - dt * .6));
@@ -145,16 +150,16 @@ function lpStarsFrame(el, inner, left) {
     const lit = C.filter(c => c.b.classList.contains('lit')).length;
     let f = '';
     if (fly) {
-      const p = Math.min(1, (t - (fly.t0 || (fly.t0 = t))) / 1.1), e = PV.ease(p), sx = M.x + 48, sy = M.y - 118;
+      const p = Math.min(1, (t - (fly.t0 || (fly.t0 = t))) / 1.1), e = PV.ease(p), sx = M.x - 30, sy = M.y - 128;
       const x = sx + (fly.tx - sx) * e, y = sy + (fly.ty - sy) * e - Math.sin(p * Math.PI) * 18;
       f = `<circle cx="${fmF(x)}" cy="${fmF(y)}" r="5" fill="${LP_WARM}" opacity=".25"/><circle cx="${fmF(x)}" cy="${fmF(y)}" r="2" fill="#fff3c4"/>`;
       point = 1;
       if (p >= 1) { onN[fly.k] = fly.n; pulse[fly.k] = 1; fly = null; }
     }
     $('.lps-fx').innerHTML = f;
-    const tgt = fly ? [fly.tx, fly.ty] : null;
-    const mp = point > 0 && tgt ? PV.reachTo(lpSit({ head: -28, tilt: -2 }), M, M.x + 52, M.y - 128) : lpSit({ head: -22, tilt: 0 });
-    $('.lps-who').innerHTML = fmP(mp, { x: M.x, y: M.y, scale: M.s, ...LPV.me }) + fmP(lpSit({ head: Math.max(-26, 20 - lit * 16), tilt: Math.max(0, 8 - lit * 3) }), { x: D.x, y: D.y, scale: D.s, flip: true, ...LPV.do });
+    if (fly) lastT = [fly.tx, fly.ty];
+    const mp = point > 0 && lastT ? lpPoint(M, lastT[0], lastT[1]) : lpSit({ head: -22, tilt: 0 });
+    $('.lps-who').innerHTML = fmP(lpSit({ head: Math.max(-26, 20 - lit * 16), tilt: Math.max(0, 8 - lit * 3) }), { x: D.x, y: D.y, scale: D.s, ...LPV.do }) + fmP(mp, { x: M.x, y: M.y, scale: M.s, flip: true, ...LPV.me });
   });
   return F;
 }
