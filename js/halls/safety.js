@@ -1929,7 +1929,7 @@ function sdcScene() {
       <rect class="sdc-dim" width="400" height="250" fill="#0d0f12" opacity="0"/>`,
     n3: () => sfpDoorArt({ hot: true, fire: true, smoke: true }, true, true).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
       + `<rect class="sdc-gap" x="136" y="32" width="0" height="154" fill="#2a2320"/><rect class="sdc-gapf" x="136" y="32" width="0" height="154" fill="url(#sdcfire)"/>`,
-    n4: () => `${PV.room({ board: false, door: false, cab: false })}
+    n4: () => `${PV.room({ board: false, cab: false })}
       <rect x="112" y="58" width="96" height="34" rx="2" fill="#f4efe4"/>${txt(160, 71, '오늘의 급식', { s: 8, c: '#5b4a3a', w: 700 })}<path d="M124 80 h40 M124 86 h56" stroke="#b9ab96" stroke-width="2"/>
       <rect x="104" y="128" width="196" height="40" fill="#b9bfc4"/><rect x="104" y="124" width="196" height="6" fill="#d9dde0"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${116 + i * 36}" y="116" width="26" height="8" rx="2" fill="#c8ced3"/>`).join('')}
       <g class="sdc-tb2">${sdcTable(.16, .84, .58)}</g>`,
@@ -2027,7 +2027,7 @@ function sdcScene() {
       if (id === 'n4') {
         if (good) { Object.assign(me, { gx: PV.floorX(.34, .1) - 4, gy: PV.floorY(.1) - 2, gs: .8, then: m => { m.pose = 'duck'; m.flip = false; } }); a.k1.pose = 'duck'; a.k2.pose = 'duck'; }
         else if (/휴대폰|찍/.test(c.t)) { me.pose = 'phone'; S.lampDrop = .01; S.amp = 3.2; }
-        else { me.sp = 160; Object.assign(me, { gx: 352, gy: 236, then: m => { m.pose = FALL; m.flip = false; S.amp = 3; } }); }
+        else { me.sp = 160; Object.assign(me, { gx: 74, gy: 240, then: m => { m.pose = FALL; m.flip = false; S.amp = 3; } }); }
       }
       if (id === 'n5') {
         if (good) Object.assign(me, { gx: 300, gy: 238, then: m => { m.pose = 'point'; m.flip = false; a.te.pose = CALL; } });
