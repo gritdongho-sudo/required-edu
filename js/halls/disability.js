@@ -92,7 +92,7 @@ function disabilityWords(el, done) {
   ]);
   const speak = ['#a855f7', '#0ea5e9', '#f97316', '#22c55e', '#ef4444'];
   let i = 0, score = 0; const wrong = [], missK = new Set();
-  const F = elFrame(el, `<div class="el-fit d-talk">
+  const F = typeof dsOn === 'function' && dsOn() ? dsWordsFrame(el, elDots(S2.length)) : elFrame(el, `<div class="el-fit d-talk">
       <div class="d-sp" id="sp"></div><div class="d-bub" id="bub"></div><div class="d-reps" id="rep"></div>
     </div>`, elDots(S2.length));
   const show = () => {
@@ -144,10 +144,10 @@ function disabilityRelay(el, done) {
     { id: 'try', t: '연습 때 서로의 구간을 한 번씩 뛰어 보기', p: 10, f: 5, j: 15, good: true, lv: 'e' },
   ]);
   const pick = 3, on = new Set(), runners = [['서윤', '#14b8a6'], ['도현', '#f59e0b'], ['하린', '#ef4444'], ['나', '#3d7bff']];
-  const F = elFrame(el, `<div class="el-fit d-field">
-      <div class="d-track" id="tr">${runners.map(([n, c], k) => `<span class="d-lane" style="--k:${k}"><i class="d-run" style="--pc:${c}">${n.slice(0, 1)}</i></span>`).join('')}<i class="d-fin"></i></div>
-      <div class="d-cards">${shuffle(cards).map(c => `<button class="d-rc" aria-pressed="false" data-id="${c.id}">${esc(c.t)}</button>`).join('')}</div>
-    </div>`, `<span class="r-mini"><i>참여</i><b><u id="mp"></u></b></span><span class="r-mini b"><i>공정</i><b><u id="mf"></u></b></span><span class="r-mini c"><i>재미</i><b><u id="mj"></u></b></span>`);
+  const trH = `<div class="d-track" id="tr">${runners.map(([n, c], k) => `<span class="d-lane" style="--k:${k}"><i class="d-run" style="--pc:${c}">${n.slice(0, 1)}</i></span>`).join('')}<i class="d-fin"></i></div>`;
+  const rcH = `<div class="d-cards">${shuffle(cards).map(c => `<button class="d-rc" aria-pressed="false" data-id="${c.id}">${esc(c.t)}</button>`).join('')}</div>`;
+  const rlL = `<span class="r-mini"><i>참여</i><b><u id="mp"></u></b></span><span class="r-mini b"><i>공정</i><b><u id="mf"></u></b></span><span class="r-mini c"><i>재미</i><b><u id="mj"></u></b></span>`;
+  const F = typeof dsOn === 'function' && dsOn() ? dsRelayFrame(el, trH, rcH, rlL) : elFrame(el, `<div class="el-fit d-field">${trH}${rcH}</div>`, rlL);
   let P = 40, Fa = 50, J = 50;
   const clamp = v => Math.max(0, Math.min(100, v));
   const calc = () => {
@@ -190,7 +190,7 @@ function disabilityRelay(el, done) {
 
 // ---- 라운드를 늘린 부분: 응원석 말 잡기, 축제장 돋보기, 결정의 순간 ----
 function disabilityPop(el, done, ctx) {
-  popRush(el, done, ctx, {
+  (typeof dsOn === 'function' && dsOn() ? dsPopRound : popRush)(el, done, ctx, {
     cls: 'pr-dis', labs: ['막은 말', '지나간 좋은 말'], pop: '막았다!',
     deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#ccfbf1"/><path d="M0 170h400v80H0z" fill="#86efac"/><path d="M0 170h400" stroke="#15803d" stroke-width="3"/><path d="M20 210h360" stroke="#fff" stroke-width="4" stroke-dasharray="14 10"/><g fill="#99f6e4" stroke="#1f1b4d" stroke-width="2"><rect x="0" y="20" width="400" height="22"/><rect x="0" y="60" width="400" height="22"/><rect x="0" y="100" width="400" height="22"/></g></svg>`,
     items: [
@@ -251,16 +251,17 @@ function disabilityHunt(el, done, ctx) {
     sound: { n: '소리로만 하는 안내', t: '자막이나 수어가 없으면 소리를 듣기 어려운 친구는 안내를 놓쳐요.' },
     seat: { n: '휠체어 자리 없음', t: '관람석에 휠체어가 들어갈 빈자리를 남겨 둬요.' },
   };
-  hunt(el, done, ctx, {
+  hunt(el, done, ctx, Object.assign({
     scene: A.scene, spots: A.spots, targets: T, noteTitle: '장벽 노트',
     decoys: { food: '먹거리 부스는 문제가 없어요.', balloon: '풍선 장식은 괜찮아요.', tree: '나무 그늘은 쉬어 가기 좋아요.' },
     title: '축제장 돋보기: 함께 즐기지 못하게 막는 곳',
     intro: '학교 축제장에 누군가는 함께 즐기지 못하는 장벽 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.',
     say: '함께 즐기지 못하게 막는 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '배치도 고치러 가기',
-  });
+  }, typeof dsOn === 'function' && dsOn() ? Object.assign({ cls: 'rp-hu', popNote: true }, dsHuntRound()) : {}));
 }
 
 const DISABILITY_DC = {
+  scene: () => (typeof dsOn === 'function' && dsOn() && typeof dsDcScene === 'function') ? dsDcScene() : null,
   bg: '#ccfbf1', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
   meters: [{ id: 'join', label: '함께하기', color: '#14b8a6' }, { id: 'respect', label: '존중', color: '#8b5cf6' }, { id: 'change', label: '환경 바꾸기', color: '#f59e0b' }],
   nodes: {
@@ -374,7 +375,7 @@ const DIS_RELAY_CASES = [
 function disabilityClear(el, done, ctx) {
   shooter(el, done, ctx, {
     labs: ['치운 장벽', '지나간 좋은 길'], pop: '치웠다!', gun: '치우기',
-    deco: `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dicg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs><rect width="400" height="250" fill="url(#dicg)"/><g fill="#99f6e4" opacity=".22"><rect x="18" y="40" width="70" height="60" rx="4"/><rect x="300" y="30" width="80" height="70" rx="4"/><rect x="150" y="60" width="90" height="40" rx="4"/></g><g fill="#fde047" opacity=".35"><rect x="0" y="214" width="400" height="10"/></g><path d="M0 238h400" stroke="#5eead4" stroke-width="2" stroke-dasharray="12 10" opacity=".4"/></svg>`,
+    deco: typeof dsOn === 'function' && dsOn() ? dsClearDeco() : `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dicg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs><rect width="400" height="250" fill="url(#dicg)"/><g fill="#99f6e4" opacity=".22"><rect x="18" y="40" width="70" height="60" rx="4"/><rect x="300" y="30" width="80" height="70" rx="4"/><rect x="150" y="60" width="90" height="40" rx="4"/></g><g fill="#fde047" opacity=".35"><rect x="0" y="214" width="400" height="10"/></g><path d="M0 238h400" stroke="#5eead4" stroke-width="2" stroke-dasharray="12 10" opacity=".4"/></svg>`,
     items: [
       { who: '식당 입구', t: '"강아지는 안 돼요" 안내견 손님을 막아요', hit: true, tag: 'dog', why: '안내견은 식당, 가게, 버스에 함께 들어갈 수 있어요. 막으면 안 되고, 법으로도 금지돼 있어요' },
       { who: '영화관', t: '2층 상영관 가는 길이 계단뿐이에요', hit: true, tag: 'barrier', why: '경사로나 승강기가 있어야 휠체어를 타는 사람도 영화를 봐요' },
@@ -469,13 +470,13 @@ function disabilityPoster(el, done) {
   ]);
   const fixed = new Set(), missed = new Set(), badUsed = new Set(); const wrong = [];
   let fmtOn = false, fmtOk = 0;
-  const F = elFrame(el, `<div class="el-fit dq-poster">
-      <div class="dq-pp" id="pp"><p class="dq-pt"><b>모두의 축제</b> 안내문 <small>초안</small></p>
+  const ppH = `<div class="dq-pp" id="pp"><p class="dq-pt"><b>모두의 축제</b> 안내문 <small>초안</small></p>
         <ol class="dq-lines">${L.map(l => `<li><button class="dq-line" data-l="${l.id}"><s>${esc(l.hard)}</s><span></span></button></li>`).join('')}</ol>
-        <p class="dq-pfoot">가상중학교 학생회 · 모두의 축제 준비위원회</p></div>
-      <div class="dq-tray" id="tr"><p class="dq-th">쉬운 글 카드 <small>골라서 줄에 붙여요</small></p>
-        <div class="dq-cards">${cards.map(c => `<button class="dq-card" data-c="${c.id}" aria-pressed="false">${esc(c.t)}</button>`).join('')}</div></div>
-    </div>`, `<span class="el-chip">고친 줄 <b id="pn">0</b> / ${L.length}</span>`);
+        <p class="dq-pfoot">가상중학교 학생회 · 모두의 축제 준비위원회</p></div>`;
+  const trH = `<div class="dq-tray" id="tr"><p class="dq-th">쉬운 글 카드 <small>골라서 줄에 붙여요</small></p>
+        <div class="dq-cards">${cards.map(c => `<button class="dq-card" data-c="${c.id}" aria-pressed="false">${esc(c.t)}</button>`).join('')}</div></div>`;
+  const pnL = `<span class="el-chip">고친 줄 <b id="pn">0</b> / ${L.length}</span>`;
+  const F = typeof dsOn === 'function' && dsOn() ? dsPosterFrame(el, L, { pp: ppH, tr: trH }, pnL) : elFrame(el, `<div class="el-fit dq-poster">${ppH}${trH}</div>`, pnL);
   F.say('카드를 고른 뒤, 같은 뜻의 어려운 줄을 눌러 붙여요');
   const pk = dqPick(el, '.dq-card', '.dq-line', (cb, lb) => {
     const c = cards.find(x => x.id === cb.dataset.c), l = L.find(x => x.id === lb.dataset.l);
@@ -561,11 +562,11 @@ function disabilityBuild(el, done, ctx) {
   const cells = SP.length % 3 ? SP.length + 3 - SP.length % 3 : SP.length;
   let coins = SP.reduce((a, s) => a + TL.find(t => t.id === s.need).cost, 0) + byLv({ e: 4, m: 3, h: 2 }), extra = false;
   const fixed = new Set(), missed = new Set(); const wrong = [];
-  const F = elFrame(el, `<div class="el-fit dq-plan">
-      <div class="dq-map" style="--rows:${cells / 3}">${SP.map(s => `<button class="dq-spot" data-s="${s.id}"><em>${esc(s.ic)}</em><b>${esc(s.n)}</b><small>${esc(s.p)}</small><i class="dq-put"></i></button>`).join('')}${'<span class="dq-grass" aria-hidden="true"></span>'.repeat(cells - SP.length)}</div>
-      <div class="dq-box"><p class="dq-th">도구 상자 <small>골라서 막힌 곳에 놓아요</small></p>
-        <div class="dq-tools">${shuffle(TL).map(t => `<button class="dq-tool" data-t="${t.id}" aria-pressed="false"><b>${esc(t.t)}</b><small>코인 ${t.cost}</small></button>`).join('')}</div></div>
-    </div>`, `<span class="el-chip">코인 <b id="cn">${coins}</b></span><span class="el-chip">고친 곳 <b id="fx">0</b> / ${SP.length}</span>`);
+  const mapH = `<div class="dq-map" style="--rows:${cells / 3}">${SP.map(s => `<button class="dq-spot" data-s="${s.id}"><em>${esc(s.ic)}</em><b>${esc(s.n)}</b><small>${esc(s.p)}</small><i class="dq-put"></i></button>`).join('')}${'<span class="dq-grass" aria-hidden="true"></span>'.repeat(cells - SP.length)}</div>`;
+  const boxH = `<div class="dq-box"><p class="dq-th">도구 상자 <small>골라서 막힌 곳에 놓아요</small></p>
+        <div class="dq-tools">${shuffle(TL).map(t => `<button class="dq-tool" data-t="${t.id}" aria-pressed="false"><b>${esc(t.t)}</b><small>코인 ${t.cost}</small></button>`).join('')}</div></div>`;
+  const bdL = `<span class="el-chip">코인 <b id="cn">${coins}</b></span><span class="el-chip">고친 곳 <b id="fx">0</b> / ${SP.length}</span>`;
+  const F = typeof dsOn === 'function' && dsOn() ? dsBuildFrame(el, SP, { map: mapH, box: boxH }, bdL) : elFrame(el, `<div class="el-fit dq-plan">${mapH}${boxH}</div>`, bdL);
   const pay = n => { if (n > coins) { extra = true; coins = 0; } else coins -= n; el.querySelector('#cn').textContent = coins; };
   F.say('도구를 고른 뒤 막힌 곳을 눌러 놓아요');
   dqPick(el, '.dq-tool', '.dq-spot', (tb, sb) => {
@@ -613,10 +614,9 @@ function disabilityBoccia(el, done, ctx) {
   const turns = ['self', 'ramp', 'self', 'ramp', 'self', 'ramp'];
   const lanes = [10, 30, 50, 70, 90], dirName = ['왼쪽으로 두 칸', '왼쪽으로 한 칸', '가운데', '오른쪽으로 한 칸', '오른쪽으로 두 칸'];
   let k = 0, score = 0, selfMiss = 0, rampMiss = 0, jack = { l: 2, y: 60 }; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit dq-boc">
-      <div class="dq-court" id="ct"><div class="dq-lanes">${lanes.map(() => '<i></i>').join('')}</div><span class="dq-jack" id="jk"></span><div class="dq-back" id="bk" hidden><b>도우미는 코트를 등지고 서요</b><span>지안이가 말한 대로만 홈통을 맞춰요</span></div><span class="dq-throw">던지는 곳</span></div>
-      <div class="dq-ctl" id="cl"></div>
-    </div>`, `<span class="el-chip" id="tn"></span><span class="el-chip">점수 <b id="sc">0</b></span>`);
+  const ctH = `<div class="dq-court" id="ct"><div class="dq-lanes">${lanes.map(() => '<i></i>').join('')}</div><span class="dq-jack" id="jk"></span><div class="dq-back" id="bk" hidden><b>도우미는 코트를 등지고 서요</b><span>지안이가 말한 대로만 홈통을 맞춰요</span></div><span class="dq-throw">던지는 곳</span></div>`;
+  const bcL = `<span class="el-chip" id="tn"></span><span class="el-chip">점수 <b id="sc">0</b></span>`;
+  const F = typeof dsOn === 'function' && dsOn() ? dsBocciaFrame(el, { court: ctH, ctl: '<div class="dq-ctl" id="cl"></div>' }, bcL) : elFrame(el, `<div class="el-fit dq-boc">${ctH}<div class="dq-ctl" id="cl"></div></div>`, bcL);
   const ct = el.querySelector('#ct'), cl = el.querySelector('#cl');
   const putJack = () => { const j = el.querySelector('#jk'); j.style.left = lanes[jack.l] + '%'; j.style.bottom = jack.y + '%'; };
   const ball = (l, y, c, mine) => {
@@ -753,12 +753,12 @@ function disabilityOrder(el, done, ctx) {
   ]);
   const wantTxt = w => Object.keys(w).map(id => `${DQ_MENU.find(m => m.id === id).n} ${w[id]}개`).join(', ');
   let gi = 0, score = 0, max = 0, early = false; const wrong = [], missT = new Set();
-  const F = elFrame(el, `<div class="el-fit dq-booth">
-      <div class="dq-guest"><span class="dq-gfig" id="gf"></span><div class="dq-gtalk"><small id="gw"></small><div class="dq-gmsg" id="gm"></div></div><div class="dq-pre" id="pr" hidden></div></div>
-      <div class="dq-counter"><p class="dq-th">메뉴 <small>눌러서 쟁반에 담아요</small></p>
+  const guH = `<div class="dq-guest"><span class="dq-gfig" id="gf"></span><div class="dq-gtalk"><small id="gw"></small><div class="dq-gmsg" id="gm"></div></div><div class="dq-pre" id="pr" hidden></div></div>`;
+  const coH = `<div class="dq-counter"><p class="dq-th">메뉴 <small>눌러서 쟁반에 담아요</small></p>
         <div class="dq-menu">${DQ_MENU.map(m => `<button class="dq-mi" data-m="${m.id}" disabled>${dqIcon(m.id)}<b>${m.n}</b></button>`).join('')}</div>
-        <p class="dq-th">쟁반 <small>누르면 하나 빼요</small></p><div class="dq-tray2" id="ty"></div></div>
-    </div>`, `<span class="el-chip" id="gc"></span><span class="el-chip">점수 <b id="sc">0</b></span>`);
+        <p class="dq-th">쟁반 <small>누르면 하나 빼요</small></p><div class="dq-tray2" id="ty"></div></div>`;
+  const orL = `<span class="el-chip" id="gc"></span><span class="el-chip">점수 <b id="sc">0</b></span>`;
+  const F = typeof dsOn === 'function' && dsOn() ? dsOrderFrame(el, { sr: '<span class="dq-gfig" id="gf"></span><small id="gw"></small><div class="dq-gmsg" id="gm"></div>', pre: '<div class="dq-pre" id="pr" hidden></div>', counter: coH }, orL) : elFrame(el, `<div class="el-fit dq-booth">${guH}${coH}</div>`, orL);
   let tray = {}, ready = false, talking = false, tries = 0, preOk = true;
   const paintTray = () => {
     const ty = el.querySelector('#ty'), ks = Object.keys(tray).filter(k => tray[k] > 0);
