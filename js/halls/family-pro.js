@@ -100,11 +100,11 @@ function fmZone(zi, ph, t) {
     const M = { x: 272, y: 240, s: .84, flip: true };
     who = fmP(PV.reachTo("stand", M, 164 + (n - 1) * 30 + 2, 90), { x: M.x, y: M.y, scale: M.s, flip: true, ...FMV.me });
   } else if (zi === 2) {
-    const q = PV.ease(Math.min(1, Math.max(0, (ph - .25) / .5))), sx = 262, sy = 128, tx = 204, ty = 130;
+    const q = PV.ease(Math.min(1, Math.max(0, (ph - .25) / .5))), sx = 252, sy = 130, tx = 204, ty = 130;
     const ex = sx + (tx - sx) * q, ey = sy + (ty - sy) * q - Math.sin(q * Math.PI) * 26;
     fx = fmPost(164, 196, .9, { lab: '학교', sub: '평일 낮', c: '#b08a4e' }) + fmPost(206, 196, .9, { lab: '1388', sub: '24시간', c: '#4f8060', glow: q > .95 ? .7 : 0 }) + fmPost(248, 196, .9, { lab: '112', sub: '지금 위험', c: '#3f7391' })
       + (q < .98 ? fmEnv(ex, ey, .9, -10 + q * 20) : '') + (q > .95 ? fmTag(206, 90, '밤에도 열려 있어요', { s: 7, c: '#2f6b47', tx: 206, ty: 108 }) : '');
-    const M = { x: 284, y: 240, s: .84, flip: true };
+    const M = { x: 272, y: 240, s: .84, flip: true };
     who = fmP(q < .3 ? PV.reachTo('stand', M, sx, sy + 6) : 'idle', { x: M.x, y: M.y, scale: M.s, flip: true, ...FMV.me });
   } else {
     const up = PV.ease(Math.min(1, ph * 1.6)), give = PV.ease(Math.min(1, Math.max(0, (ph - .2) / .3)));
