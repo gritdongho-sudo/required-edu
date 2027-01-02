@@ -286,3 +286,76 @@ function vpShieldFrame(el, people) {
   });
   return F;
 }
+
+// ---- 2-3. 그 순간: 상황마다 장면이 바뀌고, 시간 막대를 따라 괴롭힘이 벌어졌다 멈춰요. 내가 누른 행동대로 사람들이 움직여요 ----
+function vpTimeScene(fit) {
+  fit.classList.add('pv-tm');
+  fit.insertAdjacentHTML('afterbegin', `<svg class="tm-pv" viewBox="0 30 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="상황이 벌어지는 곳" data-calm="1"><g class="pv-world"><g class="vpt-bg"></g><g class="vpt-act"></g><g class="vpt-fx"></g></g><rect class="vpt-dim" width="400" height="250" fill="#141a26" opacity="0"/></svg>`);
+  const svg = fit.querySelector('.tm-pv'), $ = s => svg.querySelector(s);
+  const yard = `<defs><linearGradient id="vptsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9dc"/><stop offset="1" stop-color="#e6ecdf"/></linearGradient></defs><rect width="400" height="250" fill="url(#vptsk)"/>
+    <rect x="0" y="40" width="300" height="160" fill="#d8cdbd"/><rect x="0" y="36" width="304" height="6" fill="#b9ab97"/>${[20, 90, 160, 230].map(x => `<rect x="${x}" y="60" width="40" height="30" fill="#9fb6c2"/><rect x="${x}" y="60" width="40" height="4" fill="#c9d8df"/>`).join('')}
+    <path d="M0 196 H400 V250 H0 Z" fill="#b8a07e"/><path d="M0 196 H400" stroke="#9c8466" stroke-width="2"/><rect x="306" y="120" width="8" height="78" fill="#7d8690"/><path d="M300 200 Q340 160 380 196" fill="#8fb27a"/><circle cx="360" cy="120" r="26" fill="#8fb27a"/><rect x="356" y="140" width="6" height="58" fill="#6f5a44"/>`;
+  const room = `<defs><linearGradient id="vptrw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3346"/><stop offset="1" stop-color="#3b4458"/></linearGradient></defs><rect width="400" height="250" fill="url(#vptrw)"/>
+    <rect x="240" y="50" width="100" height="74" fill="#5a4a3c"/><rect x="244" y="54" width="92" height="66" fill="#16203a"/><circle cx="312" cy="72" r="6" fill="#e9e6d8"/><path d="M290 54 V120 M244 87 H336" stroke="#5a4a3c" stroke-width="3"/>
+    <path d="M0 196 H400 V250 H0 Z" fill="#5d5247"/><g><rect x="30" y="150" width="190" height="44" rx="6" fill="#4d5a6b"/><rect x="30" y="138" width="44" height="22" rx="6" fill="#d8dce2"/><rect x="74" y="146" width="146" height="26" rx="6" fill="#62738a"/><rect x="24" y="118" width="10" height="80" fill="#3f342b"/></g>
+    <radialGradient id="vptlm" cx=".35" cy=".55" r=".5"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient><rect width="400" height="250" fill="url(#vptlm)"/>`;
+  const hall = `${PV.room({ board: false, cab: false, lockers: true, door: true })}<rect x="150" y="70" width="100" height="16" rx="2" fill="#fbfaf6"/>${vpT(200, 81, '2층 복도 · 매점 가는 길', { s: 7, w: 700 })}`;
+  const BG = { tease: PV.room({ cab: false, boardText: '쉬는 시간' }) + PV.desk(.2, .3) + PV.desk(.8, .3), fight: yard, errand: hall, cyber: room };
+  let tag = '', seg = null, segId = '', last = 0, fx = null;
+  let A = {};
+  const K = VPV.kids, act = o => PV.actor(Object.assign({ s: .82, pose: 'idle' }, o));
+  const talk = (a, txt, col = '#23262c') => () => {
+    const w = [...txt].length * 7.6 + 18, x = Math.min(394 - w / 2, Math.max(6 + w / 2, a.x)), y = a.y - 176 * a.s;
+    return `<g><rect x="${vpF(x - w / 2)}" y="${vpF(y - 12)}" width="${vpF(w)}" height="20" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/><path d="M${vpF(a.x - 3)} ${vpF(y + 8)} l4 7 l3 -7 Z" fill="#fbfaf7"/>${vpT(x, y + 2.4, txt, { s: 8.6, c: col, w: 700 })}</g>`;
+  };
+  const note = (txt, col = '#2f6b47') => () => `<g><rect x="120" y="40" width="160" height="20" rx="5" fill="#fbfaf7" opacity=".96"/>${vpT(200, 54, txt, { s: 8.4, c: col, w: 800 })}</g>`;
+  const setup = t => {
+    $('.vpt-bg').innerHTML = BG[t] || BG.tease; fx = null; $('.vpt-dim').setAttribute('opacity', t === 'cyber' ? '.0' : '0');
+    if (t === 'tease') A = { mj: act({ x: 250, y: 238, flip: true, pose: 'point', look: VPV.minjae }), jh: act({ x: 170, y: 236, pose: Object.assign({}, PV.POSE.sit), look: VPV.jiho, s: .8 }), k1: act({ x: 318, y: 226, s: .7, flip: true, pose: 'cheer', look: K[0] }), me: act({ x: 70, y: 244, look: VPV.me }) };
+    if (t === 'fight') A = { js: act({ x: 196, y: 238, flip: true, pose: PV.reachTo('stand', { x: 196, y: 238, s: .82, flip: true }, 140, 150), look: VPV.junseo }), jh: act({ x: 130, y: 236, pose: 'sad', look: VPV.jiho, s: .8 }), me: act({ x: 330, y: 244, flip: true, look: VPV.me }) };
+    if (t === 'errand') A = { js: act({ x: 236, y: 236, flip: true, pose: 'point', look: VPV.junseo, s: .8 }), jh: act({ x: 176, y: 238, pose: 'sad', look: VPV.jiho, s: .8 }), me: act({ x: 320, y: 244, flip: true, look: VPV.me }) };
+    if (t === 'cyber') A = { me: act({ x: 130, y: 172, s: .72, pose: Object.assign({}, PV.POSE.sit, { chair: false, nh: [26, -104], fh: [22, -104], head: 20, item: 'phone' }), look: VPV.me }) };
+  };
+  const sayFx = (a, txt, col) => { fx = talk(a, txt, col); };
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    const L = Object.values(A); L.forEach(a => PV.stepActor(a, dt));
+    let extra = '';
+    if (tag === 'tease' && segId === 'tease') extra += talk(A.mj, '"흘림이 왔다 ㅋㅋ"', '#a33a2e')() + (A.k1 && A.k1.pose === 'cheer' ? `<g opacity="${vpF(.5 + Math.sin(t * 8) * .5)}">${vpT(A.k1.x + 20, A.k1.y - 150, 'ㅋㅋ', { s: 9, c: '#8a5a0b', w: 800 })}</g>` : '');
+    if (tag === 'fight' && segId === 'push') { A.jh.x = 130 - Math.abs(Math.sin(t * 3)) * 6; extra += `<path d="M${vpF(A.jh.x - 30)} 120 q-8 20 0 40" stroke="#c9503f" stroke-width="2" fill="none" opacity="${vpF(.4 + Math.sin(t * 6) * .4)}"/>`; }
+    if (tag === 'errand' && segId === 'order') extra += talk(A.js, '"빵 사 와. 안 사 오면 알지?"', '#a33a2e')();
+    if (tag === 'cyber') {
+      const show = segId === 'show', ph = [A.me.x + 20, A.me.y - 88];
+      extra += `<g transform="translate(${vpF(ph[0] + 64)} ${vpF(ph[1] - 50)})"><rect x="-58" y="-26" width="116" height="52" rx="8" fill="#fff" opacity=".97"/>${vpT(-50, -12, '반 단톡방 · 밤 10:12', { s: 6.4, c: '#6b7280', a: 'start' })}${show ? `<rect x="-50" y="-6" width="26" height="22" rx="2" fill="#9aa3ab"/>${vpT(-18, 4, '이 사진 봐 ㅋㅋ', { s: 7.4, c: '#a33a2e', w: 800, a: 'start' })}${vpT(-18, 15, '웃음 12', { s: 6, c: '#6b7280', a: 'start' })}` : vpT(0, 8, '삭제된 메시지예요', { s: 7.4, c: '#8a8f96', w: 700 })}<path d="M-58 14 L-70 26 L-46 20 Z" fill="#fff"/></g><circle cx="${vpF(ph[0])}" cy="${vpF(ph[1])}" r="${vpF(16 + Math.sin(t * 5) * 2)}" fill="#bcd9ff" opacity=".3"/>`;
+    }
+    $('.vpt-act').innerHTML = L.sort((p, q) => p.y - q.y).map(a => PV.drawActor(a, t)).join('') + extra;
+    $('.vpt-fx').innerHTML = fx ? fx(t) : '';
+  });
+  return {
+    start(R) { tag = R.tag; seg = null; segId = ''; setup(tag); },
+    tick(p, s) {
+      if (s.id === segId) return; segId = s.id; seg = s;
+      if (tag === 'tease' && s.id === 'after') { A.mj.pose = 'idle'; A.mj.gx = 330; A.mj.sp = 40; A.k1.pose = 'idle'; }
+      if (tag === 'fight' && s.id === 'end') { A.js.pose = 'stand'; A.js.gx = 440; A.js.sp = 70; A.jh.pose = 'sad'; }
+      if (tag === 'errand' && s.id === 'gone') { A.js.pose = 'stand'; A.js.gx = 440; A.js.sp = 70; }
+    },
+    step(k, id) {
+      const me = A.me;
+      if (id === 'stop') { me.pose = 'arms'; sayFx(me, '"그만하자"'); if (A.k1) A.k1.pose = 'idle'; if (A.mj) A.mj.pose = 'stand'; }
+      if (id === 'ask' || id === 'nurse' || id === 'with' || id === 'notyou') {
+        const j = A.jh; Object.assign(me, { gx: j.x + (me.x > j.x ? 44 : -44), sp: 90, flip: me.x > j.x, then: m => { m.pose = PV.reachTo('stand', m, j.x, j.y - 110 * j.s); } });
+        sayFx(me, id === 'ask' ? '"괜찮아?"' : id === 'notyou' ? '"네 잘못 아니야"' : id === 'nurse' ? '"보건실 같이 가자"' : '"같이 가자"');
+        if (id === 'with' || id === 'nurse') later(svg, 1400, () => { [me, A.jh].forEach(a => { a.gx = -60; a.sp = 50; a.flip = true; }); A.jh.pose = 'stand'; });
+        if (id === 'ask' || id === 'notyou') later(svg, 900, () => { A.jh.pose = A.jh.pose === 'sad' ? 'stand' : Object.assign({}, PV.POSE.sit, { head: -4 }); });
+      }
+      if (id === 'call' || id === 'tell' || id === 'say') {
+        if (!A.tc) A.tc = act({ x: tag === 'cyber' ? 440 : 440, y: tag === 'cyber' ? 236 : 240, flip: true, look: VPV.teacher, s: tag === 'cyber' ? .8 : .84 });
+        Object.assign(A.tc, { gx: tag === 'cyber' ? 280 : me.x + 36, sp: 120, then: m => { m.pose = 'point'; } });
+        if (id === 'call') { Object.assign(me, { gx: 360, sp: 140 }); fx = note('선생님이 달려와 멈췄어요'); later(svg, 900, () => { if (A.js) { A.js.pose = 'stand'; } }); }
+        else { me.pose = PV.reachTo('stand', me, me.x + 60, me.y - 120 * me.s); sayFx(me, id === 'say' ? '"점심시간, 운동장 뒤에서요"' : '"이런 일이 있었어요"'); }
+      }
+      if (id === 'cap') fx = t => `<rect width="400" height="250" fill="#fff" opacity="${vpF(Math.max(0, .7 - (t % 3) * 2))}"/>` + note('캡처 저장: 날짜와 이름이 보여요')();
+      if (id === 'block') fx = note('단톡방 나가기 · 차단했어요');
+    },
+  };
+}

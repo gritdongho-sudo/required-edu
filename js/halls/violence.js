@@ -503,7 +503,7 @@ const VIO_CALL_CASES = [
 // 구경꾼은 몸으로 맞서지 않아요. 말로 놀릴 땐 "그만하자", 몸싸움은 바로 어른, 사이버폭력은 캡처부터.
 function violenceTime(el, done, ctx) {
   timeRush(el, done, ctx, {
-    cls: 'tm-violence', pop: '그때 딱!',
+    cls: 'tm-violence', pop: '그때 딱!', scene: (typeof vpOn === 'function' && vpOn()) ? vpTimeScene : null,
     rounds: [
       { tag: 'tease', who: '쉬는 시간, 교실', q: '민재가 지호에게 별명을 부르며 놀려요. 몇몇 친구가 따라 웃어요.',
         sec: { e: 12, m: 10, h: 8.5 },
