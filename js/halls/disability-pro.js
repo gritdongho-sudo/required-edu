@@ -359,12 +359,12 @@ function dsClearDeco() {
 
 // ---- 3-1. 이어달리기 작전판: 운동장 트랙. 고른 규칙 카드가 트랙에 바로 보이고, 경기 시작이면 넷이 달려요 ----
 function dsRelayFrame(el, trackHtml, cardsHtml, left) {
-  const g = 'dsr', X0 = 70, X1 = 340, SX = k => 84 + k * 38, LY = k => 222 - k * 24, LS = k => .65 - k * .07;
+  const g = 'dsr', X0 = 70, X1 = 340, SX = k => 100 + k * 60, LY = k => 222 - k * 24, LS = k => .65 - k * .07;
   const F = gpFrame(el, `<g class="pv-world">${dsFest(g, { gy: 118, building: false, flags: true })}
       <g><path d="M0 92 H400 V118 H0 Z" fill="#9a8f82"/>${[0, 1, 2].map(r => `<path d="M0 ${96 + r * 7} H400" stroke="#b8ad9f" stroke-width="3"/>`).join('')}
         ${[...Array(18).keys()].map(i => rpP(i % 3 ? 'idle' : 'cheer', { x: 12 + i * 22, y: 104 + (i % 2) * 6, scale: .16, ...DSV.kids[i % 6] })).join('')}</g>
       <path d="M0 136 H400 V250 H0 Z" fill="#b5654f"/>${[0, 1, 2, 3, 4].map(k => `<path d="M0 ${138 + k * 24} H400" stroke="#f2ece0" stroke-width="${dsF(1 + k * .3)}" opacity=".8"/>`).join('')}
-      <path d="M${X0} 136 L${X0 - 6} 250" stroke="#fbfaf6" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<rect x="${X1 - 4 + (i % 2) * 4}" y="${136 + i * 12.7}" width="4" height="12.7" fill="${i % 2 ? '#23262c' : '#fbfaf6'}"/><rect x="${X1 + (i % 2 ? -4 : 4)}" y="${136 + i * 12.7}" width="4" height="12.7" fill="${i % 2 ? '#fbfaf6' : '#23262c'}"/>`).join('')}
+      ${[0, 1, 2, 3].map(k => `<path d="M${SX(k) - 20} ${234 - k * 24} L${SX(k) - 19} ${210 - k * 24}" stroke="#fbfaf6" stroke-width="3"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<rect x="${X1 - 4 + (i % 2) * 4}" y="${136 + i * 12.7}" width="4" height="12.7" fill="${i % 2 ? '#23262c' : '#fbfaf6'}"/><rect x="${X1 + (i % 2 ? -4 : 4)}" y="${136 + i * 12.7}" width="4" height="12.7" fill="${i % 2 ? '#fbfaf6' : '#23262c'}"/>`).join('')}
       <g class="dsr-deco"></g><g class="dsr-run"></g><g class="dsr-fx"></g></g>`, left, 'ds-relay');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '운동장 이어달리기 트랙. 서윤, 도현, 하린, 내가 출발선에 있고, 고른 규칙 카드가 트랙에 나타나요');
@@ -375,12 +375,12 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
   const gui = PV.actor({ x: SX(1) - 14, y: LY(1) + 4, s: LS(1), pose: 'idle', look: DSV.kids[3], sp: 120 });
   const har = PV.actor({ x: SX(2), y: LY(2), s: LS(2), pose: 'idle', look: DSV.har, sp: 120 });
   const me = PV.actor({ x: SX(3), y: LY(3), s: LS(3), pose: 'idle', look: DSV.me, sp: 120 });
-  const starter = PV.actor({ x: 44, y: 236, s: .62, pose: 'idle', look: DSV.staff });
+  const starter = PV.actor({ x: 46, y: 238, s: .62, pose: 'idle', look: DSV.staff });
   let on = new Set(), running = false, runT = 0, last = 0, seen = '';
   const deco = () => {
     let s = '';
-    if (on.has('len')) [[0, .45], [1, .62], [2, .38], [3, .55]].forEach(([k, u]) => { const x = X0 + (X1 - X0) * u, y = LY(k) - 4; s += `<path d="M${dsF(x - 4)} ${y} L${dsF(x)} ${y - 10} L${dsF(x + 4)} ${y} Z" fill="#e58a3a"/>`; });
-    if (on.has('touch')) [0, 1, 2, 3].forEach(k => { const x = X0 + (X1 - X0) * .5, y = LY(k) - 18; s += `<g transform="translate(${x} ${y}) scale(${LS(k) * 1.6})"><path d="M-4 4 V-3 q0 -1.6 1.4 -1.6 q1.4 0 1.4 1.6 V-5 q0 -1.6 1.4 -1.6 q1.4 0 1.4 1.6 V0 q1.6 -1.6 2.6 0 L2 6 H-3 Z" fill="#f4e7b8" stroke="#b08a4e" stroke-width=".7"/></g>`; });
+    if (on.has('len')) [[0, .45], [1, .62], [2, .38], [3, .55]].forEach(([k, u]) => { const x = SX(k) + (X1 - SX(k)) * u, y = LY(k) - 4; s += `<path d="M${dsF(x - 4)} ${y} L${dsF(x)} ${y - 10} L${dsF(x + 4)} ${y} Z" fill="#e58a3a"/>`; });
+    if (on.has('touch')) [0, 1, 2, 3].forEach(k => { const x = SX(k) + (X1 - SX(k)) * .5, y = LY(k) - 18; s += `<g transform="translate(${x} ${y}) scale(${LS(k) * 1.6})"><path d="M-4 4 V-3 q0 -1.6 1.4 -1.6 q1.4 0 1.4 1.6 V-5 q0 -1.6 1.4 -1.6 q1.4 0 1.4 1.6 V0 q1.6 -1.6 2.6 0 L2 6 H-3 Z" fill="#f4e7b8" stroke="#b08a4e" stroke-width=".7"/></g>`; });
     if (on.has('win')) s += `<g transform="translate(${X1 + 18} ${LY(0) - 4})"><path d="M-6 -16 H6 V-10 Q6 -4 0 -4 Q-6 -4 -6 -10 Z" fill="#d9b24a"/><rect x="-1.4" y="-4" width="2.8" height="4" fill="#b8912e"/><rect x="-5" y="0" width="10" height="2.4" fill="#8a6a2e"/></g><g><rect x="${X1 - 22}" y="${LY(0) - 40}" width="52" height="13" rx="2" fill="#a33a2e"/>${dsT(X1 + 4, LY(0) - 31, '1등 미리 정함', { s: 6, c: '#fff', w: 700 })}</g>`;
     if (on.has('name')) s += `<g><rect x="230" y="74" width="120" height="15" rx="2" fill="#fbfaf6"/>${dsT(290, 84.6, '팀 이름: 반장 마음대로', { s: 6.8, c: '#8a2f24', w: 700 })}</g>`;
     if (on.has('try')) s += `<g><rect x="150" y="74" width="70" height="15" rx="2" fill="#e4efe6"/>${dsT(185, 84.6, '구간 바꿔 연습', { s: 6.6, c: '#24523a', w: 700 })}</g>`;
@@ -415,7 +415,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
     const tether = doh.op > .1 ? `<path d="M${dsF(gui.x + 10 * gui.s)} ${dsF(gui.y - 74 * gui.s)} Q${dsF((gui.x + doh.x) / 2)} ${dsF(doh.y - 60 * doh.s)} ${dsF(doh.x - 4 * doh.s)} ${dsF(doh.y - 76 * doh.s)}" stroke="#d9b24a" stroke-width="1.2" fill="none"/>` : '';
     $('.dsr-run').innerHTML = PV.drawActor(starter, t) + [seo, gui, doh, har, me].sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') + tether + dsAid(har.x, har.y, har.s, har.flip);
     const rt = running ? t - (runT - (performance.now() / 1000 - t)) : 0;
-    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(112, 124, '탕!', { s: 12, c: '#a33a2e', w: 800, st: '#fbfaf6' })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(114, 124, '깃발!', { s: 11, c: '#2f6b47', w: 800, st: '#fbfaf6' })}</g>` : '';
+    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g><rect x="40" y="80" width="44" height="18" rx="3" fill="#fbfaf6"/>${dsT(62, 93, '탕!', { s: 11, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g><rect x="40" y="80" width="44" height="18" rx="3" fill="#fbfaf6"/>${dsT(62, 93, '깃발!', { s: 10, c: '#2f6b47', w: 800 })}</g>` : '';
   });
   sync();
   return F;
@@ -689,7 +689,7 @@ function dsDcScene() {
       if (me && id !== 'n3' && id !== 'n4') me.pose = good ? 'arms' : bad ? 'shout' : 'idle';
       if (me && id === 'n3') me.pose = Object.assign({}, PV.POSE.sit, good ? { nh: [30, -130] } : bad ? { nh: 'mouth' } : {});
       S.fx = line && line !== '…' && me ? talk(me, line, col) : null;
-      if (id === 'n1') later(svg, 1200, () => { if (good) { S.ramp = true; Object.assign(A.seo, { gx: 44, gy: dsRampY(44), gs: .7, sp: 60, then: a => { Object.assign(a, { gx: 236, gy: DS_RP.y1, gs: .66, sp: 34, then: b => { Object.assign(b, { gx: 262, sp: 30, then: c => { c.pose = Object.assign({}, DS_SIT, { nh: [20, -120] }); } }); } }); } }); } else if (bad) Object.assign(A.seo, { gx: -60, sp: 50 }); else A.seo.pose = Object.assign({}, DS_SIT, { head: 24, tilt: 12 }); });
+      if (id === 'n1') later(svg, 1200, () => { if (good) { S.ramp = true; Object.assign(A.seo, { gx: 44, gy: dsRampY(44), gs: .7, sp: 60, then: a => { Object.assign(a, { gx: 236, gy: DS_RP.y1, gs: .66, sp: 34, then: b => { Object.assign(b, { gx: 322, sp: 30, then: c => { c.pose = Object.assign({}, DS_SIT, { nh: [20, -120] }); } }); } }); } }); } else if (bad) Object.assign(A.seo, { gx: -60, sp: 50 }); else A.seo.pose = Object.assign({}, DS_SIT, { head: 24, tilt: 12 }); });
       if (id === 'n2') { if (good) { me.pose = Object.assign({}, PV.POSE.stand, { fh: [-14, -96] }); later(svg, 900, () => { Object.assign(A.doh, { gx: me.x - 46, flip: false, sp: 50, then: d => { d.flip = false; d.pose = Object.assign({}, DS_CANE, { fh: [22, -98] }); Object.assign(me, { gx: 310, sp: 34 }); Object.assign(d, { gx: 264, sp: 34 }); } }); }); } else if (tag === 'mid') { me.pose = PV.reachTo('stand', me, A.doh.x - 14, A.doh.y - 100); A.doh.pose = Object.assign({}, PV.POSE.sad, { head: -14, nh: [10, -120] }); A.doh.cane = true; } else { A.doh.cane = false; A.doh.pose = Object.assign({}, PV.POSE.sad, { nh: [14, -90], fh: [10, -90] }); } }
       if (id === 'n3') later(svg, 1100, () => { if (good) { S.note = true; A.har.pose = Object.assign({}, PV.POSE.sit, { nh: [30, -150], head: -8 }); S.fx = talk(A.har, '"그럼 나는 포스터를 맡을게"', '#23262c'); } else if (bad) { Object.assign(A.har, { gx: 430, sp: 50 }); } else A.har.pose = Object.assign({}, PV.POSE.sit, { head: 30, tilt: 16 }); });
       if (id === 'n4') { S.chat = good ? [['나', '그 말은 장애를 낮추는 말이야. 쓰지 말자', 1]] : bad ? [['나', 'ㅋㅋㅋ', 1]] : []; me.pose = good ? 'phone' : bad ? Object.assign({}, PV.POSE.phone, { head: -6 }) : Object.assign({}, PV.POSE.phone, { head: 20 }); later(svg, 1300, () => { if (good) S.chat = [['민재', '삭제된 메시지예요', 0], ['나', '그 말은 장애를 낮추는 말이야. 쓰지 말자', 1], ['민재', '미안, 지웠어', 0]]; else if (bad) S.chat = [['나', 'ㅋㅋㅋ', 1], ['준서', 'ㅋㅋㅋㅋ', 0], ['보라', '(같은 별명) ㅋㅋ', 0]]; else S.chat = [['준서', '(같은 별명) 또 쓰네', 0]]; }); }
