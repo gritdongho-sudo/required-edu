@@ -565,7 +565,7 @@ function cdcScene() {
   const SIT = Object.assign({}, PV.POSE.sit, { chair: false });
   const BG = { bus, room: () => room(false), dm: () => room(true), studio, night: () => room(true) + bed };
   const SETS = {
-    n1: { bg: 'bus', aria: '체험학습 버스 안. 민지는 자고 있고, 친구가 휴대폰을 들어 사진을 찍으려 해요', a: { mj: { x: 112, y: 190, s: .78, pose: SIT, look: Object.assign({ sleep: true }, CPV.jiu) }, fr: { x: 300, y: 190, s: .78, flip: true, pose: PV.reachTo(SIT, { x: 300, y: 190, s: .78, flip: true }, 250, 112), look: CPV.minsu }, me: { x: 372, y: 238, s: .82, flip: true, pose: 'idle', look: CPV.me } }, ph: 'fr' },
+    n1: { bg: 'bus', aria: '체험학습 버스 안. 민지는 자고 있고, 친구가 휴대폰을 들어 사진을 찍으려 해요', a: { mj: { x: 112, y: 190, s: .78, pose: SIT, look: Object.assign({ sleep: true }, CPV.jiu) }, fr: { x: 300, y: 190, s: .78, flip: true, pose: PV.reachTo(SIT, { x: 300, y: 190, s: .78, flip: true }, 250, 112), look: CPV.minsu }, me: { x: 234, y: 240, s: .82, pose: 'idle', look: CPV.me } }, ph: 'fr' },
     n2: { bg: 'room', aria: '내 방. 휴대폰에 출처 없는 휴교 속보가 떠 있어요', a: { me: { x: 190, y: 236, s: .84, pose: 'phone', look: CPV.me } }, ph: 'me', post: true },
     n3: { bg: 'dm', aria: '밤, 내 방. 모르는 사람의 메시지가 휴대폰에 와 있어요', a: { me: { x: 200, y: 236, s: .84, pose: 'phone', look: CPV.me } }, ph: 'me', dm: true },
     n4: { bg: 'studio', aria: '방송부실. 모니터에 학교 소개 영상 편집 화면이 열려 있어요', a: { me: { x: 130, y: 236, s: .84, pose: PV.reachTo('stand', { x: 130, y: 236, s: .84 }, 214, 150), look: CPV.me }, ga: { x: 60, y: 236, s: .8, pose: 'arms', look: CPV.ga } } },
@@ -596,8 +596,8 @@ function cdcScene() {
     react(id, c) {
       const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
       if (id === 'n1') {
-        if (good) { me.pose = PV.reachTo('stand', me, 316, 98); S.fx = talk(me, '"민지가 싫어할 거야"'); later(svg, 1000, () => { a.fr.pose = SIT; S.ph = ''; S.fx = note(230, 30, '친구가 사진을 지웠어요'); }); }
-        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = PV.reachTo('stand', me, 306, 92); later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = Object.assign({}, SIT, { head: 30, tilt: 14 }); }); }
+        if (good) { me.pose = PV.reachTo('stand', me, 262, 98); S.fx = talk(me, '"민지가 싫어할 거야"'); later(svg, 1000, () => { a.fr.pose = SIT; S.ph = ''; S.fx = note(230, 30, '친구가 사진을 지웠어요'); }); }
+        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = PV.reachTo('stand', me, 268, 106); later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = Object.assign({}, SIT, { head: 30, tilt: 14 }); }); }
         else { me.pose = 'hip'; S.fx = t => flies(250, 110, '#c9852c', '↗')(t) + note(210, 30, '사진이 단톡에 올라갔어요', '#8a5a0b')(); }
       }
       if (id === 'n2') {
