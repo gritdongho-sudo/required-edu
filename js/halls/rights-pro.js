@@ -609,7 +609,7 @@ if (typeof HERO === 'object') HERO.rights = cover => {
   HERO.mount(cover, { svg, title: '권리 나침반 여행', sub: '교실, 학생회실, 아르바이트 가게, 권리 상담소에서 내 권리와 친구의 권리를 지켜요', period: 16, still: .1, tick(s, k) {
     const zi = Math.min(3, Math.floor(k * 4)), ph = (k * 4) % 1;
     s.querySelectorAll('.rph-bg').forEach((b, i) => { const o = i === zi ? Math.min(1, ph * 5) : i === (zi + 3) % 4 ? Math.max(0, 1 - ph * 5) : 0; b.setAttribute('opacity', rpF(o)); });
-    const walk = Math.min(1, ph * 1.6), mx = 60 + walk * 120, step = ph < .62;
+    const walk = Math.min(1, ph * 1.6), mx = 142 + walk * 54, step = ph < .62;
     const mePose = step ? PV.walkPose(ph * 26, false) : zi === 1 ? 'point' : zi === 2 ? Object.assign({}, PV.POSE.carry, { nh: [24, -104], fh: [18, -100] }) : zi === 3 ? 'idle' : 'wave';
     let who = rpP(mePose, { x: mx, y: 238, scale: .9, ...RPV.me });
     if (zi === 0) who = rpP(RSIT, { x: PV.floorX(.62, .44) + 8, y: PV.floorY(.44), scale: PV.scaleAt(.44) * .94, ...RPV.minji }) + PV.desk(.62, .4) + who;

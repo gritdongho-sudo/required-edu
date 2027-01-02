@@ -203,7 +203,7 @@ if (typeof HERO === 'object') HERO.election = cover => {
     } else if (zi === 2) {
       const q = Math.min(1, ph * 1.6);
       fx = `${elBooth(70, 196, .9, { feet: true })}${elBooth(136, 196, .9)}${elBox(236, 200, 1.1)}<g transform="translate(${elF(226 - 10 * (1 - q))} ${elF(130 + q * 14)})" opacity="${elF(q > .96 ? 0 : 1)}"><path d="M-9 -5 L9 -5 L7 5 L-7 5 Z" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/><path d="M-8 0 H8" stroke="#c9c2b4" stroke-width=".6"/></g>`;
-      who = elP(PV.reachTo('stand', { x: 188, y: 236, s: .84 }, 222, 136 + q * 10), { x: 188, y: 236, scale: .84, ...ELV.kids[0] }) + elP('idle', { x: 280, y: 242, scale: .84, flip: true, ...ELV.me });
+      who = elP(PV.reachTo('stand', { x: 188, y: 236, s: .84 }, 222, 136 + q * 10), { x: 188, y: 236, scale: .84, ...ELV.kids[0] }) + elP('idle', { x: 268, y: 242, scale: .84, flip: true, ...ELV.me });
     } else {
       const n = [Math.min(9, Math.floor(ph * 30)), Math.min(7, Math.floor(ph * 24)), Math.min(5, Math.floor(ph * 18))];
       fx = `<g transform="translate(36 44)"><rect width="150" height="92" rx="2" fill="#2f3a40"/><rect x="4" y="4" width="142" height="84" fill="#374950"/>${elT(75, 20, '개표 현황', { s: 9, c: '#f1ead9', w: 800 })}${[0, 1, 2].map(i => `<g>${elT(14, 40 + i * 18, `${i + 1}번 ${ELX.cands[i].name}`, { s: 7.4, c: '#f1ead9', a: 'start' })}<rect x="62" y="${32 + i * 18}" width="${n[i] * 7}" height="10" rx="1" fill="${ELC[i]}"/>${elT(66 + n[i] * 7, 40 + i * 18, String(n[i]), { s: 7.4, c: '#f1ead9', a: 'start' })}</g>`).join('')}</g>`
