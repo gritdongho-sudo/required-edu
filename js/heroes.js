@@ -48,5 +48,5 @@ const HERO = (() => {
       $(s, '.glow').setAttribute('opacity', (.75 + Math.sin(k * 50) * .2).toFixed(2));
     } });
   }
-  return { safety };
+  return { safety, mount };
 })();

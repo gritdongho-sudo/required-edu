@@ -803,13 +803,13 @@ function gpDebtRound(el, done, ctx) {
   const helpers = [];
   const HL = { tell: { n: '어른', look: GPV.mom, pose: 'point' }, police: { n: '경찰 112', look: { shirt: '#2f4763', pants: '#24282e', tone: 1, style: 'short', sleeve: 'long' }, pose: 'arms' }, call: { n: '상담 1336', look: { shirt: '#7d6a52', pants: '#3a3630', tone: 0, style: 'bob', hair: 2, sleeve: 'long' }, pose: 'phone' } };
   // 언덕 위 자리 (0~1): 곡선을 따라 굴러요
-  const hill = u => { const x = -10 + u * 420; const t = u; const y = (1 - t) ** 3 * 70 + 3 * (1 - t) ** 2 * t * 90 + 3 * (1 - t) * t * t * 150 + t ** 3 * 196; return [x * .74, y]; };
-  let pos = .06, rot = 0, last = 0, melt = 0;
-  const target = () => Math.min(.62, .06 + (debt - 10) / 40 * .56 + k * .04);
+  const hill = u => { const t = .16 + u * .7, q = 1 - t; return [q ** 3 * -10 + 3 * q * q * t * 80 + 3 * q * t * t * 190 + t ** 3 * 300, q ** 3 * 70 + 3 * q * q * t * 90 + 3 * q * t * t * 150 + t ** 3 * 196]; };
+  let pos = .04, rot = 0, last = 0, melt = 0;
+  const target = () => Math.min(.86, .04 + (debt - 10) / 30 * .6 + k * .06);
   PV.loop(svg, t => {
     const dt = Math.min(.05, t - last); last = t;
     const tg = target(); if (pos < tg) { pos = Math.min(tg, pos + dt * .06); rot += dt * 200; }
-    const r = (10 + Math.min(1, (debt - 10) / 30) * 20) * (1 - melt), [bx, by] = hill(pos);
+    const r = (16 + Math.min(1, (debt - 10) / 30) * 22) * (1 - melt), [bx, by] = hill(pos);
     $s('.gp-ball').innerHTML = r < 1 ? '' : `<g transform="translate(${gpF(bx)} ${gpF(by - r + 2)})"><ellipse cx="4" cy="${gpF(r - 1)}" rx="${gpF(r * .9)}" ry="${gpF(r * .22)}" fill="#000" opacity=".12"/>
       <circle r="${gpF(r)}" fill="url(#${gg}ball)"/><g transform="rotate(${gpF(rot)})" opacity=".35">${[0, 1, 2, 3, 4].map(i => `<path d="M${gpF(Math.cos(i * 1.3) * r * .6)} ${gpF(Math.sin(i * 1.3) * r * .6)} q3 2 6 0" stroke="#9aa8b4" stroke-width="1" fill="none"/>`).join('')}</g>
       <text y="-1" text-anchor="middle" font-size="${gpF(Math.max(6, r * .42))}" font-weight="800" fill="#7a2d26" font-family="Pretendard, system-ui, sans-serif">${debt}</text><text y="${gpF(r * .42)}" text-anchor="middle" font-size="${gpF(Math.max(4.4, r * .24))}" font-weight="600" fill="#5b6270" font-family="Pretendard, system-ui, sans-serif">만 원</text></g>`;
@@ -826,13 +826,13 @@ function gpDebtRound(el, done, ctx) {
     helpers.push(a);
     mj.pose = 'idle';
   };
-  const icon = look => `<svg viewBox="-34 -176 68 180" aria-hidden="true">${PV.figure('stand', Object.assign({ noShadow: true }, look))}</svg>`;
+  const icon = look => `<svg viewBox="-24 -178 48 62" aria-hidden="true">${PV.figure('stand', Object.assign({ noShadow: true }, look))}</svg>`;
   const WLOOK = [GPV.mom, GPV.adult, { shirt: '#3d3f45', pants: '#22252a', tone: 1, style: 'short', hair: 2 }, { shirt: '#8a3d35', pants: '#2b2f36', tone: 0, style: 'short', hair: 1 }];
   const ask = () => {
     const c = Q[k]; first = true; dial = '';
     F.say(c.q);
     if (c.kind === 'who') {
-      const box = gpPanel(F, `<p class="gp-tip">${esc(c.q)}</p><div class="pv-pick pv-c2 gp-who2">${WHO.map((w, i) => `<button type="button" class="pv-op gb-pp" data-i="${i}"><span class="pv-ico">${icon(WLOOK[i])}</span>${esc(w.n)}</button>`).join('')}</div>`);
+      const box = gpPanel(F, `<div class="pv-pick pv-c2 gp-who2">${WHO.map((w, i) => `<button type="button" class="pv-op gb-pp" data-i="${i}"><span class="pv-ico">${icon(WLOOK[i])}</span>${esc(w.n)}</button>`).join('')}</div>`);
       box.querySelectorAll('.gb-pp').forEach(b => b.onclick = () => {
         if (over || Q[k].kind !== 'who' || !rolling) return;
         const w = WHO[+b.dataset.i];
@@ -840,7 +840,7 @@ function gpDebtRound(el, done, ctx) {
         else { b.classList.add('miss'); b.disabled = true; fail(w.why); }
       });
     } else {
-      const box = gpPanel(F, `<p class="gp-tip">${esc(c.q)}</p><div class="gp-pad"><div class="gp-scr" id="sc">번호를 눌러요</div><div class="gp-keys">${pad.map(x => `<button type="button" class="gp-key" data-k="${x}">${x}</button>`).join('')}</div>
+      const box = gpPanel(F, `<div class="gp-pad"><div class="gp-scr" id="sc">번호를 눌러요</div><div class="gp-keys">${pad.map(x => `<button type="button" class="gp-key" data-k="${x}">${x}</button>`).join('')}</div>
         <div class="gp-pk2"><button type="button" class="gp-key del" id="del">지우기</button><button type="button" class="gp-key call" id="call">전화 걸기</button></div></div>`);
       const sc = box.querySelector('#sc');
       box.querySelectorAll('.gp-keys .gp-key').forEach(b => b.onclick = () => { if (over || !rolling || Q[k].kind !== 'dial') return; if (dial.length < 6) dial += b.dataset.k; sc.textContent = dial; SFX.mid(); });
@@ -995,3 +995,134 @@ function gpBrakeRound(el, done, ctx) {
   };
   startPad(F, '멈춤 브레이크', '도윤이의 하루가 표지판으로 다가와요. 도박 문제 신호가 브레이크 칸에 들어오면 멈춤을 눌러요. 괜찮은 일은 그냥 지나가게 둬요.', spawn);
 }
+
+// ---- 결정의 순간 장면: 밤 내 방, 교실, 복도 벤치, 단톡방을 보는 친구들, 복도. 고른 대로 사람이 움직여요 ----
+function gpNight() {
+  return `<rect width="400" height="250" fill="#1d2433" opacity=".42"/><radialGradient id="gpdclamp" cx=".24" cy=".62" r=".5"><stop offset="0" stop-color="#ffd08a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient><rect width="400" height="250" fill="url(#gpdclamp)"/>`;
+}
+function gdcScene() {
+  let svg = null, LP = null, S = null, last = 0;
+  const K = GPV.kids, T = PV.text;
+  const bed = `<path d="M262 230 L262 196 L388 186 L400 196 V240 Z" fill="#6b7f9e"/><path d="M262 196 L388 186 L372 176 L270 184 Z" fill="#c9d3de"/><rect x="330" y="172" width="40" height="12" rx="5" fill="#eef1f4"/>`;
+  const lamp = (x, y) => `<path d="M${x} ${y} l-12 -30 h16 z" fill="#e7dcc6"/><path d="M${x - 2} ${y} v18" stroke="#8d8578" stroke-width="2"/>`;
+  const counsel = `<rect x="238" y="86" width="44" height="82" fill="#8a7461"/><rect x="242" y="90" width="36" height="78" fill="#a58b72"/><circle cx="272" cy="130" r="2" fill="#e0d9cc"/><rect x="236" y="72" width="48" height="12" rx="2" fill="#f3efe6"/>${T(260, 81, '상담실', { s: 7, c: '#3f3a33', w: 700 })}`;
+  const BG = {
+    room: () => `${PV.room({ board: false, cab: false, door: true })}${PV.desk(.18, .2, { top: '#a98a64' })}${lamp(70, 178)}${bed}${gpNight()}`,
+    class: () => `${PV.room({ boardText: '4교시 과학' })}${[[.2, .5], [.5, .5], [.8, .5]].map(([u, d]) => PV.desk(u, d)).join('')}`,
+    hall: () => `${PV.room({ board: false, window: true, door: false, cab: false, lockers: true })}${counsel}<g><rect x="120" y="176" width="90" height="8" rx="2" fill="#9b7a58"/><path d="M126 184 v18 M204 184 v18" stroke="#6d737b" stroke-width="3"/></g>`,
+  };
+  const SETS = {
+    n1: { bg: 'room', aria: '밤, 내 방. 나는 휴대폰을 보고 있어요', a: { me: { x: 180, y: 238, s: .82, pose: 'phone', look: GPV.me } } },
+    n2a: { bg: 'room', aria: '며칠 뒤 밤, 내 방. 나는 책상 앞에 앉아 휴대폰을 보며 고개를 숙이고 있어요', a: { me: { x: PV.floorX(.18, .2) + 30, y: PV.floorY(.2), s: .8, pose: { hip: [0, -48], tilt: 18, head: 30, nf: [40, -4], ff: [36, -4], nh: [28, -86], fh: [24, -84], chair: true, item: 'phone' }, flip: true, look: GPV.me } } },
+    n2b: { bg: 'class', aria: '수업 시간 교실. 도윤이가 책상 밑으로 휴대폰을 보고 있어요', a: { dy: { x: PV.floorX(.5, .5) + 22, y: PV.floorY(.5) + 4, s: PV.scaleAt(.5) * .82, pose: { hip: [0, -48], tilt: 24, head: 40, nf: [40, -4], ff: [36, -4], nh: [26, -64], fh: [22, -62], chair: true, item: 'phone' }, flip: true, look: GPV.doyun }, k1: { x: PV.floorX(.2, .5) + 22, y: PV.floorY(.5) + 4, s: PV.scaleAt(.5) * .82, pose: 'sit', flip: true, look: K[2] }, me: { x: 300, y: 240, s: .8, pose: 'idle', flip: true, look: GPV.me } } },
+    n3: { bg: 'hall', aria: '복도 의자에 도윤이가 고개를 숙이고 앉아 있어요. 옆에 상담실 문이 있어요', a: { dy: { x: 164, y: 204, s: .62, pose: { hip: [0, -46], tilt: 20, head: 34, nf: [36, -4], ff: [30, -4], nh: [24, -58], fh: [20, -56] }, look: GPV.doyun }, me: { x: 84, y: 238, s: .8, pose: 'idle', look: GPV.me } } },
+    n4: { bg: 'class', aria: '쉬는 시간 교실. 친구들이 휴대폰으로 반 단톡방을 보고 있어요', a: { k1: { x: 140, y: 214, s: .66, pose: 'phone', look: K[0] }, k2: { x: 204, y: 212, s: .64, pose: 'phone', flip: true, look: K[3] }, k3: { x: 252, y: 214, s: .65, pose: 'arms', flip: true, look: K[5] }, me: { x: 80, y: 240, s: .8, pose: 'phone', look: GPV.me } } },
+    n5: { bg: 'hall', aria: '복도에서 같은 반 친구가 휴대폰 광고를 보여 주며 물어요', a: { fr: { x: 196, y: 236, s: .8, pose: 'phone', flip: true, look: K[4] }, me: { x: 120, y: 238, s: .8, pose: 'idle', look: GPV.me } } },
+  };
+  const build = id => {
+    const st = SETS[id] || SETS.n1;
+    svg.innerHTML = `<defs></defs><g class="pv-world">${BG[st.bg]()}<g class="gdc-act"></g><g class="gdc-fx"></g></g><rect class="gdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
+    S = { id, a: {}, dim: 0, gdim: 0, glow: 0, fx: null };
+    Object.entries(st.a).forEach(([k, o]) => { S.a[k] = PV.actor(Object.assign({}, o)); });
+    svg.setAttribute('aria-label', st.aria);
+  };
+  const render = (t, dt) => {
+    const order = Object.values(S.a).sort((p, q) => p.y - q.y);
+    order.forEach(a => PV.stepActor(a, dt));
+    svg.querySelector('.gdc-act').innerHTML = order.map(a => PV.drawActor(a, t)).join('');
+    S.dim += (S.gdim - S.dim) * Math.min(1, dt * 2); svg.querySelector('.gdc-dim').setAttribute('opacity', gpF(S.dim * 100) / 100);
+    if (S.fx) svg.querySelector('.gdc-fx').innerHTML = S.fx(t);
+  };
+  // 휴대폰 빛: 고른 것이 나쁘면 화면에서 금빛·붉은빛이 번쩍여요
+  const glowAt = (a, col) => t => { const p = [a.x + (a.flip ? -1 : 1) * 12 * a.s / .8, a.y - 110 * a.s / .8]; return `<circle cx="${gpF(p[0])}" cy="${gpF(p[1])}" r="${gpF(14 + Math.sin(t * 8) * 3)}" fill="${col}" opacity=".35"/>`; };
+  const note = (x, y, txt, col = '#2f6b47') => () => `<g><rect x="${x - 40}" y="${y - 11}" width="80" height="16" rx="4" fill="#fbfaf7" opacity=".94"/>${T(x, y + .5, txt, { s: 7, c: col, w: 700 })}</g>`;
+  return {
+    mount(el) { svg = el; },
+    show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
+    react(id, c) {
+      const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
+      if (id === 'n1') {
+        if (good) { me.pose = 'stand'; Object.assign(me, { gx: 120, gy: 234, then: m => { m.pose = 'hip'; m.flip = false; S.fx = note(120, 100, '링크는 누르지 않아요'); } }); }
+        else if (bad) { me.pose = 'phone'; S.gdim = .25; S.fx = glowAt(me, '#f2b84a'); later(svg, 1600, () => { me.pose = 'sad'; S.fx = glowAt(me, '#e24b3c'); }); }
+        else { me.pose = 'stand'; me.flip = true; S.fx = note(180, 96, '답장 없이 내려놓았어요', '#5b6270'); }
+      }
+      if (id === 'n2a') {
+        if (good) { me.pose = 'stand'; me.y = 236; Object.assign(me, { gx: 60, gy: 232, then: m => { m.pose = 'idle'; a.mom = PV.actor({ x: 20, y: 236, s: .84, pose: 'idle', look: GPV.mom, gx: 34 }); S.fx = note(60, 96, '부모님께 털어놓았어요'); } }); S.gdim = 0; }
+        else { S.gdim = .3; S.fx = glowAt(me, '#e24b3c'); if (/빌려/.test(c.t)) later(svg, 1400, () => { S.fx = note(200, 96, '갚을 돈까지 생겼어요', '#a3463b'); }); }
+      }
+      if (id === 'n2b') {
+        if (good) Object.assign(me, { gx: a.dy.x + 44, gy: a.dy.y + 2, gs: a.dy.s / .82 * .8 * .96, then: m => { m.pose = 'point'; m.flip = true; a.dy.pose = 'sit'; S.fx = note(a.dy.x, 110, '같이 상담실 가 볼래?'); } });
+        else if (/빌려/.test(c.t)) Object.assign(me, { gx: a.dy.x + 40, gy: a.dy.y + 2, gs: a.dy.s / .82 * .8 * .96, then: m => { m.pose = PV.reachTo('reach', m, a.dy.x + 8, a.dy.y - 40 * a.dy.s); m.flip = true; S.fx = glowAt(a.dy, '#f2b84a'); } });
+        else { a.k1.pose = 'sit'; a.k1.flip = false; me.pose = 'point'; a.dy.gop = .35; S.fx = note(150, 110, '소문이 퍼졌어요', '#a3463b'); }
+      }
+      if (id === 'n3') {
+        if (good) { Object.assign(me, { gx: 150, gy: 206, gs: .64, then: m => { a.dy.pose = 'stand'; a.dy.wait = .3; Object.assign(a.dy, { gx: 246, gy: 176, gs: .5, sp: 50 }); Object.assign(m, { wait: .5, gx: 232, gy: 180, gs: .5, sp: 50 }); } }); }
+        else if (/모아/.test(c.t)) { a.k1 = PV.actor({ x: -20, y: 236, s: .8, pose: 'idle', look: K[1], gx: 50 }); me.pose = PV.reachTo('reach', me, 150, 170); S.fx = note(164, 110, '빚은 잠깐 줄었지만...', '#a3463b'); }
+        else { a.dy.pose = 'phone'; S.fx = glowAt(a.dy, '#e24b3c'); S.gdim = .2; }
+      }
+      if (id === 'n4') {
+        if (good) { me.pose = 'wave'; a.k1.pose = 'cheer'; a.k2.pose = 'cheer'; a.k3.pose = 'hip'; S.fx = note(200, 110, '진 쪽이 응원가 부르기!'); }
+        else if (bad) { a.k1.pose = 'point'; a.k2.pose = 'point'; a.k3.pose = 'arms'; S.fx = note(176, 110, '돈 문제로 다툼이 생겼어요', '#a3463b'); }
+        else Object.assign(me, { gx: 24, gy: 230, gop: .3, pose: 'stand' });
+      }
+      if (id === 'n5') {
+        if (good) { me.pose = 'point'; a.fr.pose = 'think'; S.fx = note(160, 100, '광고를 신고했어요'); }
+        else if (bad) { me.pose = 'phone'; S.fx = glowAt(me, '#f2b84a'); S.gdim = .2; }
+        else Object.assign(a.fr, { gx: 330, gy: 200, gs: .6, sp: 60 });
+      }
+    },
+  };
+}
+
+// ---- 체험관 첫 화면: 과학실 코인 기계. 돌릴 때마다 벽 화면의 코인 선이 오르내리다 결국 내려가요 ----
+if (typeof HERO === 'object') HERO.gamble = cover => {
+  if (!cover || typeof PV !== 'object' || !HERO.mount) return;
+  const g = 'gph0', MX = 150, MY = 232, MS = .86;
+  // 한 판에 10코인, 가끔 당첨. 오래 할수록 줄어드는 정해진 흐름
+  const RUN = [100]; [0, 0, 60, 0, 0, 0, 60, 0, 0, 0, 0, 90, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 60, 0, 0, 0].forEach(w => RUN.push(RUN[RUN.length - 1] - 10 + w));
+  const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="과학실 코인 기계 앞에서 학생이 버튼을 누르고, 벽 화면의 코인 그래프가 오르내리다 점점 내려가는 그림">
+    <defs>${gpMachineDefs(g)}</defs>${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인')}
+    <g transform="translate(${MX} ${MY}) scale(${MS})">${gpMachine(g)}</g><g class="who"></g></svg>`;
+  HERO.mount(cover, { svg, title: '오래 할수록, 코인은 줄어요', sub: '가끔 당첨되어 선이 오르지만, 판이 쌓일수록 기계를 만든 쪽이 이기도록 짜여 있어요', period: 13, still: .8, tick(s, k) {
+    const n = Math.min(RUN.length - 1, Math.floor(k * 1.08 * (RUN.length - 1)));
+    gpMonitorSet(s, 206, 58, 88, 60, RUN.slice(0, n + 1).concat(n ? [] : [100]), 20, 160, 100, String(RUN[n]));
+    const ph = (k * 1.08 * (RUN.length - 1)) % 1, press = ph < .18;
+    const me = { x: 240, y: 238, s: .8, flip: true };
+    const pose = press ? PV.reachTo('reach', me, MX + 18 * MS, MY - 86 * MS) : (RUN[n] > RUN[Math.max(0, n - 1)] ? 'cheer' : 'idle');
+    s.querySelector('.who').innerHTML = PV.person(pose, Object.assign({ x: me.x, y: me.y, scale: me.s, flip: true }, GPV.me));
+    const spin = ph < .55;
+    s.querySelectorAll('.gp-reel').forEach((r, i) => {
+      if (spin && ph < .25 + i * .1) { const yy = ((k * 9000 + i * 9) % 24) - 12; r.setAttribute('transform', `translate(0 ${gpF(yy)})`); r.setAttribute('filter', `url(#${g}vblur)`); if (!r.dataset.roll) { r.dataset.roll = 1; r.innerHTML = ['s', 'h', 'd', 's'].map((q, j) => `<g transform="translate(0 ${(j - 1) * 24})">${GP_SYM[q](g)}</g>`).join(''); } }
+      else { if (r.dataset.roll || r.dataset.n !== String(n)) { delete r.dataset.roll; r.dataset.n = n; r.removeAttribute('transform'); r.removeAttribute('filter'); const win = RUN[n] > RUN[Math.max(0, n - 1)]; r.innerHTML = GP_SYM[win ? 'h' : 'shd'[(n + i * 2) % 3]](g); } }
+    });
+  } });
+};
+
+// ---- 스테이지 그림 (체험관 지도와 스테이지 안내에 쓰여요) ----
+function gpQuestPro(id) {
+  const wrap = (inner, label) => `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${inner}</svg>`;
+  if (id === 'q1') {
+    const g = 'gq1', line = [100, 90, 80, 140, 130, 120, 110, 100, 160, 150, 140, 130, 120, 110, 100, 90, 80, 70, 60];
+    const pts = line.map((v, i) => `${gpF(210 + i / (line.length - 1) * 80)},${gpF(72 + (1 - (v - 40) / 130) * 40)}`).join(' ');
+    return wrap(`<defs>${gpMachineDefs(g)}</defs>${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인').replace('points=""', `points="${pts}"`)}
+      <g transform="translate(150 232) scale(.86)">${gpMachine(g)}</g>${PV.person('think', Object.assign({ x: 240, y: 238, scale: .8, flip: true }, GPV.me))}`, '실험 1: 과학실 코인 기계와 내려가는 코인 그래프');
+  }
+  if (id === 'q2') {
+    const g = 'gq2', X = GP_SCR.x, W = GP_SCR.w;
+    const ad = `<rect x="${X}" y="18" width="${W}" height="250" fill="#fbfaf8"/>
+      <rect x="${X + 10}" y="50" width="${W - 20}" height="40" rx="5" fill="#fdf3dc"/>${PV.text(200, 75, '가입만 해도 3만 포인트!', { s: 10, c: '#8a2a1f', w: 800 })}
+      ${[['이기는 공식 공개 · 원금 보장', '#1b1d22'], ['오늘 밤 12시 마감!', '#2f6f9e'], ['※ 10만 원 충전 뒤에만 사용', '#6b7280']].map(([t, c], i) => `<rect x="${X + 10}" y="${100 + i * 30}" width="${W - 20}" height="22" rx="4" fill="#fff" stroke="#d9d5ce"/>${PV.text(200, 115 + i * 30, t, { s: 7.6, c, w: 600 })}`).join('')}
+      ${[['미끼', '#f59e0b', 48], ['거짓 약속', '#ef4444', 98], ['재촉', '#0ea5e9', 128]].map(([t, c, yy]) => `<rect x="${X + W - 50}" y="${yy}" width="42" height="12" rx="3" fill="${c}"/>${PV.text(X + W - 29, yy + 8.6, t, { s: 6.4, c: '#fff', w: 700 })}`).join('')}`;
+    return wrap(gpPhoneScene(g, ad, { bg: '#fbfaf8' }), '실험 2: 손에 든 휴대폰 속 도박 광고에 이름표를 붙인 모습');
+  }
+  if (id === 'q3') {
+    const vals = [5, 7, 10, 14, 20];
+    const bills = vals.map((v, i) => { const x0 = 118 + i * 44; let h = ''; for (let k = 0; k < Math.round(v * 1.1); k++) { const yy = 214 - k * 4; h += `<path d="M${x0 - 16} ${yy} L${x0 + 14} ${yy} L${x0 + 17} ${yy - 3} L${x0 - 13} ${yy - 3} Z" fill="#b5d2b8" stroke="#6f9a76" stroke-width=".4"/>`; } return h + PV.text(x0, 214 - Math.round(v * 1.1) * 4 - 8, String(v), { s: 9, c: '#1b1d22', w: 700 }); }).join('');
+    return wrap(`${PV.room({ board: false, cab: false, door: false })}<path d="M40 218 L360 218 L392 250 L8 250 Z" fill="#a98058"/>${bills}${PV.person('sad', Object.assign({ x: 336, y: 214, scale: .62, flip: true }, GPV.minjae))}`, '실험 3: 날짜별로 높아지는 빚 지폐 더미');
+  }
+  return wrap(`<rect width="400" height="250" fill="#d6e2ea"/>${[0, 1, 2, 3, 4].map(j => `<rect x="${j * 90 - 20}" y="${70 + (j * 17) % 30}" width="70" height="${110 - (j * 17) % 30}" fill="#d9d2c6"/>`).join('')}
+    <path d="M0 176 H400 V250 H0 Z" fill="#bdb6a9"/><path d="M0 236 H400 V250 H0 Z" fill="#5d6168"/>
+    <g transform="translate(250 0)"><path d="M-2 228 V150 M2 228 V150" stroke="#6d737b" stroke-width="2.4"/><rect x="-60" y="110" width="120" height="40" rx="4" fill="#fbfaf7" stroke="#2f6b47" stroke-width="2"/>${PV.text(0, 127, '잃은 돈 찾으려고', { s: 9, c: '#1b1d22' })}${PV.text(0, 141, '또 했어', { s: 9, c: '#1b1d22' })}<rect x="-54" y="98" width="30" height="14" rx="3" fill="#2f6b47"/>${PV.text(-39, 108, '멈춤', { s: 7, c: '#fff', w: 700 })}</g>
+    ${PV.person('arms', Object.assign({ x: 120, y: 222, scale: .72 }, GPV.doyun))}`, '실험 4: 길을 걷던 도윤이가 위험 신호 표지판 앞에서 멈춘 모습');
+}
+if (typeof HALLS === 'object') { const H = HALLS.find(h => h.id === 'gamble'); if (H) H.questArtPro = id => gpQuestPro(id); }

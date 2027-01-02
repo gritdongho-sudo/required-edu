@@ -393,6 +393,7 @@ function gbDebt(el, done, ctx) {
 
 // 결정의 순간: 친구가 보낸 도박 링크. 선택에 따라 다른 장면으로 가요.
 const GAMBLE_DC = {
+  scene: () => (typeof gpOn === 'function' && gpOn()) ? gdcScene() : null,
   bg: '#fef9c3', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
   meters: [{ id: 'wallet', label: '내 용돈', color: '#ca8a04' }, { id: 'friend', label: '친구 관계', color: '#ec4899' }, { id: 'life', label: '잠과 공부', color: '#6366f1' }],
   nodes: {
