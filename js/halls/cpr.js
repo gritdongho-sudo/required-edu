@@ -688,7 +688,7 @@ function cqPads(el, done, ctx) {
   const paint = () => {
     const c = cases[i];
     pb.style.setProperty('--rot', c.rot + 'deg');
-    const PX = CPRO.on() ? { rside: [33, 58], lside: [67, 58] } : {};
+    const PX = CPRO.on() ? { rside: [37, 57], lside: [63, 57] } : {};
     pb.innerHTML = cqPadArt(c, st) + CQ_SPOTS.map(s => `<button class="cpq-spot${st.on[s.id] ? ' on' : ''}" data-s="${s.id}" style="left:${(PX[s.id] || [s.x])[0]}%;top:${(PX[s.id] || [0, s.y])[1]}%" aria-label="붙일 곳 후보: ${s.n}${st.on[s.id] ? `, ${st.on[s.id]}번 패드 붙임` : ''}">${st.on[s.id] ? `<i>${st.on[s.id]}</i>` : ''}</button>`).join('');
     pb.querySelectorAll('.cpq-spot').forEach(b => b.onclick = () => put(b.dataset.s, b));
     el.querySelectorAll('.cpq-ptok').forEach(t => { const n = +t.dataset.n; t.disabled = n <= st.placed || n !== st.placed + 1; t.classList.toggle('now', n === st.placed + 1); t.classList.toggle('used', n <= st.placed); });
