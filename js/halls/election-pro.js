@@ -243,7 +243,7 @@ function elTimeScene(fit) {
   const sitStaff = (x, y, s) => elP(Object.assign({}, PV.POSE.sit, { chair: false, nh: [24, -90], fh: [16, -90] }), Object.assign({ x, y, scale: s }, ELV.staff));
   const podium = x => `<g><path d="M${x - 20} 196 L${x + 20} 196 L${x + 16} 246 L${x - 16} 246 Z" fill="#8a6a4e"/><rect x="${x - 22}" y="192" width="44" height="6" rx="1" fill="#a98562"/><path d="M${x - 6} 192 L${x - 14} 178" stroke="#3a3f46" stroke-width="1.6"/><circle cx="${x - 15}" cy="176" r="2.6" fill="#3a3f46"/></g>`;
   const BG = {
-    cand: hall + sitStaff(70, 212, .64) + elDesk(14, 128, 186, { sign: '선거관리위원회' }) + elCork(160, 74, 110, 80),
+    cand: hall + sitStaff(70, 212, .64) + elDesk(14, 128, 186, { sign: '선거관리위원회' }) + elCork(150, 64, 130, 100),
     vote: elRoom('후보 토론회'),
     poll: elRoom(' ', { board: false }) + sitStaff(60, 212, .64) + elDesk(10, 110, 186, { sign: '명부' }) + elBooth(196, 240, 1.02) + elBooth(256, 240, 1.02),
     count: elRoom('개표'),
@@ -255,7 +255,7 @@ function elTimeScene(fit) {
     A = {}; P = { t0: 0 }; fx = null; bgKey = '';
     if (t === 'cand') { setBg('cand'); A.hy = act({ x: 210, y: 240, look: ELV.cand[0] }); }
     if (t === 'voter') { setBg('vote'); A.c1 = act({ x: 150, y: 226, s: .74, pose: 'stand', look: ELV.cand[0] }); A.c2 = act({ x: 220, y: 226, s: .74, pose: 'stand', look: ELV.cand[1] }); A.k = act({ x: 280, y: 244, flip: true, pose: Object.assign({}, PV.POSE.sit), look: ELV.kids[2] }); A.me = act({ x: 340, y: 246, flip: true, pose: Object.assign({}, PV.POSE.sit), look: ELV.me }); }
-    if (t === 'count') { setBg('count'); A.st = act({ x: 130, y: 204, s: .68, pose: 'stand', look: ELV.staff }); A.me = act({ x: 280, y: 204, s: .68, flip: true, pose: 'stand', look: ELV.me }); }
+    if (t === 'count') { setBg('count'); A.st = act({ x: 110, y: 204, s: .68, pose: 'stand', look: ELV.staff }); A.me = act({ x: 300, y: 204, s: .68, flip: true, pose: 'stand', look: ELV.me }); }
     if (t === 'after') { setBg('after'); A.c2 = act({ x: 270, y: 240, flip: true, pose: 'cheer', look: ELV.cand[1] }); A.k = act({ x: 340, y: 238, flip: true, s: .78, pose: 'cheer', look: ELV.kids[4] }); A.me = act({ x: 90, y: 244, pose: 'sad', look: ELV.me }); }
   };
   PV.loop(svg, t => {
@@ -263,19 +263,19 @@ function elTimeScene(fit) {
     const L = Object.values(A); L.forEach(a => PV.stepActor(a, dt));
     let pr = '', extra = '';
     if (tag === 'cand') {
-      pr += P.poster ? elPoster(186, 80, 0, '도서실 점심 개방', { w: 56, h: 70, rot: -1 }) : `<g opacity=".5">${elT(215, 118, '후보 포스터 자리', { s: 7, c: '#6b4f33', w: 700 })}</g>`;
+      pr += P.poster ? elPoster(183, 70, 0, '도서실 점심 개방', { rot: -1 }) : `<g opacity=".5">${elT(215, 118, '후보 포스터 자리', { s: 7, c: '#6b4f33', w: 700 })}</g>`;
       if (P.reg) pr += `<g transform="translate(48 172) rotate(-4)"><rect width="34" height="12" fill="#fbf8f0"/><circle cx="26" cy="6" r="4.4" fill="none" stroke="#a33a2e" stroke-width="1.2"/></g>`;
       if (P.kids) extra += podium(352);
     }
-    if (tag === 'voter' && P.ballot) { const q = Math.min(1, (t - P.ballot) / .8); extra += `<g transform="translate(${elF(A.me.x + 10 + q * 0)} ${elF(150 + q * 40)})" opacity="${elF(1 - Math.max(0, q - .9) * 10)}"><path d="M-8 -5 L8 -5 L6 5 L-6 5 Z" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/></g>`; }
-    if (tag === 'voter' && bgKey === 'poll') pr += elBox(326, 240, 1.1);
+    if (tag === 'voter' && P.ballot) { const q = Math.min(1, (t - P.ballot) / .8); extra += `<g transform="translate(352 ${elF(150 + q * 40)})" opacity="${elF(1 - Math.max(0, q - .9) * 10)}"><path d="M-8 -5 L8 -5 L6 5 L-6 5 Z" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/></g>`; }
+    if (tag === 'voter' && bgKey === 'poll') pr += elBox(352, 240, 1.1);
     if (tag === 'count') {
       const open = !!P.open, lid = open ? Math.min(1, (t - P.open) / .5) : 0;
-      extra += `<g transform="translate(200 186)"><rect x="-26" y="-34" width="52" height="34" fill="#d9d2c4"/><rect x="-26" y="-34" width="52" height="6" fill="#c2b9a8"/><rect x="-10" y="-31" width="20" height="2.4" fill="#4a4f57"/>${elT(0, -14, '투표함', { s: 7, w: 800 })}<g transform="translate(-26 -34) rotate(${elF(-lid * 70)})"><rect width="52" height="4" fill="#b2a894"/></g>${!open ? '<g transform="translate(18 -20)"><rect x="-4" y="-2" width="8" height="7" rx="1" fill="#6b5a3a"/><path d="M-2.4 -2 V-4.6 A2.4 2.4 0 0 1 2.4 -4.6 V-2" stroke="#6b5a3a" stroke-width="1.4" fill="none"/></g>' : ''}</g>`;
-      if (P.tally) { const q = Math.min(1, (t - P.tally) / 1.6), N = [9, 7, 5]; extra += N.map((n, i) => { const m = Math.round(n * q); return `<g><rect x="${64 + i * 110 - (i === 1 ? 20 : 0)}" y="180" width="0" height="0"/>${[...Array(Math.ceil(m / 2)).keys()].map(j => `<rect x="${(i === 0 ? 70 : i === 1 ? 250 : 300)}" y="${183 - j * 2.6}" width="40" height="2.6" fill="${j % 2 ? '#f4efe4' : '#fbf8f0'}"/>`).join('')}${elT((i === 0 ? 90 : i === 1 ? 270 : 320), 170 - Math.ceil(m / 2) * 2.6, `${i + 1}번 ${m}`, { s: 7, c: ELC[i], w: 800 })}</g>`; }).join(''); }
-      else if (open) extra += [...Array(6).keys()].map(j => `<rect x="${elF(230 + (j % 3) * 10)}" y="${elF(181 - Math.floor(j / 3) * 3)}" width="14" height="3" fill="#fbf8f0" stroke="#d8d0c0" stroke-width=".4" transform="rotate(${(j * 37) % 20 - 10} ${230 + (j % 3) * 10} 181)"/>`).join('');
-      if (P.ann) extra += `<g transform="translate(150 60)"><rect width="100" height="52" fill="#fbf8f0" stroke="#d2cbbf"/>${elT(50, 13, '개표 결과', { s: 8, w: 800 })}${[9, 7, 5].map((n, i) => elT(50, 27 + i * 10, `${i + 1}번 ${ELX.cands[i].name} ${n}표`, { s: 6.8, c: ELC[i], w: 700 })).join('')}</g>`;
-      extra = extra + elDesk(40, 360, 186, { h: 60 });
+      extra += elDesk(40, 360, 186, { h: 60 });
+      extra += `<g transform="translate(190 186)"><rect x="-26" y="-34" width="52" height="34" fill="#d9d2c4"/><rect x="-26" y="-34" width="52" height="6" fill="#c2b9a8"/><rect x="-10" y="-31" width="20" height="2.4" fill="#4a4f57"/>${elT(0, -14, '투표함', { s: 7, w: 800 })}<g transform="translate(-26 -34) rotate(${elF(-lid * 70)})"><rect width="52" height="4" fill="#b2a894"/></g>${!open ? '<g transform="translate(18 -20)"><rect x="-4" y="-2" width="8" height="7" rx="1" fill="#6b5a3a"/><path d="M-2.4 -2 V-4.6 A2.4 2.4 0 0 1 2.4 -4.6 V-2" stroke="#6b5a3a" stroke-width="1.4" fill="none"/></g>' : ''}</g>`;
+      if (P.tally) { const q = Math.min(1, (t - P.tally) / 1.6), N = [9, 7, 5]; extra += N.map((n, i) => { const m = Math.round(n * q), x = 238 + i * 44, hh = Math.ceil(m / 2); return `<g>${[...Array(hh).keys()].map(j => `<rect x="${x}" y="${elF(183 - j * 2.6)}" width="38" height="2.6" fill="${j % 2 ? '#f4efe4' : '#fbf8f0'}" stroke="#ddd5c6" stroke-width=".3"/>`).join('')}<rect x="${x + 4}" y="${elF(160 - hh * 2.6)}" width="30" height="13" rx="2" fill="#fbfaf7" stroke="${ELC[i]}" stroke-width=".8"/>${elT(x + 19, 169.4 - hh * 2.6, `${i + 1}번 ${m}`, { s: 7, c: ELC[i], w: 800 })}</g>`; }).join(''); }
+      else if (open) extra += [...Array(6).keys()].map(j => `<rect x="${elF(122 + (j % 3) * 12)}" y="${elF(181 - Math.floor(j / 3) * 3)}" width="14" height="3" fill="#fbf8f0" stroke="#d8d0c0" stroke-width=".4" transform="rotate(${(j * 37) % 20 - 10} ${122 + (j % 3) * 12} 181)"/>`).join('');
+      if (P.ann) extra += `<g transform="translate(140 52)"><rect width="100" height="52" fill="#fbf8f0" stroke="#d2cbbf"/>${elT(50, 13, '개표 결과', { s: 8, w: 800 })}${[9, 7, 5].map((n, i) => elT(50, 27 + i * 10, `${i + 1}번 ${ELX.cands[i].name} ${n}표`, { s: 6.8, c: ELC[i], w: 700 })).join('')}</g>`;
     }
     if (tag === 'after') {
       pr += `<g transform="translate(150 66)"><rect width="100" height="44" fill="#fbf8f0" stroke="#d2cbbf"/>${elT(50, 14, '학생회장 당선', { s: 7.4, c: '#6b7280', w: 700 })}${elT(50, 32, `기호 2번 ${ELX.cands[1].name}`, { s: 10, c: ELC[1], w: 800 })}</g>`;
@@ -306,11 +306,11 @@ function elTimeScene(fit) {
       if (tag === 'voter') {
         const me = A.me;
         if (id === 'ask') { me.pose = Object.assign({}, PV.POSE.sit, { nh: [10, -160] }); fx = () => talk(me, '"방법과 예산은요?"'); later(svg, 1200, () => { fx = () => talk(A.c2, '"학생회비로 의견함 3개요"', '#2f6b47'); A.c2.pose = 'point'; }); }
-        if (id === 'vote') { fx = null; Object.assign(me, { gx: 226, sp: 110, then: m => { m.hide = true; later(svg, 900, () => { m.hide = false; m.x = 250; Object.assign(m, { gx: 306, sp: 100, then: mm => { mm.pose = PV.reachTo('stand', mm, 326, 196); P.ballot = curT; fx = () => note('내 손으로 직접, 비밀로 한 표'); } }); }); } }); }
+        if (id === 'vote') { fx = null; Object.assign(me, { gx: 226, sp: 110, then: m => { m.hide = true; later(svg, 900, () => { m.hide = false; m.x = 250; Object.assign(m, { gx: 316, sp: 100, then: mm => { mm.pose = PV.reachTo('stand', mm, 350, 196); P.ballot = curT; fx = () => note('내 손으로 직접, 비밀로 한 표'); } }); }); } }); }
       }
       if (tag === 'count') {
-        if (id === 'open') { A.st.pose = PV.reachTo('stand', A.st, 176, 150); P.open = now; fx = () => note('투표가 끝난 뒤 투표함을 열어요'); }
-        if (id === 'tally') { A.st.pose = 'stand'; A.me.pose = PV.reachTo('stand', A.me, 250, 180); P.tally = now; fx = () => note('후보별로 세고 한 번 더 확인'); }
+        if (id === 'open') { A.st.pose = PV.reachTo('stand', A.st, 166, 150); P.open = now; fx = () => note('투표가 끝난 뒤 투표함을 열어요'); }
+        if (id === 'tally') { A.st.pose = 'stand'; A.me.pose = PV.reachTo('stand', A.me, 256, 178); P.tally = now; fx = () => note('후보별로 세고 한 번 더 확인'); }
         if (id === 'announce') { A.st.pose = 'point'; P.ann = 1; fx = null; }
       }
       if (tag === 'after') {
