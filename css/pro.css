@@ -230,3 +230,24 @@ body.skin-pro .pv-op.miss::after{content:'아니에요';margin-left:auto;font-si
 body.skin-pro .pv-op[aria-pressed=true]{border-color:#2b2f36;background:#f1efeb;font-weight:600}
 body.skin-pro .pv-op[aria-pressed=true]::before{content:'';width:14px;height:14px;flex:none;border-radius:4px;background:#2b2f36 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.4l2.6 2.6L11 4.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/100%}
 body.skin-pro .pv-op[aria-pressed=false]::before{content:'';width:14px;height:14px;flex:none;border-radius:4px;border:1.5px solid #a6a29b}
+body.skin-pro .el-stage:has(.pv-fit){height:auto;min-height:0;grid-template-rows:auto auto}
+body.skin-pro .el-stage:has(.pv-fit) .el-scene{container-type:normal;display:block}
+body.skin-pro .el-stage:has(.pv-fit) .el-fit.pv-fit{width:100%;max-height:none;aspect-ratio:16/10}
+body.skin-pro .el-stage:has(.pv-fit) .el-bar{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 12px;padding:12px}
+body.skin-pro .el-stage:has(.pv-fit) .el-say{grid-column:1;grid-row:1;font-size:var(--fs-sm)}
+body.skin-pro .el-stage:has(.pv-fit) .el-left{grid-column:2;grid-row:1;align-self:center}
+body.skin-pro .el-stage:has(.pv-fit) .pv-pick{grid-column:1/-1;grid-row:2;margin:0}
+body.skin-pro .el-stage:has(.pv-fit) .el-act{grid-column:1/-1;grid-row:3;justify-self:stretch}
+body.skin-pro .el-stage:has(.pv-fit) .el-act .btn{width:100%}
+@media (min-width:700px){body.skin-pro .el-stage:has(.pv-fit) .pv-pick{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){body.skin-pro .el-stage:has(.pv-fit) .el-fit.pv-fit{aspect-ratio:4/3}}
+body.skin-pro .pv-op.here{opacity:.55}
+body.skin-pro .pv-op.need{border-color:#c9675c;border-style:dashed}
+body.skin-pro .pv-op.need::after{content:'빠졌어요';margin-left:auto;font-size:var(--fs-xs);color:#a3463b;font-weight:600}
+body.skin-pro .pv-op.skip{opacity:.5}
+body.skin-pro .pv-inv .pv-op{min-height:44px;padding:4px 8px;gap:6px;font-size:var(--fs-xs)}
+body.skin-pro .pv-inv .pv-op small{font-size:11px}
+body.skin-pro .pv-inv .pv-op[aria-pressed]::before{display:none}
+body.skin-pro .pv-inv .pv-op[aria-pressed=true]{border-color:#2b2f36;background:#f1efeb}
+body.skin-pro .pv-pick.pv-c3{grid-template-columns:repeat(3,1fr)}
+body.skin-pro .pv-inv{max-height:300px;overflow:auto}

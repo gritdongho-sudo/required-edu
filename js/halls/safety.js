@@ -159,6 +159,7 @@ function safetyAlarm(el, done, ctx) {
 }
 
 function safetyQuake(el, done, ctx) {
+  if (typeof PV === "object" && typeof CPRO === "object" && CPRO.on()) return safetyQuakePro(el, done, ctx);
   const spots = [
     { id: 'desk', n: '책상 아래', ok: true, x: 40, y: 64, why: '책상 아래로 들어가 책상 다리를 꼭 잡아요' },
     { id: 'win', n: '창가', ok: false, x: 82, y: 30, why: '창문 유리가 깨질 수 있어요. 창가에서 멀어져요' },
@@ -912,6 +913,7 @@ function sqBag(el, done, ctx) {
     { id: 'books', n: '참고서 묶음', w: 3, why: '책 묶음은 무겁고 재난 때 쓰지 않아요', lv: 'mh' },
   ]);
   const ess = items.filter(x => x.ok), cap = ess.reduce((a, x) => a + x.w, 0) + 1;
+  if (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) return sqBagPro(el, done, ctx, items, ess, cap);
   const inBag = new Set(); let finished = false; const wrong = [];
   const used = () => [...inBag].reduce((a, id) => a + items.find(x => x.id === id).w, 0);
   const F = elFrame(el, `<div class="el-fit sq-bag">
@@ -1322,5 +1324,292 @@ function safetyAlarmPro(el, done, ctx) {
         note: `점수 ${score} / ${max}`, next: '대피 지도로',
       }, () => done({ score, max, wrong, skipEnd: true }));
     }));
+  };
+}
+
+// 운동장: 학교 건물, 흙바닥, 줄 선 친구들과 선생님
+function sfpField(names) {
+  const g = 'sff';
+  const bld = `<rect x="40" y="40" width="320" height="92" fill="#d8cfc1"/><rect x="40" y="40" width="320" height="8" fill="#bfb4a4"/>
+    ${Array.from({ length: 3 }, (_, r) => Array.from({ length: 10 }, (_, c) => `<rect x="${52 + c * 31}" y="${56 + r * 24}" width="20" height="14" fill="#9fb6c4"/>`).join('')).join('')}
+    <rect x="186" y="100" width="28" height="32" fill="#6e6257"/><rect x="170" y="32" width="60" height="12" fill="#c7bcad"/>`;
+  return `<defs><linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d3e2"/><stop offset="1" stop-color="#e8eff0"/></linearGradient>
+      <linearGradient id="${g}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb391"/><stop offset="1" stop-color="#b3946f"/></linearGradient></defs>
+    <rect width="400" height="140" fill="url(#${g}s)"/>${bld}
+    <path d="M0 150 C80 138 140 136 200 136 C260 136 320 138 400 150 V250 H0 Z" fill="#7f9a6a"/>
+    <path d="M0 132 H400 V250 H0 Z" fill="url(#${g}g)"/>
+    <ellipse cx="200" cy="205" rx="230" ry="52" fill="none" stroke="#efe8dc" stroke-width="3" opacity=".7"/>
+    <g class="sff-line"></g><g class="sff-tea"></g>`;
+}
+
+function safetyQuakePro(el, done, ctx) {
+  const spots = [
+    { id: 'desk', n: '책상 아래로 들어가기', ok: true, why: '책상 아래로 들어가 책상 다리를 꼭 잡아요' },
+    { id: 'win', n: '창가로 가기', ok: false, why: '창문 유리가 깨질 수 있어요. 창가에서 멀어져요' },
+    { id: 'door', n: '문으로 뛰어나가기', ok: false, why: '흔들리는 동안 뛰어나가면 넘어지고 다쳐요. 흔들림이 멈추면 나가요' },
+    { id: 'shelf', n: '사물함 옆에 서기', ok: false, why: '사물함과 물건이 넘어질 수 있어요' },
+  ];
+  const names = lv() === 'e' ? ['민지', '서준', '하윤', '지우', '도현'] : ['민지', '서준', '하윤', '지우', '도현', '예린'];
+  const gone = names[2];
+  const home = lv() === 'h';
+  let score = 0, max = 0, phase = 1, r = null; const wrong = [], miss = new Set();
+  const S = { amp: 3.2, me: 'idle', meX: 212, goX: 212, kids: 'idle', fall: 0, crack: 0, out: 0 };
+  const kidAt = [[.22, .4], [.5, .4], [.78, .4]];
+  const F = sfpFrame(el, `<defs>${PV.smokeDefs()}</defs><g class="pv-world">${PV.room({ boardText: '지진 대피 훈련' })}
+      <g class="sfq-crack" opacity="0"><path d="M352 86 l-10 14 l6 8 l-12 16 M352 86 l8 18 l-4 12 M344 100 l-14 -4" stroke="#fdfdfd" stroke-width="1.2" fill="none"/></g>
+      <g class="sfq-books"><rect x="276" y="102" width="8" height="10" fill="#a9483d"/><rect x="286" y="104" width="12" height="8" fill="#4f6f95"/></g>
+      <g class="sfq-kids"></g><g class="sfq-me"></g>
+      <g class="sfq-fd">${PV.desk(.53, .78)}</g>
+    </g>`, '<span class="el-chip" id="tm">흔들림</span>');
+  F.svg.setAttribute('aria-label', '흔들리는 교실. 천장 전등이 흔들리고 사물함 위 책이 떨어져요');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.querySelector('.pv-cabtop') && svg.querySelectorAll('.pv-cab rect:nth-last-child(-n+2)').forEach(x => x.remove());
+  const drawKids = t => {
+    $('.sfq-kids').innerHTML = kidAt.map(([u, d], i) => {
+      const x = PV.floorX(u, d), y = PV.floorY(d) + 2, s = PV.scaleAt(d) * .62;
+      let pose = S.kids, px = x + 8 * s;
+      if (S.kids === 'duck') { pose = 'duck'; px = x + 14 * s; }
+      if (S.out) { pose = PV.walkPose(t * 7 + i); px = x - S.out * (120 + i * 30); }
+      const fig = PV.person(pose, Object.assign({ x: px, y, scale: s, flip: S.kids !== 'duck' || S.out }, SFP.kids[i]));
+      return (S.kids === 'duck' && !S.out) ? fig + PV.desk(u, d) : PV.desk(u, d) + fig;
+    }).join('');
+  };
+  const drawMe = t => {
+    let pose = S.me;
+    const moving = Math.abs(S.goX - S.meX) > 1;
+    if (moving) pose = PV.walkPose(t * 10);
+    const flip = S.goX < S.meX || S.out;
+    if (S.out) pose = PV.walkPose(t * 8);
+    const x = S.me === 'duck' && !S.out ? PV.floorX(.53, .78) + 10 : S.meX - S.out * 180;
+    $('.sfq-me').innerHTML = PV.person(pose, Object.assign({ x, y: 246, scale: .7, flip: S.me === 'duck' && !S.out ? false : flip }, SFP.me));
+    // 책상 아래에 들어가면 앞 책상이 사람 위에 그려져요
+    const fd = $('.sfq-fd'); if (S.me === 'duck' && !S.out && fd.nextSibling !== null) svg.querySelector('.pv-world').appendChild(fd);
+  };
+  let last = 0;
+  const LP = PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    PV.shake(svg, t, S.amp);
+    if (Math.abs(S.goX - S.meX) > 1) S.meX += Math.sign(S.goX - S.meX) * Math.min(Math.abs(S.goX - S.meX), dt * 90);
+    if (S.fall < 1 && S.amp > 0) { S.fall = Math.min(1, S.fall + dt * .5); $('.sfq-books').setAttribute('transform', `translate(${(S.fall * 14).toFixed(1)} ${(PV.ease(S.fall) * 56).toFixed(1)}) rotate(${(S.fall * 70).toFixed(0)} 284 108)`); }
+    if (S.crack) $('.sfq-crack').setAttribute('opacity', '1');
+    if (S.outGo) S.out = Math.min(1.6, S.out + dt * .5);
+    drawKids(t); drawMe(t);
+  });
+  F.say('흔들려요! 어디에서 몸을 지킬까요?');
+  r = ring(F.left, 8, () => { if (phase !== 1) return; wrong.push('late'); miss.add('cover'); max++; stopShake('시간이 지났어요. 흔들리면 바로 책상 아래로!'); });
+  const box = PV.pick(F, spots.map(s => ({ k: s.id, t: esc(s.n) })));
+  box.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+    if (phase !== 1) return;
+    const s = spots.find(x => x.id === b.dataset.k); buzz(s.ok);
+    if (!s.ok) {
+      b.classList.add('miss'); b.disabled = true; if (!miss.has('cover')) { miss.add('cover'); wrong.push(s.id); } F.say(s.why, false);
+      if (s.id === 'win') { S.goX = 320; later(el, 900, () => { S.crack = 1; S.goX = 212; }); }
+      if (s.id === 'door') { S.goX = 90; later(el, 1100, () => { S.goX = 212; }); }
+      if (s.id === 'shelf') { S.goX = 282; later(el, 1100, () => { S.goX = 212; }); }
+      return;
+    }
+    b.classList.add('right'); max++; if (!miss.has('cover')) score++;
+    S.me = 'duck'; S.kids = 'duck';
+    r && r.stop(); later(el, 1600, () => stopShake(s.why));
+  });
+  const stopShake = msg => {
+    phase = 2; S.amp = 0; PV.shake(svg, 0, 0); if (S.me !== 'duck') { S.me = 'duck'; S.kids = 'duck'; }
+    const tm = el.querySelector('#tm'); if (tm) tm.textContent = '멈춤';
+    F.say(msg + '. 흔들림이 멈췄어요', !miss.has('cover'));
+    later(el, 1500, route);
+  };
+  const route = () => {
+    const opts = shuffle([
+      { k: 'stairs', t: '계단으로, 질서를 지키며 운동장으로', ok: true, why: '흔들림이 멈추면 질서를 지키며 운동장으로 대피해요' },
+      { k: 'elv', t: '엘리베이터로 빨리 내려가기', ok: false, why: '지진 때 엘리베이터를 타면 위험해요. 계단으로 가요' },
+      { k: 'stay', t: '교실에 그대로 있기', ok: false, why: '흔들림이 멈추면 넓은 운동장으로 나가요' },
+    ]);
+    F.say('흔들림이 멈췄어요. 어떻게 나갈까요?');
+    const bx = PV.pick(F, opts);
+    bx.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+      const o = opts.find(z => z.k === b.dataset.k); buzz(o.ok);
+      if (o.ok) { max++; if (!miss.has('route')) score++; b.classList.add('right'); F.say(o.why, true); S.kids = 'idle'; S.me = 'idle'; S.outGo = 1; later(el, 2400, field); }
+      else { b.classList.add('miss'); b.disabled = true; if (!miss.has('route')) { miss.add('route'); wrong.push('route'); } F.say(o.why, false); }
+    });
+  };
+  const field = () => {
+    phase = 3; PV.clearPick(F); LP.stop();
+    svg.innerHTML = sfpField(names);
+    svg.setAttribute('aria-label', '운동장에 모인 우리 모둠과 담임 선생님');
+    const present = names.filter(n => n !== gone);
+    svg.querySelector('.sff-line').innerHTML = present.map((n, k) => {
+      const x = 96 + k * 46, y = 222, s = .56;
+      return PV.person('stand', Object.assign({ x, y, scale: s }, SFP.kids[k % 4], k === 0 ? SFP.me : {})) + `<text x="${x + 4}" y="${y + 14}" text-anchor="middle" font-size="9" font-weight="600" fill="#3b3a37" font-family="Pretendard, system-ui, sans-serif">${esc(n)}</text>`;
+    }).join('');
+    svg.querySelector('.sff-tea').innerHTML = PV.person({ hip: [0, -84], tilt: 4, head: 10, nf: [6, -4], ff: [-6, -4], nh: [16, -104], fh: [12, -100] }, Object.assign({ x: 346, y: 228, scale: .64, flip: true }, SFP.teacher)) + `<rect x="324" y="154" width="12" height="16" rx="1.5" fill="#f4f1ea" transform="rotate(-12 330 162)"/>`;
+    F.say('운동장에 모였어요. 명단과 줄을 비교해 없는 친구를 눌러요');
+    let tried = false;
+    const nb = PV.pick(F, names.map(n => ({ k: n, t: esc(n) })), { cols: 3, title: '우리 모둠 명단' });
+    nb.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+      if (phase !== 3) return;
+      const ok = b.dataset.k === gone; buzz(ok);
+      if (!ok) { b.classList.add('here'); b.disabled = true; if (!tried) { tried = true; wrong.push('count'); } F.say(`${b.dataset.k}는 줄에 있어요. 다시 찾아봐요`, false); return; }
+      b.classList.add('right'); phase = 4; max++; if (!tried) score++;
+      later(el, 700, () => {
+        F.say(`${gone}가 없어요! 어떻게 할까요?`);
+        const o2 = shuffle([{ k: 't', t: '바로 선생님께 알린다', ok: true }, { k: 'b', t: '내가 건물로 다시 들어가 찾는다', ok: false }, { k: 'w', t: '곧 오겠지, 기다린다', ok: false }]);
+        const tb = PV.pick(F, o2);
+        let first = true;
+        tb.querySelectorAll('.pv-op').forEach(x => x.onclick = () => {
+          const o = o2.find(z => z.k === x.dataset.k); buzz(o.ok);
+          if (!o.ok) { x.classList.add('miss'); x.disabled = true; if (first) { first = false; wrong.push('tell'); miss.add('tell'); } F.say('다시 건물로 들어가면 나도 위험해요. 없는 친구는 선생님께 바로 알려요', false); return; }
+          max++; if (first) score++;
+          x.classList.add('right'); F.say('선생님이 소방관에게 바로 알렸어요. 찾는 일은 어른과 구조대가 해요', true);
+          later(el, 1500, home ? homeDrill : wave);
+        });
+      });
+    });
+  };
+  const homeDrill = () => {
+    phase = 5;
+    const steps = [{ k: 'tbl', t: '튼튼한 탁자 아래로' }, { k: 'gas', t: '흔들림이 멈추면 전기와 가스 차단' }, { k: 'out', t: '문을 열어 출구 확보 후 밖으로' }];
+    const extra = [{ k: 'elv', t: '엘리베이터로 내려가기' }, { k: 'win2', t: '창문 열고 밖 내다보기' }];
+    let k = 0, err = false;
+    F.say('주말에 집에서 지진이 나면? 할 일을 순서대로 눌러요');
+    const hb = PV.pick(F, shuffle([...steps, ...extra]), { title: '집에서 할 일 순서' });
+    hb.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+      const ok = b.dataset.k === steps[k].k; buzz(ok);
+      if (!ok) { if (!err) { err = true; wrong.push('home'); miss.add('home'); } F.say(extra.some(e => e.k === b.dataset.k) ? '그건 위험해요' : '순서가 달라요. 먼저 할 일을 생각해요', false); return; }
+      b.disabled = true; b.classList.add('right'); b.querySelector('span').textContent = `${k + 1}. ${steps[k].t}`; k++;
+      if (k >= steps.length) { max++; if (!err) score++; later(el, 900, wave); }
+    });
+  };
+  const wave = () => {
+    PV.clearPick(F);
+    caseWave(F, { title: '흔들림 그다음', skin: 'note', sub: '학교 밖과 집, 엘리베이터에서 지진을 만나면? 알맞은 행동을 골라요.', cases: SAFETY_QUAKE_CASES }, w => {
+      wrong.push(...w.wrong); score += w.score; max += w.max;
+      if (w.wrong.length) miss.add('wave');
+      end();
+    });
+  };
+  const end = () => {
+    F.say('');
+    const g = endGrade(ctx, score, max, [{ grade: 'S', title: '침착한 대피 대장' }, { grade: 'A', title: '믿음직한 안전 요원' }, { grade: 'B', title: '훈련이 더 필요한 대원' }, { grade: 'C', title: '다시 해 볼 대피 훈련' }]);
+    keyCard(F, {
+      title: '지진이 나면',
+      points: pickLv([
+        { i: '흔들릴 때', t: '책상 아래로 들어가 책상 다리를 꼭 잡아요', miss: miss.has('cover') },
+        { i: '멈추면', t: '계단으로, 질서를 지키며 운동장으로. 엘리베이터는 타지 않아요', miss: miss.has('route') },
+        { i: '모이면', t: '인원을 확인하고 없는 친구는 선생님께 바로 알려요', miss: miss.has('tell') || wrong.includes('count') },
+        { i: '집에서', t: '탁자 아래 → 멈추면 전기·가스 차단 → 문 열어 출구 확보', miss: miss.has('home'), lv: 'h' },
+        { i: '밖에서', t: '가방으로 머리를 보호하고 건물, 간판, 유리창에서 떨어진 넓은 곳으로 가요', miss: miss.has('wave') },
+      ]),
+      note: `점수 ${score} / ${max}`, next: '다음 라운드로',
+    }, () => done(Object.assign({ score, max, wrong, skipEnd: true }, g)));
+  };
+}
+
+// 비상 배낭(새 디자인): 현관에 걸린 저울에 배낭이 매달려 있어요. 담을수록 배낭이 불룩해지고 저울 바늘이 돌아가요
+function sqBagPro(el, done, ctx, items, ess, cap) {
+  const inBag = []; let finished = false; const wrong = [];
+  const used = () => inBag.reduce((a, id) => a + items.find(x => x.id === id).w, 0);
+  const F = sfpFrame(el, `<defs><linearGradient id="sqb-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e3d8"/><stop offset="1" stop-color="#ddd5c7"/></linearGradient>
+      <linearGradient id="sqb-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08d69"/><stop offset="1" stop-color="#95734f"/></linearGradient>
+      <linearGradient id="sqb-bag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a3f2c"/><stop offset=".5" stop-color="#b65a3f"/><stop offset="1" stop-color="#93452f"/></linearGradient></defs>
+    <rect width="400" height="200" fill="url(#sqb-wall)"/><rect y="196" width="400" height="54" fill="url(#sqb-floor)"/><rect y="192" width="400" height="6" fill="#cfc4b3"/>
+    <g><rect x="24" y="40" width="92" height="156" fill="#8d6e55"/><rect x="30" y="46" width="80" height="150" fill="#a3826a"/><circle cx="100" cy="124" r="3" fill="#d8cdb8"/>
+      <text x="70" y="34" text-anchor="middle" font-size="10" font-weight="600" fill="#6b5d50" font-family="Pretendard, system-ui, sans-serif">현관</text></g>
+    <g><rect x="140" y="150" width="70" height="46" rx="2" fill="#b9a48a"/><rect x="140" y="150" width="70" height="6" fill="#cdbba2"/>${PV.obj('water', 160, 150, .55)}${PV.obj('light', 190, 150, .55)}</g>
+    <path d="M300 0 V18" stroke="#8a8780" stroke-width="2"/><rect x="290" y="14" width="20" height="6" rx="2" fill="#7a7770"/>
+    <g class="sqb-scale"></g><g class="sqb-bag"></g>
+    <text class="sqb-num" x="340" y="40" font-size="12" font-weight="700" fill="#2b2f36" font-family="Pretendard, system-ui, sans-serif">0 / ${cap}</text>
+    <text x="340" y="52" font-size="8" fill="#6b7280" font-family="Pretendard, system-ui, sans-serif">무게 칸</text>
+    <g class="sqb-fly"></g>`, '<span class="el-chip">눌러서 넣고 빼요</span>');
+  F.svg.setAttribute('aria-label', '현관 옆 저울에 비상 배낭이 걸려 있어요. 담을수록 배낭이 무거워져요');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  let shown = 0;
+  const draw = () => {
+    const k = Math.min(1.3, shown / cap), over = used() > cap;
+    const spring = 16 + k * 26, top = 22 + spring + 16;
+    let z = ''; for (let i = 0; i < 7; i++) z += ` L${i % 2 ? 294 : 306} ${(22 + (i + 1) * spring / 8).toFixed(1)}`;
+    const ang = -70 + k * 130;
+    $('.sqb-scale').innerHTML = `<path d="M300 20${z} L300 ${(22 + spring).toFixed(1)}" fill="none" stroke="#6f6c66" stroke-width="1.6"/>
+      <circle cx="300" cy="${(22 + spring + 8).toFixed(1)}" r="9" fill="#f2efe8" stroke="#8a8780" stroke-width="1.4"/>
+      <path d="M300 ${(22 + spring + 8).toFixed(1)} l${(Math.sin(ang * Math.PI / 180) * 7).toFixed(1)} ${(-Math.cos(ang * Math.PI / 180) * 7).toFixed(1)}" stroke="${over ? '#c0392b' : '#2b2f36'}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M300 ${(22 + spring + 17).toFixed(1)} v6" stroke="#6f6c66" stroke-width="2"/>`;
+    const w = 40 + k * 14, h = 78 + k * 12, y0 = top + 6, sag = k * 10;
+    const peek = inBag.slice(-4).map((id, i) => PV.obj(id, 300 - 18 + i * 12, y0 + 14 - i % 2 * 3, .42)).join('');
+    $('.sqb-bag').innerHTML = `<path d="M288 ${y0} C288 ${y0 - 12} 312 ${y0 - 12} 312 ${y0}" fill="none" stroke="#6b3020" stroke-width="3.4"/>
+      <g clip-path="inset(0)">${peek}</g>
+      <path d="M${300 - w / 2} ${y0 + 10} C${300 - w / 2 - sag} ${y0 + h * .5} ${300 - w / 2 - sag * 1.4} ${y0 + h} ${300 - w / 2 + 6} ${y0 + h} L${300 + w / 2 - 6} ${y0 + h} C${300 + w / 2 + sag * 1.4} ${y0 + h} ${300 + w / 2 + sag} ${y0 + h * .5} ${300 + w / 2} ${y0 + 10} C${300 + w / 4} ${y0 + 14 + k * 4} ${300 - w / 4} ${y0 + 14 + k * 4} ${300 - w / 2} ${y0 + 10} Z" fill="url(#sqb-bag)"/>
+      <path d="M${300 - w / 2 + 6} ${y0 + h * .55} h${w - 12} v${h * .32} q0 6 -6 6 h${-(w - 24)} q-6 0 -6 -6 z" fill="#8d3f2b"/>
+      <path d="M${300 - w / 2 + 6} ${y0 + h * .55 + 7} h${w - 12}" stroke="#6b3020" stroke-width="1.2"/>
+      <text x="300" y="${(y0 + h * .45).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#f3e6dc" font-family="Pretendard, system-ui, sans-serif">비상</text>
+      <ellipse cx="300" cy="${(y0 + h + 3).toFixed(1)}" rx="${(w / 2).toFixed(1)}" ry="3" fill="#000" opacity="${(.06 + k * .08).toFixed(2)}"/>`;
+    $('.sqb-num').textContent = `${used()} / ${cap}`; $('.sqb-num').setAttribute('fill', over ? '#c0392b' : '#2b2f36');
+  };
+  const anim = () => { const target = used(); const st = shown; PV.tween(svg, 420, k => { shown = st + (target - st) * PV.ease(k); draw(); }); };
+  const fly = (id, back) => {
+    const fl = $('.sqb-fly');
+    PV.tween(svg, 420, k => { const e = PV.ease(k), x = back ? PV.lerp(300, 200, e) : PV.lerp(200, 300, e), y = back ? PV.lerp(70, 250, e) : PV.lerp(250, 80, e) - Math.sin(e * Math.PI) * 40; fl.innerHTML = PV.obj(id, x, y, .6); }, () => { fl.innerHTML = ''; });
+  };
+  const upd = () => {
+    if (finished) return;
+    F.act.innerHTML = '';
+    if (inBag.length) F.button('배낭 다 쌌어요', check);
+  };
+  F.say(`배낭 무게는 ${cap}칸까지예요. 재난 때 꼭 필요한 것을 골라 담아요`);
+  const box = PV.pick(F, shuffle(items).map(x => ({ k: x.id, t: esc(x.n), ico: PV.objIcon(x.id), sub: '무게 ' + x.w })), { toggle: true, cols: 2 });
+  box.classList.add('pv-inv');
+  box.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+    if (finished) return;
+    const x = items.find(z => z.id === b.dataset.k);
+    const at = inBag.indexOf(x.id);
+    if (at >= 0) { inBag.splice(at, 1); b.setAttribute('aria-pressed', 'false'); F.say(`뺐어요: ${x.n}`); fly(x.id, true); }
+    else {
+      if (used() + x.w > cap) { buzz(false); F.say('배낭이 너무 무거워요. 꼭 필요하지 않은 것을 빼요', false); const bg = $('.sqb-bag'); bg.style.transition = 'transform .12s'; bg.style.transformOrigin = '300px 40px'; bg.style.transform = 'rotate(4deg)'; later(el, 140, () => { bg.style.transform = 'rotate(-4deg)'; }); later(el, 280, () => { bg.style.transform = ''; }); return; }
+      inBag.push(x.id); b.setAttribute('aria-pressed', 'true'); SFX.card(); F.say(`넣었어요: ${x.n}`); fly(x.id);
+    }
+    anim(); upd();
+  });
+  draw(); upd();
+  const check = () => {
+    if (finished) return; finished = true; F.act.innerHTML = '';
+    const has = id => inBag.includes(id);
+    const got = ess.filter(x => has(x.id)), lack = ess.filter(x => !has(x.id)), junk = items.filter(x => !x.ok && has(x.id));
+    lack.forEach(x => wrong.push('no-' + x.id)); junk.forEach(x => wrong.push('junk-' + x.id));
+    box.querySelectorAll('.pv-op').forEach(b => { const x = items.find(z => z.id === b.dataset.k); b.disabled = true; b.removeAttribute('aria-pressed'); if (x.ok && has(x.id)) b.classList.add('right'); else if (x.ok) b.classList.add('need'); else if (has(x.id)) b.classList.add('miss'); else b.classList.add('skip'); });
+    let score = Math.max(0, got.length - junk.length);
+    const perfect = !junk.length && !lack.length;
+    F.say(perfect ? '꼭 필요한 것만 딱 맞게 담았어요!' : junk.length ? junk[0].why : `빠진 것: ${lack.map(x => x.n).join(', ')}`, perfect);
+    later(el, junk.length || lack.length ? 2600 : 1500, () => {
+      const opts = [
+        { k: 'door', t: '현관 가까이, 바로 들고 나갈 수 있는 곳', ok: true, why: '급할 때 바로 들고 나가도록 현관처럼 가지고 나가기 쉬운 곳에 둬요' },
+        { k: 'closet', t: '옷장 맨 안쪽 깊은 곳', why: '급할 때 꺼내기 어려워요. 가지고 나가기 쉬운 곳에 둬요' },
+        { k: 'base', t: '지하 창고', why: '재난 때 가지러 가기 어렵고 위험할 수 있어요' },
+      ];
+      F.say('다 싼 배낭은 어디에 둘까요?');
+      let first = true;
+      const pb = PV.pick(F, opts);
+      pb.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+        const o = opts.find(z => z.k === b.dataset.k); buzz(!!o.ok);
+        if (!o.ok) { b.classList.add('miss'); b.disabled = true; first = false; F.say(o.why, false); return; }
+        b.classList.add('right'); F.say(o.why, true);
+        const bg = $('.sqb-bag'), sc = $('.sqb-scale');
+        PV.tween(svg, 900, k => { const e = PV.ease(k); bg.setAttribute('transform', `translate(${(-170 * e).toFixed(1)} ${(60 * e).toFixed(1)})`); sc.setAttribute('opacity', (1 - e).toFixed(2)); });
+        later(el, 1400, () => {
+          PV.clearPick(F);
+          if (first) score++; else wrong.push('place');
+          const max = ess.length + 1, hasE = id => !lack.some(x => x.id === id);
+          F.say('');
+          keyCard(F, {
+            title: '우리 집 비상 배낭',
+            points: pickLv([
+              { i: '물·먹을거리', t: '물과 바로 먹을 수 있는 음식, 3일(72시간)분', miss: !hasE('water') || !hasE('food') },
+              { i: '빛과 소식', t: '손전등, 휴대용 라디오, 건전지와 보조배터리', miss: !hasE('light') || !hasE('radio') || !hasE('batt') },
+              { i: '몸과 연락', t: byLv({ e: '구급약과 비상연락처 카드', m: '구급약, 비상연락처 카드, 호루라기, 마스크, 은박 담요', h: '구급약과 평소 먹는 약, 비상연락처, 호루라기, 중요 서류 사본' }), miss: lack.some(x => !['water', 'food', 'light', 'radio', 'batt'].includes(x.id)) },
+              { i: '빼요', t: '게임기, 큰 냄비처럼 무겁고 꼭 필요하지 않은 것', miss: junk.length > 0 },
+              { i: '두는 곳', t: '현관처럼 들고 나가기 쉬운 곳에, 가족 수만큼', miss: !first },
+            ]),
+            note: `점수 ${score} / ${max}`, next: '다음 라운드로',
+          }, () => done({ score, max, wrong, skipEnd: true }));
+        });
+      });
+    });
   };
 }
