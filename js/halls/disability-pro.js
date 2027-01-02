@@ -94,9 +94,9 @@ function dsWordsFrame(el, left) {
   svg.setAttribute('aria-label', '준비위원회 회의실. 긴 탁자에 서윤, 도현, 하린이가 앉아 있고, 한 친구가 일어나 말해요');
   const P = gpPanel(F, `<div class="rp-sr"><div id="sp"></div><div id="bub"></div></div><div class="dsw-reps" id="rep"></div>`, 'dsw-pn');
   const SPK = [DSV.kids[0], DSV.kids[1], DSV.minj, DSV.kids[2], DSV.kids[3]];
-  const spk = PV.actor({ x: 74, y: 246, s: .86, pose: 'point', look: SPK[0] });
-  const har = PV.actor({ x: 190, y: 204, s: .62, pose: Object.assign({}, PV.POSE.sit, { head: 6 }), look: DSV.har });
-  const doh = PV.actor({ x: 250, y: 204, s: .62, pose: Object.assign({}, PV.POSE.sit, { head: 10 }), flip: true, look: DSV.doh });
+  const spk = PV.actor({ x: 352, y: 246, s: .86, flip: true, pose: 'point', look: SPK[0] });
+  const har = PV.actor({ x: 222, y: 204, s: .62, pose: Object.assign({}, PV.POSE.sit, { head: 6 }), look: DSV.har });
+  const doh = PV.actor({ x: 280, y: 204, s: .62, pose: Object.assign({}, PV.POSE.sit, { head: 10 }), flip: true, look: DSV.doh });
   let who = -1, seen = '', last = 0, fixT = 0;
   const words = () => [...P.querySelectorAll('.d-word')].map(b => ({ t: b.textContent, k: b.dataset.k, found: b.classList.contains('found'), nope: b.classList.contains('nope'), fixed: b.classList.contains('fixedw'), dis: b.disabled }));
   const bub = () => {
@@ -107,7 +107,7 @@ function dsWordsFrame(el, left) {
     const lines = [...Array(rows).keys()].map(r => W.slice(r * per, r * per + per).map((w, i) => ({ w, wd: ws[r * per + i] })));
     lines.forEach(L => { bw = Math.max(bw, L.reduce((a, b) => a + b.wd, 0) + gap * (L.length - 1)); });
     const bx = 200 - bw / 2 - 12, bh = rows * 26 + 14;
-    out += `<path d="M${dsF(bx + 10)} ${y0 - 14} H${dsF(bx + bw + 14)} Q${dsF(bx + bw + 24)} ${y0 - 14} ${dsF(bx + bw + 24)} ${y0 - 4} V${dsF(y0 - 14 + bh - 10)} Q${dsF(bx + bw + 24)} ${dsF(y0 - 14 + bh)} ${dsF(bx + bw + 14)} ${dsF(y0 - 14 + bh)} H${dsF(bx + 60)} L${dsF(bx + 30)} ${dsF(y0 + bh + 6)} L${dsF(bx + 40)} ${dsF(y0 - 14 + bh)} H${dsF(bx + 10)} Q${dsF(bx)} ${dsF(y0 - 14 + bh)} ${dsF(bx)} ${dsF(y0 - 14 + bh - 10)} V${y0 - 4} Q${dsF(bx)} ${y0 - 14} ${dsF(bx + 10)} ${y0 - 14} Z" fill="#fbfaf7"/>`;
+    out += `<path d="M${dsF(bx + 10)} ${y0 - 14} H${dsF(bx + bw + 14)} Q${dsF(bx + bw + 24)} ${y0 - 14} ${dsF(bx + bw + 24)} ${y0 - 4} V${dsF(y0 - 14 + bh - 10)} Q${dsF(bx + bw + 24)} ${dsF(y0 - 14 + bh)} ${dsF(bx + bw + 14)} ${dsF(y0 - 14 + bh)} H${dsF(bx + bw - 16)} L${dsF(bx + bw + 4)} ${dsF(y0 + bh + 6)} L${dsF(bx + bw - 30)} ${dsF(y0 - 14 + bh)} H${dsF(bx + 10)} Q${dsF(bx)} ${dsF(y0 - 14 + bh)} ${dsF(bx)} ${dsF(y0 - 14 + bh - 10)} V${y0 - 4} Q${dsF(bx)} ${y0 - 14} ${dsF(bx + 10)} ${y0 - 14} Z" fill="#fbfaf7"/>`;
     lines.forEach((L, r) => {
       let x = 200 - (L.reduce((a, b) => a + b.wd, 0) + gap * (L.length - 1)) / 2;
       L.forEach(({ w, wd }) => {
@@ -137,9 +137,8 @@ function dsWordsFrame(el, left) {
     const nod = fixT && performance.now() - fixT < 900 ? Math.sin((performance.now() - fixT) / 90) * 5 : 0;
     if (nod) doh.pose = Object.assign({}, PV.POSE.sit, { head: 10 + nod });
     $('.dsw-back').innerHTML = PV.drawActor(har, t) + PV.drawActor(doh, t) + dsAid(har.x, har.y, har.s, false)
-      + rpP(Object.assign({}, PV.POSE.sit, { head: 4 }), { x: 300, y: 204, scale: .62, flip: true, ...DSV.kids[4] })
-      + dsChair(DS_SIT, { x: 156, y: 214, scale: .62, ...DSV.seo });
-    $('.dsw-front').innerHTML = PV.drawActor(spk, t) + `<g transform="translate(236 178)"><rect x="-12" y="-6" width="24" height="6" rx="1" fill="#fbfaf6" transform="rotate(-5)"/><rect x="18" y="-8" width="16" height="8" rx="1" fill="#f4e7b8"/></g>`;
+      + rpP(Object.assign({}, PV.POSE.sit, { head: 4 }), { x: 166, y: 204, scale: .62, ...DSV.kids[4] });
+    $('.dsw-front').innerHTML = dsChair(Object.assign({}, DS_SIT, { head: 4 }), { x: 104, y: 232, scale: .72, ...DSV.seo }) + PV.drawActor(spk, t) + `<g transform="translate(236 178)"><rect x="-12" y="-6" width="24" height="6" rx="1" fill="#fbfaf6" transform="rotate(-5)"/><rect x="18" y="-8" width="16" height="8" rx="1" fill="#f4e7b8"/></g>`;
   });
   return F;
 }
