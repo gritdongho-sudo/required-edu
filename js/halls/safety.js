@@ -1225,7 +1225,6 @@ function safetyAlarmPro(el, done, ctx) {
       <g class="sfa-bell"><path d="M80 104 L92 101 V117 L80 120 Z" fill="#b8322b"/><circle cx="86" cy="110.5" r="3.6" fill="#e9e3da"/><circle class="sfa-lamp" cx="86" cy="96" r="3" fill="#ff8a6b"/><circle class="sfa-halo" cx="86" cy="100" r="40" fill="url(#sfa-glow)" opacity="0"/></g>
       ${kidAt.map(([u, d]) => PV.desk(u, d)).join('')}
       <g class="sfa-kids"></g>
-      ${PV.desk(.26, .1)}
       <g class="sfa-bag"><path d="M-14 0 C-15 -16 -12 -24 0 -25 C12 -24 15 -16 14 0 Z" fill="#3f5874"/><path d="M-9 -12 h18 v9 h-18 z" fill="#33495f"/><path d="M-6 -25 C-6 -31 6 -31 6 -25" fill="none" stroke="#2c3e52" stroke-width="2.4"/></g>
       <g class="sfa-who"></g><g class="sfa-tea"></g>
       ${PV.smoke(18)}
@@ -1236,7 +1235,7 @@ function safetyAlarmPro(el, done, ctx) {
   F.svg.setAttribute('aria-label', '연기가 문 위로 들어오는 과학실. 나와 친구들, 벽의 비상벨이 보여요');
   const svg = F.svg, $ = s => svg.querySelector(s);
   // 가방은 앞 책상 위에
-  $('.sfa-bag').setAttribute('transform', `translate(${PV.floorX(.3, .1)} ${PV.floorY(.1) - 62 * PV.scaleAt(.1) - 3}) scale(1.1)`);
+  $('.sfa-bag').setAttribute('transform', 'translate(300 246) scale(1.5)');
   const drawKids = t => {
     $('.sfa-kids').innerHTML = kidAt.map(([u, d], i) => {
       const x = PV.floorX(u, d) + 24 * PV.scaleAt(d), y = PV.floorY(d) + 4, s = PV.scaleAt(d) * .8;
@@ -1517,8 +1516,8 @@ function sqBagPro(el, done, ctx, items, ess, cap) {
     <g><rect x="140" y="150" width="70" height="46" rx="2" fill="#b9a48a"/><rect x="140" y="150" width="70" height="6" fill="#cdbba2"/>${PV.obj('water', 160, 150, .55)}${PV.obj('light', 190, 150, .55)}</g>
     <path d="M300 0 V18" stroke="#8a8780" stroke-width="2"/><rect x="290" y="14" width="20" height="6" rx="2" fill="#7a7770"/>
     <g class="sqb-scale"></g><g class="sqb-bag"></g>
-    <text class="sqb-num" x="340" y="40" font-size="12" font-weight="700" fill="#2b2f36" font-family="Pretendard, system-ui, sans-serif">0 / ${cap}</text>
-    <text x="340" y="52" font-size="8" fill="#6b7280" font-family="Pretendard, system-ui, sans-serif">무게 칸</text>
+    <text class="sqb-num" x="250" y="40" text-anchor="end" font-size="12" font-weight="700" fill="#2b2f36" font-family="Pretendard, system-ui, sans-serif">0 / ${cap}</text>
+    <text x="250" y="52" text-anchor="end" font-size="8" fill="#6b7280" font-family="Pretendard, system-ui, sans-serif">무게 칸</text>
     <g class="sqb-fly"></g>`, '<span class="el-chip">눌러서 넣고 빼요</span>');
   F.svg.setAttribute('aria-label', '현관 옆 저울에 비상 배낭이 걸려 있어요. 담을수록 배낭이 무거워져요');
   const svg = F.svg, $ = s => svg.querySelector(s);
