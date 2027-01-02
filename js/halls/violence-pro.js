@@ -58,12 +58,12 @@ function vpHuntRound(el, done, ctx) {
 }
 
 // 반 온도계 (벽에 붙은 실물 온도계). t: 0~100
-const vpThermo = (x, y, h, t, g) => {
+const vpThermo = (x, y, h, t, g, rt) => {
   const hot = t >= 55, lv = Math.max(4, h * t / 100), col = hot ? '#c9503f' : '#d98b5f';
   return `<g class="vp-th"><rect x="${x - 9}" y="${y - 6}" width="18" height="${h + 26}" rx="9" fill="#fbfaf6"/><rect x="${x - 3}" y="${y}" width="6" height="${h}" rx="3" fill="#e6e1d8"/>
     <rect class="vp-thl" x="${x - 3}" y="${vpF(y + h - lv)}" width="6" height="${vpF(lv + 4)}" rx="3" fill="${col}"/><circle cx="${x}" cy="${y + h + 8}" r="7" fill="${col}"/>
     ${[0, 1, 2, 3].map(i => `<path d="M${x + 4} ${vpF(y + h * i / 4 + 4)} h4" stroke="#a09a90" stroke-width="1"/>`).join('')}
-    <rect x="${x - 43}" y="${y + h - 4}" width="30" height="15" rx="3" fill="#2d333b"/>${vpT(x - 28, y + h + 6.5, t + '도', { s: 8, c: '#fff', w: 800 })}</g>`;
+    <rect x="${rt ? x + 12 : x - 43}" y="${y + h - 4}" width="30" height="15" rx="3" fill="#2d333b"/>${vpT(rt ? x + 27 : x - 28, y + h + 6.5, t + '도', { s: 8, c: '#fff', w: 800 })}</g>`;
 };
 
 // ---- 1-2. 유형 분류함: 교실 뒤 선반의 분류 상자 다섯 개. 카드를 고른 상자로 던지면 쌓이고, 틀리면 튕겨 나와요 ----
@@ -149,12 +149,12 @@ function vpSortRound(el, done, ctx, BINS, items, SEC) {
 
 // ---- 2-1. 체육대회 온도 지도: 원근 운동장. 뜨거워진 곳에서 사람들이 그 일을 벌이고, 고르면 식어요 ----
 const VPM_Z = {
-  cheer: { x: 74, y: 128, r: [36, 86, 80, 70], lab: [74, 80] },
-  photo: { x: 168, y: 134, r: [124, 92, 80, 62], lab: [164, 86] },
-  door: { x: 276, y: 104, r: [248, 56, 58, 66], lab: [276, 50] },
-  water: { x: 326, y: 170, r: [292, 128, 70, 68], lab: [326, 124] },
-  relay: { x: 206, y: 206, r: [150, 176, 110, 54], lab: [206, 172] },
-  phone: { x: 86, y: 210, r: [40, 178, 92, 62], lab: [86, 176] },
+  cheer: { x: 74, y: 140, r: [34, 90, 84, 70], lab: [74, 84] },
+  photo: { x: 150, y: 140, r: [120, 100, 62, 56], lab: [150, 94] },
+  door: { x: 276, y: 110, r: [252, 60, 50, 66], lab: [276, 52] },
+  water: { x: 326, y: 176, r: [294, 124, 66, 72], lab: [326, 118] },
+  relay: { x: 218, y: 212, r: [176, 150, 90, 86], lab: [218, 146] },
+  phone: { x: 90, y: 222, r: [54, 160, 74, 80], lab: [90, 154] },
 };
 function vpMapBg(g) {
   const win = [];
@@ -162,7 +162,7 @@ function vpMapBg(g) {
   return `<defs><linearGradient id="${g}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3dc"/><stop offset="1" stop-color="#e6ecdf"/></linearGradient>
       <linearGradient id="${g}grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b18c"/><stop offset="1" stop-color="#b3966f"/></linearGradient>
       <linearGradient id="${g}trk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7684e"/><stop offset="1" stop-color="#a45a42"/></linearGradient>
-      <radialGradient id="${g}hot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0704f" stop-opacity=".55"/><stop offset="1" stop-color="#e0704f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${g}hot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0704f" stop-opacity=".85"/><stop offset=".55" stop-color="#e0704f" stop-opacity=".35"/><stop offset="1" stop-color="#e0704f" stop-opacity="0"/></radialGradient>
       <radialGradient id="${g}cool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fb69a" stop-opacity=".5"/><stop offset="1" stop-color="#7fb69a" stop-opacity="0"/></radialGradient></defs>
     <rect width="400" height="250" fill="url(#${g}sky)"/><path d="M0 92 Q80 76 160 86 T400 80 V120 H0 Z" fill="#a9bf9a" opacity=".6"/>
     <rect x="150" y="30" width="260" height="90" fill="#e4dbcd"/><rect x="146" y="26" width="268" height="6" fill="#b9ab97"/>${win.join('')}
@@ -171,14 +171,14 @@ function vpMapBg(g) {
     <ellipse cx="200" cy="200" rx="230" ry="62" fill="url(#${g}trk)"/><ellipse cx="200" cy="198" rx="170" ry="38" fill="#a9bf8a"/>
     ${[196, 184, 172].map((rx, i) => `<ellipse cx="200" cy="199" rx="${rx + 12}" ry="${44 + i * 0}" fill="none" stroke="#f1e6dc" stroke-opacity=".55" stroke-width="1" transform="scale(1 ${1 + i * .12}) translate(0 ${-i * 21})"/>`).join('')}
     <path d="M196 232 L200 256 M208 232 L214 256" stroke="#fbfaf6" stroke-width="2.4"/>
-    <g><path d="M30 88 L120 88 L128 104 L22 104 Z" fill="#d9d2c3"/><path d="M22 104 h106" stroke="#b5aa97" stroke-width="2"/><path d="M28 104 V164 M122 104 V164" stroke="#8d8578" stroke-width="2.4"/><rect x="44" y="92" width="60" height="9" rx="1.5" fill="#4d6a86"/>${vpT(74, 99, '2학년 3반', { s: 6.2, c: '#fff', w: 700 })}</g>
+    <g><path d="M30 88 L120 88 L128 104 L22 104 Z" fill="#d9d2c3"/><path d="M22 104 h106" stroke="#b5aa97" stroke-width="2"/><path d="M28 104 V156 M122 104 V156" stroke="#8d8578" stroke-width="2.4"/><rect x="44" y="92" width="60" height="9" rx="1.5" fill="#4d6a86"/>${vpT(74, 99, '2학년 3반', { s: 6.2, c: '#fff', w: 700 })}</g>
     <g><rect x="296" y="150" width="64" height="6" rx="1.5" fill="#8d6a4e"/><path d="M302 156 V186 M354 156 V186" stroke="#6f523c" stroke-width="3"/><rect x="306" y="130" width="14" height="20" rx="3" fill="#bfe0ef"/><rect x="306" y="136" width="14" height="6" fill="#3f86b5"/>${[326, 334, 342].map(x => `<rect x="${x}" y="142" width="6" height="8" fill="#fbfaf6"/>`).join('')}</g>
-    <g><path d="M214 150 L206 176 M214 150 L222 176 M214 150 V178" stroke="#3b4048" stroke-width="1.6"/><rect x="206" y="140" width="18" height="11" rx="2" fill="#2d333b"/><circle cx="215" cy="145.5" r="3.4" fill="#5b6270"/></g>
-    <g><rect x="46" y="214" width="84" height="6" rx="2" fill="#8d6a4e"/><path d="M52 220 V236 M124 220 V236" stroke="#6f523c" stroke-width="3"/></g>`;
+    <g><path d="M192 142 L186 160 M192 142 L198 160 M192 142 V161" stroke="#3b4048" stroke-width="1.4"/><rect x="185" y="134" width="15" height="9" rx="2" fill="#2d333b"/><circle cx="189" cy="138.5" r="2.8" fill="#5b6270"/></g>
+    <g><rect x="54" y="218" width="72" height="5" rx="2" fill="#8d6a4e"/><path d="M60 223 V236 M120 223 V236" stroke="#6f523c" stroke-width="2.6"/></g>`;
 }
 function vpMapFrame(el, ctx, ZONES) {
   const g = 'vpm';
-  const F = gpFrame(el, `<g class="pv-world">${vpMapBg(g)}<g class="vpm-glow"></g><g class="vpm-act"></g><g class="vpm-tag"></g><g class="vpm-th">${vpThermo(372, 40, 60, vqTemp(ctx), g)}</g></g>`, '', 'vp-map');
+  const F = gpFrame(el, `<g class="pv-world">${vpMapBg(g)}<g class="vpm-glow"></g><g class="vpm-act"></g><g class="vpm-tag"></g><g class="vpm-th">${vpThermo(132, 24, 44, vqTemp(ctx), g, 1)}</g></g>`, '', 'vp-map');
   const svg = F.svg, fit = el.querySelector('.gp-fit');
   svg.setAttribute('aria-label', '체육대회 날 운동장. 응원석 천막, 단체 사진 자리, 탈의실 앞, 물 마시는 곳, 계주 출발선, 벤치가 있어요');
   fit.insertAdjacentHTML('beforeend', `<div class="vpm-hits">${ZONES.map(z => `<button type="button" class="vq-zone vpm-z" data-z="${z.id}" aria-label="${z.n}, 괜찮아요"><span class="vq-zq" hidden></span><i class="vq-fuse" aria-hidden="true"></i></button>`).join('')}</div>`);
@@ -191,18 +191,18 @@ function vpMapFrame(el, ctx, ZONES) {
   };
   place(); if (typeof ResizeObserver === 'function') new ResizeObserver(place).observe(fit);
   // 사람들: 곳마다 평소 모습과 뜨거울 때 모습
-  const K = VPV.kids, P = (o) => PV.actor(Object.assign({ s: .5, pose: 'idle' }, o));
+  const K = VPV.kids, P = (o) => PV.actor(Object.assign({ s: .34, pose: 'idle' }, o));
   const Z = {
-    cheer: { a: [P({ x: 56, y: 158, look: K[0], pose: 'cheer' }), P({ x: 80, y: 160, flip: true, look: K[1], pose: 'wave' }), P({ x: 102, y: 158, look: VPV.haeun, flip: true })],
-      hot: A => { A[0].pose = 'shout'; A[1].pose = 'point'; A[2].pose = PV.reachTo('stand', A[2], 60, 118); } },
-    photo: { a: [P({ x: 140, y: 146, look: K[2], pose: 'stand' }), P({ x: 156, y: 147, look: K[3] }), P({ x: 188, y: 148, flip: true, look: VPV.jiho, s: .48 })],
-      hot: A => { A[0].pose = PV.reachTo('stand', A[0], 190, 110); A[1].pose = 'arms'; A[2].pose = 'sad'; A[2].gx = 198; A[2].sp = 20; } },
-    door: { a: [P({ x: 276, y: 121, look: VPV.jiho, s: .42 })], hot: A => { A[0].pose = 'sad'; } , extra: [P({ x: 258, y: 123, look: K[4], s: .44 }), P({ x: 294, y: 123, flip: true, look: VPV.junseo, s: .44 })] },
-    water: { a: [P({ x: 312, y: 188, look: VPV.junseo, s: .52 }), P({ x: 338, y: 190, flip: true, look: VPV.jiho, s: .5 })],
-      hot: A => { A[0].pose = PV.POSE.cheer; A[1].pose = PV.reachTo('stand', A[1], 310, 112); } },
-    relay: { a: [P({ x: 188, y: 226, look: VPV.jiho, s: .58, pose: 'stand' }), P({ x: 224, y: 228, flip: true, look: K[5], s: .58 })],
-      hot: A => { A[0].pose = 'sad'; A[1].pose = 'point'; }, extra: [P({ x: 246, y: 230, flip: true, look: K[1], s: .58, pose: 'point' })] },
-    phone: { a: [P({ x: 70, y: 232, look: K[3], s: .58, pose: 'phone' }), P({ x: 98, y: 233, flip: true, look: K[0], s: .58, pose: 'phone' })],
+    cheer: { a: [P({ x: 52, y: 154, s: .31, look: K[0], pose: 'cheer' }), P({ x: 74, y: 155, s: .31, flip: true, look: K[1], pose: 'wave' }), P({ x: 96, y: 154, s: .31, look: VPV.haeun, flip: true })],
+      hot: A => { A[0].pose = 'shout'; A[1].pose = 'point'; A[2].pose = 'point'; } },
+    photo: { a: [P({ x: 132, y: 148, s: .29, look: K[2], pose: 'stand' }), P({ x: 146, y: 149, s: .29, look: K[3] }), P({ x: 166, y: 150, s: .28, flip: true, look: VPV.jiho })],
+      hot: A => { A[0].pose = PV.reachTo('stand', A[0], 168, 122); A[1].pose = 'arms'; A[2].pose = 'sad'; A[2].gx = 176; A[2].sp = 12; } },
+    door: { a: [P({ x: 276, y: 121, look: VPV.jiho, s: .24 })], hot: A => { A[0].pose = 'sad'; }, extra: [P({ x: 262, y: 123, look: K[4], s: .25, pose: 'arms' }), P({ x: 291, y: 123, flip: true, look: VPV.junseo, s: .25, pose: 'arms' })] },
+    water: { a: [P({ x: 314, y: 190, look: VPV.junseo, s: .36 }), P({ x: 340, y: 191, flip: true, look: VPV.jiho, s: .35 })],
+      hot: A => { A[0].pose = 'point'; A[1].pose = 'sad'; } },
+    relay: { a: [P({ x: 196, y: 228, look: VPV.jiho, s: .42, pose: 'stand' }), P({ x: 226, y: 229, flip: true, look: K[5], s: .42 })],
+      hot: A => { A[0].pose = 'sad'; A[1].pose = 'point'; }, extra: [P({ x: 246, y: 231, flip: true, look: K[1], s: .43, pose: 'point' })] },
+    phone: { a: [P({ x: 76, y: 234, look: K[3], s: .42, pose: 'phone' }), P({ x: 102, y: 235, flip: true, look: K[0], s: .42, pose: 'phone' })],
       hot: A => { A[0].pose = 'cheer'; A[1].pose = 'phone'; } },
   };
   const st = {}; ZONES.forEach(z => { st[z.id] = { hot: 0, t0: 0, cool: 0, late: 0, life: 10 }; Z[z.id].base = Z[z.id].a.map(a => ({ pose: a.pose, x: a.x })); });
@@ -219,7 +219,7 @@ function vpMapFrame(el, ctx, ZONES) {
     });
   }) : null;
   if (obs) obs.observe(fit.querySelector('.vpm-hits'), { subtree: true, attributes: true, attributeFilter: ['class'] });
-  const thObs = typeof MutationObserver === 'function' ? new MutationObserver(() => { svg.querySelector('.vpm-th').innerHTML = vpThermo(372, 40, 60, ctx.state.temp, g); }) : null;
+  const thObs = typeof MutationObserver === 'function' ? new MutationObserver(() => { svg.querySelector('.vpm-th').innerHTML = vpThermo(132, 24, 44, ctx.state.temp, g, 1); }) : null;
   if (thObs) thObs.observe(el.querySelector('#th'), { childList: true, subtree: true });
   let last = 0;
   PV.loop(svg, t => {
@@ -237,7 +237,7 @@ function vpMapFrame(el, ctx, ZONES) {
       } else {
         const ck = s.cool && now - s.cool < 1600, lk = s.late && now - s.late < 1600;
         if (ck) glow += `<ellipse cx="${c.x}" cy="${c.y}" rx="${c.r[2] * .6}" ry="${c.r[3] * .5}" fill="url(#${g}cool)"/>`;
-        tag += `<g transform="translate(${c.lab[0]} ${c.lab[1]})" opacity="${ck || lk ? 1 : .88}"><rect x="-28" y="-8" width="56" height="14" rx="4" fill="#fbfaf6"/>${vpT(0, 2.4, (ck ? '✓ ' : lk ? '× ' : '') + z.n, { s: 6.4, c: ck ? '#2f6b47' : lk ? '#a33a2e' : '#3b3f46', w: 700 })}</g>`;
+        if (ck || lk) tag += `<g transform="translate(${c.lab[0]} ${c.lab[1]})"><rect x="-30" y="-8" width="60" height="14" rx="4" fill="#fbfaf6"/>${vpT(0, 2.4, (ck ? '✓ 식었어요' : '× 늦었어요'), { s: 6.6, c: ck ? '#2f6b47' : '#a33a2e', w: 800 })}</g>`;
       }
     });
     svg.querySelector('.vpm-glow').innerHTML = glow;
