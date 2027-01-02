@@ -1925,7 +1925,7 @@ function sdcScene() {
       <rect x="216" y="112" width="8" height="16" rx="2" fill="#b7bdc2"/><circle class="sdc-btn" cx="220" cy="119" r="2.4" fill="#e6e1d7"/>
       <rect x="244" y="86" width="44" height="82" fill="#6d5b4c"/><rect x="248" y="90" width="36" height="78" fill="#9a7a5e"/><circle cx="278" cy="130" r="2" fill="#d6d0c2"/>
       <rect x="244" y="70" width="44" height="12" rx="2" fill="#2f9e62"/>${txt(266, 79, '계단 →', { s: 7 })}
-      <rect x="112" y="120" width="10" height="8" fill="#c63a2f"/>${txt(168, 48, '불이 나면 엘리베이터 사용 금지', { s: 5.5, c: '#5b6270', w: 500 })}
+      ${txt(168, 48, '불이 나면 엘리베이터 사용 금지', { s: 5.5, c: '#5b6270', w: 500 })}
       <rect class="sdc-dim" width="400" height="250" fill="#0d0f12" opacity="0"/>`,
     n3: () => sfpDoorArt({ hot: true, fire: true, smoke: true }, true, true).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
       + `<rect class="sdc-gap" x="136" y="32" width="0" height="154" fill="#2a2320"/><rect class="sdc-gapf" x="136" y="32" width="0" height="154" fill="url(#sdcfire)"/>`,
@@ -1975,7 +1975,7 @@ function sdcScene() {
     if (S.amp) PV.shake(svg, t, S.amp);
     if (Math.abs(S.gsmoke - S.smoke) > .5) S.smoke += Math.sign(S.gsmoke - S.smoke) * Math.min(Math.abs(S.gsmoke - S.smoke), dt * 60);
     if (svg.querySelector('.pv-smoke')) PV.smokeTo(svg, S.smoke, t);
-    const fl = $('.sdc-flash'); if (fl) fl.setAttribute('opacity', S.flash ? f1((.5 + .5 * Math.sin(t * 7)) * .22) : '0');
+    const fl = $('.sdc-flash'); if (fl) fl.setAttribute('opacity', S.flash ? f1((.5 + .5 * Math.sin(t * 7)) * .3) : '0');
     const bg = $('.sdc-bellglow'); if (bg) bg.setAttribute('opacity', S.flash ? f1(.4 + .4 * Math.sin(t * 7)) : '0');
     if (S.id === 'n2') {
       S.el += (S.gel - S.el) * Math.min(1, dt * 2.2);
@@ -2015,7 +2015,7 @@ function sdcScene() {
         if (!good) S.gsmoke = Math.max(S.gsmoke, 90);
       }
       if (id === 'n2') {
-        if (good) { Object.assign(me, { gx: 166, gy: 212, gs: .64, then: m => { a.fr.pose = 'idle'; a.fr.wait = .2; Object.assign(a.fr, { gx: 262, gy: 178, gs: .5, gop: 0, sp: 60 }); Object.assign(m, { wait: .35, gx: 250, gy: 180, gs: .5, gop: 0, sp: 60 }); } }); }
+        if (good) { Object.assign(me, { gx: 166, gy: 212, gs: .64, then: m => { a.fr.pose = 'idle'; a.fr.wait = .2; Object.assign(a.fr, { gx: 276, gy: 184, gs: .54, sp: 60 }); Object.assign(m, { wait: .35, gx: 252, gy: 188, gs: .56, sp: 60 }); } }); }
         else if (bad) { S.gel = 1; Object.assign(me, { gx: 168, gy: 208, gs: .62, then: m => { a.fr.pose = 'idle'; Object.assign(a.fr, { gx: 160, gy: 178, gs: .5, gop: 0, sp: 40 }); Object.assign(m, { gx: 176, gy: 178, gs: .5, gop: 0, sp: 40, then: () => { S.gel = 0; S.dim = 1; const ind = svg.querySelector('.sdc-ind'); if (ind) ind.textContent = '멈춤'; } }); } }); }
         else { a.fr.pose = 'reach'; Object.assign(me, { gx: 260, gy: 180, gs: .5, gop: 0, sp: 80 }); }
       }
