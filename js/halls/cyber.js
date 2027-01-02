@@ -90,6 +90,7 @@ const cyPhotoBg = () => `<svg class="cy-bg" viewBox="0 0 400 300" preserveAspect
   <path d="M0 250q120-20 400 0" stroke="#4ade80" stroke-width="10" fill="none"/></svg>`;
 
 function cyPost(el, done, ctx) {
+  if (typeof cpOn === 'function' && cpOn() && typeof cpPostRound === 'function') return cpPostRound(el, done, ctx);
   const all = pickLv([
     { id: 'face', x: 18, y: 59, why: '눈 감은 민수 얼굴: 올리기 전에 민수에게 허락받아요. 허락이 없으면 가려요', fix: '허락받음' },
     { id: 'tag', x: 78, y: 75, why: '이름표: 이름이 보이면 누군지 알 수 있어요. 가려요', fix: '가림' },
@@ -516,6 +517,7 @@ function cyShoot(el, done, ctx) {
 // 사건 1. 계정 잠금 점검: 휴대폰 설정 줄을 눌러 바꾼 뒤 공격 시뮬레이션을 돌려요. 내 설정에 따라 공격이 막히거나 뚫려요.
 // 이미 안전한 설정(태그 승인, 새 기기 알림)은 그대로 둬야 해요.
 function cyLock(el, done, ctx) {
+  if (typeof cpOn === 'function' && cpOn() && typeof cpLockRound === 'function') return cpLockRound(el, done, ctx);
   // on: 스위치가 켜진 쪽으로 보이는 값이 위험한 값(bad)인지 안전한 값(good)인지. 스위치 위치만으로 답이 보이지 않게 섞여 있어요.
   const R = pickLv([
     { id: 'scope', t: '게시물 공개 범위', bad: '전체 공개', good: '친구만', on: 'bad' },
