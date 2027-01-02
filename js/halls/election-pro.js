@@ -473,14 +473,13 @@ function elRollFrame(el, inner) {
 
 // ---- 3-2. 투표소 지키기: 규칙을 어긴 사람을 찾고, 내 차례에 명부 → 기표소 → 투표함으로 걸어가요 ----
 function elBoothFrame(el, inner, left, people) {
-  const D = { camp: [58, 236], wait: [98, 246], two: [150, 228], proxy: [186, 244], peek: [244, 222], photo: [296, 228], drop: [318, 240] };
-  const bubY = { camp: 96, wait: 130, two: 92, proxy: 132, peek: 84, photo: 112, drop: 142 };
+  const D = { camp: [62, 214], wait: [100, 246], two: [150, 246], proxy: [200, 246], peek: [244, 214], photo: [298, 214], drop: [318, 246] };
   const F = gpFrame(el, `<defs><linearGradient id="elpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6db"/><stop offset="1" stop-color="#ddd4c5"/></linearGradient><radialGradient id="elpl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world"><rect width="400" height="250" fill="url(#elpw)"/><path d="M0 200 H400 V250 H0 Z" fill="#b89b78"/><path d="M0 200 H400" stroke="#9c8466" stroke-width="2"/>
       <rect x="132" y="26" width="136" height="20" rx="2" fill="#fbfaf6" stroke="#d2cbbf"/>${elT(200, 40, byLv({ e: '전교 어린이회장 선거 투표소', m: '학생회장 선거 투표소' }), { s: 8.4, w: 800 })}
       <g><rect x="24" y="92" width="44" height="108" fill="#8a6a4e"/><rect x="28" y="96" width="36" height="104" fill="#a98562"/><circle cx="58" cy="150" r="2" fill="#e9dcc3"/><rect x="26" y="80" width="40" height="11" rx="1.5" fill="#46627a"/>${elT(46, 88, '입구', { s: 6.6, c: '#fff', w: 800 })}</g>
       <g data-elz="desk" style="cursor:pointer">${elP(Object.assign({}, PV.POSE.sit, { chair: false, nh: [24, -92], fh: [16, -92] }), Object.assign({ x: 124, y: 206, scale: .62 }, ELV.staff))}${elDesk(84, 168, 184, { sign: '명부', h: 30 })}</g>
-      <g class="elp-booths"></g><g data-elz="box" style="cursor:pointer">${elBox(352, 204, 1)}</g>
+      <g class="elp-booths"></g><g data-elz="box" style="cursor:pointer">${elBox(350, 206, .9)}</g>
       <g class="elp-ppl"></g><g class="elp-me"></g><g class="elp-fx"></g><rect width="400" height="250" fill="url(#elpl)" pointer-events="none"/></g>`, left, 'elp');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '교실 투표소. 입구, 명부 책상, 기표소 두 칸, 투표함이 있고, 투표하러 온 친구들이 있어요');
@@ -488,20 +487,20 @@ function elBoothFrame(el, inner, left, people) {
   const ps = P.querySelector('#ps');
   elTapTo(svg, P, 'data-elb', v => `.ps-p[data-id="${v}"]`);
   svg.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-elz]'); if (z) { const b = P.querySelector(`[data-z="${z.getAttribute('data-elz')}"]`); if (b) b.click(); } });
-  const A = {}; people.forEach((p, i) => { const [x, y] = D[p.id] || [60 + i * 40, 236], s = .6 + (y - 220) * .006; A[p.id] = PV.actor({ x, y, s, pose: 'idle', flip: x > 250, look: ELV.kids[i % 6] }); });
+  const A = {}; people.forEach((p, i) => { const [x, y] = D[p.id] || [60 + i * 40, 236], s = y > 230 ? .62 : .5; A[p.id] = PV.actor({ x, y, s, pose: 'idle', flip: x > 250, look: ELV.kids[i % 6] }); });
   const poseOf = p => { const a = A[p.id];
     if (p.id === 'camp') return PV.reachTo('stand', a, a.x + 10, a.y - 150 * a.s);
     if (p.id === 'two') return PV.reachTo('stand', a, 136, 178);
     if (p.id === 'proxy') return PV.reachTo('stand', a, a.x + 26, a.y - 100 * a.s);
     if (p.id === 'peek') return Object.assign({}, PV.POSE.idle, { tilt: -14, head: -16, hip: [4, -82] });
     if (p.id === 'photo') return PV.reachTo('stand', a, a.x - 18, a.y - 118 * a.s);
-    if (p.id === 'drop') return PV.reachTo('stand', a, 352, 158);
+    if (p.id === 'drop') return PV.reachTo('stand', a, 346, 166);
     return 'idle'; };
   const prop = (p, a, t) => {
     const hx = a.x + (a.flip ? -1 : 1) * 0;
     if (p.id === 'camp') return `<g transform="translate(${elF(a.x + 12)} ${elF(a.y - 150 * a.s)})"><rect x="-1" y="0" width="2" height="40" fill="#6b5a3a"/><rect x="-18" y="-22" width="36" height="22" rx="1" fill="#fbf8f0" stroke="#b3362a"/>${elT(0, -8, '2번 찍어!', { s: 6.4, c: '#b3362a', w: 800 })}</g>`;
     if (p.id === 'two') return `<g transform="translate(138 176)"><rect x="-6" y="-8" width="12" height="15" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5" transform="rotate(-8)"/><rect x="0" y="-7" width="12" height="15" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5" transform="rotate(8)"/></g>`;
-    if (p.id === 'proxy' || p.id === 'drop') { const [x, y] = p.id === 'drop' ? [352, 162 + Math.abs(Math.sin(t * 2)) * 4] : [a.x + 28, a.y - 100 * a.s]; return `<rect x="${elF(x - 5)}" y="${elF(y - 6)}" width="10" height="12" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/>`; }
+    if (p.id === 'proxy' || p.id === 'drop') { const [x, y] = p.id === 'drop' ? [346, 166 + Math.abs(Math.sin(t * 2)) * 4] : [a.x + 28, a.y - 100 * a.s]; return `<rect x="${elF(x - 5)}" y="${elF(y - 6)}" width="10" height="12" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/>`; }
     if (p.id === 'photo') return `<g transform="translate(${elF(a.x - 20)} ${elF(a.y - 122 * a.s)})"><rect x="-4" y="-7" width="8" height="13" rx="1.5" fill="#2f3540"/>${Math.sin(t * 3) > .9 ? '<circle r="9" fill="#fff" opacity=".7"/>' : ''}</g>`;
     return '';
   };
@@ -512,7 +511,7 @@ function elBoothFrame(el, inner, left, people) {
     if (me && st !== step) {
       step = st;
       if (st === 1) Object.assign(me, { gx: 150, gy: 236, sp: 110, then: a => { a.flip = true; a.pose = PV.reachTo('stand', a, 130, 176); } });
-      if (st === 2) { inBooth = false; Object.assign(me, { x: 214, y: 212, s: .74, pose: 'stand', gx: 300, gy: 236, gs: .8, sp: 90, then: a => { a.flip = false; a.pose = PV.reachTo('stand', a, 352, 160); } }); }
+      if (st === 2) { inBooth = false; Object.assign(me, { x: 214, y: 212, s: .74, pose: 'stand', gx: 300, gy: 236, gs: .8, sp: 90, then: a => { a.flip = false; a.pose = PV.reachTo('stand', a, 350, 164); } }); }
       if (st >= 3) got = curT;
     }
     const ov = F.st.querySelector('.booth-in');
@@ -522,23 +521,24 @@ function elBoothFrame(el, inner, left, people) {
   if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(F.st, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-step', 'disabled'] });
   PV.loop(svg, t => {
     const dt = Math.min(.05, t - last); last = t; curT = t;
-    let ppl = '', fx = '';
+    let ppl = '', fx = ''; const bubs = [];
     const hidden = me && inBooth && Math.abs(me.x - 214) < 4;
     $('.elp-booths').innerHTML = `<g data-elz="booth" style="cursor:pointer">${elBooth(214, 204, .96, { feet: hidden })}${elBooth(270, 204, .96)}</g>`;
     people.forEach(p => {
       const b = P.querySelector(`.ps-p[data-id="${p.id}"]`); if (!b) return;
       const a = A[p.id]; a.pose = poseOf(p); const caught = b.classList.contains('caught'), fine = b.classList.contains('fine');
       ppl += `<g data-elb="${p.id}" style="cursor:pointer">${PV.drawActor(a, t)}${prop(p, a, t)}<rect x="${elF(a.x - 22)}" y="${elF(a.y - 180 * a.s)}" width="44" height="${elF(180 * a.s)}" fill="#fff" opacity="0"/></g>`;
-      const by = bubY[p.id] || 100, txt = b.getAttribute('aria-label') || '';
+      const txt = b.getAttribute('aria-label') || '';
       if (caught) fx += `<g><ellipse cx="${elF(a.x)}" cy="${elF(a.y - 90 * a.s)}" rx="${elF(30 * a.s + 6)}" ry="${elF(100 * a.s + 6)}" fill="none" stroke="#b3362a" stroke-width="1.8"/>${elTag(a.x, a.y + 2, (b.querySelector('.tag') || {}).textContent || '', { s: 7, c: '#b3362a' })}</g>`;
       else if (fine) fx += elTag(a.x, a.y + 2, '괜찮아요', { s: 7, c: '#2f6b47' });
-      if (!caught) fx += elTag(a.x, by, txt, { s: 6.6, tx: a.x, ty: a.y - 176 * a.s });
+      if (!caught && p.id !== 'camp') bubs.push({ x: a.x, y: a.y - 176 * a.s - 20, w: [...txt].length * 6.3 + 12, txt, ty: a.y - 172 * a.s });
     });
+    bubs.sort((p, q) => p.x - q.x).forEach((b, k, L) => { for (let j = 0; j < k; j++) { const o = L[j]; if (Math.abs(o.x - b.x) < (o.w + b.w) / 2 + 2 && Math.abs(o.y - b.y) < 17) b.y = o.y - 18; } fx += elTag(b.x, b.y, b.txt, { s: 6.6, tx: b.x, ty: b.ty }); });
     if (me) PV.stepActor(me, dt);
     $('.elp-ppl').innerHTML = ppl;
     $('.elp-me').innerHTML = me && !hidden ? PV.drawActor(me, t) + (step === 2 ? `<rect x="${elF(me.x + 8)}" y="${elF(me.y - 104 * me.s)}" width="10" height="6" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/>` : '') : '';
-    if (me && step >= 0 && step < 3) { const Z = [[126, 150, '명부'], [214, 92, '기표소'], [352, 146, '투표함']][step]; fx += `<g opacity="${elF(.6 + Math.sin(t * 4) * .4)}"><path d="M${Z[0] - 6} ${Z[1] - 16} l6 8 l6 -8" fill="#2f6b47"/></g>`; }
-    if (got) { const q = Math.min(1, (t - got) / .6); fx += `<g transform="translate(352 ${elF(150 + q * 14)})" opacity="${elF(1 - q)}"><rect x="-6" y="-4" width="12" height="7" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/></g>` + (q >= 1 ? elTag(352, 118, '투표 완료', { s: 7.4, c: '#2f6b47' }) : ''); }
+    if (me && step >= 0 && step < 3) { const Z = [[126, 150, '명부'], [214, 92, '기표소'], [350, 150, '투표함']][step]; fx += `<g opacity="${elF(.6 + Math.sin(t * 4) * .4)}"><path d="M${Z[0] - 6} ${Z[1] - 16} l6 8 l6 -8" fill="#2f6b47"/></g>`; }
+    if (got) { const q = Math.min(1, (t - got) / .6); fx += `<g transform="translate(350 ${elF(156 + q * 14)})" opacity="${elF(1 - q)}"><rect x="-6" y="-4" width="12" height="7" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/></g>` + (q >= 1 ? elTag(336, 112, '투표 완료', { s: 7.4, c: '#2f6b47' }) : ''); }
     $('.elp-fx').innerHTML = fx;
   });
   return F;
