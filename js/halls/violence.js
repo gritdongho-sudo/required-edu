@@ -467,7 +467,7 @@ function violenceHunt(el, done, ctx) {
     title: '교실 돋보기: 괴롭힘 흔적 찾기',
     intro: { e: '3월 둘째 주 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.', m: '3월 둘째 주 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
     say: '괴롭힘의 흔적을 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
-  }, typeof vpOn === 'function' && vpOn() ? Object.assign({ cls: 'vp-hu' }, vpHuntRound()) : {}));
+  }, typeof vpOn === 'function' && vpOn() ? Object.assign({ cls: 'vp-hu', popNote: true }, vpHuntRound()) : {}));
 }
 
 // ---- 신고 연습 뒤에 덧붙인 상황 카드 ----

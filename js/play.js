@@ -408,10 +408,12 @@ function hunt(el, done, ctx, H) {
   // 찾았을 때 그림 위에 잠깐 뜨는 쪽지
   let popT = 0;
   const pop = (b, t, cls) => {
-    pic.querySelector('.hu-pop')?.remove();
+    const host = H.popNote ? el.querySelector('.hu-note') : pic;
+    host.querySelector('.hu-pop')?.remove();
     const p = document.createElement('div'); p.className = 'hu-pop' + (cls ? ' ' + cls : ''); p.setAttribute('role', 'status');
     p.innerHTML = `<b>${esc(t.n)}</b><span>${esc(byLv(t.t))}</span>`;
-    pic.appendChild(p);
+    host.appendChild(p);
+    if (H.popNote) { const me = ++popT; setTimeout(() => { if (me === popT) p.classList.add('out'); }, FAST ? 1 : 3400); setTimeout(() => { if (me === popT) p.remove(); }, FAST ? 2 : 3800); return; }
     // 찾은 곳 근처, 화면 안쪽에 띄워요
     const r = b.getBoundingClientRect(), pr = pic.getBoundingClientRect();
     const mid = r.left + r.width / 2 - pr.left;
