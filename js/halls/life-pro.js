@@ -300,7 +300,7 @@ function lpMapFrame(el, inner, left) {
   const P = gpPanel(F, inner.replace('el-fit lfq-map', 'lfq-map lpm-pn'), 'lpm-box');
   const S = [...P.querySelectorAll('.lfq-slot')].map(b => ({ b, id: b.dataset.s }));
   let walk = null;
-  const M = PV.actor({ x: 200, y: 246, s: .5, pose: 'idle', look: LPV.me });
+  const M = PV.actor({ x: 200, y: 246, s: .3, pose: 'idle', look: LPV.me });
   new MutationObserver(() => { S.forEach(s => { if (s.b.classList.contains('ok') && !s.seen) { s.seen = 1; const p = LP_PLACE[s.id] || LP_PLACE.me; Object.assign(M, { gx: p.x + 16, gy: Math.min(246, p.y + 30), sp: 70, then: m => { m.pose = PV.reachTo('stand', m, p.x, p.y - 20); later(svg, 900, () => { m.pose = 'idle'; }); } }); } }); }).observe(P, { subtree: true, attributes: true, attributeFilter: ['class'] });
   fmLive(svg, (t, dt) => {
     $('.lpm-st').innerHTML = lpStars(t).replace(/cy="(\d+)"/g, (a, y) => +y > 80 ? 'cy="-9"' : a);
@@ -323,11 +323,11 @@ function lpLinkFrame(el, inner, left) {
   const P = gpPanel(F, inner.replace('el-fit lf-hall', 'lf-hall lpk-pn'), 'lpk-box');
   const DR = [...P.querySelectorAll('.lf-dr')].map((b, k) => ({ b, id: b.dataset.d, n: b.querySelector('.lf-plate').textContent, x: 44 + k * 78, ang: 0 }));
   const WHO = { hr: LPV.hr, wee: LPV.wee, nurse: LPV.nurse };
-  const me = PV.actor({ x: 40, y: 236, s: .8, pose: 'idle', look: LPV.me }), dy = PV.actor({ x: 0, y: 240, s: .8, pose: 'sad', look: LPV.do });
+  const me = PV.actor({ x: 74, y: 236, s: .58, pose: 'idle', look: LPV.me }), dy = PV.actor({ x: 44, y: 240, s: .58, pose: 'sad', look: LPV.do });
   let together = null, fx = null, seen = new Set();
   new MutationObserver(() => {
     if (together === null && !P.querySelector('#ak')) { together = !!P.querySelector('[data-w]') ? null : (P.dataset.tg === '1'); }
-    DR.forEach(d => { if (d.b.classList.contains('open') && !seen.has(d.id)) { seen.add(d.id); const ok = d.b.classList.contains('right'); const tx = d.x + 30; Object.assign(me, { gx: tx, sp: 64 }); Object.assign(dy, { gx: tx - 30, sp: 64, pose: 'idle' }); fx = { d, ok, t0: 0 }; } });
+    DR.forEach(d => { if (d.b.classList.contains('open') && !seen.has(d.id)) { seen.add(d.id); const ok = d.b.classList.contains('right'); Object.assign(me, { gx: d.x + 66, sp: 64 }); Object.assign(dy, { gx: d.x - 16, sp: 64, pose: 'idle' }); fx = { d, ok, t0: 0 }; } });
   }).observe(P, { subtree: true, attributes: true, childList: true, attributeFilter: ['class'] });
   P.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { P.dataset.tg = b.dataset.w; together = b.dataset.w === '1'; if (together) { dy.pose = 'idle'; fx = { say: '같이 가자. 내가 옆에 있을게', t0: 0 }; } else { fx = { say: '선생님께 혼자 가서 말해 봐', t0: 0, bad: 1 }; } }, true));
   fmLive(svg, (t, dt) => {
@@ -416,7 +416,7 @@ function lpCareFrame(el, inner, left) {
   svg.setAttribute('aria-label', '저녁, 내 방 책상. 벽 계획표에 나를 돌보는 일이 붙고, 무거운 짐은 바구니에 내려놓아요. 책상 위 마음 배터리 등불이 차올라요');
   const P = gpPanel(F, inner.replace('el-fit lfq-care', 'lfq-care lpc-pn'), 'lpc-box');
   fmHide(P.querySelector('.lfq-side'));
-  const T = [...P.querySelectorAll('.lfq-tslot')].map((b, k) => ({ b, n: b.querySelector('b').textContent, x: 20 + k * 44 })), DROP = P.querySelector('.lfq-drop'), bt = P.querySelector('#bt');
+  const T = [...P.querySelectorAll('.lfq-tslot')].map((b, k) => ({ b, n: b.querySelector('b').textContent, x: 48 + k * 42 })), DROP = P.querySelector('.lfq-drop'), bt = P.querySelector('#bt');
   let cnt = T.map(() => 0), dropN = 0, fly = null, bat = .2;
   const col = (k, i) => [T[k].x + 4, 70 + i * 18];
   new MutationObserver(() => {
@@ -427,7 +427,7 @@ function lpCareFrame(el, inner, left) {
   fmLive(svg, (t, dt) => {
     const m = /scaleY\(([\d.]+)\)/.exec(bt.style.transform || ''); bat += ((m ? +m[1] : .2) - bat) * Math.min(1, dt * 1.6);
     $('.lpc-win').innerHTML = `<rect x="296" y="30" width="86" height="70" rx="2" fill="#8a6e58"/><rect x="300" y="34" width="78" height="62" fill="${bat > .6 ? '#3a4460' : '#c79f86'}"/>${bat > .6 ? `<circle cx="358" cy="50" r="6" fill="#efe9c8"/>${[0, 1, 2].map(i => `<circle cx="${312 + i * 16}" cy="${46 + (i % 2) * 14}" r=".9" fill="#eeeacb"/>`).join('')}` : `<circle cx="340" cy="86" r="12" fill="#f1c48e"/>`}<path d="M339 34 V96 M300 65 H378" stroke="#8a6e58" stroke-width="3"/>`;
-    $('.lpc-plan').innerHTML = `<rect x="12" y="26" width="${T.length * 44 + 12}" height="132" rx="3" fill="#f7f3ea" stroke="#cfc4b2"/>` + T.map((s, k) => `<g>${k ? `<path d="M${s.x - 2} 30 V154" stroke="#e2d9ca"/>` : ''}${fmT(s.x + 20, 42, s.n, { s: 6.8, w: 800 })}${Array.from({ length: cnt[k] }, (_, i) => (fly && fly.k === k && fly.i === i) ? '' : lpNote(...col(k, i), i)).join('')}</g>`).join('');
+    $('.lpc-plan').innerHTML = `<rect x="40" y="26" width="${T.length * 42 + 12}" height="132" rx="3" fill="#f7f3ea" stroke="#cfc4b2"/>` + T.map((s, k) => `<g>${k ? `<path d="M${s.x - 2} 30 V154" stroke="#e2d9ca"/>` : ''}${fmT(s.x + 19, 42, s.n, { s: 6.6, w: 800 })}${Array.from({ length: cnt[k] }, (_, i) => (fly && fly.k === k && fly.i === i) ? '' : lpNote(...col(k, i), i)).join('')}</g>`).join('');
     const r = 26 + bat * 56;
     $('.lpc-lamp').innerHTML = `<radialGradient id="${g}l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a8" stop-opacity="${fmF(.2 + bat * .45)}"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient><ellipse cx="336" cy="156" rx="${fmF(r * 1.3)}" ry="${fmF(r)}" fill="url(#${g}l)"/>${lpLantern(336, 182, bat)}${fmT(336, 198, Math.round(bat * 100) + '%', { s: 7.4, w: 800, c: '#4a3524' })}`;
     $('.lpc-bask').innerHTML = `<g transform="translate(150 244)"><path d="M-24 -26 H24 L19 0 H-19 Z" fill="#a0825e"/><path d="M-24 -26 H24" stroke="#7d6346" stroke-width="3"/>${[-14, -4, 6, 16].map(x => `<path d="M${x} -24 L${x * .8} -2" stroke="#8a6d4d"/>`).join('')}${Array.from({ length: Math.min(4, dropN) }, (_, i) => `<rect x="${-14 + i * 7}" y="${-32 + (i % 2) * 3}" width="12" height="9" fill="#e8e2d6" transform="rotate(${(i % 2 ? 12 : -10)} ${-8 + i * 7} -28)"/>`).join('')}<rect x="-28" y="-44" width="56" height="12" rx="3" fill="#fbfaf7"/>${fmT(0, -35.4, '내려놓기', { s: 6.6, w: 800 })}</g>`;
