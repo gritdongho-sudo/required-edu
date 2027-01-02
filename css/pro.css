@@ -359,3 +359,8 @@ body.skin-pro .pv-dcb .dc-res.bad{border-color:#e3b2ab!important}body.skin-pro .
 body.skin-pro .pv-dcb .dc-res p{margin:0;font-size:14px;line-height:1.45;color:#1f2329;word-break:keep-all}
 body.skin-pro .pv-dcb .dc-res :is(.dc-me,.dc-why){font-size:13px;color:#5b6270}
 body.skin-pro .el-stage:has(.pv-dcb) .el-say{display:none}
+body.skin-pro .pv-dcb [hidden]{display:none!important}
+body.skin-pro .pv-dcb .dc-m span{grid-row:1;grid-column:1}
+body.skin-pro .pv-dcb .dc-m em{grid-row:1;grid-column:2;text-align:right}
+body.skin-pro .pv-dcb .dc-m i{grid-row:2}
+body.skin-pro .pv-dcb .dc-m s{top:auto;bottom:10px;right:26px}
