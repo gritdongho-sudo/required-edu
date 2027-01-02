@@ -81,7 +81,7 @@ function dsTapTo(svg, P, attr, sel) {
   const hit = e => { const g = e.target.closest && e.target.closest(`[${attr}]`); return g ? g.getAttribute(attr) : null; };
   const go = v => { const b = P.querySelector(sel(v)); if (b && !b.disabled) b.click(); };
   svg.addEventListener('pointerdown', e => { down = hit(e); });
-  svg.addEventListener('click', e => { const v = hit(e) || down; down = null; if (v) go(v); });
+  svg.addEventListener('click', e => { const v = hit(e) || down; window.__dbg && __dbg('tap '+v+' '+e.target.tagName); down = null; if (v) go(v); });
   svg.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const v = hit(e); if (v) { e.preventDefault(); go(v); } });
 }
 
