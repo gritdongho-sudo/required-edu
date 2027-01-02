@@ -705,7 +705,7 @@ if (typeof HERO === 'object') HERO.disability = cover => {
   if (!cover || typeof PV !== 'object' || !HERO.mount) return;
   const Z = [['D-21 · 말', '안내문을 쉬운 글로'], ['D-14 · 길', '계단 옆에 경사로'], ['D-7 · 규칙', '모두가 뛰는 보치아'], ['축제 날 · 소통', '그림판으로 주문해요']];
   const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="모두의 축제 준비. 휠체어를 탄 서윤이가 경사로로 무대에 오르고, 흰지팡이를 든 도현이와 하린이가 함께 축제장을 걸어요">
-    <g class="bg"></g><g class="who"></g><g class="fx"></g><g class="lab"></g></svg>`;
+    <g class="bg"></g><g class="fx"></g><g class="who"></g><g class="lab"></g></svg>`;
   let bz = -1;
   HERO.mount(cover, { svg, title: '모두의 축제 준비위원회', sub: '말, 길, 규칙, 소통을 바꿔 서윤, 도현, 하린이와 모두가 함께 즐기는 축제를 만들어요', period: 16, still: .35, tick(s, k) {
     const zi = Math.min(3, Math.floor(k * 4)), ph = (k * 4) % 1, t = k * 16;

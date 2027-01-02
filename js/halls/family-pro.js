@@ -49,6 +49,29 @@ function fmPost(x, y, s = 1, o = {}) {
     ${fmT(0, -45, o.lab || '', { s: (o.lab || '').length > 3 ? 7 : 8.4, w: 800 })}${o.sub ? fmT(0, -36, o.sub, { s: 5, c: '#5b6270' }) : ''}
     ${o.shut ? `<g><rect x="-18" y="-72" width="36" height="52" rx="3" fill="#6f747b" opacity=".92"/>${[0, 1, 2, 3, 4, 5].map(k => `<path d="M-18 ${-66 + k * 8} H18" stroke="#585d64" stroke-width="1.2"/>`).join('')}<rect x="-15" y="-52" width="30" height="13" rx="2" fill="#fbfaf6"/>${fmT(0, -43, '문 닫힘', { s: 6.6, c: '#3a3f46', w: 800 })}</g>` : ''}</g>`;
 }
+// 건물 한 채: 아래 가운데가 아닌 왼쪽 아래 (x, y). 앞면, 오른쪽 옆면, 지붕, 창틀, 그림자를 그려 깊이를 줘요
+function fmBldg(x, y, w, h, o = {}) {
+  const d = o.d ?? 14, wall = o.wall || '#d9cdb9', side = o.side || '#b9a98f', n = o.night, g = o.g;
+  const top = y - h;
+  let s = `<path d="M${x + w} ${y} L${x + w + 40} ${y + 10} L${x + 36} ${y + 10} L${x} ${y} Z" fill="#000" opacity="${n ? .18 : .1}"/>`;
+  s += `<path d="M${x + w} ${top} L${x + w + d} ${top - d * .45} V${y - d * .45} L${x + w} ${y} Z" fill="${side}"/>`;
+  s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${wall}"/>`;
+  if (g) s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="url(#${g}lt)"/>`;
+  if (o.roof === 'gable') {
+    const rc = o.roofC || '#8a6e58';
+    s += `<path d="M${x - 6} ${top + 2} L${x + w / 2} ${top - h * .32} L${x + w + 6} ${top + 2} Z" fill="${rc}"/><path d="M${x + w / 2} ${top - h * .32} L${x + w / 2 + d} ${top - h * .32 - d * .45} L${x + w + 6 + d} ${top + 2 - d * .45} L${x + w + 6} ${top + 2} Z" fill="${rc}" opacity=".78"/><path d="M${x - 6} ${top + 2} H${x + w + 6}" stroke="#000" stroke-opacity=".18" stroke-width="2"/>`;
+  } else s += `<rect x="${x - 2}" y="${top - 5}" width="${w + 4}" height="6" fill="${o.roofC || '#9c8a74'}"/><path d="M${x + w + 2} ${top - 5} L${x + w + 2 + d} ${top - 5 - d * .45} V${top + 1 - d * .45} L${x + w + 2} ${top + 1} Z" fill="${o.roofC || '#9c8a74'}" opacity=".75"/>`;
+  const cols = o.cols || 0, rows = o.rows || 0, ww = o.ww || 16, wh = o.wh || 14;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const gx = x + (w - cols * ww) / (cols + 1) * (c + 1) + ww * c, gy = top + (o.wy || 12) + r * (wh + (o.wg || 12));
+    const lit = n && ((r * 3 + c * 5 + (o.seed || 0)) % 4 !== 0);
+    s += `<rect x="${fmF(gx - 1.5)}" y="${fmF(gy - 1.5)}" width="${ww + 3}" height="${wh + 3}" fill="#000" opacity=".14"/><rect x="${fmF(gx)}" y="${fmF(gy)}" width="${ww}" height="${wh}" fill="${lit ? '#f1cf7e' : (n ? '#3c4253' : '#bcd3de')}"/>`;
+    if (!lit) s += `<path d="M${fmF(gx)} ${fmF(gy + wh)} L${fmF(gx + ww * .55)} ${fmF(gy)} H${fmF(gx + ww)} V${fmF(gy + wh * .3)} L${fmF(gx + ww * .3)} ${fmF(gy + wh)} Z" fill="#fff" opacity="${n ? .06 : .35}"/>`;
+    s += `<path d="M${fmF(gx + ww / 2)} ${fmF(gy)} V${fmF(gy + wh)}" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="${fmF(gx - 2)}" y="${fmF(gy + wh + 1)}" width="${ww + 4}" height="2" fill="#000" opacity=".12"/>`;
+  }
+  if (o.door) { const dx = x + w / 2 - 11; s += `<rect x="${dx - 3}" y="${y - 40}" width="28" height="40" fill="#000" opacity=".12"/><rect x="${dx}" y="${y - 37}" width="22" height="37" fill="${o.doorC || '#7d6250'}"/><rect x="${dx + 3}" y="${y - 33}" width="16" height="12" fill="${n ? '#e8c978' : '#c9dde6'}" opacity=".8"/><circle cx="${dx + 18}" cy="${y - 17}" r="1.4" fill="#e2d2b8"/><rect x="${dx - 5}" y="${y}" width="32" height="3" fill="#a9998a"/>`; }
+  return `<g>${s}</g>`;
+}
 // 벽 선반: 칸마다 봉투가 꽂혀 있어요
 function fmShelf(x, y, cols = 3, rows = 3, fill = []) {
   const cw = 32, ch = 26;
@@ -311,11 +334,18 @@ function fmFeelFrame(el, inner, left) {
 // ---- 2-2. 안전 동그라미: 바닥의 동그라미 가운데 내가 서 있고, 놓은 사람이 칸으로 걸어와 곁에 서요 ----
 function fmCircleFrame(el, inner, left) {
   const g = 'fmr';
-  const F = gpFrame(el, `<g class="pv-world"><defs><linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eee7dc"/><stop offset="1" stop-color="#ddd3c2"/></linearGradient></defs>
-      <rect width="400" height="250" fill="url(#${g}w)"/><path d="M0 150 H400 V250 H0 Z" fill="#bca184"/><path d="M0 150 H400" stroke="#9c8466" stroke-width="2"/>
-      <g><rect x="22" y="58" width="96" height="80" rx="2" fill="#d9cdb9"/><path d="M14 62 L70 34 L126 62 Z" fill="#a37b5c"/><rect x="58" y="96" width="24" height="42" fill="#7d6250"/><rect x="30" y="74" width="20" height="16" fill="#cfe0ea"/><rect x="90" y="74" width="20" height="16" fill="#cfe0ea"/><rect x="40" y="44" width="60" height="12" rx="2" fill="#fbfaf6"/>${fmT(70, 53, '학교', { s: 7.6, w: 800 })}</g>
-      <g><rect x="282" y="74" width="92" height="64" rx="2" fill="#e1d3bd"/><path d="M274 78 L328 46 L382 78 Z" fill="#8a6e58"/><rect x="316" y="100" width="22" height="38" fill="#8e6c52"/><rect x="290" y="88" width="18" height="16" fill="#e8d7a9"/><rect x="348" y="88" width="18" height="16" fill="#e8d7a9"/><rect x="298" y="56" width="62" height="12" rx="2" fill="#fbfaf6"/>${fmT(329, 65, '가족 · 동네', { s: 7.2, w: 800 })}</g>
-      <g><rect x="170" y="40" width="60" height="70" rx="4" fill="#4f6a7c"/><rect x="176" y="48" width="48" height="40" rx="2" fill="#cfe0ea"/><rect x="186" y="58" width="28" height="20" rx="3" fill="#3a3f46"/><rect x="176" y="30" width="48" height="12" rx="2" fill="#fbfaf6"/>${fmT(200, 39, '전화 · 문자', { s: 7.2, w: 800 })}</g>
+  const F = gpFrame(el, `<g class="pv-world"><defs><linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0e8"/><stop offset=".7" stop-color="#eee6d6"/><stop offset="1" stop-color="#e6dac6"/></linearGradient>
+        <linearGradient id="${g}gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ad8c"/><stop offset="1" stop-color="#a98a68"/></linearGradient>
+        <linearGradient id="${g}lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="${g}sun" cx=".82" cy=".1" r=".7"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="250" fill="url(#${g}w)"/>
+      <path d="M0 132 Q40 112 90 124 T190 118 T300 122 T400 114 V152 H0 Z" fill="#9fb39a" opacity=".55"/>
+      ${[[136, 128, 12], [152, 132, 9], [250, 130, 11], [268, 134, 8], [392, 126, 12]].map(([x, y, r]) => `<g><rect x="${x - 1.5}" y="${y}" width="3" height="18" fill="#6f5a45"/><ellipse cx="${x}" cy="${y - r * .3}" rx="${r}" ry="${r * 1.1}" fill="#7f9a78"/><ellipse cx="${x - r * .3}" cy="${y - r * .6}" rx="${r * .55}" ry="${r * .6}" fill="#95ae8c"/></g>`).join('')}
+      <path d="M0 150 H400 V250 H0 Z" fill="url(#${g}gr)"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M${200 + (i - 4) * 14} 150 L${200 + (i - 4) * 70} 250" stroke="#8d6f52" stroke-opacity=".14"/>`).join('')}${[166, 186, 212, 244].map(y => `<path d="M0 ${y} H400" stroke="#8d6f52" stroke-opacity=".12"/>`).join('')}
+      ${fmBldg(22, 150, 96, 88, { g, wall: '#ddd1bc', side: '#bba98d', roof: 'gable', roofC: '#a0765a', cols: 2, rows: 1, ww: 20, wh: 16, wy: 14, door: true })}<rect x="40" y="44" width="60" height="12" rx="2" fill="#fbfaf6"/>${fmT(70, 53, '학교', { s: 7.6, w: 800 })}
+      ${fmBldg(282, 150, 92, 70, { g, wall: '#e6d8c0', side: '#c4b093', roof: 'gable', roofC: '#8a6a52', cols: 2, rows: 1, ww: 18, wh: 15, wy: 12, door: true, doorC: '#8e6c52', d: 10 })}<rect x="298" y="56" width="62" height="12" rx="2" fill="#fbfaf6"/>${fmT(329, 65, '가족 · 동네', { s: 7.2, w: 800 })}
+      <g><ellipse cx="202" cy="151" rx="36" ry="4" fill="#000" opacity=".12"/><rect x="230" y="44" width="8" height="66" fill="#3c5262"/><rect x="170" y="40" width="60" height="70" rx="4" fill="#4f6a7c"/><rect x="170" y="40" width="60" height="70" rx="4" fill="url(#${g}lt)"/><rect x="176" y="48" width="48" height="40" rx="2" fill="#cfe0ea"/><path d="M176 88 L206 48 H224 V56 L188 88 Z" fill="#fff" opacity=".35"/><rect x="186" y="58" width="28" height="20" rx="3" fill="#3a3f46"/><rect x="190" y="62" width="20" height="8" rx="1" fill="#8fb3a0" opacity=".8"/><rect x="176" y="30" width="48" height="12" rx="2" fill="#fbfaf6"/>${fmT(200, 39, '전화 · 문자', { s: 7.2, w: 800 })}<rect x="196" y="110" width="8" height="40" fill="#3c5262"/></g>
+      <rect width="400" height="250" fill="url(#${g}sun)"/>
       <g class="fmr-ring"></g><g class="fmr-who"></g><g class="fmr-box"></g><g class="fmr-fx"></g></g>`, left, 'fmr-f');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '바닥에 그린 안전 동그라미 가운데 내가 서 있어요. 왼쪽은 학교, 뒤는 전화와 문자, 오른쪽은 가족과 동네예요. 앞에는 조심 상자가 있어요');
@@ -372,7 +402,7 @@ function fmMailFrame(el, inner, left) {
   const P = gpPanel(F, '', 'fmm-pn');
   const ck = hold.querySelector('#ck'), dk = hold.querySelector('#dk'), bx = hold.querySelector('.fq-boxes');
   P.append(ck, dk, bx); fmHide(ck);
-  const B = [...bx.querySelectorAll('.fq-box')].map(b => ({ id: b.dataset.b, n: b.querySelector('b').textContent, sub: b.querySelector('small').textContent, c: { school: '#b08a4e', '1388': '#4f8060', '1366': '#8a5a64', '112': '#3f7391', group: '#8d8a84' }[b.dataset.b] || '#8d8a84', el: b }));
+  const B = [...bx.querySelectorAll('.fq-box')].map(b => ({ id: b.dataset.b, n: b.querySelector('b').textContent, sub: ({ school: '담임·상담', '1388': '청소년상담', '1366': '여성긴급', '112': '긴급 신고' })[b.dataset.b] || b.querySelector('small').textContent, c: { school: '#b08a4e', '1388': '#4f8060', '1366': '#8a5a64', '112': '#3f7391', group: '#8d8a84' }[b.dataset.b] || '#8d8a84', el: b }));
   const bxX = k => 66 + k * (220 / Math.max(1, B.length - 1));
   let fly = null, shake = {}, night = false, lastSent = false;
   new MutationObserver(() => {
@@ -386,10 +416,16 @@ function fmMailFrame(el, inner, left) {
   fmLive(svg, (t, dt) => {
     night = ck.classList.contains('night'); const day = (ck.querySelector('b') || {}).textContent || '', at = (ck.querySelector('span') || {}).textContent || '';
     const key = night + day + at;
-    if (key !== ctxt) { ctxt = key; $('.fmm-st').innerHTML = `<path d="M0 150 H400 V250 H0 Z" fill="${night ? '#4c4a4f' : '#b8ab98'}"/><path d="M0 208 H400" stroke="${night ? '#5d5b60' : '#a89b87'}" stroke-width="2"/>
-        <g opacity="${night ? .75 : 1}"><rect x="10" y="60" width="120" height="92" fill="${night ? '#5a5560' : '#d8c8b2'}"/><rect x="140" y="80" width="110" height="72" fill="${night ? '#615a63' : '#cdbba3'}"/><rect x="262" y="52" width="130" height="100" fill="${night ? '#56515c' : '#dccdb8'}"/>
-        ${[[24, 76], [60, 76], [96, 76], [24, 110], [60, 110], [96, 110], [156, 96], [196, 96], [280, 70], [320, 70], [360, 70], [280, 106], [320, 106], [360, 106]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="20" height="18" fill="${night ? (i % 3 ? '#e8c978' : '#3a3e4c') : '#cfe0ea'}" opacity="${night ? .85 : 1}"/>`).join('')}</g>
-        <g transform="translate(200 22)"><rect x="-58" y="0" width="116" height="30" rx="4" fill="${night ? '#1f2330' : '#fbfaf7'}" stroke="${night ? '#3a4052' : '#d2cbbf'}"/>${fmT(0, 13, day, { s: 8, w: 800, c: night ? '#f1ead9' : '#23262c' })}${fmT(0, 25, at, { s: 7.6, c: night ? '#d8dbe0' : '#3a3f46' })}</g>`; }
+    if (key !== ctxt) { ctxt = key; const n = night, gg = 'fmm'; $('.fmm-st').innerHTML = `<defs><linearGradient id="${gg}lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${n ? .06 : .22}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="${gg}rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${n ? '#3e3d44' : '#aa9c88'}"/><stop offset="1" stop-color="${n ? '#333238' : '#948571'}"/></linearGradient>
+          <radialGradient id="${gg}lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient></defs>
+        ${fmBldg(0, 162, 118, 104, { g: gg, night: n, wall: n ? '#5d5863' : '#dcccb5', side: n ? '#48444e' : '#bfae95', cols: 3, rows: 3, ww: 18, wh: 14, wy: 12, wg: 12, seed: 1 })}
+        ${fmBldg(142, 162, 104, 80, { g: gg, night: n, wall: n ? '#665d66' : '#d0bea6', side: n ? '#4e474f' : '#b29f86', cols: 3, rows: 2, ww: 16, wh: 14, wy: 14, wg: 12, seed: 2, roofC: n ? '#4b4550' : '#a08a72' })}
+        ${fmBldg(268, 162, 124, 112, { g: gg, night: n, wall: n ? '#58535e' : '#e0d2bd', side: n ? '#45414b' : '#c2b199', cols: 3, rows: 3, ww: 18, wh: 15, wy: 14, wg: 13, seed: 3, d: 10 })}
+        <path d="M0 162 H400 V186 H0 Z" fill="${n ? '#57545a' : '#c8bba7'}"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<path d="M${i * 40} 162 L${i * 40 - 8} 186" stroke="#000" stroke-opacity=".08"/>`).join('')}<path d="M0 186 H400 V190 H0 Z" fill="${n ? '#6b686e' : '#d9ccb8'}"/><path d="M0 190 H400 V250 H0 Z" fill="url(#${gg}rd)"/>${[40, 140, 240, 340].map(x => `<rect x="${x}" y="226" width="36" height="3" fill="#f3ead6" opacity="${n ? .35 : .6}"/>`).join('')}
+        ${[[126, 162], [258, 162]].map(([x, y]) => `<g><ellipse cx="${x + 6}" cy="${y + 1}" rx="12" ry="2.6" fill="#000" opacity=".15"/><rect x="${x - 1.5}" y="${y - 36}" width="3" height="36" fill="#6f5a45"/><ellipse cx="${x}" cy="${y - 44}" rx="13" ry="15" fill="${n ? '#3f4d45' : '#7f9a78'}"/><ellipse cx="${x - 4}" cy="${y - 50}" rx="7" ry="8" fill="${n ? '#4a5a50' : '#95ae8c'}"/></g>`).join('')}
+        ${[[30, 186], [370, 186]].map(([x, y]) => `<g>${n ? `<ellipse cx="${x}" cy="${y - 58}" rx="34" ry="34" fill="url(#${gg}lamp)"/><ellipse cx="${x}" cy="${y + 2}" rx="26" ry="5" fill="#ffe2a0" opacity=".18"/>` : ''}<rect x="${x - 1.5}" y="${y - 60}" width="3" height="60" fill="#3f454c"/><path d="M${x} ${y - 60} q0 -8 8 -8" stroke="#3f454c" stroke-width="3" fill="none"/><rect x="${x + 4}" y="${y - 70}" width="10" height="5" rx="1.5" fill="${n ? '#ffe9b5' : '#8a9096'}"/></g>`).join('')}
+        <g transform="translate(200 22)"><rect x="-58" y="0" width="116" height="30" rx="4" fill="${n ? '#1f2330' : '#fbfaf7'}" stroke="${n ? '#3a4052' : '#d2cbbf'}"/>${fmT(0, 13, day, { s: 8, w: 800, c: n ? '#f1ead9' : '#23262c' })}${fmT(0, 25, at, { s: 7.6, c: n ? '#d8dbe0' : '#3a3f46' })}</g>`; }
     $('.fmm-sky').innerHTML = `<rect width="400" height="160" fill="${night ? '#2a3146' : '#d4e3ea'}"/>${night ? `<circle cx="340" cy="30" r="9" fill="#eeeacb"/>${[30, 90, 150, 250, 300].map((x, i) => `<circle cx="${x}" cy="${14 + (i % 3) * 10}" r="1" fill="#eeeacb" opacity="${fmF(.5 + .5 * Math.sin(t + i))}"/>`).join('')}` : `<circle cx="340" cy="30" r="12" fill="#fff3c4"/>`}`;
     $('.fmm-box').innerHTML = B.map((b, k) => { const x = bxX(k) + (shake[k] ? Math.sin(t * 40) * 2 * shake[k] : 0); if (b.id === 'group') return `<g transform="translate(${fmF(x)} 214)"><ellipse cx="0" cy="1" rx="20" ry="3" fill="#000" opacity=".16"/><rect x="-16" y="-60" width="32" height="60" rx="6" fill="#2b2f36"/><rect x="-13" y="-55" width="26" height="42" rx="2" fill="#cfd6dc"/><rect x="-10" y="-50" width="14" height="6" rx="2" fill="#fbfaf6"/><rect x="-4" y="-40" width="14" height="6" rx="2" fill="#f2d648"/><rect x="-10" y="-30" width="14" height="6" rx="2" fill="#fbfaf6"/>${fmT(0, -4, '단톡방', { s: 6.4, c: '#fbfaf6', w: 800 })}</g>`; return fmPost(x, 214, .9, { lab: b.n, sub: b.sub, c: b.c, shut: b.el.classList.contains('closed'), glow: b.el.classList.contains('right') ? .5 + .3 * Math.sin(t * 3) : 0 }); }).join('');
     const has = !!P.querySelector('.fq-letter') && !P.querySelector('.fq-letter.sent');
@@ -520,7 +556,7 @@ function fmDcScene() {
   let svg = null, LP = null, S = null, last = 0;
   const night = `<defs><linearGradient id="fmdn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4157"/><stop offset="1" stop-color="#4a5168"/></linearGradient></defs><rect width="400" height="250" fill="url(#fmdn)"/><rect x="246" y="40" width="90" height="70" rx="2" fill="#5a4a3c"/><rect x="250" y="44" width="82" height="62" fill="#1c2540"/><path d="M291 44 V106 M250 75 H332" stroke="#5a4a3c" stroke-width="3"/><circle cx="312" cy="58" r="6" fill="#eeeacb"/><path d="M0 196 H400 V250 H0 Z" fill="#5a4f45"/><rect x="20" y="160" width="180" height="36" rx="6" fill="#56637a"/><rect x="20" y="146" width="44" height="22" rx="6" fill="#d8dce2"/>${fmLamp(222, 110, 'fmdl', 1)}`;
   const BG = {
-    n1: () => PV.room({ cab: false, boardText: '쉬는 시간', window: true }) + `<g><rect x="116" y="193" width="190" height="6" rx="2" fill="#8a6a4e"/><path d="M124 199 V226 M298 199 V226" stroke="#6f523c" stroke-width="4"/><ellipse cx="211" cy="228" rx="100" ry="5" fill="#000" opacity=".1"/></g>`,
+    n1: () => PV.room({ cab: false, window: true }) + `<g><rect x="116" y="193" width="190" height="6" rx="2" fill="#8a6a4e"/><path d="M124 199 V226 M298 199 V226" stroke="#6f523c" stroke-width="4"/><ellipse cx="211" cy="228" rx="100" ry="5" fill="#000" opacity=".1"/></g>`,
     n2: () => `${PV.room({ board: false, cab: false, door: true })}<rect x="120" y="60" width="160" height="16" rx="2" fill="#fbfaf6"/>${fmT(200, 71.6, '교무실', { s: 8, w: 800 })}${fmDesk(230, 360, 182, { h: 60 })}<rect x="300" y="152" width="34" height="26" rx="2" fill="#2b2f36"/><rect x="303" y="155" width="28" height="19" fill="#9fb4c2"/>`,
     n3: () => night,
     n4: () => `${night}<rect width="400" height="250" fill="#0d0f12" opacity=".35"/>`,
