@@ -375,7 +375,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
   const gui = PV.actor({ x: SX(1) - 14, y: LY(1) + 4, s: LS(1), pose: 'idle', look: DSV.kids[3], sp: 120 });
   const har = PV.actor({ x: SX(2), y: LY(2), s: LS(2), pose: 'idle', look: DSV.har, sp: 120 });
   const me = PV.actor({ x: SX(3), y: LY(3), s: LS(3), pose: 'idle', look: DSV.me, sp: 120 });
-  const starter = PV.actor({ x: 46, y: 238, s: .62, pose: 'idle', look: DSV.staff });
+  const starter = PV.actor({ x: 54, y: 238, s: .62, pose: 'idle', look: DSV.staff });
   let on = new Set(), running = false, runT = 0, last = 0, seen = '';
   const deco = () => {
     let s = '';
@@ -413,7 +413,8 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
     const dt = Math.min(.05, t - last); last = t;
     [seo, doh, gui, har, me, starter].forEach(a => PV.stepActor(a, dt));
     const tether = doh.op > .1 ? `<path d="M${dsF(gui.x + 10 * gui.s)} ${dsF(gui.y - 74 * gui.s)} Q${dsF((gui.x + doh.x) / 2)} ${dsF(doh.y - 60 * doh.s)} ${dsF(doh.x - 4 * doh.s)} ${dsF(doh.y - 76 * doh.s)}" stroke="#d9b24a" stroke-width="1.2" fill="none"/>` : '';
-    $('.dsr-run').innerHTML = PV.drawActor(starter, t) + [seo, gui, doh, har, me].sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') + tether + dsAid(har.x, har.y, har.s, har.flip);
+    const flag = on.has('sig') ? (() => { const hx = starter.x + 24 * starter.s, hy = starter.y - 170 * starter.s; return `<g><path d="M${dsF(hx)} ${dsF(hy + 4)} V${dsF(hy - 24)}" stroke="#6d737b" stroke-width="1.6"/><path d="M${dsF(hx)} ${dsF(hy - 24)} h18 l-3 6 l3 6 h-18 Z" fill="#2f6b47"/></g>`; })() : '';
+    $('.dsr-run').innerHTML = PV.drawActor(starter, t) + flag + [seo, gui, doh, har, me].sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') + tether + dsAid(har.x, har.y, har.s, har.flip);
     const rt = running ? t - (runT - (performance.now() / 1000 - t)) : 0;
     $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g><rect x="40" y="80" width="44" height="18" rx="3" fill="#fbfaf6"/>${dsT(62, 93, '탕!', { s: 11, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g><rect x="40" y="80" width="44" height="18" rx="3" fill="#fbfaf6"/>${dsT(62, 93, '깃발!', { s: 10, c: '#2f6b47', w: 800 })}</g>` : '';
   });
