@@ -364,3 +364,5 @@ body.skin-pro .pv-dcb .dc-m span{grid-row:1;grid-column:1}
 body.skin-pro .pv-dcb .dc-m em{grid-row:1;grid-column:2;text-align:right}
 body.skin-pro .pv-dcb .dc-m i{grid-row:2}
 body.skin-pro .pv-dcb .dc-m s{top:auto;bottom:10px;right:26px}
+body.skin-pro .el-stage:has(.pv-fit) .pv-pick.pv-dcb{grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){body.skin-pro .pv-dcb .dc-chs{grid-template-columns:1fr 1fr 1fr}body.skin-pro .pv-dcb .dc-ch{align-items:flex-start}}
