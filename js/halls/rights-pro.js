@@ -167,16 +167,16 @@ function rpSortRound(el, done, ctx, G) {
   const items = shuffle(pickLv(G.items)), SEC = byLv(G.sec) || 6;
   let i = 0, score = 0, lock = true, over = false, nl = 0, nr = 0; const wrong = [];
   const g = 'rps', BL = 116, BR = 284, BY = 214;
-  const look = (who, k) => /선생님/.test(who) ? RPV.teacher : /선배/.test(who) ? RPV.senior : /회장|학생회/.test(who) ? RPV.council : /짝/.test(who) ? RPV.minji : RPV.kids[k % RPV.kids.length];
+  const look = G.look || ((who, k) => /선생님/.test(who) ? RPV.teacher : /선배/.test(who) ? RPV.senior : /회장|학생회/.test(who) ? RPV.council : /짝/.test(who) ? RPV.minji : RPV.kids[k % RPV.kids.length]);
   const box = (x, lab, mk, id) => `<g><rect x="${x - 44}" y="${BY - 40}" width="88" height="40" rx="2" fill="#c7a883"/><rect x="${x - 44}" y="${BY - 40}" width="88" height="5" fill="#a9865f"/><g class="rps-stk" data-b="${id}"></g>
     <rect x="${x - 44}" y="${BY - 24}" width="88" height="24" fill="#b8966f"/><rect x="${x - 38}" y="${BY - 21}" width="76" height="17" rx="2" fill="#fbfaf6"/>
     ${rpT(x - 4, BY - 9, lab, { s: 7.8, w: 800 })}<circle cx="${x + 28}" cy="${BY - 12.5}" r="5.6" fill="${id === 'l' ? '#a33a2e' : '#2f6b47'}"/>${rpT(x + 28, BY - 10, mk, { s: 7, c: '#fff', w: 800 })}</g>`;
-  const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, boardText: ' ' })}
+  const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, boardText: G.board || ' ' })}
       <g class="rps-who"></g>
       <rect x="40" y="${BY}" width="320" height="8" rx="1.5" fill="#a98562"/><rect x="48" y="${BY + 8}" width="304" height="30" fill="#8a6a4e"/><rect x="48" y="${BY + 8}" width="304" height="4" fill="#5f4634" opacity=".5"/>
       ${box(BL, G.bins[0], '!', 'l')}${box(BR, G.bins[1], '✓', 'r')}<g class="rps-fx"></g></g>`, '', 'rp-sort');
   const svg = F.svg, $ = s => svg.querySelector(s);
-  svg.setAttribute('aria-label', '학생회실. 뒤쪽에 선 사람이 말하고, 앞 책상에 "권리 침해" 상자와 "괜찮아요" 상자가 놓여 있어요');
+  svg.setAttribute('aria-label', G.aria || '학생회실. 뒤쪽에 선 사람이 말하고, 앞 책상에 "권리 침해" 상자와 "괜찮아요" 상자가 놓여 있어요');
   const A = arcade(F, { lives: 3 });
   const P = gpPanel(F, `<p class="rps-ix"><span id="ix"></span><span>들은 말을 알맞은 상자로 보내요</span></p><div class="rp-sr" id="cd" aria-live="polite"></div>
     <div class="rps-btns"><button type="button" class="rps-b l" id="bl" disabled><i aria-hidden="true">←</i><b>${esc(G.btns[0])}</b><em id="nl">0</em></button><button type="button" class="rps-b r" id="br" disabled><b>${esc(G.btns[1])}</b><em id="nr">0</em><i aria-hidden="true">→</i></button></div>`, 'rps-pn');

@@ -394,7 +394,10 @@ function electionHunt(el, done, ctx) {
 }
 
 function electionSort(el, done, ctx) {
-  sortRush(el, done, ctx, {
+  const PRO = typeof elOn === 'function' && elOn() && typeof rpSortRound === 'function';
+  (PRO ? rpSortRound : sortRush)(el, done, ctx, {
+    aria: '선거관리위원회 교실. 뒤쪽에 선 사람이 말하고, 앞 책상에 "규칙 위반" 상자와 "공정해요" 상자가 놓여 있어요', board: '선거 주간',
+    look: PRO ? (who, k) => /선관위/.test(who) ? ELV.staff : /후보/.test(who) ? ELV.cand[k % 3] : /선배/.test(who) ? RPV.senior : /반장/.test(who) ? RPV.council : ELV.kids[k % ELV.kids.length] : null,
     cls: 'sr-elect', bins: ['규칙 위반', '공정해요'], btns: ['규칙 위반', '공정해요'],
     head: '선거 주간에 들은 말',
     items: [
