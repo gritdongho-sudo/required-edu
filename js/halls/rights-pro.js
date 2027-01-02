@@ -263,7 +263,7 @@ function rpHuntArt(e) {
     ];
     const art = `<defs><linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="${g}l" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
       <rect width="400" height="250" fill="url(#${g}w)"/><path d="M0 210 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 210 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
-      ${cork(20, 20, 360, 184)}${rpT(200, 16, '4학년 1반 게시판', { s: 8.4, w: 800, c: '#4b3a2c' })}${O.map(o => o.art).join('')}
+      ${cork(20, 20, 360, 184)}<rect x="150" y="203" width="100" height="15" rx="2" fill="#c39a52"/><rect x="152" y="205" width="96" height="11" rx="1.5" fill="#d9b874"/>${rpT(200, 213.6, '4학년 1반 게시판', { s: 7.6, w: 800, c: '#3b2c20' })}${O.map(o => o.art).join('')}
       ${rpP('stand', { x: 360, y: 250, scale: .5, flip: true, ...RPV.kids[1] })}${rpP(Object.assign({}, PV.POSE.point, { nh: [40, -128] }), { x: 334, y: 252, scale: .52, flip: true, ...RPV.kids[0] })}
       <rect width="400" height="250" fill="url(#${g}l)" pointer-events="none"/>`;
     return { art, O };
