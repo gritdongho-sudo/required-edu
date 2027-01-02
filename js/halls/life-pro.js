@@ -77,7 +77,7 @@ function lpZone(zi, ph, t) {
     const M = { x: 146, y: 216, s: .8 }, D = { x: 246, y: 216, s: .8 }, talk = ph > .2 && ph < .8;
     who = fmP(lpSit({ head: 8 }), { x: M.x, y: M.y, scale: M.s, ...LPV.me }) + fmP(lpSit({ head: talk ? 6 : 22, tilt: talk ? 4 : 10 }), { x: D.x, y: D.y, scale: D.s, flip: true, ...LPV.do });
     const words = ['그냥…', '요즘 좀 지쳤어', '요즘 좀 지쳤어. 잠도 잘 안 와'][Math.min(2, Math.floor(ph * 3.4))];
-    fx = fmTag(246, 64, words, { s: 7.6, c: '#3a3f46', tx: 250, ty: 80 }) + (ph > .8 ? fmTag(146, 88, '그랬구나. 더 이야기해 줄래?', { s: 7.2, tx: 150, ty: 102 }) : '');
+    fx = fmTag(196, 64, words, { s: 7.6, c: '#3a3f46', tx: 240, ty: 80 }) + (ph > .8 ? fmTag(146, 88, '그랬구나. 더 이야기해 줄래?', { s: 7.2, tx: 150, ty: 102 }) : '');
   } else if (zi === 2) {
     bg = `<rect x="0" y="120" width="400" height="130" fill="#d9cfc0"/><rect x="0" y="120" width="400" height="58" fill="#e6ddcf"/><path d="M0 178 H400 V250 H0 Z" fill="#b59a7a"/><path d="M0 178 H400" stroke="#8e7558" stroke-width="2"/>
       <g><rect x="236" y="98" width="62" height="80" fill="#8a6e58"/><rect x="241" y="103" width="52" height="40" fill="#f1dcae"/><rect x="226" y="82" width="82" height="14" rx="2" fill="#fbfaf6"/>${fmT(267, 92.4, 'Wee클래스', { s: 7.6, w: 800 })}<circle cx="290" cy="142" r="2" fill="#d6cdb8"/></g>
@@ -85,7 +85,7 @@ function lpZone(zi, ph, t) {
     const w = PV.ease(Math.min(1, ph * 1.3)), x = 70 + w * 120;
     const walk = w < .99, pose = walk ? PV.walkPose(t * 6, false) : 'stand';
     who = fmP(pose, { x, y: 236, scale: .8, ...LPV.me }) + fmP(walk ? PV.walkPose(t * 6 + 2, false) : 'idle', { x: x + 34, y: 238, scale: .8, ...LPV.do }) + (w > .95 ? fmP('idle', { x: 276, y: 178, scale: .62, flip: true, ...LPV.wee }) : '');
-    fx = walk ? fmTag(x + 10, 64, '같이 가자. 내가 옆에 있을게', { s: 7.2, tx: x + 4, ty: 90 }) : fmTag(270, 50, '어서 와, 이야기 들을게', { s: 7.2, c: '#2f4f6b', tx: 276, ty: 66 });
+    fx = walk ? fmTag(x + 10, 64, '같이 가자. 내가 옆에 있을게', { s: 7.2, tx: x + 4, ty: 90 }) : fmTag(236, 50, '어서 와, 이야기 들을게', { s: 7.2, c: '#2f4f6b', tx: 272, ty: 66 });
   } else {
     const b = Math.min(1, .2 + ph * .9);
     bg = `<rect width="400" height="250" fill="#463f48"/><rect x="0" y="0" width="400" height="190" fill="#514a54"/><rect x="200" y="30" width="96" height="74" rx="2" fill="#5a4a3c"/><rect x="204" y="34" width="88" height="66" fill="#27304a"/><path d="M248 34 V100 M204 67 H292" stroke="#5a4a3c" stroke-width="3"/>
