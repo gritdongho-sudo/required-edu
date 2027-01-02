@@ -185,11 +185,14 @@ if (typeof HERO === 'object') HERO.election = cover => {
     if (zi !== bz) { bz = zi; s.querySelector('.bg').innerHTML = wall('elh' + zi); }
     let who = '', fx = '';
     if (zi === 0) {
-      const ids = ['bo', 'pe', 'jk', 'bi'], on = Math.min(4, Math.floor(ph * 5));
-      fx = `<g transform="translate(40 40)"><rect x="2" y="3" width="190" height="120" rx="2" fill="#1f160e" opacity=".15"/><rect width="190" height="120" rx="2" fill="#fbfaf6"/>${elT(95, 20, '선거 4원칙', { s: 12, w: 800 })}
-        ${ids.map((id, i) => { const [n, c] = EL_PR[id], x = 26 + (i % 2) * 96, y = 46 + Math.floor(i / 2) * 40; return `<g>${elT(x + 18, y + 4, ['누구나', '한 사람 한 표', '내가 직접', '아무도 몰라요'][i], { s: 7.4, a: 'start', c: '#3a3f46' })}${i < on ? `<g transform="translate(${x} ${y}) rotate(-12)"><circle r="13" fill="none" stroke="${c}" stroke-width="2.4"/>${elT(0, 3, n, { s: 7.6, c, w: 800 })}</g>` : `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#d8d1c3" stroke-dasharray="3 2"/>`}</g>`; }).join('')}</g>`;
-      const sx = 40 + 26 + (Math.min(3, on) % 2) * 96, sy = 40 + 46 + Math.floor(Math.min(3, on) / 2) * 40, bob = Math.abs(Math.sin(ph * 5 * Math.PI)) * 10;
-      who = elDesk(0, 290, 190) + elP(PV.reachTo('stand', { x: 236, y: 238, s: .84, flip: true }, sx + 10, sy - 14 - bob), { x: 236, y: 238, scale: .84, flip: true, ...ELV.me }) + `<g transform="translate(${elF(sx + 6)} ${elF(sy - 18 - bob)})"><rect x="-7" y="-4" width="14" height="6" rx="1.5" fill="${EL_PR[ids[Math.min(3, on)]][1]}"/><rect x="-3" y="-14" width="6" height="10" rx="1.5" fill="#8a6a4e"/></g>`;
+      const ids = ['bo', 'pe', 'jk', 'bi'], st = Math.min(4.99, ph * 5), cur = Math.min(3, Math.floor(st)), f = st - Math.floor(st);
+      const slot = i => [40 + 164, 40 + 44 + i * 24], [ax, ay] = slot(Math.max(0, cur - 1)), [bx, by] = slot(cur);
+      const mv = cur === 0 ? 1 : PV.ease(Math.min(1, f / .4)), press = f > .45 ? Math.sin(Math.min(1, (f - .45) / .35) * Math.PI) : 0;
+      const hx = ax + (bx - ax) * mv, hy = ay + (by - ay) * mv - 22 + press * 14, done = k2 => k2 < cur || (k2 === cur && f > .62) || st >= 4;
+      fx = `<g transform="translate(40 40)"><rect x="2" y="3" width="190" height="136" rx="2" fill="#1f160e" opacity=".15"/><rect width="190" height="136" rx="2" fill="#fbfaf6"/>${elT(95, 20, '선거 4원칙', { s: 12, w: 800 })}
+        ${ids.map((id, i) => { const [n, c] = EL_PR[id], x = 164, y = 44 + i * 24; return `<g>${elT(18, y + 4, ['보통 · 자격 있으면 누구나', '평등 · 한 사람 한 표', '직접 · 내가 직접', '비밀 · 아무도 몰라요'][i], { s: 7.6, a: 'start', c: '#3a3f46' })}${done(i) ? `<g transform="translate(${x} ${y}) rotate(-12)"><circle r="10.5" fill="none" stroke="${c}" stroke-width="2.2"/>${elT(0, 2.6, n, { s: 6.6, c, w: 800 })}</g>` : `<circle cx="${x}" cy="${y}" r="10.5" fill="none" stroke="#d8d1c3" stroke-dasharray="3 2"/>`}</g>`; }).join('')}</g>`;
+      const px = 262;
+      who = elP(PV.reachTo('stand', { x: px, y: 238, s: .84, flip: true }, hx + 6, hy - 12), { x: px, y: 238, scale: .84, flip: true, ...ELV.me }) + `<g transform="translate(${elF(hx)} ${elF(hy)})"><rect x="-8" y="-4" width="16" height="6" rx="1.5" fill="${EL_PR[ids[cur]][1]}"/><rect x="-3.5" y="-15" width="7" height="11" rx="2" fill="#8a6a4e"/></g>`;
     } else if (zi === 1) {
       const peel = Math.min(1, Math.max(0, (ph - .35) / .5));
       fx = `${elCork(24, 34, 256, 140)}${elPoster(38, 46, 0, '도서실 점심 개방')}${elPoster(110, 50, 1, '급식 의견함 만들기', { rot: 2 })}${elPoster(182, 46, 2, '체육대회 종목 투표', { rot: -2 })}
