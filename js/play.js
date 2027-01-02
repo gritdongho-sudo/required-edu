@@ -108,6 +108,7 @@ function person(c, item = '') {
       card: `<rect x="38" y="48" width="18" height="12" rx="2" fill="#dbeafe" stroke="${K}" stroke-width="2.5"/><circle cx="43" cy="54" r="2.4" fill="#93c5fd"/><path d="M47 52h6M47 56h5" stroke="#64748b" stroke-width="1.5"/>`,
       headset: `<path d="M17 22 a15 15 0 0 1 30 0" fill="none" stroke="${K}" stroke-width="3"/><rect x="13" y="18" width="7" height="11" rx="2.5" fill="${K}"/><rect x="44" y="18" width="7" height="11" rx="2.5" fill="${K}"/><path d="M16 29 q2 8 12 8" fill="none" stroke="${K}" stroke-width="2.5"/><circle cx="28" cy="37" r="2" fill="${K}"/>`,
     }[item] || '';
+    if (typeof CPRO === 'object' && CPRO.on()) return CPRO.standing({ pose: 'down', color: CPRO.mute(c), tone: h % 3, hair: (h >> 2) % 4 }).replace('class="cpro-fig"', 'class="fig cpro-fig"').replace(/<\/svg>\s*$/, CPRO.calm(it) + '</svg>');
     const backHair = style === 1 ? `<path d="M17.5 21 q0-16 14.5-16 q14.5 0 14.5 16 v15 q-3 3.5-6.5 0 V25 h-16 v11 q-3.5 3.5-6.5 0z" fill="${hair}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`
       : style === 2 ? `<circle cx="32" cy="6.5" r="5.5" fill="${hair}" stroke="${K}" stroke-width="2.5"/>` : '';
     const fringe = style === 1 ? `<path d="M19.5 20 q1-13 12.5-13 q11.5 0 12.5 13 q-5-6-12.5-6.5 q-7.5.5-12.5 6.5z" fill="${hair}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`
