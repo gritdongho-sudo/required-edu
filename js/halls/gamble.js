@@ -278,7 +278,7 @@ function gbAds(el, done, ctx) {
   const end = () => {
     if (over) return; over = true; A.stop();
     for (let k = i; k < items.length; k++) wrong.push(items[k].bad ? 'missad' : 'overblock');
-    F.say(''); cd.className = 'gb-card'; cd.innerHTML = `<p>${A.lives ? '알림을 다 정리했어요' : '하트를 다 썼어요'}</p>`;
+    F.say(''); cd.className = 'gb-card'; cd.innerHTML = `<p>${A.lives ? '알림을 다 정리했어요' : '기회를 다 썼어요'}</p>`;
     later(el, 600, () => keyCard(F, {
       title: '불법 도박 광고 알아보기',
       points: [
@@ -368,7 +368,7 @@ function gbDebt(el, done, ctx) {
     for (let j = k + 1; j < Q.length; j++) wrong.push(Q[j].key);
     el.querySelector('#tk').hidden = true;
     el.querySelector('#bl').classList.add('melt');
-    F.say(A.lives ? '도와줄 사람이 셋이나 생겼어요. 눈덩이가 멈췄어요' : '하트를 다 썼어요. 그래도 지금이라도 도움을 청하면 멈출 수 있어요', !!A.lives);
+    F.say(A.lives ? '도와줄 사람이 셋이나 생겼어요. 눈덩이가 멈췄어요' : '기회를 다 썼어요. 그래도 지금이라도 도움을 청하면 멈출 수 있어요', !!A.lives);
     const max = 3;
     const g = endGrade(ctx, score, max, [{ grade: 'S', title: '확률을 꿰뚫은 탐정' }, { grade: 'A', title: '함정을 알아챈 탐정' }, { grade: 'B', title: '한 번 더 살펴볼 탐정' }, { grade: 'C', title: '다시 실험할 탐정' }]);
     later(el, 1200, () => caseWave(F, { title: '눈덩이 그다음', skin: 'phone', say: '휴대폰으로 유혹과 협박이 와요. 알맞게 골라요', cases: GB_DEBT_CASES }, w => {
@@ -481,7 +481,7 @@ function gbHunt(el, done, ctx) {
     scene, targets: T, cls: 'hu-page', noteTitle: '수사 노트',
     decoys: { title: '웹툰 제목은 평범한 화면이에요.', toon: '웹툰 그림은 문제가 없어요.', adtag: '"광고"라고 밝힌 표시는 정상이에요. 문제는 광고 내용이에요.', cmt: '댓글 수는 평범한 웹툰 화면이에요.', next: '다음 화 버튼은 평범한 웹툰 화면이에요.' },
     title: '광고 돋보기: 웹툰 속 도박 광고',
-    intro: { e: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 하트가 줄어요.', h: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 6곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 하트가 줄어요.' },
+    intro: { e: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.', h: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 6곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
     say: '광고 속 수상한 문구를 찾아 눌러요', sec: { e: 90, m: 70, h: 60 }, next: '알림 방어전으로',
   });
 }
@@ -594,7 +594,7 @@ function gbStop(el, done, ctx) {
         late: { e: '돈이 오가고 다툼이 생겼어요. 내기 말이 나올 때 "돈은 빼자"고 말해요', m: '판이 커지고 돈 때문에 다툼이 생겼어요. 내기 말이 나올 때 "돈은 빼자"고 말해요' } },
     ],
     title: '충동 멈춤 타이머',
-    intro: { e: '시간이 흘러가요. 표시가 초록 칸에 있을 때 알맞은 행동을 차례대로 눌러요. 틀리면 하트가 줄어요.', m: '시간 막대 위 표시가 움직여요. "한 판 더" 생각이 결제로 이어지기 전에 알맞은 행동을 차례대로 눌러요(숫자 키도 돼요). 틀리거나 때를 놓치면 하트가 줄어요.' },
+    intro: { e: '시간이 흘러가요. 표시가 초록 칸에 있을 때 알맞은 행동을 차례대로 눌러요. 틀리면 기회가 줄어요.', m: '시간 막대 위 표시가 움직여요. "한 판 더" 생각이 결제로 이어지기 전에 알맞은 행동을 차례대로 눌러요(숫자 키도 돼요). 틀리거나 때를 놓치면 기회가 줄어요.' },
     say: '본전 생각이 들 때가 멈출 때예요',
     key: {
       title: '멈출 때를 알아요',

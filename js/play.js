@@ -299,7 +299,7 @@ function decide(el, done, ctx, D) {
 // 게임 머리띠: 하트, 콤보, 시간 막대. 하트는 아래 막대 왼쪽에, 시간 막대는 무대 위쪽에 붙어요.
 function arcade(F, o = {}) {
   const max = o.lives || 3; let lives = max, combo = 0, best = 0, tok = 0, ctok = 0;
-  F.left.innerHTML = `<span class="ar-hearts" role="img" aria-label="남은 하트 ${max}개">${'<i></i>'.repeat(max)}</span><span class="ar-combo"></span>`;
+  F.left.innerHTML = `<span class="ar-hearts" role="img" aria-label="남은 기회 ${max}개">${'<i></i>'.repeat(max)}</span><span class="ar-combo"></span>`;
   const fit = F.scene.querySelector('.el-fit') || F.scene;
   const bar = document.createElement('div'); bar.className = 'ar-time'; bar.hidden = true; bar.innerHTML = '<i></i>'; fit.appendChild(bar);
   const hs = F.left.querySelector('.ar-hearts'), cb = F.left.querySelector('.ar-combo'), bi = bar.querySelector('i');
@@ -317,7 +317,7 @@ function arcade(F, o = {}) {
     miss() {
       api.soft(); lives = Math.max(0, lives - 1);
       hs.querySelectorAll('i').forEach((h, k) => h.classList.toggle('lost', k >= lives));
-      hs.setAttribute('aria-label', `남은 하트 ${lives}개`);
+      hs.setAttribute('aria-label', `남은 기회 ${lives}개`);
       fit.classList.remove('fx-shake'); void fit.offsetWidth; fit.classList.add('fx-shake');
       return lives;
     },
@@ -372,7 +372,7 @@ function arcadeTimerOnly(F) {
   const keep = F.left.innerHTML, a = arcade(F, { lives: 1 }); F.left.innerHTML = keep; return a;
 }
 
-// 돋보기 찾기: 그림이나 종이 속에서 단서를 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄고, 시간 막대가 다 줄면 끝나요.
+// 돋보기 찾기: 그림이나 종이 속에서 단서를 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄고, 시간 막대가 다 줄면 끝나요.
 // H = { scene(그림이나 종이. 안에 .hu-spot 버튼을 넣어도 돼요), spots:[{id,x,y,w,h,label}](그림 위 투명 버튼, %), targets:{id:{n,t}}, decoys:{id:'까닭'},
 //       sec:{e,m,h}, title, intro, say, next, note }
 const HU_MIN = 8;
@@ -433,8 +433,8 @@ function hunt(el, done, ctx, H) {
     if (tried.has(id)) return;
     tried.add(id); b.classList.add('nope'); buzz(false); FX.pop(false); pop(b, { n: '괜찮은 곳이에요', t: H.decoys[id] || '여기는 문제가 없어요' }, 'no');
     note(`<b>괜찮은 곳</b> ${esc(byLv(H.decoys[id] || '여기는 문제가 없어요'))}`, 'no');
-    F.say('여기는 괜찮은 곳이에요. 하트가 하나 줄었어요', false);
-    if (A.miss() <= 0) finish('하트를 모두 썼어요. 놓친 곳을 확인해 봐요');
+    F.say('여기는 괜찮은 곳이에요. 기회가 하나 줄었어요', false);
+    if (A.miss() <= 0) finish('기회를 모두 썼어요. 놓친 곳을 확인해 봐요');
   };
   el.querySelectorAll('.hu-spot').forEach(b => b.onclick = () => tap(b));
   el.querySelector('#hg').onclick = () => finish('찾지 못한 곳을 함께 확인해요');
@@ -504,7 +504,7 @@ function sortRush(el, done, ctx, G) {
   const end = () => {
     if (over) return; over = true; A.stop(); keysOff();
     for (let k = i; k < items.length; k++) wrong.push(items[k].tag || (items[k].left ? 'L' : 'R'));
-    F.say(''); cd.className = 'sr-card'; cd.innerHTML = `<p>${A.lives ? '모두 정리했어요' : '하트를 다 썼어요'}</p>`;
+    F.say(''); cd.className = 'sr-card'; cd.innerHTML = `<p>${A.lives ? '모두 정리했어요' : '기회를 다 썼어요'}</p>`;
     later(el, 600, () => keyCard(F, {
       title: byLv(G.key.title),
       points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
@@ -515,7 +515,7 @@ function sortRush(el, done, ctx, G) {
 }
 
 // 톡톡 잡기 게임: 무대 여기저기 말풍선이 떠요. 잡아야 할 것은 사라지기 전에 누르고, 아닌 것은 그냥 둬요.
-// 잘못 누르거나 놓치면 하트가 줄어요. 시간은 100ms 단위로 세서 움직임 줄이기 설정에서도 똑같이 흘러요.
+// 잘못 누르거나 놓치면 기회가 줄어요. 시간은 100ms 단위로 세서 움직임 줄이기 설정에서도 똑같이 흘러요.
 // G = { cls, deco, items:[{who, t, hit, why, tag, lv}], life:{e,m,h}, gap:{e,m,h}, labs:[누른 수 이름, 지나간 수 이름], pop, title, intro, say, key, next }
 function popRush(el, done, ctx, G) {
   const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5;
@@ -562,7 +562,7 @@ function popRush(el, done, ctx, G) {
     if (over) return; over = true;
     live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
     for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
-    F.say(A.lives ? '끝까지 해냈어요!' : '하트를 다 썼어요');
+    F.say(A.lives ? '끝까지 해냈어요!' : '기회를 다 썼어요');
     later(el, 700, () => keyCard(F, {
       title: byLv(G.key.title),
       points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
@@ -617,7 +617,7 @@ function caseWave(F, o, cb) {
 }
 
 // 슈팅: 세 줄로 카드가 떨어져요. 아래 발사대(또는 카드)를 눌러 그 줄의 맨 아래 카드를 맞혀요.
-// 위험한 카드(hit)는 맞히고, 괜찮은 카드는 바닥까지 내려가게 둬요. 괜찮은 카드를 맞히거나 위험한 카드를 놓치면 하트가 줄어요.
+// 위험한 카드(hit)는 맞히고, 괜찮은 카드는 바닥까지 내려가게 둬요. 괜찮은 카드를 맞히거나 위험한 카드를 놓치면 기회가 줄어요.
 // 오락실 판마다 내 최고 기록. 점수 숫자 하나만 남겨요(로그인했으면 내 계정에, 아니면 이 기기에).
 // 키: req-edu-best:<관 id>:<단계 id>:<학교급>. 단계 id를 모르면 판 제목으로 만든 짧은 값을 써요.
 function arcadeBest(el, ctx, G, score, max) {
@@ -705,7 +705,7 @@ function shooter(el, done, ctx, G) {
     for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
     fit.querySelectorAll('.sh-gun').forEach(g => { g.disabled = true; });
     const rec = arcadeBest(el, ctx, G, score, N);
-    F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 끝까지 지켜 냈어요!' : '') : A.lives ? '끝까지 지켜 냈어요!' : '하트를 다 썼어요', rec.isNew || undefined);
+    F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 끝까지 지켜 냈어요!' : '') : A.lives ? '끝까지 지켜 냈어요!' : '기회를 다 썼어요', rec.isNew || undefined);
     if (rec.isNew) SFX.good();
     later(el, 700, () => keyCard(F, {
       title: byLv(G.key.title),
@@ -718,7 +718,7 @@ function shooter(el, done, ctx, G) {
 }
 
 // 타이밍: 시간 줄 위로 표시가 지나가요. 줄은 구간(흔들림, 멈춤처럼)으로 나뉘어 있어요.
-// 알맞은 때(구간)에 알맞은 행동 단추를 차례대로 눌러요. 때가 틀리거나 행동이 틀리면 하트가 줄고, 줄 끝까지 못 마치면 그 상황은 놓쳐요.
+// 알맞은 때(구간)에 알맞은 행동 단추를 차례대로 눌러요. 때가 틀리거나 행동이 틀리면 기회가 줄고, 줄 끝까지 못 마치면 그 상황은 놓쳐요.
 // G = { cls, title, intro, say, rounds:[{ lv, tag, who, q, sec:{e,m,h}, segs:[{ id, a, b, t, tone:'go'|'stop'|'calm' }],
 //         acts:[{ id, t, why }], steps:[{ act, seg:[구간 id], ok, when }], late }], key:{ title, points }, next }
 // 점수는 바르게 해낸 단계 수예요.
@@ -791,7 +791,7 @@ function timeRush(el, done, ctx, G) {
     if (over) return; over = true; tok++; keysOff();
     for (let q = ri + 1; q < rounds.length; q++) rounds[q].steps.forEach(() => wrong.push(rounds[q].tag || 'late'));
     const rec = arcadeBest(el, ctx, G, score, max);
-    F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 모든 상황을 마쳤어요!' : '') : A.lives ? '모든 상황을 마쳤어요!' : '하트를 다 썼어요', rec.isNew || undefined);
+    F.say(rec.isNew ? '새 기록이에요!' + (A.lives ? ' 모든 상황을 마쳤어요!' : '') : A.lives ? '모든 상황을 마쳤어요!' : '기회를 다 썼어요', rec.isNew || undefined);
     if (rec.isNew) SFX.good();
     later(el, 700, () => keyCard(F, {
       title: byLv(G.key.title),

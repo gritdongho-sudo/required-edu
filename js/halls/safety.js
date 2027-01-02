@@ -54,7 +54,7 @@ HALLS.push({
     { t: '지진엔 몸 보호', b: '흔들릴 때는 책상 아래에서 머리를 보호해요. 흔들림이 멈추면 계단으로 운동장 같은 넓은 곳에 가요.' },
   ],
   stages: [
-    { id: 'hunt', label: '교실 돋보기', title: '수업 전 교실 돋보기', what: '교실에서 불이 나면 위험해지는 곳을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+    { id: 'hunt', label: '교실 돋보기', title: '수업 전 교실 돋보기', what: '교실에서 불이 나면 위험해지는 곳을 시간 안에 찾아 눌러요. 엉뚱한 곳은 기회가 줄어요.',
       run(el, done, ctx) { safetyHunt(el, done, ctx); } },
     { id: 'patrol', label: '점검 순찰', title: '소화기·방화문·비상구 순찰', what: '점검할 곳이 하나씩 나와요. 정상이면 "정상", 고칠 게 있으면 "고쳐요"를 눌러요.',
       run(el, done, ctx) { sqPatrol(el, done, ctx); } },
@@ -300,7 +300,7 @@ function safetyHunt(el, done, ctx) {
     },
     decoys: { sign: '대피 안내도는 꼭 있어야 하는 거예요.', bell: '비상벨은 제자리에 잘 있어요.', clock: '시계는 문제가 없어요.' },
     title: '교실 돋보기: 불나기 전에 고칠 곳',
-    intro: '수업 전 교실을 점검해요. 불이 나면 위험해지는 곳 5곳을 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    intro: '수업 전 교실을 점검해요. 불이 나면 위험해지는 곳 5곳을 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.',
     say: '위험한 곳을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '점검 순찰로',
   });
 }
@@ -519,7 +519,7 @@ function sfTime(el, done, ctx) {
         late: '시간이 지났어요. 흔들릴 땐 몸을 지키고, 멈추면 넓은 곳으로 가요' },
     ],
     title: '지금이 바로 그때!',
-    intro: { e: '시간 막대 위로 표시가 움직여요. 지금 무엇을 해야 할지 보고, 알맞은 단추를 순서대로 눌러요. 틀리면 하트가 줄어요.', m: '시간 막대 위 표시가 움직여요. 초록 칸일 때 해야 할 행동을 순서대로 눌러요(숫자 키도 돼요). 때를 놓치거나 틀리면 하트가 줄어요.' },
+    intro: { e: '시간 막대 위로 표시가 움직여요. 지금 무엇을 해야 할지 보고, 알맞은 단추를 순서대로 눌러요. 틀리면 기회가 줄어요.', m: '시간 막대 위 표시가 움직여요. 초록 칸일 때 해야 할 행동을 순서대로 눌러요(숫자 키도 돼요). 때를 놓치거나 틀리면 기회가 줄어요.' },
     say: '알맞은 때에 알맞은 행동을 눌러요',
     key: {
       title: '때를 맞춘 행동',
@@ -689,7 +689,7 @@ function sqSmoke(el, done, ctx) {
   const tg = (id, set, msg) => { el.querySelector(id).onclick = e => { if (over) return; const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); set(on); paint(); F.say(on ? msg : '다시 풀었어요. 연기 속에서는 켜 둬요', on ? true : undefined); }; };
   tg('#tLow', v => { low = v; }, '몸을 낮췄어요. 연기는 위로 올라가서 아래쪽 공기가 비교적 맑아요');
   tg('#tTow', v => { towel = v; }, '젖은 수건으로 코와 입을 막았어요');
-  const hurt = msg => { const l = A.miss(); F.say(msg, false); if (l <= 0 && !over) stuck('하트를 모두 잃었어요'); };
+  const hurt = msg => { const l = A.miss(); F.say(msg, false); if (l <= 0 && !over) stuck('기회를 모두 썼어요'); };
   const trapped = () => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dr, dc]) => { const r = pr + dr, c = pc + dc; return !open(r, c) || at(r, c) === 'V' || lvAt(r, c) === 2; });
   const move = (r, c) => {
     if (over) return;
@@ -763,7 +763,7 @@ function sqDoorArt(d, rev) {
   </svg>`;
 }
 
-// 스테이지 2. 문손잡이: 문마다 먼저 손등으로 손잡이를 대 보고(1단계), 열지 다른 길로 갈지 정해요(2단계). 시간 막대가 다 줄면 하트가 줄어요. 키보드 1·2.
+// 스테이지 2. 문손잡이: 문마다 먼저 손등으로 손잡이를 대 보고(1단계), 열지 다른 길로 갈지 정해요(2단계). 시간 막대가 다 줄면 기회가 줄어요. 키보드 1·2.
 function sqDoor(el, done, ctx) {
   const list = shuffle(pickLv([
     { id: 'd1', n: '교실 뒷문', hot: 0, smoke: 0 },
@@ -841,7 +841,7 @@ function sqDoor(el, done, ctx) {
     if (l <= 0) return gameOver();
     next(2400);
   };
-  const gameOver = () => { ended = true; A.stop(); clear(); F.say('하트를 모두 잃었어요. 남은 문은 다시 도전에서 연습해요', false); later(el, 1700, end); };
+  const gameOver = () => { ended = true; A.stop(); clear(); F.say('기회를 모두 썼어요. 남은 문은 다시 도전에서 연습해요', false); later(el, 1700, end); };
   const end = () => {
     ended = true; clear(); F.say('');
     const max = list.length * 2;

@@ -53,7 +53,7 @@ HALLS.push({
     { t: '증거와 신고', b: '날짜와 이름이 보이게 캡처하고, 언제, 어디서, 누가, 무엇을 했는지 적어요. 117 전화나 문자 #0117, 담임 선생님, Wee클래스에 알려요.' },
   ],
   stages: [
-    { id: 'hunt', label: '교실 돋보기', title: '교실 돋보기: 괴롭힘 흔적 찾기', what: '교실 그림에서 지호가 겪는 괴롭힘의 흔적을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+    { id: 'hunt', label: '교실 돋보기', title: '교실 돋보기: 괴롭힘 흔적 찾기', what: '교실 그림에서 지호가 겪는 괴롭힘의 흔적을 시간 안에 찾아 눌러요. 엉뚱한 곳은 기회가 줄어요.',
       run(el, done, ctx) { violenceHunt(el, done, ctx); } },
     { id: 'sort', label: '유형 분류함', title: '학교폭력 유형 분류함', what: '사건 카드가 하나씩 와요. 시간 안에 알맞은 유형 칸으로 끌어다 놓거나 칸을 눌러요.',
       run(el, done, ctx) { violenceSort(el, done, ctx); } },
@@ -160,7 +160,7 @@ function violenceChat(el, done, ctx) {
     F.say(`멈추자는 한마디에 놀림 ${cut}개가 올라오지 않았어요`, true);
     if (!live && sent >= q.length) later(el, 700, end);
   };
-  const gameOver = () => { F.say('하트를 다 썼어요. 남은 메시지는 여기서 멈춰요', false); end(); };
+  const gameOver = () => { F.say('기회를 다 썼어요. 남은 메시지는 여기서 멈춰요', false); end(); };
   const end = () => {
     if (over) return; over = true; gauge(); A.stop();
     const badSeen = BAD.length;
@@ -226,7 +226,7 @@ function violenceClass(el, done, ctx) {
     b.onclick = () => {
       if (fin || over) return; fin = true; b.disabled = true;
       if (x.hurt) { score++; A.hit(); buzz(true); b.classList.add('pop'); F.say('막았어요! 상처 주는 말이 닿지 않았어요', true); }
-      else { A.miss(); buzz(false); b.classList.add('oops'); wrong.push('kind-' + KIND.indexOf(x)); F.say('힘이 되는 말이었어요. 지호에게 닿게 둬요', false); if (!A.lives) { F.say('하트를 다 썼어요', false); end(); } }
+      else { A.miss(); buzz(false); b.classList.add('oops'); wrong.push('kind-' + KIND.indexOf(x)); F.say('힘이 되는 말이었어요. 지호에게 닿게 둬요', false); if (!A.lives) { F.say('기회를 다 썼어요', false); end(); } }
       later(el, 400, () => b.remove()); settle();
     };
     later(b, SPD[1], () => {
@@ -332,7 +332,7 @@ function violenceCall(el, done, ctx) {
     } else {
       buzz(false); d.classList.remove('fx-shake'); void d.offsetWidth; d.classList.add('fx-shake');
       wrong.push('extra-' + cards.indexOf(c)); F.say(c.why, false);
-      if (!A.miss()) { F.say('하트를 다 썼어요', false); end(); }
+      if (!A.miss()) { F.say('기회를 다 썼어요', false); end(); }
     }
   };
   onKey(el, e => { if (e.code === 'Space' && phase === 2 && !over && !el.querySelector('#sy').hidden) { e.preventDefault(); say(); } });
@@ -464,7 +464,7 @@ function violenceHunt(el, done, ctx) {
     ],
     decoys: { window: '창밖 운동장 풍경은 평범해요.', board: '당번과 시간표를 적은 칠판은 평범한 교실 모습이에요.', plant: '교실 화분은 문제가 없어요.' },
     title: '교실 돋보기: 괴롭힘 흔적 찾기',
-    intro: { e: '3월 둘째 주 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.', m: '3월 둘째 주 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 하트가 줄어요.' },
+    intro: { e: '3월 둘째 주 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.', m: '3월 둘째 주 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
     say: '괴롭힘의 흔적을 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
   });
 }
@@ -588,7 +588,7 @@ function violenceTime(el, done, ctx) {
         late: '시간이 지났어요. 캡처, 차단, 알리기 순서를 기억해요' },
     ],
     title: '그 순간, 이렇게',
-    intro: { e: '시간 막대 위로 표시가 움직여요. 지금이 어떤 때인지 보고, 알맞은 단추를 순서대로 눌러요. 틀리면 하트가 줄어요.', m: '시간 막대 위 표시가 움직여요. 괴롭힘이 벌어지는 때와 멈춘 뒤에 할 일이 달라요. 알맞은 때에 알맞은 행동을 순서대로 눌러요(숫자 키도 돼요). 때를 놓치거나 틀리면 하트가 줄어요.' },
+    intro: { e: '시간 막대 위로 표시가 움직여요. 지금이 어떤 때인지 보고, 알맞은 단추를 순서대로 눌러요. 틀리면 기회가 줄어요.', m: '시간 막대 위 표시가 움직여요. 괴롭힘이 벌어지는 때와 멈춘 뒤에 할 일이 달라요. 알맞은 때에 알맞은 행동을 순서대로 눌러요(숫자 키도 돼요). 때를 놓치거나 틀리면 기회가 줄어요.' },
     say: '지금이 어떤 때인지 보고 눌러요',
     key: {
       title: '그 순간, 나를 지키며 돕는 순서',
@@ -744,7 +744,7 @@ function violenceSort(el, done, ctx) {
       note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보 · 반 온도 ${ctx.state.temp}도`, next: '다음 라운드로' },
       () => done({ score, max: items.length, wrong, skipEnd: true }));
   };
-  startPad(F, '학교폭력 유형 분류함', '3월에 우리 반에서 본 일이 카드로 와요. 시간 안에 알맞은 유형 칸으로 끌어다 놓거나 칸을 눌러요. 틀리면 하트가 줄고 반 온도가 올라가요.', show);
+  startPad(F, '학교폭력 유형 분류함', '3월에 우리 반에서 본 일이 카드로 와요. 시간 안에 알맞은 유형 칸으로 끌어다 놓거나 칸을 눌러요. 틀리면 기회가 줄고 반 온도가 올라가요.', show);
 }
 
 // 스테이지 2. 체육대회 온도 지도: 운동장 여섯 곳이 차례로 뜨거워져요. 빨개진 곳을 눌러 알맞은 행동을 골라 식혀요.
@@ -839,7 +839,7 @@ function violenceMap(el, done, ctx) {
     if (over || act[me.ev.z] !== me) return;
     delete act[me.ev.z]; closePan();
     if (o.ok) { score++; A.hit(); buzz(true); temp(-4); cool(me.ev.z, 'cool'); FX.pop(true, '식었어요!'); F.say(o.why, true); }
-    else { A.miss(); buzz(false); temp(6); wrong.push('mp-' + me.ev.id); miss.add(me.ev.tag); cool(me.ev.z, 'late'); F.say(`${o.why}. 바른 행동: ${me.ev.opts.find(x => x.ok).t}`, false); if (!A.lives) { F.say('하트를 다 썼어요. 남은 일은 선생님이 맡았어요', false); return end(); } }
+    else { A.miss(); buzz(false); temp(6); wrong.push('mp-' + me.ev.id); miss.add(me.ev.tag); cool(me.ev.z, 'late'); F.say(`${o.why}. 바른 행동: ${me.ev.opts.find(x => x.ok).t}`, false); if (!A.lives) { F.say('기회를 다 썼어요. 남은 일은 선생님이 맡았어요', false); return end(); } }
     check();
   };
   const show = z => {
@@ -883,7 +883,7 @@ function violenceMap(el, done, ctx) {
 }
 
 // 스테이지 3. 힘이 되는 메시지: 말 조각을 골라 칸에 넣어 메시지를 만들어요. 조각을 누르고 칸을 누르거나, 칸으로 끌어다 놓아요.
-// 피해 친구를 탓하거나 복수를 부추기는 조각은 하트가 줄어요. 올린 친구에게는 짧고 분명하게, 겁주지 않고 말해요.
+// 피해 친구를 탓하거나 복수를 부추기는 조각은 기회가 줄어요. 올린 친구에게는 짧고 분명하게, 겁주지 않고 말해요.
 function violenceDM(el, done, ctx) {
   const MSG = [
     { to: '지호', c: '#f59e0b', item: 'sad', reply: '고마워. 사실 너무 무서웠어. 내일 같이 가자',
@@ -937,7 +937,7 @@ function violenceDM(el, done, ctx) {
     if (!c.k) {
       b.disabled = true; b.classList.add('no'); badHit++; wrong.push('dm-bad'); buzz(false);
       F.say(c.why, false);
-      if (!A.miss()) { F.say('하트를 다 썼어요', false); return finishMsg(true); }
+      if (!A.miss()) { F.say('기회를 다 썼어요', false); return finishMsg(true); }
       return;
     }
     if (filled[k]) { SFX.mid(); F.say(`"${SN[k]}" 칸은 이미 찼어요. 빈 칸에 넣어요`); return; }
@@ -993,7 +993,7 @@ function violenceDM(el, done, ctx) {
       note: `점수 ${score} / ${max} · 최고 ${A.best} 콤보`, next: '다음 라운드로' },
       () => done({ score, max, wrong, skipEnd: true }));
   };
-  startPad(F, '힘이 되는 메시지', '단톡방 일 다음, 지호와 사진을 올린 친구에게 개인 메시지를 보내요. 말 조각을 골라 알맞은 칸에 넣어요. 상처 주는 조각을 넣으면 하트가 줄어요.', show);
+  startPad(F, '힘이 되는 메시지', '단톡방 일 다음, 지호와 사진을 올린 친구에게 개인 메시지를 보내요. 말 조각을 골라 알맞은 칸에 넣어요. 상처 주는 조각을 넣으면 기회가 줄어요.', show);
 }
 
 // 스테이지 4. 진짜 사과 고치기: 민재가 쓴 사과 편지에서 진짜 사과가 아닌 문장을 눌러 빼요. 그다음 지킬 수 있는 약속만 붙여요.

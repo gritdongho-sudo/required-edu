@@ -270,7 +270,7 @@ const ANAT = (() => {
     function drawSection(x, y, w, h) {
       c.save(); c.translate(x, y);
       panel(w, h, w < 210 ? '가슴 단면' : '가슴 단면 (발 쪽에서 본 모습)');
-      const cx = w * 0.56, rx = Math.max(16, Math.min(w * 0.38, 96, (h - 60) / 1.25)), ry = rx * 0.6, cy = Math.max(30 + ry, Math.min(h - ry - 16, 48 + (h - 48) * 0.6));
+      const LM = 48, rx = Math.max(16, Math.min(w * 0.38, 96, (h - 60) / 1.25, (w - LM - 8) / 2)), cx = Math.max(w * 0.56, LM + rx), ry = rx * 0.6, cy = Math.max(30 + ry, Math.min(h - ry - 16, 48 + (h - 48) * 0.6));
       const px = (2 * ry) / 20; // 가슴 앞뒤 두께를 약 20cm로 잡아요
       const D = st.depth * px, y0 = cy - ry;
       const wall = th => D * Math.exp(-Math.pow((th + Math.PI / 2) / 0.62, 2));
@@ -341,10 +341,10 @@ const ANAT = (() => {
       c.beginPath(); c.moveTo(cx - 20, hy - 9); c.bezierCurveTo(cx - 10, hy - 11, cx + 10, hy - 11, cx + 20, hy - 9); c.stroke();
       for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(cx + i * 7, hy - 21); c.lineTo(cx + i * 7, hy - 12); c.stroke(); }
       // 깊이 자(0~6cm)와 약 5cm 띠, 지금 깊이 표시
-      const rx0 = 16;
+      const rx0 = 14;
       c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(rx0, y0); c.lineTo(rx0, y0 + px * 6); c.stroke();
       c.font = '500 10px Pretendard, system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.62)'; c.textBaseline = 'middle'; c.textAlign = 'left';
-      for (let i = 0; i <= 6; i++) { const yy = y0 + i * px; c.beginPath(); c.moveTo(rx0, yy); c.lineTo(rx0 + (i % 5 ? 3 : 7), yy); c.stroke(); if (i === 0 || i === 5) c.fillText(i + 'cm', rx0 + 10, yy); }
+      for (let i = 0; i <= 6; i++) { const yy = y0 + i * px; c.beginPath(); c.moveTo(rx0, yy); c.lineTo(rx0 + (i % 5 ? 3 : 7), yy); c.stroke(); if (i === 5 || (i === 0 && px * 5 >= 16)) c.fillText(i + 'cm', rx0 + 10, yy); }
       c.fillStyle = 'rgba(143,214,168,.28)'; c.fillRect(rx0 - 3, y0 + px * 4.6, 10, px * 0.8);
       c.fillStyle = '#fff'; c.beginPath(); c.moveTo(rx0 - 2, y0 + D); c.lineTo(rx0 - 8, y0 + D - 4); c.lineTo(rx0 - 8, y0 + D + 4); c.closePath(); c.fill();
       c.fillStyle = 'rgba(255,255,255,.45)'; c.textAlign = 'right'; c.fillText('등', w - 10, h - 10);

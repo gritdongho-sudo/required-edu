@@ -60,7 +60,7 @@ HALLS.push({
     { t: '자동심장충격기', b: '켜고, 그림대로 패드를 붙이고, 분석과 충격 때는 모두 물러나요. 충격 뒤에는 바로 다시 가슴압박이에요.' },
   ],
   stages: [
-    { id: 'hunt', label: '체육관 돋보기', title: '체육관 돋보기', what: '운동 전에 체육관에서 응급 상황에 필요한 것을 시간 안에 찾아 눌러요. 엉뚱한 곳은 하트가 줄어요.',
+    { id: 'hunt', label: '체육관 돋보기', title: '체육관 돋보기', what: '운동 전에 체육관에서 응급 상황에 필요한 것을 시간 안에 찾아 눌러요. 엉뚱한 곳은 기회가 줄어요.',
       run(el, done, ctx) { cprHunt(el, done, ctx); } },
     { id: 'call', label: '도움 요청', title: '사람이 쓰러졌어요', what: '쓰러진 분의 반응을 확인하고, 주변 사람을 콕 집어 119와 자동심장충격기를 부탁해요.',
       run(el, done, ctx) { cprCall(el, done, ctx); } },
@@ -74,7 +74,7 @@ HALLS.push({
       run(el, done, ctx) { cqVoice(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 공원에서 생긴 일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
       run(el, done, ctx) { decide(el, done, ctx, CPR_DC); } },
-    { id: 'triage', label: '응급 천막', title: '응급 천막 분류 작전', what: '천막에 찾아온 사람을 보고, 시간 안에 알맞은 응급처치 단추를 눌러요. 틀리면 하트가 줄어요.',
+    { id: 'triage', label: '응급 천막', title: '응급 천막 분류 작전', what: '천막에 찾아온 사람을 보고, 시간 안에 알맞은 응급처치 단추를 눌러요. 틀리면 기회가 줄어요.',
       run(el, done, ctx) { cqTriage(el, done, ctx); } },
     { id: 'choke', label: '목 막힘 구조', title: '목에 걸렸어요!', what: '기침할 수 있는지 보고, 등 두드리기 5번과 배 밀어내기 5번을 정확히 세며 번갈아 해요.',
       run(el, done, ctx) { cqChoke(el, done, ctx); } },
@@ -271,7 +271,7 @@ function cprHunt(el, done, ctx) {
     },
     decoys: { ball: '농구공은 응급 준비와 상관없어요.', score: '점수판은 응급 준비와 상관없어요.', water: '쓰러져 반응이 없는 사람에게 물을 먹이면 안 돼요.' },
     title: '체육관 돋보기: 응급 상황에 필요한 것',
-    intro: '운동 전에 체육관을 둘러봐요. 사람이 쓰러지면 꼭 필요한 것 5가지를 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 하트가 줄어요.',
+    intro: '운동 전에 체육관을 둘러봐요. 사람이 쓰러지면 꼭 필요한 것 5가지를 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.',
     say: '응급 상황에 필요한 것을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '경기 시작',
   });
 }
@@ -688,7 +688,8 @@ function cqPads(el, done, ctx) {
   const paint = () => {
     const c = cases[i];
     pb.style.setProperty('--rot', c.rot + 'deg');
-    pb.innerHTML = cqPadArt(c, st) + CQ_SPOTS.map(s => `<button class="cpq-spot${st.on[s.id] ? ' on' : ''}" data-s="${s.id}" style="left:${s.x}%;top:${s.y}%" aria-label="붙일 곳 후보: ${s.n}${st.on[s.id] ? `, ${st.on[s.id]}번 패드 붙임` : ''}">${st.on[s.id] ? `<i>${st.on[s.id]}</i>` : ''}</button>`).join('');
+    const PX = CPRO.on() ? { rside: [33, 58], lside: [67, 58] } : {};
+    pb.innerHTML = cqPadArt(c, st) + CQ_SPOTS.map(s => `<button class="cpq-spot${st.on[s.id] ? ' on' : ''}" data-s="${s.id}" style="left:${(PX[s.id] || [s.x])[0]}%;top:${(PX[s.id] || [0, s.y])[1]}%" aria-label="붙일 곳 후보: ${s.n}${st.on[s.id] ? `, ${st.on[s.id]}번 패드 붙임` : ''}">${st.on[s.id] ? `<i>${st.on[s.id]}</i>` : ''}</button>`).join('');
     pb.querySelectorAll('.cpq-spot').forEach(b => b.onclick = () => put(b.dataset.s, b));
     el.querySelectorAll('.cpq-ptok').forEach(t => { const n = +t.dataset.n; t.disabled = n <= st.placed || n !== st.placed + 1; t.classList.toggle('now', n === st.placed + 1); t.classList.toggle('used', n <= st.placed); });
   };
@@ -852,7 +853,7 @@ function cqActIcon(id) {
 }
 
 // ---- 스테이지 4. 응급 천막 분류 작전 ----
-// 천막에 사람이 한 명씩 와요. 시간 막대가 줄기 전에 알맞은 응급처치 단추를 눌러요. 틀리거나 늦으면 하트가 줄어요. 키보드 1~6.
+// 천막에 사람이 한 명씩 와요. 시간 막대가 줄기 전에 알맞은 응급처치 단추를 눌러요. 틀리거나 늦으면 기회가 줄어요. 키보드 1~6.
 // 근거: 소방청 응급처치 카드뉴스(지혈·코피·기도 막힘), 소방청 「화상, 응급처치의 중요성」(찬물로 식히기, 물집 터뜨리지 않기).
 const CQ_TOOLS = [
   { id: 'press', t: '깨끗한 천으로 꾹 누르기', c: '#fecaca' },
