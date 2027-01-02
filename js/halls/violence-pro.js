@@ -32,17 +32,17 @@ function vpHuntArt() {
     ${vpT(122, 80, '3월 12일 (목)', { s: 7.4, c: '#dfe8e2', a: 'start' })}${vpT(122, 94, '당번: 하은', { s: 7.4, c: '#dfe8e2', a: 'start' })}${vpT(122, 106, '5교시 체육 · 운동장', { s: 6.6, c: '#b9cdc4', a: 'start' })}
     ${[PV.desk(.2, .78), PV.desk(.5, .78), PV.desk(.8, .78)].join('')}`;
   const kids = `<g class="vph-kids">${vpP(PV.reachTo('stand', { x: 104, y: 204, s: .66 }, 150, 150), { x: 104, y: 204, scale: .66, ...VPV.junseo })}${vpP('arms', { x: 130, y: 206, scale: .65, flip: true, ...VPV.kids[2] })}
-      <g class="vph-wh"><rect x="50" y="84" width="58" height="18" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/><path d="M92 101 l4 7 l3 -7 Z" fill="#fbfaf7"/>${vpT(79, 96.5, '수군수군', { s: 8, c: '#6b5f55', w: 700 })}</g></g>`;
+      <g class="vph-wh"><rect x="50" y="70" width="58" height="18" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/><path d="M92 87 l4 7 l3 -7 Z" fill="#fbfaf7"/>${vpT(79, 82.5, '수군수군', { s: 8, c: '#6b5f55', w: 700 })}</g></g>`;
   const mid = PV.desk(.22, .46) + PV.desk(.5, .46) + PV.desk(.78, .46);
   const jiho = vpP({ hip: [0, -48], tilt: 18, head: 34, nf: [40, -4], ff: [36, -4], nh: [30, -86], fh: [24, -84], item: 'phone', chair: true }, { x: dx + 56, y: dy - 8, scale: ds * .86, flip: true, ...VPV.jiho });
   const O = [
     { id: 'scribble', x: dx - 44, y: top - 14, w: 46, h: 18, label: '지호 책상 위 글씨', art: `<g transform="rotate(-4 ${vpF(dx - 22)} ${vpF(top - 5)})">${vpT(dx - 22, top - 2, '흘림이 ㅋㅋ', { s: 10, c: '#b2392e', w: 800 })}</g>` },
     { id: 'errand', x: dx + 2, y: top - 38, w: 36, h: 36, label: '지호 책상 위 노란 쪽지', art: `<g transform="rotate(6 ${vpF(dx + 20)} ${vpF(top - 20)})"><rect x="${vpF(dx + 4)}" y="${vpF(top - 36)}" width="32" height="30" fill="#f4d66a"/><rect x="${vpF(dx + 4)}" y="${vpF(top - 36)}" width="32" height="5" fill="#e3c155"/>${vpT(dx + 20, top - 21, '빵 사 와', { s: 6.6, w: 700 })}${vpT(dx + 20, top - 11, '안 오면 알지?', { s: 5.6, c: '#a33a2e', w: 700 })}</g>` },
-    { id: 'kick', x: 130, y: 122, w: 96, h: 34, label: '지호의 휴대폰 알림', art: `<g class="vph-toast"><g transform="translate(8 0)"><rect x="124" y="124" width="92" height="30" rx="7" fill="#fff" opacity=".97"/><rect x="129" y="129" width="9" height="9" rx="2.5" fill="#f2d648"/>${vpT(142, 136, '반 단톡방 · 방금', { s: 6, c: '#6b7280', a: 'start' })}${vpT(129, 148, '준서 님이 지호 님을 내보냈어요', { s: 6.4, c: '#a33a2e', w: 700, a: 'start' })}<path d="M204 154 l8 10 l-1 -10 Z" fill="#fff"/></g></g>` },
+    { id: 'kick', x: 278, y: 126, w: 96, h: 34, label: '지호의 휴대폰 알림', art: `<g class="vph-toast"><g transform="translate(156 4)"><rect x="124" y="124" width="92" height="30" rx="7" fill="#fff" opacity=".97"/><rect x="129" y="129" width="9" height="9" rx="2.5" fill="#f2d648"/>${vpT(142, 136, '반 단톡방 · 방금', { s: 6, c: '#6b7280', a: 'start' })}${vpT(129, 148, '준서 님이 지호 님을 내보냈어요', { s: 6.4, c: '#a33a2e', w: 700, a: 'start' })}<path d="M124 134 l-9 5 l9 5 Z" fill="#fff"/></g></g>` },
     { id: 'alone', x: 240, y: 62, w: 56, h: 54, label: '벽에 붙은 모둠 자리표', art: `<g><rect x="242" y="64" width="52" height="50" fill="url(#${g}pap)"/><circle cx="268" cy="67" r="2" fill="#c9503f"/>${vpT(268, 77, '2모둠 자리표', { s: 6.4, w: 700 })}${vpT(250, 89, '하은 · 준서', { s: 5.8, c: '#3b3f46', a: 'start' })}${vpT(250, 99, '민재', { s: 5.8, c: '#3b3f46', a: 'start' })}${vpT(250, 109, '지호', { s: 5.8, c: '#9aa0a6', a: 'start' })}<path d="M248 107 h18" stroke="#b2392e" stroke-width="1.6"/></g>` },
     { id: 'bag', x: 30, y: 176, w: 56, h: 60, label: '쓰레기통 옆 가방', art: `<g><ellipse cx="58" cy="232" rx="30" ry="5" fill="#2f2a24" opacity=".22"/><path d="M40 196 h30 l-4 36 h-22 Z" fill="#8f979f"/><ellipse cx="55" cy="196" rx="15" ry="3.6" fill="#6f777f"/><path d="M44 204 v24 M55 204 v26 M66 204 v24" stroke="#7c848c" stroke-width="1"/>
         <g transform="rotate(-18 52 190)"><rect x="40" y="176" width="28" height="26" rx="6" fill="#c56a3c"/><rect x="40" y="176" width="28" height="8" rx="4" fill="#ad5a30"/><path d="M47 176 q7 -9 14 0" fill="none" stroke="#8c4a27" stroke-width="2.4"/><rect x="52" y="188" width="14" height="8" rx="1.5" fill="#fff"/>${vpT(59, 194, '지호', { s: 5.4, w: 700 })}</g></g>` },
-    { id: 'window', x: 316, y: 48, w: 58, h: 112, label: '창문' },
+    { id: 'window', x: 316, y: 46, w: 58, h: 76, label: '창문' },
     { id: 'board', x: 110, y: 62, w: 124, h: 56, label: '칠판' },
     { id: 'plant', x: 340, y: 178, w: 46, h: 62, label: '교실 화분', art: `<g><ellipse cx="362" cy="236" rx="20" ry="4" fill="#2f2a24" opacity=".2"/><path d="M350 206 h24 l-4 30 h-16 Z" fill="#b9744a"/><rect x="348" y="202" width="28" height="6" rx="2" fill="#a0613b"/><path d="M362 204 C350 190 344 180 350 170 C356 180 360 190 362 204 M362 204 C372 188 380 182 376 172 C368 180 364 190 362 204 M362 204 C362 188 366 178 362 166 C358 178 360 190 362 204" fill="#6f9a5e"/></g>` },
   ];
@@ -542,7 +542,7 @@ function vdcScene() {
     react(id, c) {
       const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
       if (id === 'n1') {
-        if (good) { Object.assign(me, { gx: 156, sp: 90, then: m => { m.pose = PV.reachTo('stand', m, 196, 150); S.fx = talk(m, '"점심 같이 먹을래?"'); later(svg, 900, () => { a.jh.pose = Object.assign({}, SIT, { head: -6 }); S.fx = note('지호가 오랜만에 웃었어요'); }); } }); }
+        if (good) { Object.assign(me, { gx: 156, sp: 90, then: m => { m.pose = Object.assign({}, SIT, { head: 6, nh: [30, -92], fh: [24, -88] }); m.y = 218; m.s = .76; S.fx = talk(m, '"점심 같이 먹을래?"'); later(svg, 900, () => { a.jh.pose = Object.assign({}, SIT, { head: -6 }); S.fx = note('지호가 오랜만에 웃었어요'); }); } }); }
         else if (bad) { me.pose = 'point'; S.fx = talk(me, '"너도 좀 바뀌어야지"', '#a33a2e'); later(svg, 1100, () => { a.jh.pose = Object.assign({}, SIT, { head: 40, tilt: 22 }); S.gdim = .22; S.fx = note('지호가 고개를 숙였어요', '#a33a2e'); }); }
         else { me.pose = 'arms'; S.fx = note('지호는 오늘도 혼자 점심을 먹었어요', '#8a5a0b'); later(svg, 800, () => { S.gdim = .12; }); }
       }
