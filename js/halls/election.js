@@ -705,12 +705,13 @@ function electionRoll(el, done, ctx) {
   const SEC = byLv({ e: 16, m: 13, h: 11 });
   let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set();
   const rollHtml = () => roll.map(r => `<li class="${r.signed ? 'sg' : ''}${r.newbie ? ' nb' : ''}" data-no="${r.no}"><span>${r.no}</span><b>${r.name}</b><i>${r.signed ? '서명' : ''}</i></li>`).join('');
-  const F = elFrame(el, `<div class="el-fit rl">
+  const RL = `<div class="el-fit rl">
       <div class="rl-book"><p class="rl-h">선거인명부 · ${cls}</p><ol id="rb">${rollHtml()}</ol></div>
       <div class="rl-desk"><p class="rl-q" id="rq"></p><div class="rl-who" id="rw"></div>
         <div class="rl-act" id="ra"><button class="btn primary" id="give" disabled>투표지 주기</button><button class="btn" id="back" disabled>돌려보내기</button></div>
         <div class="rl-why" id="ry" hidden></div></div>
-    </div>`);
+    </div>`;
+  const F = typeof elOn === 'function' && elOn() ? elRollFrame(el, RL) : elFrame(el, RL);
   const A = arcade(F, { lives: 3 });
   const rw = el.querySelector('#rw'), give = el.querySelector('#give'), back = el.querySelector('#back'), ry = el.querySelector('#ry');
   const show = () => {

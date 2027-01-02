@@ -408,3 +408,65 @@ function elBoardFrame(el, inner, left, posters) {
   });
   return F;
 }
+
+// ---- 3-1. 명부 확인: 책상 위 선거인명부, 줄 선 친구와 학생증. 버튼은 장면 밖 ----
+const elLookOf = name => { let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const k = ELV.kids[h % ELV.kids.length]; return Object.assign({}, k, { tone: h % 3, hair: (h >> 3) % 4 }); };
+const elFace = (x, y, w, look) => `<svg x="${elF(x)}" y="${elF(y)}" width="${w}" height="${w}" viewBox="-17 -100 34 34" overflow="hidden"><rect x="-17" y="-100" width="34" height="34" fill="#e3ddd1"/>${elP('stand', Object.assign({ x: -2, y: -16, scale: .42 }, look))}</svg>`;
+function elRollFrame(el, inner) {
+  const F = gpFrame(el, `<defs><linearGradient id="elrw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elrl" cx=".3" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world"><rect width="400" height="250" fill="url(#elrw)"/><path d="M0 196 H400 V250 H0 Z" fill="#b89b78"/><path d="M0 196 H400" stroke="#9c8466" stroke-width="2"/>
+      ${elBooth(378, 200, .8)}<g class="elr-q"></g><g class="elr-who"></g>
+      <rect x="30" y="172" width="230" height="8" rx="1.5" fill="#a98562"/><rect x="30" y="172" width="230" height="2.2" fill="#c4a27c"/><rect x="36" y="180" width="218" height="52" fill="#8a6a4e"/>
+      <g class="elr-book"></g><g class="elr-card"></g><g class="elr-fx"></g><rect width="400" height="250" fill="url(#elrl)" pointer-events="none"/></g>`, '', 'elr');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '투표소 입구. 책상 위에 선거인명부가 펼쳐져 있고, 친구가 학생증을 내밀어요');
+  const P = gpPanel(F, `<div class="rp-sr">${inner}</div>`, 'elr-pn');
+  ['.rl-q', '.rl-act', '.rl-why'].forEach(s => { const n = P.querySelector(s); if (n) P.appendChild(n); });
+  const rb = P.querySelector('#rb'), rw = P.querySelector('#rw'), title = (P.querySelector('.rl-h') || {}).textContent || '선거인명부';
+  let cur = '', who = null, state = '', t0 = 0, last = 0, curT = 0, card = null, bub = '';
+  const book = () => {
+    const L = [...rb.querySelectorAll('li')].map(li => ({ no: li.dataset.no, name: (li.querySelector('b') || {}).textContent || '', sg: li.classList.contains('sg'), now: li.classList.contains('now'), nb: li.classList.contains('nb') }));
+    const page = (x, rows) => rows.map((r, j) => { const y = 52 + j * 26; return `<g>${r.now ? `<rect x="${x + 2}" y="${y - 12}" width="84" height="22" fill="#f1e3a8"/>` : ''}${elT(x + 8, y + 3, r.no, { s: 8, c: '#6b7280', a: 'start', w: 700 })}${elT(x + 24, y + 3, r.name, { s: 9.4, a: 'start', w: 700 })}${r.nb ? elT(x + 24, y + 11, '전학 옴', { s: 5.6, c: '#8a6a4e', a: 'start' }) : ''}<rect x="${x + 64}" y="${y - 8}" width="20" height="14" fill="none" stroke="#cfc7b8" stroke-width=".7"/>${r.sg ? `<path d="M${x + 66} ${y + 2} q3 -8 6 -2 t6 -1 t4 -3" stroke="#2f4f6b" stroke-width="1.2" fill="none" stroke-dasharray="${r.now ? elF(Math.min(1, (curT - t0) / .6) * 30) + ' 30' : 'none'}"/>` : ''}<path d="M${x + 6} ${y + 10} H${x + 86}" stroke="#e6e0d4" stroke-width=".6"/></g>`; }).join('');
+    return `<g transform="translate(40 24)"><rect x="-4" y="6" width="196" height="144" rx="3" fill="#1f160e" opacity=".15"/><rect x="-2" y="0" width="192" height="144" rx="3" fill="#5a4b3c"/><rect x="2" y="4" width="92" height="136" fill="#fbf8f0"/><rect x="94" y="4" width="92" height="136" fill="#f7f3ea"/><path d="M94 4 V140" stroke="#d8d0c0"/>${elT(94, 22, title, { s: 8.6, w: 800 })}${page(2, L.slice(0, 4))}${page(94, L.slice(4, 8))}</g>`;
+  };
+  const readCard = () => {
+    const dd = [...rw.querySelectorAll('dd')].map(d => d.textContent), ph = rw.querySelector('.rl-photo'), sm = rw.querySelector('small');
+    const by = sm ? sm.textContent.replace(/.*:\s*/, '') : '';
+    return { name: dd[0] || '', no: dd[1] || '', proxy: by, q: ph && ph.textContent.trim() === '?', say: (rw.querySelector('.bub') || {}).textContent || '' };
+  };
+  const sync = () => {
+    const c = readCard(), key = c.name + c.no + c.say;
+    if (c.name && key !== cur) {
+      cur = key; card = c; state = 'in'; t0 = curT; bub = c.say;
+      who = PV.actor({ x: 420, y: 240, s: .82, flip: true, pose: 'stand', look: elLookOf(c.proxy || c.name) });
+      Object.assign(who, { gx: 316, sp: 120, then: a => { a.flip = true; a.pose = PV.reachTo('stand', a, 280, 128); } });
+    }
+    const g = rw.classList.contains('good'), b = rw.classList.contains('bad');
+    if ((g || b) && state === 'in' && who) {
+      state = g ? 'ok' : 'no'; t0 = curT;
+      const gave = !!rb.querySelector('li.now') && g;
+      if (gave) later(svg, 500, () => { if (who) Object.assign(who, { gx: 372, gy: 236, gs: .7, sp: 70, pose: 'stand', then: a => { a.gx = 420; } }); });
+      else later(svg, 700, () => { if (who) Object.assign(who, { gx: 440, sp: 90, pose: 'stand' }); });
+      state = gave ? 'gave' : state;
+    }
+  };
+  if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(P, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; curT = t;
+    if (who) PV.stepActor(who, dt);
+    $('.elr-book').innerHTML = book();
+    $('.elr-q').innerHTML = [0, 1].map(k => elP('idle', Object.assign({ x: 352 + k * 22, y: 226 - k * 4, scale: .56 - k * .04, flip: true }, ELV.kids[(k + 2) % 6]))).join('');
+    $('.elr-who').innerHTML = who ? PV.drawActor(who, t) : '';
+    let cd = '', fx = '';
+    if (card && who && (state === 'in' || state === 'ok' || state === 'no') && who.x < 340) {
+      const cx = 212, cy = 70;
+      cd = `<g transform="translate(${cx} ${cy}) rotate(-3)"><rect x="2" y="3" width="84" height="52" rx="4" fill="#1f160e" opacity=".18"/><rect width="84" height="52" rx="4" fill="#fbfaf6" stroke="#cfc7b8" stroke-width=".7"/><rect width="84" height="11" rx="4" fill="#46627a"/>${elT(42, 8.2, '가상학교 학생증', { s: 6, c: '#fff', w: 700 })}
+        ${card.q ? `<rect x="6" y="16" width="26" height="30" fill="#cbd5e1"/>${elT(19, 35, '?', { s: 12, c: '#6b7280', w: 800 })}` : `<rect x="6" y="16" width="26" height="30" fill="#e3ddd1"/>${elFace(6, 18, 26, elLookOf(card.name))}`}
+        ${elT(38, 26, card.name, { s: 9, a: 'start', w: 800 })}${elT(38, 38, card.no, { s: 6.4, a: 'start', c: '#3a3f46' })}</g>`;
+      if (state === 'in' && bub) fx += rpBub(who.x - 10, 38, [bub], { s: 7.6, tx: who.x - 2, ty: who.y - 150 * who.s });
+    }
+    if (state === 'gave') { const q = Math.min(1, (t - t0) / .5); fx += `<g transform="translate(${elF(200 + q * 90)} ${elF(164 - q * 30)})" opacity="${elF(q < 1 ? 1 : Math.max(0, 1 - (t - t0 - .5) * 2))}"><rect x="-8" y="-10" width="16" height="20" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/></g>`; }
+    $('.elr-card').innerHTML = cd; $('.elr-fx').innerHTML = fx;
+  });
+  return F;
+}

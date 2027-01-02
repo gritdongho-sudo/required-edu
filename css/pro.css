@@ -1113,3 +1113,14 @@ body.skin-pro .elb-pn .note .ox button:hover:not(:disabled){background:#f6f4f0}
 body.skin-pro .elb-pn .note .nm{display:none}
 body.skin-pro .elb-pn .note.right{border-color:#5a9b72;background:#eef6f0}
 body.skin-pro .elb-pn .note.miss{border-color:#c9675c;background:#fbefed}
+/* 선거관 명부 확인: 버튼은 장면 밖 */
+body.skin-pro .gp-pn.elr-pn{display:grid;gap:8px;padding:12px}
+body.skin-pro .elr-pn .rl-q{margin:0;font-size:13px;color:#6b6f76}
+body.skin-pro .elr-pn .rl-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.skin-pro .elr-pn .rl-act .btn{min-height:44px;border-radius:10px;box-shadow:none;font-weight:700}
+body.skin-pro .elr-pn .rl-act .btn:not(.primary){border:1px solid #dedad3;background:#fff;color:#1b1d22}
+body.skin-pro .elr-pn .rl-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;padding:0;border:0;background:none}
+body.skin-pro .elr-pn .rl-why[hidden]{display:none}
+body.skin-pro .elr-pn .rl-why p{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#23262c}
+body.skin-pro .elr-pn .rl-why .cp-role{min-height:40px;border:1px solid #dedad3;border-radius:8px;background:#fff;box-shadow:none;font:inherit;font-size:14px;font-weight:600;color:#1b1d22}
+body.skin-pro .elr-pn .rl-why .cp-role:hover{background:#f6f4f0}
