@@ -471,6 +471,28 @@ function cpCopyScene(el) {
 // ---- 사건 3-2. AI 작업대: 모니터 속 AI 창이 요청서를 읽고, 도장을 고르면 손이 내려와 찍어요 ----
 function cpAiDesk(el) {
   const bot = el.querySelector('.cq-bot'); if (!bot || !cpOn()) return;
+  bot.closest('.cq-desk').insertAdjacentHTML('afterbegin', `<svg class="cpa-bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>
+      <linearGradient id="cpaw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c6"/><stop offset="1" stop-color="#c7bdae"/></linearGradient>
+      <linearGradient id="cpad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a4e"/><stop offset="1" stop-color="#5f4634"/></linearGradient>
+      <radialGradient id="cpal" cx=".15" cy=".2" r=".7"><stop offset="0" stop-color="#fff4da" stop-opacity=".7"/><stop offset="1" stop-color="#fff4da" stop-opacity="0"/></radialGradient>
+      <radialGradient id="cpas" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="300" fill="url(#cpaw)"/>
+    <rect x="18" y="26" width="84" height="96" rx="2" fill="#8a7a68"/><rect x="22" y="30" width="76" height="88" fill="#bcd6e6"/><path d="M60 30 V118 M22 74 H98" stroke="#8a7a68" stroke-width="3"/><path d="M22 96 Q50 88 98 92 V118 H22 Z" fill="#a8c49a" opacity=".8"/>
+    <rect x="300" y="40" width="84" height="6" fill="#8a7a68"/><rect x="300" y="84" width="84" height="6" fill="#8a7a68"/>
+    <rect x="306" y="18" width="10" height="22" fill="#4d6a86"/><rect x="318" y="22" width="8" height="18" fill="#b0734e"/><rect x="328" y="16" width="12" height="24" fill="#6f7d5b"/>
+    <g transform="translate(362 84)"><rect x="-6" y="-30" width="12" height="20" rx="6" fill="#2d2f34"/><path d="M-9 -20 Q-9 -8 0 -8 Q9 -8 9 -20" stroke="#2d2f34" stroke-width="2" fill="none"/><path d="M0 -8 V0" stroke="#2d2f34" stroke-width="2"/></g>
+    <rect x="312" y="58" width="30" height="20" rx="3" fill="#3b3f46"/><circle cx="327" cy="68" r="6" fill="#1b1d22"/><circle cx="327" cy="68" r="3" fill="#4d7fa8"/>${cpT(330, 104, '방송부실', { s: 10, c: '#6b6256', w: 700 })}
+    <ellipse cx="200" cy="92" rx="120" ry="70" fill="url(#cpas)"/>
+    <rect x="118" y="22" width="164" height="110" rx="6" fill="#1b1d22"/><rect x="124" y="28" width="152" height="96" rx="2" fill="#eef1f4"/>
+    <rect x="124" y="28" width="152" height="14" fill="#dfe3e8"/><circle cx="132" cy="35" r="2.6" fill="#c9675c"/><circle cx="140" cy="35" r="2.6" fill="#d4a94a"/><circle cx="148" cy="35" r="2.6" fill="#5fa57a"/>${cpT(200, 38.6, 'AI 도우미', { s: 8, c: '#3b3f46', w: 700 })}
+    <rect x="134" y="52" width="32" height="18" rx="6" fill="#2f6b7a"/>${cpT(150, 64.6, 'AI', { s: 10, c: '#fff', w: 800 })}
+    <rect x="174" y="54" width="90" height="5" rx="2.5" fill="#c8cdd3"/><rect x="174" y="63" width="64" height="5" rx="2.5" fill="#c8cdd3"/>
+    <rect class="cpa-ln" x="134" y="82" width="100" height="5" rx="2.5" fill="#b3bac3"/><rect class="cpa-ln2" x="134" y="92" width="70" height="5" rx="2.5" fill="#b3bac3"/><rect class="cpa-cur" x="208" y="90" width="2.4" height="9" fill="#2f6b7a"/>
+    ${cpT(134, 114, '요청서를 읽고 있어요', { s: 8, c: '#6b7280', w: 600, a: 'start' })}
+    <path d="M186 132 L180 150 H220 L214 132 Z" fill="#2d2f34"/><rect x="166" y="150" width="68" height="5" rx="2" fill="#2d2f34"/>
+    <path d="M0 160 H400 V300 H0 Z" fill="url(#cpad)"/><path d="M0 160 H400" stroke="#a5845f" stroke-width="2"/>
+    <g transform="translate(60 160)"><path d="M-10 0 H10 L7 -5 H-7 Z" fill="#2d2d30"/><path d="M0 -5 L4 -40" stroke="#2d2d30" stroke-width="3"/><path d="M4 -40 L26 -32 L18 -24 Z" fill="#3b3b40"/></g>
+    <rect width="400" height="300" fill="url(#cpal)"/></svg>`);
   bot.innerHTML = `<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="8" y="6" width="104" height="66" rx="5" fill="#1b1d22"/><rect x="13" y="11" width="94" height="56" rx="2" fill="#eef1f4"/>
     <rect x="13" y="11" width="94" height="10" fill="#dfe3e8"/><circle cx="19" cy="16" r="2" fill="#c9675c"/><circle cx="25" cy="16" r="2" fill="#d4a94a"/><circle cx="31" cy="16" r="2" fill="#5fa57a"/>
     <rect x="19" y="27" width="24" height="12" rx="4" fill="#2f6b7a"/>${cpT(31, 35.6, 'AI', { s: 7, c: '#fff', w: 800 })}

@@ -785,3 +785,10 @@ body.skin-pro .cy-tile:not(.on) em::before{content:'○ '}
 body.skin-pro .cy-tile.miss{border-color:#a33a2e}
 body.skin-pro .cy-key i{border:1px solid #1b1d22;background:#2f6b47}body.skin-pro .cy-key i.on{background:#cfd9e6}
 @media (prefers-reduced-motion:reduce){body.skin-pro .cpf-wv,body.skin-pro .cpf-spin,body.skin-pro .cq-shot.z-look .cq-lens{animation:none}}
+body.skin-pro .cq-desk{overflow:hidden;background:#5f4634;align-items:end;justify-items:center;padding:16px 16px 24px;min-height:0}
+body.skin-pro .cpa-bg{position:absolute;inset:0;width:100%;height:100%}
+body.skin-pro .cq-desk .cq-bot{display:none}
+body.skin-pro .cq-desk .cq-tk{grid-column:1/-1;margin-top:auto}
+body.skin-pro .el-fit.cq-bench .cq-desk{grid-template-columns:1fr}
+body.skin-pro .cpa-ln{animation:cpType 2.4s steps(8) infinite}
+@keyframes cpType{0%{width:0}70%,100%{width:100px}}
