@@ -431,7 +431,7 @@ function dsBocciaFrame(el, inner, left) {
       ppl += `<g><path d="M${dsF(tx - 5)} ${dsF(ty)} L${dsF(bx - 7)} ${by} M${dsF(tx + 5)} ${dsF(ty)} L${dsF(bx + 7)} ${by}" stroke="#6d737b" stroke-width="3"/><path d="M${dsF(tx - 4)} ${dsF(ty)} L${dsF(bx - 6)} ${by} L${dsF(bx + 6)} ${by} L${dsF(tx + 4)} ${dsF(ty)} Z" fill="#d9b24a"/><path d="M${dsF(tx)} ${dsF(ty)} L${dsF(bx)} ${by}" stroke="#b8912e"/>
         <path d="M${dsF(tx - 6)} ${dsF(ty + 20)} L${dsF(tx - 10)} 246 M${dsF(tx + 6)} ${dsF(ty + 20)} L${dsF(tx + 10)} 246" stroke="#8d949c" stroke-width="2"/>${[1, 2, 3, 4, 5].map(i => `<path d="M${dsF(tx + 12)} ${246 - i * 9} h4" stroke="${i <= h ? '#2f6b47' : '#c9c2b4'}" stroke-width="2.4"/>`).join('')}</g>`;
       ppl += rpP(back ? Object.assign({}, PV.POSE.reach, { nh: [-30, -70], head: 6 }) : 'idle', { x: 262, y: 248, scale: .82, flip: true, ...DSV.me });
-      ppl += back ? `<g><rect x="286" y="128" width="100" height="26" rx="4" fill="#fbfaf7"/>${dsT(336, 139, '도우미는 코트를 등지고', { s: 6.6, c: '#3b2c20', w: 700 })}${dsT(336, 149, '선수 말대로만 맞춰요', { s: 6.6, c: '#3b2c20', w: 700 })}</g>` : '';
+      ppl += back ? `<g><rect x="226" y="84" width="104" height="26" rx="4" fill="#fbfaf7"/>${dsT(278, 95, '도우미는 코트를 등지고', { s: 6.6, c: '#3b2c20', w: 700 })}${dsT(278, 105, '선수 말대로만 맞춰요', { s: 6.6, c: '#3b2c20', w: 700 })}</g>` : '';
     } else {
       const thrown = balls.some(b => !b.classList.contains('old') && b.classList.contains('mine'));
       ppl += rpP(Object.assign({}, PV.POSE.sit, thrown ? { tilt: 20, nh: [54, -60], head: -12 } : { nh: [-6, -40 + Math.sin(t * 3) * 4], head: -8 }), { x: 150, y: 248, scale: .8, ...DSV.me });
@@ -452,7 +452,7 @@ function dsBocciaFrame(el, inner, left) {
 }
 
 // ---- 3-3. 응원석 말 잡기: 반 대항 경기 관람석. 말한 사람 머리 위에 번호가 떠요 ----
-const DS_STAND = [[60, 214, .6, false], [118, 178, .5, false], [176, 156, .44, false], [232, 156, .44, true], [290, 178, .5, true], [346, 214, .6, true]];
+const DS_STAND = [[90, 221, .6, false], [128, 190, .54, false], [176, 159, .48, false], [236, 159, .48, true], [282, 190, .54, true], [312, 221, .6, true]];
 function dsPopRound(el, done, ctx, G) {
   const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5;
   const used = new Array(6).fill(null);
@@ -461,7 +461,7 @@ function dsPopRound(el, done, ctx, G) {
   const F = gpFrame(el, `${dsFest(g, { gy: 120, building: false, flags: true })}
     <path d="M0 96 H400 V120 H0 Z" fill="#b5654f"/><path d="M0 100 H400 M0 112 H400" stroke="#f2ece0" opacity=".7"/>
     ${[0, 1, 2, 3].map(r => `<path d="M${10 + r * 26} ${132 + r * 28} H${390 - r * 26} V${148 + r * 28} H${10 + r * 26} Z" fill="${r % 2 ? '#a9a196' : '#bdb5a9'}"/><path d="M${10 + r * 26} ${148 + r * 28} H${390 - r * 26}" stroke="#7d756a" stroke-width="1.4"/>`).join('')}
-    <rect x="150" y="64" width="100" height="22" rx="2" fill="#2f3a40"/>${dsT(200, 79, '2반 : 5반', { s: 9, c: '#f1d27a', w: 800 })}
+    <rect x="150" y="40" width="100" height="22" rx="2" fill="#2f3a40"/>${dsT(200, 55, '2반 : 5반', { s: 9, c: '#f1d27a', w: 800 })}
     <g class="dspp-back"></g><g class="dspp-front"></g><g class="dspp-tags"></g>`, '', 'dp-pop');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '반 대항 경기 날 운동장 관람석. 계단식 의자에 사람들이 앉아 있어요');
@@ -476,7 +476,7 @@ function dsPopRound(el, done, ctx, G) {
   PV.loop(svg, tt => {
     const dt = Math.min(.05, tt - last); last = tt;
     ppl.forEach((a, i) => { PV.stepActor(a, dt); const L = used[i]; a.pose = L && !L.done ? Object.assign({}, SITB, { nh: 'mouth', head: -8 }) : Object.assign({}, SITB, { nh: [24, -56 + Math.sin(tt * 3 + i) * 3] }); });
-    $('.dspp-back').innerHTML = [2, 3, 1, 4].map(i => PV.drawActor(ppl[i], tt)).join('') + dsChair(Object.assign({}, DS_SIT, { nh: [20, -118], fh: [16, -60] }), { x: 372, y: 246, scale: .62, flip: true, ...DSV.seo });
+    $('.dspp-back').innerHTML = [2, 3, 1, 4].map(i => PV.drawActor(ppl[i], tt)).join('') + dsChair(Object.assign({}, DS_SIT, { nh: [20, -118], fh: [16, -60] }), { x: 362, y: 246, scale: .56, flip: true, ...DSV.seo });
     $('.dspp-front').innerHTML = [0, 5].map(i => PV.drawActor(ppl[i], tt)).join('');
     $('.dspp-tags').innerHTML = tags.map((gg, i) => {
       if (!gg) return '';

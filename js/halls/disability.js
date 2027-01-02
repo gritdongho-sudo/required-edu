@@ -627,6 +627,7 @@ function disabilityBoccia(el, done, ctx) {
   };
   const next = () => {
     if (k >= N) return finish();
+    F.act.innerHTML = '';
     ct.querySelectorAll('.dq-ball').forEach(b => b.classList.add('old'));
     el.querySelector('#tn').textContent = `공 ${k + 1} / ${N}`;
     if (k % 2 === 0) { jack = { l: 1 + Math.floor(Math.random() * 3), y: 40 + Math.floor(Math.random() * 36) }; putJack(); }
