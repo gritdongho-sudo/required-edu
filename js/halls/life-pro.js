@@ -84,7 +84,7 @@ function lpZone(zi, ph, t) {
       <path d="M211 178 L263 178 L300 250 L180 250 Z" fill="#f1dcae" opacity="${fmF(.18 + .12 * Math.min(1, ph * 2))}"/>`;
     const w = PV.ease(Math.min(1, ph * 1.3)), x = 50 + w * 100;
     const walk = w < .99, pose = walk ? PV.walkPose(t * 6, false) : 'stand';
-    who = fmP(pose, { x, y: 236, scale: .8, ...LPV.me }) + fmP(walk ? PV.walkPose(t * 6 + 2, false) : 'idle', { x: x + 34, y: 238, scale: .8, ...LPV.do }) + (w > .95 ? fmP('idle', { x: 246, y: 178, scale: .62, flip: true, ...LPV.wee }) : '');
+    who = fmP(pose, { x, y: 236, scale: .8, ...LPV.me }) + fmP(walk ? PV.walkPose(t * 6 + 2, false) : 'idle', { x: x + 34, y: 238, scale: .8, ...LPV.do }) + (w > .95 ? fmP('idle', { x: 238, y: 176, scale: .5, flip: true, ...LPV.wee }) : '');
     fx = walk ? fmTag(x + 10, 64, '같이 가자. 내가 옆에 있을게', { s: 7.2, tx: x + 4, ty: 90 }) : fmTag(196, 50, '어서 와, 이야기 들을게', { s: 7.2, c: '#2f4f6b', tx: 242, ty: 66 });
   } else {
     const b = Math.min(1, .2 + ph * .9);
