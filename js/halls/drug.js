@@ -869,6 +869,7 @@ const BQ_LURE_CASES = [
   ] },
 ];
 function bqLure(el, done, ctx) {
+  if (typeof dpOn === 'function' && dpOn() && typeof dpLureRound === 'function') return dpLureRound(el, done, ctx);
   const M = pickLv(BQ_LURES).map(m => Object.assign({}, m, { seg: m.seg.filter(s => !s[3] || s[3].includes(lv())) }));
   let k = 0, score = 0, max = 0, live = false; const wrong = [];
   const F = elFrame(el, `<div class="el-fit bq-lure">

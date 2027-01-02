@@ -585,3 +585,24 @@ body.skin-pro .dp-pit.oops,body.skin-pro .dp-pit.slip{border-color:#a33a2e;backg
 body.skin-pro .dp-pit.oops em,body.skin-pro .dp-pit.slip em{background:#a33a2e}
 body.skin-pro .dp-pit.pass{opacity:0;transition:opacity .5s}
 @media (max-width:620px){body.skin-pro .dp-pl{grid-template-columns:1fr}}
+/* 약물관 미끼 형광펜 */
+body.skin-pro .gp-ad.dp-lu{background:#eef0f3;gap:8px}
+body.skin-pro .dp-luhd{display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid #dde0e5}
+body.skin-pro .dp-luhd i{width:18px;height:18px;border-radius:50%;background:#9aa3ad;flex:none}
+body.skin-pro .dp-luhd span{display:grid;line-height:1.2}
+body.skin-pro .dp-luhd b{font-size:7.6px;font-weight:700}
+body.skin-pro .dp-luhd small{font-size:6.2px;color:#6b7280}
+body.skin-pro .dp-lub{align-self:flex-start;max-width:92%;padding:8px;border-radius:4px 10px 10px 10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:8.6px;line-height:1.7;word-break:keep-all}
+body.skin-pro .dp-lub .bq-seg{display:inline;padding:0 1px;border:0;border-radius:2px;background:linear-gradient(#f4e36a,#f4e36a) 0 85%/0% 55% no-repeat;font:inherit;font-weight:600;color:#1b1d22;cursor:pointer;transition:background-size .3s ease-out;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.skin-pro .dp-lub .bq-seg.hl{background-size:100% 55%}
+body.skin-pro .dp-lub .bq-seg.right{background-image:linear-gradient(#bfe0c6,#bfe0c6);background-size:100% 55%}
+body.skin-pro .dp-lub .bq-seg.miss{background-image:linear-gradient(#f3c9c1,#f3c9c1);background-size:100% 55%;text-decoration:line-through}
+body.skin-pro .dp-lub .bq-seg.missed{background:none;text-decoration:underline dashed #a33a2e 1px;text-underline-offset:2px}
+body.skin-pro .dp-lut{margin:0;font-size:6px;color:#8a9099}
+body.skin-pro .gp-pn.dp-lupn{display:grid;gap:8px;padding:12px}
+body.skin-pro .dp-luh{margin:0;font-size:var(--fs-sm);font-weight:600;line-height:1.45;color:#1b1d22}
+body.skin-pro .dp-luw{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.45;color:#3b3f46}
+body.skin-pro .dp-luw li{padding-left:20px;position:relative}
+body.skin-pro .dp-luw li::before{position:absolute;left:0;top:0;font-weight:800}
+body.skin-pro .dp-luw li.ok::before{content:"✓";color:#2f6b47}
+body.skin-pro .dp-luw li.no::before{content:"✕";color:#a33a2e}

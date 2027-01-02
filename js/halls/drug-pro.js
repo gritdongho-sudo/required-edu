@@ -972,3 +972,69 @@ function dpPopRound(el, done, ctx, G) {
   F.say(byLv(G.say) || '');
   startPad(F, byLv(G.title), byLv(G.intro).replace('여기저기서 말이 들려와요', '모닥불 둘레에서 말이 들려와요. 말은 장면 아래 목록에 떠요'), () => { barBox.hidden = false; tick(); });
 }
+
+// ---- 미션 D. 미끼 형광펜: 손에 든 휴대폰 속 메시지. 누른 문구로 형광펜이 움직여 칠해요 ----
+function dpLureRound(el, done, ctx) {
+  const M = pickLv(BQ_LURES).map(m => Object.assign({}, m, { seg: m.seg.filter(s => !s[3] || s[3].includes(lv())) }));
+  let k = 0, score = 0, max = 0, live = false; const wrong = [];
+  const { x, y, w } = GP_SCR, g = 'dplu';
+  const pen = `<g class="dplu-pen" transform="translate(330 196) rotate(28)"><rect x="-5" y="-40" width="10" height="34" rx="3" fill="#e8d44a"/><rect x="-5" y="-40" width="10" height="9" rx="2" fill="#3b3f46"/><path d="M-5 -6 h10 l-2 8 h-6 z" fill="#f4e57a"/><path d="M-3 2 h6 l-1 4 h-4 z" fill="#f7ef9e"/></g>`;
+  const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="236"><div xmlns="http://www.w3.org/1999/xhtml" class="gp-ad dp-lu" id="mg"></div></foreignObject>`, { bg: '#eef0f3' }) + pen, elDots(M.length), 'gp-phn dp-lure');
+  const svg = F.svg, mg = el.querySelector('#mg'), penG = svg.querySelector('.dplu-pen');
+  svg.setAttribute('aria-label', '밤에 두 손으로 든 휴대폰. 낯선 메시지가 와 있어요');
+  const P = gpPanel(F, `<p class="dp-luh" id="lh"></p><ul class="dp-luw" id="wy" hidden></ul>`, 'dp-lupn');
+  const wy = P.querySelector('#wy');
+  let penAt = [330, 196], penTw = 0;
+  const movePen = (b) => {
+    const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m || !b.getBoundingClientRect) return;
+    const r = b.getBoundingClientRect(), p = svg.createSVGPoint(); p.x = r.right - 2; p.y = r.bottom; const q = p.matrixTransform(m.inverse());
+    const from = penAt.slice(), to = [q.x + 4, q.y + 4], me = ++penTw;
+    PV.tween(svg, 320, t => { if (me !== penTw) return; const e = PV.ease(t); penAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e - Math.sin(t * Math.PI) * 8]; penG.setAttribute('transform', `translate(${gpF(penAt[0])} ${gpF(penAt[1])}) rotate(28)`); });
+  };
+  const show = () => {
+    if (k >= M.length) return cases();
+    const m = M[k]; live = true; wy.hidden = true; wy.innerHTML = '';
+    mg.innerHTML = `<div class="dp-luhd"><i></i><span><b>${esc(byLv(m.from))}</b><small>메시지 ${k + 1} / ${M.length}</small></span></div>
+      <div class="dp-lub">${m.seg.map((s, i) => `<button class="bq-seg" data-i="${i}" aria-pressed="false">${esc(byLv(s[0]))}</button>`).join(' ')}</div><p class="dp-lut">오후 11:42</p>`;
+    mg.querySelectorAll('.bq-seg').forEach(b => b.onclick = () => { if (!live) return; const on = b.classList.toggle('hl'); b.setAttribute('aria-pressed', on); SFX.card && SFX.card(); movePen(b); });
+    P.querySelector('#lh').textContent = '휴대폰 속 메시지에서 마음을 흔드는 미끼 문구만 눌러 칠해요. 다시 누르면 지워져요.';
+    F.say('미끼 문구만 눌러 칠해요');
+    F.button('다 칠했어요', check);
+  };
+  const check = () => {
+    if (!live) return; live = false; F.act.innerHTML = '';
+    const m = M[k]; let hit = 0, fa = 0, n = 0; const notes = [];
+    mg.querySelectorAll('.bq-seg').forEach(b => {
+      const s = m.seg[+b.dataset.i], hl = b.classList.contains('hl'); b.disabled = true;
+      if (s[1]) { n++; if (hl) { hit++; b.classList.add('right'); } else { b.classList.add('missed'); wrong.push(s[1]); } notes.push([hl, s[2]]); }
+      else if (hl) { fa++; b.classList.add('miss'); }
+    });
+    const got = Math.max(0, hit - fa); score += got; max += n;
+    if (fa) wrong.push('over');
+    P.querySelector('#lh').textContent = got === n ? `미끼 ${n}개를 모두 찾았어요.` : `미끼 ${n}개 가운데 ${hit}개를 찾았어요. 점선은 놓친 미끼예요.`;
+    wy.hidden = false; wy.innerHTML = notes.map(([h, t]) => `<li class="${h ? 'ok' : 'no'}">${esc(t)}</li>`).join('') + (fa ? `<li class="no">미끼가 아닌 말까지 칠했어요 (−${fa})</li>` : '');
+    buzz(got === n);
+    F.say(got === n ? `미끼 ${n}개를 모두 찾았어요!` : `미끼 ${n}개 가운데 ${hit}개를 찾았어요${fa ? `, 괜찮은 말 ${fa}개를 칠했어요` : ''}`, got === n);
+    k++; elFill(F, k);
+    F.button(k < M.length ? '다음 메시지' : '미끼를 받았을 때', show);
+  };
+  let extra = 0;
+  const cases = () => { F.act.innerHTML = ''; mg.innerHTML = ''; wy.hidden = true; P.querySelector('#lh').textContent = ''; caseWave(F, { title: '미끼를 받았을 때', skin: 'paper', say: '진짜로 미끼가 왔어요. 알맞게 골라요', cases: BQ_LURE_CASES }, w2 => {
+    score += w2.score; wrong.push(...w2.wrong); extra = w2.max; end();
+  }); };
+  const end = () => {
+    const has = (...t) => t.some(v => wrong.includes(v));
+    F.say('');
+    keyCard(F, {
+      title: '미끼 문구 사전',
+      points: [
+        { i: '과장', t: '"먹기만 하면", "효과 보장", "키가 쑥쑥"은 지나친 말이에요', miss: has('ex', 'mood') },
+        { i: lv() === 'e' ? '모르는 것' : '처방 없이', t: lv() === 'e' ? '모르는 사람이 주는 사탕, 젤리, 음료는 먹지 않아요' : '처방이 필요한 약을 처방 없이, 성분을 숨기고 파는 것은 위험해요', miss: has('rx', 'unk', 'free', 'l1', 'l4') },
+        { i: '비밀·서두름', t: lv() === 'h' ? '"비밀로 해", "코인으로만", "대화방 자동 삭제"는 불법 거래의 위험 신호예요' : '"비밀로 해", "오늘만", "한 번은 괜찮아"는 위험 신호예요', miss: has('secret', 'rush', 'once', 'info', 'l5') },
+        { i: '도움', t: lv() === 'e' ? '먹고 어지러우면 바로 어른과 119' : '마약류 상담 1342(24시간), 위급하면 119, 수상한 판매는 112', miss: has('l2', 'l3') },
+      ],
+      note: `점수 ${score} / ${max + extra}`, next: '결정의 순간으로', four: true,
+    }, () => done({ score, max: max + extra, wrong, skipEnd: true }));
+  };
+  startPad(F, '미끼 문구 형광펜', `메시지 ${M.length}개. 미끼 문구만 눌러 칠하고 "다 칠했어요"를 눌러요. 괜찮은 말을 칠하면 점수가 줄어요.`, show);
+}
