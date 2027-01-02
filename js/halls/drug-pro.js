@@ -764,9 +764,9 @@ function dpScratchRound(el, done, ctx) {
 
 // ---- 미션 C. 거절 회로: 거실에서 권하는 사람이 점점 다가와요. 칩으로 만든 거절이 내 말풍선으로 나가요 ----
 function dpBubble(x, y, w, lines, tail, o = {}) {
-  const h = 12 + lines.length * 12, tx = Math.max(x + 12, Math.min(x + w - 12, tail));
+  const h = 10 + lines.length * 14, tx = Math.max(x + 12, Math.min(x + w - 12, tail));
   return `<g class="${o.cls || ''}"><path d="M${x + 6} ${y} H${x + w - 6} Q${x + w} ${y} ${x + w} ${y + 6} V${y + h - 6} Q${x + w} ${y + h} ${x + w - 6} ${y + h} H${tx + 6} L${tx} ${y + h + 8} L${tx - 4} ${y + h} H${x + 6} Q${x} ${y + h} ${x} ${y + h - 6} V${y + 6} Q${x} ${y} ${x + 6} ${y} Z" fill="${o.bg || '#fff'}" stroke="${o.st || '#d6d0c4'}" stroke-width="1"/>
-    ${lines.map((l, i) => dpT(x + w / 2, y + 16 + i * 12, l, { s: 8.6, c: o.c || '#23262c', w: 700 })).join('')}</g>`;
+    ${lines.map((l, i) => dpT(x + w / 2, y + 18 + i * 14, l, { s: 10.4, c: o.c || '#23262c', w: 700 })).join('')}</g>`;
 }
 function dpLineRound(el, done, ctx, T, SL, E) {
   const SEC = { e: 24, m: 20, h: 16 }[lv()] || 20;
@@ -788,8 +788,8 @@ function dpLineRound(el, done, ctx, T, SL, E) {
   const A = arcadeTimerOnly(F);
   const P = gpPanel(F, `<div class="dp-prs"><small>압박</small><i><b id="pb"></b></i><em id="pn">20</em></div><p class="dp-who" id="wn"></p><div class="bq-slots dp-slots" id="sl"></div>`, 'dp-lnp');
   const sl = P.querySelector('#sl');
-  const lookOf = who => /어른/.test(who) ? DPV.man : DPV.kids[4];
-  const pu = PV.actor({ x: 150, y: 236, s: .8, pose: 'reach', look: DPV.kids[4], sp: 60 });
+  const lookOf = who => /어른/.test(who) ? DPV.man : DPV.senior;
+  const pu = PV.actor({ x: 150, y: 236, s: .8, pose: 'reach', look: DPV.senior, sp: 60 });
   const me = PV.actor({ x: 300, y: 236, s: .8, flip: true, pose: 'idle', look: DPV.me, sp: 110 });
   let pushLines = [], myLines = [], mood = 'idle', vig = 0, last = 0;
   PV.loop(svg, t => {
@@ -800,7 +800,7 @@ function dpLineRound(el, done, ctx, T, SL, E) {
     const cup = pu.op > .1 ? `<g transform="translate(${gpF(pu.x + 44 * pu.s / .8)} ${gpF(pu.y - 92 * pu.s / .8)})"><path d="M-5 -10 h10 l-1.5 12 h-7 z" fill="#f4f2ee" opacity=".92"/><path d="M-4.6 -5 h9.2 l-1 7 h-7.2 z" fill="#d9a23a"/></g>` : '';
     $('.dpl-ppl').innerHTML = PV.drawActor(pu, t) + cup + PV.drawActor(me, t);
     const tv = Math.max(0, (pr - 45) / 55) * .9; vig += (tv - vig) * .05; $('.dpl-vig').setAttribute('opacity', gpF(vig));
-    $('.dpl-bub').innerHTML = (pushLines.length ? dpBubble(16, 14, 170, pushLines, pu.x + 6) : '') + (myLines.length ? dpBubble(206, 14, 178, myLines, me.x - 6, { bg: '#eef5ef', st: '#b9d3bf', c: '#1f4d33' }) : '');
+    $('.dpl-bub').innerHTML = (pushLines.length ? dpBubble(40, 12, 168, pushLines, pu.x + 6) : '') + (myLines.length ? dpBubble(214, 12, 150, myLines, me.x - 6, { bg: '#eef5ef', st: '#b9d3bf', c: '#1f4d33' }) : '');
   });
   const press = () => {
     const b = P.querySelector('#pb'); b.style.width = Math.min(100, pr) + '%'; b.classList.toggle('hi', pr > 70);
@@ -815,14 +815,14 @@ function dpLineRound(el, done, ctx, T, SL, E) {
     if (me.x > 330) Object.assign(me, { x: 300, gx: null, op: 1, gop: 1, flip: true });
     mood = 'idle'; myLines = []; pr = Math.min(100, Math.max(pr, 20 + r.p * 15)); press();
     P.querySelector('#wn').innerHTML = `<b>${esc(r.who)}</b> 권유 ${k + 1} / ${T.length}`;
-    pushLines = dpWrap(`"${r.s}"`, 17).slice(0, 3);
+    pushLines = dpWrap(`"${r.s}"`, 13).slice(0, 3);
     sl.innerHTML = SL.map(s => `<div class="bq-slot" role="group" aria-label="${s.t}"><b>${s.t}</b><div class="bq-chips">${shuffle(r[s.k].map((c, i) => ({ c, i }))).map(({ c, i }) => `<button class="bq-chip" data-s="${s.k}" data-i="${i}" aria-pressed="false">${esc(c[0])}</button>`).join('')}</div></div>`).join('');
     sl.querySelectorAll('.bq-chip').forEach(b => b.onclick = () => {
       if (!live) return;
       sl.querySelectorAll(`.bq-chip[data-s="${b.dataset.s}"]`).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
       b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); pick[b.dataset.s] = +b.dataset.i; SFX.card && SFX.card();
       const words = SL.map(s => pick[s.k] == null ? '' : r[s.k][pick[s.k]][0]).filter(w => w && !/^…/.test(w));
-      myLines = dpWrap(words.slice(0, 2).join(' '), 17).slice(0, 3);
+      myLines = dpWrap(words.slice(0, 2).join(' '), 11).slice(0, 4);
       sayB.disabled = SL.some(s => pick[s.k] == null);
     });
     F.say(`칸마다 칩 하나씩 골라 ${SEC}초 안에 말해요`);
