@@ -9,6 +9,8 @@ const HERO = (() => {
     cover.parentNode.insertBefore(fig, cover);
     const svg = fig.querySelector('svg');
     if (!o.tick) return;
+    const fix = /[?&]herok=([\d.]+)/.exec(location.search);
+    if (fix) { o.tick(svg, +fix[1]); return; }
     if (RM()) { o.tick(svg, o.still != null ? o.still : 0.6); return; }
     let t0 = 0;
     const loop = ts => { if (!fig.isConnected) return; if (!t0) t0 = ts; o.tick(svg, ((ts - t0) / 1000) % o.period / o.period); requestAnimationFrame(loop); };
