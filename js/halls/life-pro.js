@@ -41,6 +41,8 @@ function lpBench(x0, x1, fy, s = .8, c = '#7a5c44') {
 }
 const fmShade = c => (typeof PV === 'object' && PV.shade) ? PV.shade(c, 1.12) : c;
 const lpSit = (o = {}) => fmSit(o);
+// 좁은 화면에서 장면 양옆이 잘려도 말풍선이 보이게 가운데 쪽에 둬요
+const lpTag = (x, y, t, o = {}) => fmTag(x, y, t, { lo: 38, hi: 362, ...o });
 // 앉은 채 별을 가리켜요. 손은 어깨에서 별 쪽으로 팔 길이만큼 뻗어요
 function lpPoint(M, tx, ty) {
   const sx = M.x, sy = M.y - 98 * M.s, dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1, L = 50 * M.s;
@@ -77,7 +79,7 @@ function lpZone(zi, ph, t) {
     const M = { x: 146, y: 216, s: .8 }, D = { x: 246, y: 216, s: .8 }, talk = ph > .2 && ph < .8;
     who = fmP(lpSit({ head: 8 }), { x: M.x, y: M.y, scale: M.s, ...LPV.me }) + fmP(lpSit({ head: talk ? 6 : 22, tilt: talk ? 4 : 10 }), { x: D.x, y: D.y, scale: D.s, flip: true, ...LPV.do });
     const words = ['그냥…', '요즘 좀 지쳤어', '요즘 좀 지쳤어. 잠도 잘 안 와'][Math.min(2, Math.floor(ph * 3.4))];
-    fx = fmTag(196, 64, words, { s: 7.6, c: '#3a3f46', tx: 240, ty: 80 }) + (ph > .8 ? fmTag(146, 88, '그랬구나. 더 이야기해 줄래?', { s: 7.2, tx: 150, ty: 102 }) : '');
+    fx = lpTag(196, 64, words, { s: 7.6, c: '#3a3f46', tx: 240, ty: 80 }) + (ph > .8 ? lpTag(146, 88, '그랬구나. 더 이야기해 줄래?', { s: 7.2, tx: 150, ty: 102 }) : '');
   } else if (zi === 2) {
     bg = `<rect x="0" y="120" width="400" height="130" fill="#d9cfc0"/><rect x="0" y="120" width="400" height="58" fill="#e6ddcf"/><path d="M0 178 H400 V250 H0 Z" fill="#b59a7a"/><path d="M0 178 H400" stroke="#8e7558" stroke-width="2"/>
       <g><rect x="206" y="98" width="62" height="80" fill="#8a6e58"/><rect x="211" y="103" width="52" height="40" fill="#f1dcae"/><rect x="196" y="82" width="82" height="14" rx="2" fill="#fbfaf6"/>${fmT(237, 92.4, 'Wee클래스', { s: 7.6, w: 800 })}<circle cx="260" cy="142" r="2" fill="#d6cdb8"/></g>
@@ -85,7 +87,7 @@ function lpZone(zi, ph, t) {
     const w = PV.ease(Math.min(1, ph * 1.3)), x = 50 + w * 100;
     const walk = w < .99, pose = walk ? PV.walkPose(t * 6, false) : 'stand';
     who = fmP(pose, { x, y: 236, scale: .8, ...LPV.me }) + fmP(walk ? PV.walkPose(t * 6 + 2, false) : 'idle', { x: x + 34, y: 238, scale: .8, ...LPV.do }) + (w > .95 ? fmP('idle', { x: 238, y: 176, scale: .5, flip: true, ...LPV.wee }) : '');
-    fx = walk ? fmTag(x + 10, 64, '같이 가자. 내가 옆에 있을게', { s: 7.2, tx: x + 4, ty: 90 }) : fmTag(196, 50, '어서 와, 이야기 들을게', { s: 7.2, c: '#2f4f6b', tx: 242, ty: 66 });
+    fx = walk ? lpTag(x + 10, 64, '같이 가자. 내가 옆에 있을게', { s: 7.2, tx: x + 4, ty: 90 }) : lpTag(196, 50, '어서 와, 이야기 들을게', { s: 7.2, c: '#2f4f6b', tx: 242, ty: 66 });
   } else {
     const b = Math.min(1, .2 + ph * .9);
     bg = `<rect width="400" height="250" fill="#463f48"/><rect x="0" y="0" width="400" height="190" fill="#514a54"/><rect x="180" y="30" width="96" height="74" rx="2" fill="#5a4a3c"/><rect x="184" y="34" width="88" height="66" fill="#27304a"/><path d="M228 34 V100 M184 67 H272" stroke="#5a4a3c" stroke-width="3"/>
@@ -114,7 +116,7 @@ if (typeof HERO === 'object') HERO.life = cover => {
     s.querySelector('.con').innerHTML = zi === 2 || zi === 3 ? '' : Z.cons;
     if (zi !== bz || zi >= 2) { bz = zi; s.querySelector('.bg').innerHTML = Z.bg; }
     s.querySelector('.fx').innerHTML = Z.fx; s.querySelector('.who').innerHTML = Z.who;
-    s.querySelector('.lab').innerHTML = LP_Z.map(([nn, tt], i) => { const on = i === zi, dn = i < zi; return `<g transform="translate(292 ${52 + i * 40})" opacity="${on ? 1 : .55}"><rect width="100" height="32" rx="6" fill="${on ? '#1b1d22' : '#fbfaf7'}"/>${lpStar(12, 16, 4.6, on || dn ? LP_WARM : '#aeb6c7')}${fmT(22, 14, nn, { s: 8, c: on ? '#fff' : '#23262c', w: 800, a: 'start' })}${fmT(22, 26, tt, { s: 6.2, c: on ? '#d8dbe0' : '#6b6f76', a: 'start' })}</g>`; }).join('');
+    s.querySelector('.lab').innerHTML = LP_Z.map(([nn, tt], i) => { const on = i === zi, dn = i < zi; return `<g transform="translate(284 ${52 + i * 40})" opacity="${on ? 1 : .55}"><rect width="100" height="32" rx="6" fill="${on ? '#1b1d22' : '#fbfaf7'}"/>${lpStar(12, 16, 4.6, on || dn ? LP_WARM : '#aeb6c7')}${fmT(22, 14, nn, { s: 8, c: on ? '#fff' : '#23262c', w: 800, a: 'start' })}${fmT(22, 26, tt, { s: 6.2, c: on ? '#d8dbe0' : '#6b6f76', a: 'start' })}</g>`; }).join('');
   } });
 };
 function lpQuestPro(id) {
@@ -170,10 +172,10 @@ function lpHuntArt(E) {
   const nx = PV.floorX(.2, .42), ny = PV.floorY(.42), ns = PV.scaleAt(.42), ntop = ny - 62 * ns;
   const bg = `${PV.room({ board: false, cab: false, window: true })}${PV.desk(.2, .42)}${PV.desk(.52, .3)}`;
   const O = [
-    { id: 'fig', x: dx - 20, y: top - 60, w: 80, h: 64, label: '엎드린 도윤이', art: fmTag(dx + 20, top - 92, '수업 내내 엎드려 있음, "요즘 잠을 못 자"', { s: 6.6, tx: dx + 26, ty: top - 70 }) },
-    { id: 'give', x: nx - 42, y: ntop - 40, w: 84, h: 44, label: '친구들에게 나눠 주는 물건', art: `<g><rect x="${fmF(nx - 34)}" y="${fmF(ntop - 20)}" width="30" height="20" rx="1.5" fill="#b58a5e"/><path d="M${fmF(nx - 34)} ${fmF(ntop - 20)} l6 -6 h18 l6 6" fill="#c9a071"/><rect x="${fmF(nx - 28)}" y="${fmF(ntop - 30)}" width="9" height="12" rx="1" fill="#6f8196"/><circle cx="${fmF(nx - 12)}" cy="${fmF(ntop - 26)}" r="5" fill="#d9b24a"/><rect x="${fmF(nx + 2)}" y="${fmF(ntop - 16)}" width="22" height="15" rx="2" fill="#8a9e8c"/><path d="M${fmF(nx + 5)} ${fmF(ntop - 12)} h16" stroke="#fff" stroke-opacity=".6"/>${fmTag(nx - 4, ntop - 52, '"이거 다 가져"', { s: 7, tx: nx - 14, ty: ntop - 36 })}</g>` },
+    { id: 'fig', x: dx - 20, y: top - 60, w: 80, h: 64, label: '엎드린 도윤이', art: lpTag(dx + 20, top - 92, '수업 내내 엎드려 있음, "요즘 잠을 못 자"', { s: 6.6, tx: dx + 26, ty: top - 70 }) },
+    { id: 'give', x: nx - 42, y: ntop - 40, w: 84, h: 44, label: '친구들에게 나눠 주는 물건', art: `<g><rect x="${fmF(nx - 34)}" y="${fmF(ntop - 20)}" width="30" height="20" rx="1.5" fill="#b58a5e"/><path d="M${fmF(nx - 34)} ${fmF(ntop - 20)} l6 -6 h18 l6 6" fill="#c9a071"/><rect x="${fmF(nx - 28)}" y="${fmF(ntop - 30)}" width="9" height="12" rx="1" fill="#6f8196"/><circle cx="${fmF(nx - 12)}" cy="${fmF(ntop - 26)}" r="5" fill="#d9b24a"/><rect x="${fmF(nx + 2)}" y="${fmF(ntop - 16)}" width="22" height="15" rx="2" fill="#8a9e8c"/><path d="M${fmF(nx + 5)} ${fmF(ntop - 12)} h16" stroke="#fff" stroke-opacity=".6"/>${lpTag(nx - 4, ntop - 52, '"이거 다 가져"', { s: 7, tx: nx - 14, ty: ntop - 36 })}</g>` },
     { id: 'sns', x: 12, y: 150, w: 104, h: 86, label: '도윤이 SNS 글', art: `<g><path d="M0 236 L128 228 L150 250 H0 Z" fill="#b89672"/><g transform="translate(20 158) rotate(-4)"><rect x="2" y="3" width="90" height="70" rx="8" fill="#000" opacity=".18"/><rect width="90" height="70" rx="8" fill="#22262c"/><rect x="4" y="5" width="82" height="60" rx="4" fill="#f4f6f8"/>${fmT(10, 17, '도윤 · 새벽 3:12', { s: 5.6, c: '#6b7280', a: 'start' })}${(E ? ['요즘 너무 힘들어', '아무도 몰라 줘'] : ['그냥 다 사라지고', '싶다']).map((l, i) => fmT(10, 32 + i * 12, l, { s: 7.6, w: 700, a: 'start' })).join('')}${fmT(10, 59, '♡ 0  댓글 0', { s: 5.2, c: '#9aa3ad', a: 'start' })}</g></g>` },
-    { id: 'alone', x: 312, y: 150, w: 82, h: 66, label: '혼자 남긴 식판', art: `<g><rect x="322" y="192" width="64" height="5" rx="1.5" fill="#a07e5e"/><path d="M328 197 V228 M380 197 V228" stroke="#7d848d" stroke-width="2.6"/><rect x="326" y="180" width="56" height="12" rx="3" fill="#b9c1c8"/><ellipse cx="340" cy="183" rx="8" ry="3.4" fill="#f4f1ea"/><rect x="352" y="181" width="12" height="6" rx="1.5" fill="#c97b5b"/><rect x="367" y="181" width="11" height="6" rx="1.5" fill="#7fa36a"/>${fmTag(354, 154, '점심 거의 안 먹고 혼자', { s: 6.8, tx: 356, ty: 172 })}</g>` },
+    { id: 'alone', x: 312, y: 150, w: 82, h: 66, label: '혼자 남긴 식판', art: `<g><rect x="322" y="192" width="64" height="5" rx="1.5" fill="#a07e5e"/><path d="M328 197 V228 M380 197 V228" stroke="#7d848d" stroke-width="2.6"/><rect x="326" y="180" width="56" height="12" rx="3" fill="#b9c1c8"/><ellipse cx="340" cy="183" rx="8" ry="3.4" fill="#f4f1ea"/><rect x="352" y="181" width="12" height="6" rx="1.5" fill="#c97b5b"/><rect x="367" y="181" width="11" height="6" rx="1.5" fill="#7fa36a"/>${lpTag(354, 154, '점심 거의 안 먹고 혼자', { s: 6.8, tx: 356, ty: 172 })}</g>` },
     { id: 'goodbye', x: dx - 60, y: top + 8, w: 62, h: 40, label: '책상 속 메모', art: `<g transform="rotate(-5 ${fmF(dx - 30)} ${fmF(top + 26)})"><rect x="${fmF(dx - 58)}" y="${fmF(top + 11)}" width="58" height="32" fill="#000" opacity=".12"/><rect x="${fmF(dx - 60)}" y="${fmF(top + 9)}" width="58" height="32" fill="#f4e7b8"/>${(E ? ['나는 쓸모없어', '다 귀찮아'] : ['그동안 고마웠어', '다들 잘 지내']).map((l, i) => fmT(dx - 31, top + 22 + i * 12, l, { s: 6.4, w: 700, c: '#5a4632' })).join('')}</g>` },
     { id: 'poster', x: 108, y: 56, w: 62, h: 52, label: '반 시간표', art: `<g><rect x="110" y="58" width="58" height="48" fill="#fbfaf6"/><circle cx="139" cy="61" r="2" fill="#5b6270"/>${fmT(139, 72, '2학년 시간표', { s: 6, w: 800 })}${fmT(116, 85, '월 국어 수학', { s: 5.2, a: 'start', c: '#3b3f46' })}${fmT(116, 96, '화 체육 과학', { s: 5.2, a: 'start', c: '#3b3f46' })}</g>` },
     { id: 'plant', x: 270, y: 116, w: 34, h: 54, label: '화분', art: `<g><path d="M278 168 h18 l-3 -16 h-12 Z" fill="#b9744a"/><path d="M287 152 C279 140 276 132 281 124 C287 132 289 142 287 152 M287 152 C293 142 298 136 302 134 C300 144 294 150 287 152" fill="#6f8f64"/></g>` },
@@ -213,9 +215,8 @@ function lpWaitFrame(el, inner, left) {
     $('.lpw-who').innerHTML = fmP(lpSit({ head: go ? 2 : 10, tilt: 4 + ear * 4 }), { x: mx, y: M.y, scale: M.s, ...LPV.me })
       + fmP(lpSit({ head: dHead, tilt: shake > 0 ? 12 : 6 }), { x: D.x, y: D.y, scale: D.s, flip: true, ...LPV.do });
     const txt = (wb.textContent || '').trim(), dxs = shake > 0 ? Math.sin(t * 40) * 3 * shake : 0;
-    let f = txt ? fmTag(D.x + dxs, D.y - 178 * D.s - 20, txt, { s: 7.8, c: '#2b2f36', tx: D.x - 2, ty: D.y - 170 * D.s }) : '';
+    let f = txt ? lpTag(D.x + dxs, D.y - 178 * D.s - 20, txt, { s: 7.8, c: '#2b2f36', tx: D.x - 2, ty: D.y - 170 * D.s }) : '';
     if (go) f += `<g transform="translate(${fmF(mx + 8)} ${fmF(M.y - 150)})"><circle r="${fmF(8 + Math.sin(t * 3) * 1.2)}" fill="${LP_WARM}" opacity=".22"/>${fmT(0, 3, '…', { s: 9, w: 800, c: '#fbfaf7' })}</g>`;
-    f += `<g transform="translate(${fmF(mx - 30)} ${fmF(M.y + 6)})"><rect width="64" height="8" rx="4" fill="#2b2f36" opacity=".55"/><rect x="1.5" y="1.5" width="${fmF(61 * ear)}" height="5" rx="2.5" fill="#8fc59a"/></g>`;
     $('.lpw-fx').innerHTML = f;
   });
   return F;
@@ -242,7 +243,7 @@ function lpListenFrame(el, inner, left) {
     $('.lpl-who').innerHTML = fmP(lpSit({ head: react < 0 ? 16 : 6, tilt: 4 + open * 4 }), { x: mx, y: M.y, scale: M.s, ...LPV.me })
       + fmP(lpSit({ head: Math.max(0, 26 - open * 26) + (react < 0 ? 8 : 0), tilt: 10 - open * 6 }), { x: D.x, y: D.y, scale: D.s, flip: react < 0 && open < .3 ? false : true, ...LPV.do });
     const txt = (bb.textContent || '').trim();
-    $('.lpl-fx').innerHTML = txt ? fmTag(D.x, D.y - 178 * D.s - 20, txt, { s: 7.8, c: '#2b2f36', tx: D.x - 2, ty: D.y - 170 * D.s }) : '';
+    $('.lpl-fx').innerHTML = txt ? lpTag(D.x, D.y - 178 * D.s - 20, txt, { s: 7.8, c: '#2b2f36', tx: D.x - 2, ty: D.y - 170 * D.s }) : '';
   });
   return F;
 }
@@ -341,7 +342,7 @@ function lpLinkFrame(el, inner, left) {
     if (together === false && me.gx != null) { me.gx = null; }
     $('.lpk-who').innerHTML = [dy, me].sort((a, b) => a.y - b.y).map(a => PV.drawActor(a, t)).join('');
     let f = '';
-    if (fx) { const age = t - (fx.t0 || (fx.t0 = t)); if (fx.say) f = fmSay(me, fx.say, fx.bad ? '#8a5a0b' : undefined); else if (fx.d && age > .8 && fx.ok) f = fmTag(fx.d.x + 24, 40, '어서 와. 함께 이야기하자', { s: 7, c: '#2f4f6b', tx: fx.d.x + 26, ty: 56 }); if (age > 3) fx = null; }
+    if (fx) { const age = t - (fx.t0 || (fx.t0 = t)); if (fx.say) f = fmSay(me, fx.say, fx.bad ? '#8a5a0b' : undefined); else if (fx.d && age > .8 && fx.ok) f = lpTag(fx.d.x + 24, 40, '어서 와. 함께 이야기하자', { s: 7, c: '#2f4f6b', tx: fx.d.x + 26, ty: 56 }); if (age > 3) fx = null; }
     $('.lpk-fx').innerHTML = f;
   });
   return F;
@@ -460,11 +461,11 @@ function lpDcScene() {
   const msg = txt => () => `<g transform="translate(172 84)"><rect width="168" height="34" rx="8" fill="#fff"/>${fmT(8, 13, '도윤 · 밤 11:00', { s: 6.4, c: '#6b7280', w: 700, a: 'start' })}${fmT(8, 27, txt, { s: 7.6, w: 700, a: 'start' })}<path d="M0 22 L-14 30 L10 28 Z" fill="#fff"/></g>`;
   const dx = PV.floorX(.7, .45), dyy = PV.floorY(.45), ds = PV.scaleAt(.45);
   const SETS = {
-    n1: { aria: '쉬는 시간 교실. 도윤이가 책상에 기대어 "그냥 다 귀찮아"라고 해요', a: { do: { x: dx + 40, y: dyy - 4, s: ds * .9, flip: true, pose: { hip: [0, -48], tilt: 30, head: 26, nf: [40, -4], ff: [36, -4], nh: [44, -64], fh: [38, -66], chair: true }, look: LPV.do }, me: { x: 80, y: 244, s: .84, pose: 'idle', look: LPV.me } }, over: () => fmTag(dx + 30, 50, '그냥 다 귀찮아', { c: '#5b6270', tx: dx + 34, ty: 66 }) },
-    n2: { aria: '점심시간 운동장 벤치. 도윤이가 비밀이라며 힘든 마음을 말해요', a: { do: { x: 262, y: 236, s: .82, flip: true, pose: lpSit({ head: 22, tilt: 10 }), look: LPV.do }, me: { x: 138, y: 236, s: .82, pose: lpSit({ head: 6 }), look: LPV.me } }, over: () => fmTag(262, 54, '이건 비밀이야', { c: '#5b6270', tx: 266, ty: 72 }) },
-    n3: { aria: 'Wee클래스 문 앞. 도윤이가 "그냥 갈래"라며 멈춰 서요', a: { do: { x: 150, y: 240, s: .8, flip: true, pose: 'sad', look: LPV.do }, me: { x: 100, y: 242, s: .82, pose: 'idle', look: LPV.me } }, over: () => fmTag(150, 50, '그냥 갈래', { c: '#5b6270', tx: 152, ty: 66 }) },
+    n1: { aria: '쉬는 시간 교실. 도윤이가 책상에 기대어 "그냥 다 귀찮아"라고 해요', a: { do: { x: dx + 40, y: dyy - 4, s: ds * .9, flip: true, pose: { hip: [0, -48], tilt: 30, head: 26, nf: [40, -4], ff: [36, -4], nh: [44, -64], fh: [38, -66], chair: true }, look: LPV.do }, me: { x: 80, y: 244, s: .84, pose: 'idle', look: LPV.me } }, over: () => lpTag(dx + 30, 50, '그냥 다 귀찮아', { c: '#5b6270', tx: dx + 34, ty: 66 }) },
+    n2: { aria: '점심시간 운동장 벤치. 도윤이가 비밀이라며 힘든 마음을 말해요', a: { do: { x: 262, y: 236, s: .82, flip: true, pose: lpSit({ head: 22, tilt: 10 }), look: LPV.do }, me: { x: 138, y: 236, s: .82, pose: lpSit({ head: 6 }), look: LPV.me } }, over: () => lpTag(262, 54, '이건 비밀이야', { c: '#5b6270', tx: 266, ty: 72 }) },
+    n3: { aria: 'Wee클래스 문 앞. 도윤이가 "그냥 갈래"라며 멈춰 서요', a: { do: { x: 150, y: 240, s: .8, flip: true, pose: 'sad', look: LPV.do }, me: { x: 100, y: 242, s: .82, pose: 'idle', look: LPV.me } }, over: () => lpTag(150, 50, '그냥 갈래', { c: '#5b6270', tx: 152, ty: 66 }) },
     n4: { aria: '밤, 내 방. 도윤이에게서 힘들다는 메시지가 와 있어요', a: { me: { x: 100, y: 190, s: .72, pose: lpSit({ item: 'phone', nh: [24, -100], fh: [20, -100], head: 16 }), look: LPV.me } }, over: msg('오늘 너무 힘들어') },
-    n5: { aria: '며칠 뒤 밤, 내 방. 나도 자꾸 도윤이 생각이 나서 잠이 안 와요', a: { me: { x: 100, y: 190, s: .72, pose: lpSit({ head: 20, tilt: 10, nh: [20, -80] }), look: LPV.me } }, over: () => fmTag(110, 52, '나도 잠이 안 와…', { c: '#5b6270', tx: 112, ty: 68 }) },
+    n5: { aria: '며칠 뒤 밤, 내 방. 나도 자꾸 도윤이 생각이 나서 잠이 안 와요', a: { me: { x: 100, y: 190, s: .72, pose: lpSit({ head: 20, tilt: 10, nh: [20, -80] }), look: LPV.me } }, over: () => lpTag(110, 52, '나도 잠이 안 와…', { c: '#5b6270', tx: 112, ty: 68 }) },
   };
   const build = id => {
     const st = SETS[id] || SETS.n1;

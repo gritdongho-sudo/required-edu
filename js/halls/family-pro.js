@@ -23,7 +23,7 @@ const fmSit = (o = {}) => Object.assign({}, FM_SIT, o);
 // 작은 말풍선: 가운데 x, 위쪽 y. tx,ty 는 꼬리 끝
 function fmTag(x, y, txt, o = {}) {
   const s = o.s || 7.6, w = [...txt].length * s * .95 + 14, h = s + 10;
-  const cx = Math.min(396 - w / 2, Math.max(4 + w / 2, x));
+  const cx = Math.min((o.hi || 396) - w / 2, Math.max((o.lo || 4) + w / 2, x));
   const tail = o.tx !== undefined ? `<path d="M${fmF(o.tx - 3)} ${fmF(y + h - .5)} L${fmF(o.tx)} ${fmF(o.ty)} L${fmF(o.tx + 3)} ${fmF(y + h - .5)} Z" fill="#fbfaf7"/>` : '';
   return `<g><rect x="${fmF(cx - w / 2)}" y="${fmF(y)}" width="${fmF(w)}" height="${fmF(h)}" rx="5" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".7"/>${tail}${fmT(cx, y + h / 2 + s * .36, txt, { s, c: o.c || '#23262c', w: 700 })}</g>`;
 }
