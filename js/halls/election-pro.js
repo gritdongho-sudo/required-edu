@@ -478,7 +478,7 @@ function elBoothFrame(el, inner, left, people) {
     <g class="pv-world"><rect width="400" height="250" fill="url(#elpw)"/><path d="M0 200 H400 V250 H0 Z" fill="#b89b78"/><path d="M0 200 H400" stroke="#9c8466" stroke-width="2"/>
       <rect x="132" y="26" width="136" height="20" rx="2" fill="#fbfaf6" stroke="#d2cbbf"/>${elT(200, 40, byLv({ e: '전교 어린이회장 선거 투표소', m: '학생회장 선거 투표소' }), { s: 8.4, w: 800 })}
       <g><rect x="24" y="92" width="44" height="108" fill="#8a6a4e"/><rect x="28" y="96" width="36" height="104" fill="#a98562"/><circle cx="58" cy="150" r="2" fill="#e9dcc3"/><rect x="26" y="80" width="40" height="11" rx="1.5" fill="#46627a"/>${elT(46, 88, '입구', { s: 6.6, c: '#fff', w: 800 })}</g>
-      <g data-elz="desk" style="cursor:pointer">${elP(Object.assign({}, PV.POSE.sit, { chair: false, nh: [24, -92], fh: [16, -92] }), Object.assign({ x: 112, y: 197, scale: .52 }, ELV.staff))}${elDesk(76, 152, 184, { sign: '명부', h: 30 })}</g>
+      <g data-elz="desk" style="cursor:pointer">${elP(Object.assign({}, PV.POSE.sit, { chair: false, nh: [40, -50], fh: [26, -50], head: 10 }), Object.assign({ x: 134, y: 210, scale: .5, flip: true }, ELV.staff))}${elDesk(76, 152, 184, { sign: '명부', h: 30 })}<g transform="translate(108 182)"><rect x="-12" y="-3" width="24" height="4" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".4"/><path d="M0 -3 V1" stroke="#c9c2b4" stroke-width=".4"/></g></g>
       <g class="elp-booths"></g><g data-elz="box" style="cursor:pointer">${elBox(350, 206, .9)}</g>
       <g class="elp-ppl"></g><g class="elp-me"></g><g class="elp-fx"></g><rect width="400" height="250" fill="url(#elpl)" pointer-events="none"/></g>`, left, 'elp');
   const svg = F.svg, $ = s => svg.querySelector(s);
