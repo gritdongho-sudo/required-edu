@@ -333,7 +333,7 @@ function cpShootFx(el) {
 // ---- 사건 3-3. 댓글창 지키기: 두 손에 든 휴대폰에서 학교 소개 영상이 재생되고, 아래 댓글 칸에 댓글이 올라와요 ----
 // 나쁜 댓글을 가리면 휴대폰 속 댓글이 흐려지고 "가려짐"이 찍혀요. 놓치면 좋아요와 답글이 붙어 번져요.
 function cpPopRound(el, done, ctx, G) {
-  const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5, SL = 5;
+  const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5, SL = 4;
   const used = new Array(SL).fill(null), st = new Array(SL).fill(null);
   let t = 0, k = 0, fin = 0, score = 0, over = false, n1 = 0, n2 = 0, next = 0; const wrong = [], live = [];
   const { x: SX, y: SY, w: SW } = GP_SCR, VY = SY + 20, VH = 84, CY = VY + VH + 22, RH = 25;

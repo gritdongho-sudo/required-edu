@@ -792,3 +792,12 @@ body.skin-pro .cq-desk .cq-tk{grid-column:1/-1;margin-top:auto}
 body.skin-pro .el-fit.cq-bench .cq-desk{grid-template-columns:1fr}
 body.skin-pro .cpa-ln{animation:cpType 2.4s steps(8) infinite}
 @keyframes cpType{0%{width:0}70%,100%{width:100px}}
+/* 정보통신윤리관 핵심 카드(SNS 게시물 모양) 새 디자인 */
+body.skin-pro .pp.prop-sns{--pp-acc:#2f6b7a;--pp-line:#e4e0d8;border-color:#d6d2ca;border-radius:12px}
+body.skin-pro .pp-snshead i{background:#2f6b7a;box-shadow:inset 0 0 0 3px #fff,0 0 0 1px #d6d2ca}
+body.skin-pro .prop-sns .pp-tag{border-radius:6px!important;background:#1b1d22!important;color:#fff!important}
+body.skin-pro .prop-sns .kc-pts li{background:#f4f1ec;border-radius:8px}
+body.skin-pro .prop-sns .kc-pts b{color:#2f6b7a;border-right-color:#d6d2ca}
+body.skin-pro .prop-sns .kc-pts li.miss b{color:#a33a2e}
+body.skin-pro .pp-snsbar{border-top-color:#e4e0d8;font-weight:600;color:#6b6f76}
+body.skin-pro .pp-snsbar span::before,body.skin-pro .pp-snsbar span+span::before,body.skin-pro .pp-snsbar span+span+span::before{color:#6b6f76}
