@@ -1179,3 +1179,8 @@ body.skin-pro .elm-pn .mt-kid.talk{border-color:#5a9b72;background:#eef6f0;opaci
 body.skin-pro .elm-pn .mt-kid.bad{border-color:#c9675c;background:#fbefed;opacity:1}
 body.skin-pro .elm-pn .elm-tip{margin:8px 0 0;font-size:12px;color:#6b6f76}
 @media (max-width:420px){body.skin-pro .elm-pn .mt-kid{padding:6px 8px}body.skin-pro .elm-pn .mt-kid b{font-size:13px}}
+/* 겹창 안 고르기 버튼(pickAsk): 얇은 선 */
+body.skin-pro .booth-in .cp-role{display:block;width:100%;min-height:44px;margin:0 0 6px;padding:8px 12px;border:1px solid #dedad3;border-radius:8px;background:#fff;box-shadow:none;transform:none;font:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:left;color:#1b1d22;cursor:pointer}
+body.skin-pro .booth-in .cp-role:hover{background:#f6f4f0}
+body.skin-pro .booth-in .cp-role.miss{border-color:#c9675c;background:#fbefed;color:#6b6f76;text-decoration:line-through}
+body.skin-pro .booth-in .pk>p{margin:12px 0 8px;font-size:14px;font-weight:700}
