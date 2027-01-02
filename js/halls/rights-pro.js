@@ -96,8 +96,8 @@ const rpDesk = (x0, x1, y = 150) => `<g class="rp-desk"><rect x="${x0}" y="${y}"
 
 // ---- 1-1. 권리 나침반: 책상 위 황동 나침반. 바늘이 관성을 갖고 돌아가 권리 이름을 가리켜요 ----
 function rpDialFrame(el, R) {
-  const g = 'rpd', CX = 266, CY = 126, RR = 94;
-  const at8 = k => { const a = (k * 45 - 90) * Math.PI / 180; return [CX + (RR - 24) * Math.cos(a), CY + (RR - 24) * Math.sin(a)]; };
+  const g = 'rpd', CX = 264, CY = 128, RR = 84;
+  const at8 = k => { const a = (k * 45 - 90) * Math.PI / 180; return [CX + (RR - 22) * Math.cos(a) * (k % 4 === 2 ? .94 : 1), CY + (RR - 22) * Math.sin(a)]; };
   const F = gpFrame(el, `<defs>
       <linearGradient id="${g}wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7656"/><stop offset="1" stop-color="#7a5a40"/></linearGradient>
       <radialGradient id="${g}br" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ecd19a"/><stop offset=".55" stop-color="#c39a52"/><stop offset="1" stop-color="#85602a"/></radialGradient>
@@ -107,11 +107,11 @@ function rpDialFrame(el, R) {
       <filter id="${g}bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
     <rect width="400" height="250" fill="url(#${g}wd)"/>${[18, 52, 96, 148, 196, 232].map((y, i) => `<path d="M0 ${y} C120 ${y + (i % 2 ? 6 : -5)} 260 ${y + (i % 2 ? -6 : 5)} 400 ${y + 2}" stroke="#5f4634" stroke-opacity=".22" fill="none"/>`).join('')}
     <rect width="400" height="250" fill="url(#${g}lt)"/>
-    <g transform="rotate(8 70 222)"><rect x="12" y="214" width="120" height="7" rx="2" fill="#d9b24a"/><path d="M132 214 L146 217.5 L132 221 Z" fill="#e7cfa6"/><path d="M142 216.4 L146 217.5 L142 218.6 Z" fill="#2a2d33"/><rect x="6" y="214" width="8" height="7" fill="#c99a8a"/></g>
+    <g transform="rotate(8 90 222)"><rect x="40" y="214" width="120" height="7" rx="2" fill="#d9b24a"/><path d="M160 214 L174 217.5 L160 221 Z" fill="#e7cfa6"/><path d="M170 216.4 L174 217.5 L170 218.6 Z" fill="#2a2d33"/><rect x="34" y="214" width="8" height="7" fill="#c99a8a"/></g>
     <ellipse cx="${CX + 8}" cy="${CY + 12}" rx="${RR + 6}" ry="${RR + 2}" fill="#1f160e" opacity=".42" filter="url(#${g}bl)"/>
     <circle cx="${CX}" cy="${CY}" r="${RR + 8}" fill="url(#${g}br)"/><circle cx="${CX}" cy="${CY}" r="${RR + 2}" fill="#6f4f22" opacity=".5"/><circle cx="${CX}" cy="${CY}" r="${RR}" fill="url(#${g}fc)"/>
     ${[...Array(64).keys()].map(k => { const a = k * 5.625 * Math.PI / 180, r0 = k % 8 ? RR - 5 : RR - 10; return `<path d="M${rpF(CX + r0 * Math.sin(a))} ${rpF(CY - r0 * Math.cos(a))} L${rpF(CX + (RR - 2) * Math.sin(a))} ${rpF(CY - (RR - 2) * Math.cos(a))}" stroke="#8a7456" stroke-width="${k % 8 ? .6 : 1.2}"/>`; }).join('')}
-    <g opacity=".13">${[0, 1, 2, 3].map(k => `<path d="M${CX} ${CY - 46} L${CX + 9} ${CY} L${CX} ${CY + 46} L${CX - 9} ${CY} Z" fill="#5b4a33" transform="rotate(${k * 45} ${CX} ${CY})"/>`).join('')}</g>
+    <g opacity=".13">${[0, 1, 2, 3].map(k => `<path d="M${CX} ${CY - 40} L${CX + 8} ${CY} L${CX} ${CY + 40} L${CX - 8} ${CY} Z" fill="#5b4a33" transform="rotate(${k * 45} ${CX} ${CY})"/>`).join('')}</g>
     <g class="rpd-labs"></g><g class="rpd-ndl"></g>
     <circle cx="${CX}" cy="${CY}" r="6" fill="url(#${g}br)"/><circle cx="${CX}" cy="${CY}" r="2.2" fill="#5b4a33"/>
     <circle cx="${CX}" cy="${CY}" r="${RR}" fill="url(#${g}gl)" pointer-events="none"/>
@@ -125,16 +125,16 @@ function rpDialFrame(el, R) {
   let at = 0, tgt = 0, ang = 0, vel = 0, last = 0, snap = '';
   const drawLabs = () => {
     $('.rpd-labs').innerHTML = [...P.querySelectorAll('.rq-rl')].map((b, k) => {
-      const [x, y] = at8(k), t = R[k].n, w = [...t].length * 7.4 + 10, on = b.classList.contains('on'), ok = b.classList.contains('right'), no = b.classList.contains('miss');
+      const [x, y] = at8(k), t = R[k].n, w = [...t].length * 6.8 + 10, on = b.classList.contains('on'), ok = b.classList.contains('right'), no = b.classList.contains('miss');
       const mk = ok ? `<circle cx="${rpF(x + w / 2)}" cy="${rpF(y - 8)}" r="5.4" fill="#2f6b47"/>${rpT(x + w / 2, y - 5.6, '✓', { s: 7, c: '#fff', w: 800 })}` : no ? `<circle cx="${rpF(x + w / 2)}" cy="${rpF(y - 8)}" r="5.4" fill="#a33a2e"/>${rpT(x + w / 2, y - 5.4, '!', { s: 7.4, c: '#fff', w: 800 })}` : '';
-      return `<g>${on || ok || no ? `<rect x="${rpF(x - w / 2)}" y="${rpF(y - 8)}" width="${rpF(w)}" height="15" rx="3" fill="${ok ? '#e4efe6' : no ? '#f7e3df' : '#2d333b'}"${ok ? ' stroke="#2f6b47"' : no ? ' stroke="#a33a2e"' : ''} stroke-width="1"/>` : ''}${rpT(x, y + 2.6, t, { s: 7.4, c: on && !ok && !no ? '#fff' : '#3a2f22', w: 700 })}${mk}</g>`;
+      return `<g>${on || ok || no ? `<rect x="${rpF(x - w / 2)}" y="${rpF(y - 8)}" width="${rpF(w)}" height="15" rx="3" fill="${ok ? '#e4efe6' : no ? '#f7e3df' : '#2d333b'}"${ok ? ' stroke="#2f6b47"' : no ? ' stroke="#a33a2e"' : ''} stroke-width="1"/>` : ''}${rpT(x, y + 2.6, t, { s: 6.8, c: on && !ok && !no ? '#fff' : '#3a2f22', w: 700 })}${mk}</g>`;
     }).join('');
   };
   const drawCard = () => {
-    const no = P.querySelector('#cno').textContent, tx = P.querySelector('#ctx').textContent, L = rpWrap(tx, 11), h = 52 + L.length * 13.5;
-    $('.rpd-card').innerHTML = tx ? `<g transform="rotate(-3 80 ${rpF(36 + h / 2)})"><rect x="14" y="30" width="136" height="${rpF(h)}" rx="2" fill="#1f160e" opacity=".25" transform="translate(3 4)"/><rect x="14" y="30" width="136" height="${rpF(h)}" rx="2" fill="#fbfaf6"/>
-      <circle cx="82" cy="34" r="3" fill="#a33a2e"/>${rpT(26, 50, no, { s: 7, c: '#6b6f76', w: 700, a: 'start' })}${L.map((l, i) => rpT(26, 68 + i * 13.5, l, { s: 9, w: 700, a: 'start' })).join('')}
-      <path d="M26 ${rpF(h + 14)} H138" stroke="#e3ddd1"/>${rpT(26, h + 25, '어떤 권리와 관련 있나요?', { s: 6.6, c: '#6b6f76', a: 'start' })}</g>` : '';
+    const no = P.querySelector('#cno').textContent, tx = P.querySelector('#ctx').textContent, L = rpWrap(tx, 10), h = 52 + L.length * 13;
+    $('.rpd-card').innerHTML = tx ? `<g transform="rotate(-3 100 ${rpF(36 + h / 2)})"><rect x="44" y="30" width="118" height="${rpF(h)}" rx="2" fill="#1f160e" opacity=".25" transform="translate(3 4)"/><rect x="44" y="30" width="118" height="${rpF(h)}" rx="2" fill="#fbfaf6"/>
+      <circle cx="103" cy="34" r="3" fill="#a33a2e"/>${rpT(54, 50, no, { s: 7, c: '#6b6f76', w: 700, a: 'start' })}${L.map((l, i) => rpT(54, 67 + i * 13, l, { s: 8.8, w: 700, a: 'start' })).join('')}
+      <path d="M54 ${rpF(h + 14)} H152" stroke="#e3ddd1"/>${rpT(54, h + 25, '어떤 권리와 관련 있나요?', { s: 6.4, c: '#6b6f76', a: 'start' })}</g>` : '';
   };
   const sync = () => {
     const m = (ndl.style.transform.match(/rotate\((-?[\d.]+)deg\)/) || [])[1], n = m ? Math.round(+m / 45) : 0;
@@ -147,7 +147,7 @@ function rpDialFrame(el, R) {
     const dt = Math.min(.05, t - last); last = t;
     vel += ((tgt - ang) * 95 - vel * 10) * dt; ang += vel * dt;
     const a = ang + Math.sin(t * 5.3) * .5;
-    $('.rpd-ndl').innerHTML = `<g transform="rotate(${rpF(a)} ${CX} ${CY})"><path d="M${CX} ${CY - 62} L${CX + 7} ${CY} L${CX} ${CY + 50} L${CX - 7} ${CY} Z" fill="#3a3f46"/><path d="M${CX} ${CY - 62} L${CX + 7} ${CY} L${CX - 7} ${CY} Z" fill="#a33a2e"/><path d="M${CX} ${CY - 62} L${CX + 7} ${CY} L${CX} ${CY} Z M${CX} ${CY + 50} L${CX + 7} ${CY} L${CX} ${CY} Z" fill="#000" opacity=".2"/></g>`;
+    $('.rpd-ndl').innerHTML = `<g transform="rotate(${rpF(a)} ${CX} ${CY})"><path d="M${CX} ${CY - 52} L${CX + 6} ${CY} L${CX} ${CY + 42} L${CX - 6} ${CY} Z" fill="#3a3f46"/><path d="M${CX} ${CY - 52} L${CX + 6} ${CY} L${CX - 6} ${CY} Z" fill="#a33a2e"/><path d="M${CX} ${CY - 52} L${CX + 6} ${CY} L${CX} ${CY} Z M${CX} ${CY + 42} L${CX + 6} ${CY} L${CX} ${CY} Z" fill="#000" opacity=".2"/></g>`;
   });
   return F;
 }
