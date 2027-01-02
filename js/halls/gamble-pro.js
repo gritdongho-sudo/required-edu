@@ -747,7 +747,7 @@ function gpGraphRound(el, done, ctx) {
       if (b.fixed) return; max++;
       const hit = val[i] === b.v; if (hit) { ok++; score++; } else wrong.push('bar' + i);
       const yy = baseY - Math.round(b.v * 25 / TOP) * NOTE;
-      ans += `<path d="M${colX(i) - 20} ${gpF(yy)} H${colX(i) + 20}" stroke="${hit ? '#2f6b47' : '#b23b30'}" stroke-width="1.4" stroke-dasharray="3 2"/>${PV.text(colX(i), baseY + 38, hit ? '맞아요' : `정답 ${b.v}`, { s: 6.6, c: hit ? '#2f6b47' : '#b23b30', w: 700 })}`;
+      ans += `<path d="M${colX(i) - 20} ${gpF(yy)} H${colX(i) + 20}" stroke="${hit ? '#2f6b47' : '#b23b30'}" stroke-width="1.4" stroke-dasharray="3 2"/><rect x="${colX(i) - 16}" y="${gpF(yy - 34)}" width="32" height="12" rx="3" fill="${hit ? '#2f6b47' : '#b23b30'}"/>${PV.text(colX(i), gpF(yy - 25.6), hit ? '맞아요' : '다시 봐요', { s: 6.2, c: '#fff', w: 700 })}`;
       val[i] = b.v;
     });
     paint(); $s('.gp-ans').innerHTML = ans; buzz(ok === max);
@@ -757,7 +757,7 @@ function gpGraphRound(el, done, ctx) {
     F.say(`막대 ${max}개 가운데 ${ok}개를 맞혔어요. 빚이 ${B[0].v}만 원에서 ${B[B.length - 1].v}만 원이 됐어요`, ok === max);
     if (!E) {
       const yy = baseY - 5.1 * 25 / TOP * NOTE;
-      $s('.gp-law').innerHTML = `<path d="M${colX(0) - 24} ${gpF(yy)} H${colX(B.length - 1) + 24}" stroke="#2f7d57" stroke-width="1.2" stroke-dasharray="5 3"/><rect x="${colX(0) - 24}" y="${gpF(yy - 24)}" width="120" height="16" rx="3" fill="#eef6f0"/>${PV.text(colX(0) - 18, gpF(yy - 13), '법정 최고 이자로는 21일 뒤 약 5.1', { s: 6.4, a: 'start', c: '#2f6b47', w: 700 })}`;
+      $s('.gp-law').innerHTML = `<path d="M90 ${gpF(yy)} H${colX(B.length - 1) + 24}" stroke="#2f7d57" stroke-width="1.2" stroke-dasharray="5 3"/><rect x="12" y="${gpF(yy - 14)}" width="78" height="26" rx="3" fill="#eef6f0"/>${PV.text(18, gpF(yy - 4), '법정 최고 이자로는', { s: 6.2, a: 'start', c: '#2f6b47', w: 700 })}${PV.text(18, gpF(yy + 6), '21일 뒤 약 5.1만 원', { s: 6.2, a: 'start', c: '#2f6b47', w: 700 })}`;
     }
     later(el, 900, q1);
   });
