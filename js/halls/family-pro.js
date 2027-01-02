@@ -327,19 +327,23 @@ function fmCircleFrame(el, inner, left) {
   hold.querySelectorAll('.fq-sec').forEach(b => bt.appendChild(b)); bt.appendChild(hold.querySelector('.fq-out'));
   bt.querySelectorAll('.fq-sec, .fq-out').forEach(b => b.insertAdjacentHTML('beforeend', '<em class="fmr-n">0</em>'));
   const SP = { school: [[78, 176], [104, 190], [54, 196], [120, 206]], home: [[320, 176], [294, 192], [346, 196], [280, 208]], call: [[180, 136], [220, 136], [200, 128]] };
-  const who = [], out = []; let seen = 0, flash = 0;
+  const who = [], out = [], cnt = {}; let flash = 0;
   const looks = [FMV.hr, FMV.tc, FMV.kids[2], FMV.mom, FMV.kids[3]];
   const sync = () => {
-    const toks = [...P.querySelectorAll('.fq-toks i')];
-    bt.querySelectorAll('.fq-sec, .fq-out').forEach(b => { const n = String(b.querySelectorAll('.fq-toks i').length), e = b.querySelector('.fmr-n'); if (e.textContent !== n) e.textContent = n; });
-    if (toks.length <= seen) return;
-    toks.slice(seen).forEach(tk => {
-      const s = tk.closest('[data-s]').dataset.s, name = tk.textContent;
-      if (s === 'out') out.push({ name, t0: 0 });
-      else if (s === 'call') who.push({ s, name, k: who.filter(w => w.s === s).length, t0: 0 });
-      else { const k = who.filter(w => w.s === s).length, [x, y] = SP[s][Math.min(k, 3)], fr = s === 'school' ? -40 : 440; who.push({ s, name, k, a: PV.actor({ x: fr, y, s: .56 + (y - 170) * .004, flip: s === 'home', pose: 'idle', look: looks[(who.length) % looks.length], gx: x, sp: 70 }) }); }
+    let grew = false;
+    bt.querySelectorAll('.fq-sec, .fq-out').forEach(b => {
+      const T = [...b.querySelectorAll('.fq-toks i')], n = String(T.length), e = b.querySelector('.fmr-n');
+      if (e.textContent !== n) e.textContent = n;
+      const s = b.closest('[data-s]') ? b.closest('[data-s]').dataset.s : b.dataset.s, c = cnt[s] || 0;
+      T.slice(c).forEach(tk => {
+        const name = tk.textContent; grew = true;
+        if (s === 'out') out.push({ name, t0: 0 });
+        else if (s === 'call') who.push({ s, name, k: who.filter(w => w.s === s).length, t0: 0 });
+        else { const k = who.filter(w => w.s === s).length, [x, y] = SP[s][Math.min(k, 3)], fr = s === 'school' ? -40 : 440; who.push({ s, name, k, a: PV.actor({ x: fr, y, s: .56 + (y - 170) * .004, flip: s === 'home', pose: 'idle', look: looks[(who.length) % looks.length], gx: x, sp: 70 }) }); }
+      });
+      cnt[s] = Math.max(c, T.length);
     });
-    seen = toks.length; flash = 1;
+    if (grew) flash = 1;
   };
   new MutationObserver(sync).observe(P, { subtree: true, childList: true });
   const ME = { x: 200, y: 214, s: .66 };
@@ -349,7 +353,7 @@ function fmCircleFrame(el, inner, left) {
     const L = who.filter(w => w.a); L.forEach(w => PV.stepActor(w.a, dt));
     const calls = who.filter(w => w.s === 'call').map((w, i) => { const [x, y] = SP.call[Math.min(i, 2)], pulse = .5 + .5 * Math.sin(t * 1.4 + i); return `<g transform="translate(${x} ${y - 20})"><rect x="-17" y="-10" width="34" height="20" rx="4" fill="#fbfaf6" stroke="#c9c2b4" stroke-width=".6"/><circle cx="-10" cy="0" r="3.4" fill="#4f8060" opacity="${fmF(.5 + pulse * .5)}"/>${fmT(4, 3, (w.name.match(/\d{3,4}/) || [w.name.slice(0, 3)])[0], { s: 7, w: 800 })}</g>`; }).join('');
     const stand = L.sort((p, q) => p.a.y - q.a.y).map(w => PV.drawActor(w.a, t) + (Math.abs(w.a.x - w.a.gx) < 2 ? fmTag(w.a.x, w.a.y - 180 * w.a.s - 14, w.name.length > 6 ? w.name.slice(0, 6) : w.name, { s: 6 }) : '')).join('');
-    $('.fmr-who').innerHTML = calls + fmP('idle', { x: ME.x, y: ME.y, scale: ME.s, ...FMV.me }) + fmTag(ME.x, ME.y - 180 * ME.s - 14, '나', { s: 6.6 }) + stand;
+    $('.fmr-who').innerHTML = calls + fmP('idle', { x: ME.x, y: ME.y, scale: ME.s, ...FMV.me }) + fmTag(ME.x + 34, ME.y - 86, '나', { s: 6.6 }) + stand;
     $('.fmr-box').innerHTML = `<g transform="translate(340 246)"><ellipse cx="0" cy="0" rx="34" ry="4" fill="#000" opacity=".14"/><rect x="-30" y="-34" width="60" height="34" rx="2" fill="#8d8a84"/><path d="M-30 -34 l8 -8 h44 l8 8 Z" fill="#a19e97"/><rect x="-22" y="-26" width="44" height="14" rx="2" fill="#fbfaf6"/>${fmT(0, -16.6, '조심 상자', { s: 6.8, w: 800, c: '#5b3a30' })}${fmT(0, -4, String(out.length), { s: 7.4, c: '#fbfaf6', w: 800 })}</g>`;
     let fx = '';
     out.forEach(o => { const p = Math.min(1, (t - (o.t0 || (o.t0 = t))) / .8); if (p < 1) fx += `<g transform="translate(${fmF(300 + 40 * p)} ${fmF(150 + p * 66 - Math.sin(p * Math.PI) * 30)}) rotate(${fmF(p * 90)})"><rect x="-10" y="-6" width="20" height="12" rx="1" fill="#fbfaf6" stroke="#c9c2b4" stroke-width=".6"/></g>`; });
@@ -369,7 +373,7 @@ function fmMailFrame(el, inner, left) {
   const ck = hold.querySelector('#ck'), dk = hold.querySelector('#dk'), bx = hold.querySelector('.fq-boxes');
   P.append(ck, dk, bx); fmHide(ck);
   const B = [...bx.querySelectorAll('.fq-box')].map(b => ({ id: b.dataset.b, n: b.querySelector('b').textContent, sub: b.querySelector('small').textContent, c: { school: '#b08a4e', '1388': '#4f8060', '1366': '#8a5a64', '112': '#3f7391', group: '#8d8a84' }[b.dataset.b] || '#8d8a84', el: b }));
-  const bxX = k => 60 + k * (280 / Math.max(1, B.length - 1));
+  const bxX = k => 66 + k * (220 / Math.max(1, B.length - 1));
   let fly = null, shake = {}, night = false, lastSent = false;
   new MutationObserver(() => {
     B.forEach((b, k) => { if (b.el.classList.contains('miss') && !shake[k]) { shake[k] = .8; later(svg, 800, () => { shake[k] = 0; }); } });
@@ -378,7 +382,7 @@ function fmMailFrame(el, inner, left) {
     lastSent = sent;
   }).observe(P, { subtree: true, attributes: true, attributeFilter: ['class'] });
   let ctxt = '';
-  const M = { x: 376, y: 246, s: .8, flip: true };
+  const M = { x: 334, y: 246, s: .8, flip: true };
   fmLive(svg, (t, dt) => {
     night = ck.classList.contains('night'); const day = (ck.querySelector('b') || {}).textContent || '', at = (ck.querySelector('span') || {}).textContent || '';
     const key = night + day + at;
@@ -420,7 +424,7 @@ function fmTimeScene(fit) {
     A = {}; fx = null; P = {};
     $('.fmt-bg').innerHTML = BG[t] || '';
     if (t === 'listen') { A.ha = act({ x: PV.floorX(.78, .5) - 10, y: PV.floorY(.5) - 6, s: PV.scaleAt(.5) * .88, flip: true, pose: Object.assign({}, PV.POSE.sit, { head: 22, tilt: 10 }), look: FMV.harin }); A.me = act({ x: 70, y: 244, pose: 'idle', look: FMV.me }); }
-    if (t === 'adult') { A.ha = act({ x: 110, y: 240, s: .8, pose: 'sad', look: FMV.harin }); A.me = act({ x: 60, y: 244, pose: 'idle', look: FMV.me }); }
+    if (t === 'adult') { A.ha = act({ x: 128, y: 240, s: .8, pose: 'sad', look: FMV.harin }); A.me = act({ x: 60, y: 244, pose: 'idle', look: FMV.me }); }
     if (t === 'danger') { A.me = act({ x: 110, y: 196, s: .74, pose: fmSit({ item: 'phone', nh: [24, -100], fh: [20, -100], head: 16 }), look: FMV.me }); P.msg = 1; }
     if (t === 'notfault') { A.ha = act({ x: 238, y: 236, s: .8, flip: true, pose: fmSit({ head: 26, tilt: 12 }), look: FMV.harin }); A.me = act({ x: 60, y: 244, pose: 'idle', look: FMV.me }); }
   };
@@ -516,7 +520,7 @@ function fmDcScene() {
   let svg = null, LP = null, S = null, last = 0;
   const night = `<defs><linearGradient id="fmdn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4157"/><stop offset="1" stop-color="#4a5168"/></linearGradient></defs><rect width="400" height="250" fill="url(#fmdn)"/><rect x="246" y="40" width="90" height="70" rx="2" fill="#5a4a3c"/><rect x="250" y="44" width="82" height="62" fill="#1c2540"/><path d="M291 44 V106 M250 75 H332" stroke="#5a4a3c" stroke-width="3"/><circle cx="312" cy="58" r="6" fill="#eeeacb"/><path d="M0 196 H400 V250 H0 Z" fill="#5a4f45"/><rect x="20" y="160" width="180" height="36" rx="6" fill="#56637a"/><rect x="20" y="146" width="44" height="22" rx="6" fill="#d8dce2"/>${fmLamp(222, 110, 'fmdl', 1)}`;
   const BG = {
-    n1: () => PV.room({ cab: false, boardText: '쉬는 시간', window: true }) + PV.desk(.3, .55),
+    n1: () => PV.room({ cab: false, boardText: '쉬는 시간', window: true }) + `<g><rect x="116" y="193" width="190" height="6" rx="2" fill="#8a6a4e"/><path d="M124 199 V226 M298 199 V226" stroke="#6f523c" stroke-width="4"/><ellipse cx="211" cy="228" rx="100" ry="5" fill="#000" opacity=".1"/></g>`,
     n2: () => `${PV.room({ board: false, cab: false, door: true })}<rect x="120" y="60" width="160" height="16" rx="2" fill="#fbfaf6"/>${fmT(200, 71.6, '교무실', { s: 8, w: 800 })}${fmDesk(230, 360, 182, { h: 60 })}<rect x="300" y="152" width="34" height="26" rx="2" fill="#2b2f36"/><rect x="303" y="155" width="28" height="19" fill="#9fb4c2"/>`,
     n3: () => night,
     n4: () => `${night}<rect width="400" height="250" fill="#0d0f12" opacity=".35"/>`,
@@ -527,7 +531,7 @@ function fmDcScene() {
     ${mine ? `<g transform="translate(148 ${40 + lines.length * 24}) "><rect x="${-Math.min(132, [...mine].length * 6.4 + 14)}" width="${Math.min(132, [...mine].length * 6.4 + 14)}" height="18" rx="6" fill="#2d333b"/>${fmT(-Math.min(132, [...mine].length * 6.4 + 14) / 2, 12, mine, { s: 6.6, c: '#fff', w: 700 })}</g>` : ''}</g>`;
   const Q = [['민재', '하린이네 집에 경찰 왔대'], ['서아', '뭔 일이야?']];
   const SETS = {
-    n1: { aria: '쉬는 시간 교실 구석. 하린이가 작은 목소리로 말하고, 내가 옆에 앉아 있어요', a: { ha: { x: 236, y: 232, s: .8, flip: true, pose: fmSit({ head: 24, tilt: 10 }), look: FMV.harin }, me: { x: 170, y: 234, s: .8, pose: fmSit({ head: 6 }), look: FMV.me } }, over: () => fmTag(236, 64, '아무한테도 말하지 마', { c: '#5b6270', tx: 240, ty: 84 }) },
+    n1: { aria: '쉬는 시간 교실 구석. 하린이가 작은 목소리로 말하고, 내가 옆에 앉아 있어요', a: { ha: { x: 272, y: 232, s: .8, flip: true, pose: fmSit({ head: 24, tilt: 10 }), look: FMV.harin }, me: { x: 150, y: 234, s: .8, pose: fmSit({ head: 6 }), look: FMV.me } }, over: () => fmTag(272, 64, '아무한테도 말하지 마', { c: '#5b6270', tx: 272, ty: 84 }) },
     n2: { aria: '쉬는 시간 교무실. 담임 선생님이 책상에 혼자 앉아 계세요', a: { tc: { x: 290, y: 226, s: .74, flip: true, pose: fmSit({ nh: [40, -64] }), look: FMV.hr }, me: { x: 86, y: 240, s: .82, pose: 'idle', look: FMV.me } } },
     n3: { aria: '밤, 내 방. 하린이에게서 무섭다는 문자가 와 있어요', a: { me: { x: 100, y: 190, s: .72, pose: fmSit({ item: 'phone', nh: [24, -100], fh: [20, -100], head: 16 }), look: FMV.me } }, over: () => `<g transform="translate(176 80)"><rect width="150" height="32" rx="8" fill="#fff"/>${fmT(8, 13, '하린 · 방금', { s: 6.4, c: '#6b7280', w: 700, a: 'start' })}${fmT(8, 26, '무서워. 집이 너무 시끄러워', { s: 7.6, w: 700, a: 'start' })}<path d="M0 20 L-14 30 L10 26 Z" fill="#fff"/></g>` },
     n4: { aria: '반 단톡방. 친구들이 하린이네 집 일을 묻고 있어요', a: {}, over: phone(Q) },
