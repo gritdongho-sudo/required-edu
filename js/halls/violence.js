@@ -366,7 +366,8 @@ function violenceCall(el, done, ctx) {
 // 결정의 순간: 신고 일주일 뒤. 선택에 따라 계기판 셋과 결말이 달라져요.
 const VIOLENCE_DC = {
   bg: '#e0f2fe', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
-  meters: [{ id: 'safe', label: '지호의 안전', color: '#f97316' }, { id: 'trust', label: '반의 믿음', color: '#3b82f6' }, { id: 'me', label: '내 마음 힘', color: '#22c55e' }],
+  meters: [{ id: 'safe', label: '지호의 안전', color: '#c9852c' }, { id: 'trust', label: '반의 믿음', color: '#2f6b7a' }, { id: 'me', label: '내 마음 힘', color: '#5a8a6e' }],
+  scene: () => (typeof vpOn === 'function' && vpOn() && typeof vdcScene === 'function') ? vdcScene() : null,
   nodes: {
     n1: { who: '지호', c: '#f59e0b', item: 'sad', next: 'n2',
       text: '일주일 뒤 쉬는 시간. 단톡방 일은 선생님이 알게 됐지만, 몇몇은 여전히 지호를 피해요. 지호가 혼자 앉아 있어요.',

@@ -490,3 +490,82 @@ function vpMendFrame(el, L) {
   });
   return F;
 }
+
+// ---- 4-2. 결정의 순간: 신고 일주일 뒤 다섯 장면 (교실, 밤 메시지, 복도, 학급회의, 다른 반 SNS). 고른 대로 사람들이 움직여요 ----
+function vdcScene() {
+  let svg = null, LP = null, S = null, last = 0;
+  const K = VPV.kids;
+  const room = night => `<defs><linearGradient id="vdrw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? '#2a3346' : '#e9e1d4'}"/><stop offset="1" stop-color="${night ? '#3a4357' : '#d8ccbb'}"/></linearGradient></defs>
+    <rect width="400" height="250" fill="url(#vdrw)"/><rect x="248" y="26" width="96" height="74" rx="2" fill="#5a4a3c"/><rect x="252" y="30" width="88" height="66" fill="${night ? '#16203a' : '#bfd6e2'}"/><path d="M296 30 V96 M252 63 H340" stroke="#5a4a3c" stroke-width="3"/>${night ? '<circle cx="320" cy="46" r="6" fill="#eeeacb"/>' : ''}
+    <path d="M0 196 H400 V250 H0 Z" fill="${night ? '#5a4f45' : '#b89c80'}"/><g><rect x="20" y="150" width="150" height="40" rx="6" fill="#4d5a6b"/><rect x="20" y="138" width="40" height="22" rx="6" fill="#d8dce2"/><rect x="60" y="146" width="110" height="24" rx="6" fill="#62738a"/></g>
+    ${night ? '<radialGradient id="vdlm" cx=".3" cy=".6" r=".5"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".3"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient><rect width="400" height="250" fill="url(#vdlm)"/>' : ''}`;
+  const BG = {
+    class: () => PV.room({ cab: false, boardText: '일주일 뒤 · 쉬는 시간' }) + PV.desk(.2, .62) + PV.desk(.5, .62) + PV.desk(.8, .62),
+    night: () => room(true),
+    hall: () => `${PV.room({ board: false, cab: false, lockers: true })}<rect x="150" y="70" width="100" height="16" rx="2" fill="#fbfaf6"/>${vpT(200, 81, '2층 복도', { s: 7, w: 700 })}`,
+    meet: () => PV.room({ cab: false, boardText: '학급회의: 안전한 단톡방' }),
+    hall2: () => `${PV.room({ board: false, cab: false, lockers: true, window: true })}<rect x="150" y="70" width="100" height="16" rx="2" fill="#fbfaf6"/>${vpT(200, 81, '한 달 뒤 · 복도', { s: 7, w: 700 })}`,
+  };
+  const SIT = Object.assign({}, PV.POSE.sit);
+  const note = (txt, col = '#2f6b47') => () => `<g><rect x="114" y="28" width="172" height="20" rx="5" fill="#fbfaf7" opacity=".96"/>${vpT(200, 42, txt, { s: 8.4, c: col, w: 800 })}</g>`;
+  const talk = (a, txt, col = '#2f6b47') => () => {
+    const w = [...txt].length * 7.4 + 16, hy = a.y - 170 * a.s, x = Math.min(400 - w / 2 - 4, Math.max(w / 2 + 4, a.x)), y = hy - 14, tx = Math.min(x + w / 2 - 8, Math.max(x - w / 2 + 8, a.x));
+    return `<g><path d="M${vpF(x - w / 2)} ${vpF(y - 10)} H${vpF(x + w / 2)} V${vpF(y + 8)} H${vpF(tx + 4)} L${vpF(tx)} ${vpF(y + 14)} L${vpF(tx - 4)} ${vpF(y + 8)} H${vpF(x - w / 2)} Z" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/>${vpT(x, y + 2, txt, { s: 8.4, c: col, w: 700 })}</g>`;
+  };
+  const flies = (x, y, col, ico) => t => [0, 1, 2, 3, 4].map(i => { const p = (t * .5 + i / 5) % 1, dx = (i % 2 ? 1 : -1) * (30 + i * 18) * p; return `<g transform="translate(${vpF(x + dx)} ${vpF(y - p * 70)})" opacity="${vpF(1 - p)}"><rect x="-10" y="-7" width="20" height="14" rx="3" fill="${col}"/>${vpT(0, 3, ico, { s: 7, c: '#fff', w: 800 })}</g>`; }).join('');
+  const phoneMsg = (who, lines, col = '#23262c') => () => `<g transform="translate(232 70)"><rect width="150" height="${22 + lines.length * 13}" rx="8" fill="#fff"/>${vpT(8, 14, who, { s: 6.6, c: '#6b7280', w: 700, a: 'start' })}${lines.map((l, i) => vpT(8, 29 + i * 13, l, { s: 8, c: col, w: 700, a: 'start' })).join('')}<path d="M0 ${18 + lines.length * 13} L-16 ${32 + lines.length * 13} L10 ${26 + lines.length * 13} Z" fill="#fff"/></g>`;
+  const SETS = {
+    n1: { bg: 'class', aria: '일주일 뒤 쉬는 시간 교실. 지호가 혼자 앉아 있고, 다른 친구들은 멀리 모여 있어요', a: { jh: { x: 200, y: 214, s: .74, pose: Object.assign({}, SIT, { head: 26, tilt: 14 }), look: VPV.jiho }, k1: { x: 318, y: 190, s: .6, flip: true, pose: 'phone', look: K[0] }, k2: { x: 340, y: 192, s: .6, flip: true, pose: 'arms', look: K[2] }, me: { x: 70, y: 240, s: .84, pose: 'idle', look: VPV.me } } },
+    n2: { bg: 'night', aria: '밤, 내 방. 민재에게서 개인 메시지가 와 있어요', a: { me: { x: 96, y: 176, s: .72, pose: Object.assign({}, SIT, { chair: false, item: 'phone', nh: [26, -104], fh: [22, -104], head: 18 }), look: VPV.me } }, over: phoneMsg('민재 · 방금', ['지호 새 별명 만들었어 ㅋㅋ', '우리끼리만 부르자']) },
+    n3: { bg: 'hall', aria: '복도. 준서가 내 앞을 막아서고 있어요', a: { js: { x: 240, y: 236, s: .84, flip: true, pose: 'point', look: VPV.junseo }, me: { x: 170, y: 238, s: .82, pose: 'sad', look: VPV.me } } },
+    n4: { bg: 'meet', aria: '학급회의 시간. 선생님이 칠판 앞에서 묻고, 친구들이 앉아 있어요', a: { tc: { x: 112, y: 200, s: .64, pose: 'point', look: VPV.teacher }, k1: { x: 170, y: 236, s: .76, pose: SIT, look: K[3] }, k2: { x: 250, y: 236, s: .76, pose: SIT, flip: true, look: K[1] }, me: { x: 318, y: 240, s: .8, pose: SIT, flip: true, look: VPV.me } } },
+    n5: { bg: 'hall2', aria: '한 달 뒤 복도. 하은이가 휴대폰 속 SNS 글을 보여 줘요', a: { ha: { x: 236, y: 238, s: .82, flip: true, pose: PV.reachTo('stand', { x: 236, y: 238, s: .82, flip: true }, 196, 136), look: VPV.haeun }, me: { x: 160, y: 240, s: .82, pose: 'idle', look: VPV.me } }, over: () => `<g transform="translate(196 118)"><rect x="-9" y="-14" width="18" height="28" rx="3" fill="#1b1d22"/><rect x="-7.4" y="-12" width="14.8" height="22" rx="1.5" fill="#cfe0f0"/></g><g transform="translate(300 60)"><rect x="-56" y="-14" width="112" height="30" rx="6" fill="#fff"/>${vpT(-48, -2, '익명 · 좋아요 50', { s: 6.4, c: '#6b7280', a: 'start' })}${vpT(-48, 10, '다른 반 서윤 저격 글', { s: 7.6, c: '#a33a2e', w: 700, a: 'start' })}</g>` },
+  };
+  const build = id => {
+    const st = SETS[id] || SETS.n1;
+    svg.innerHTML = `<g class="pv-world">${BG[st.bg]()}<g class="vdc-act"></g><g class="vdc-over"></g><g class="vdc-fx"></g></g><rect class="vdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
+    S = { id, a: {}, dim: 0, gdim: 0, fx: null, over: st.over || null };
+    Object.entries(st.a).forEach(([k, o]) => { S.a[k] = PV.actor(Object.assign({}, o)); });
+    svg.setAttribute('aria-label', st.aria);
+  };
+  const render = (t, dt) => {
+    const order = Object.values(S.a).sort((p, q) => p.y - q.y);
+    order.forEach(a => PV.stepActor(a, dt));
+    svg.querySelector('.vdc-act').innerHTML = order.map(a => PV.drawActor(a, t)).join('');
+    svg.querySelector('.vdc-over').innerHTML = S.over ? S.over(t) : '';
+    S.dim += (S.gdim - S.dim) * Math.min(1, dt * 2); svg.querySelector('.vdc-dim').setAttribute('opacity', vpF(S.dim));
+    svg.querySelector('.vdc-fx').innerHTML = S.fx ? S.fx(t) : '';
+  };
+  return {
+    mount(el) { svg = el; },
+    show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
+    react(id, c) {
+      const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
+      if (id === 'n1') {
+        if (good) { Object.assign(me, { gx: 156, sp: 90, then: m => { m.pose = PV.reachTo('stand', m, 196, 150); S.fx = talk(m, '"점심 같이 먹을래?"'); later(svg, 900, () => { a.jh.pose = Object.assign({}, SIT, { head: -6 }); S.fx = note('지호가 오랜만에 웃었어요'); }); } }); }
+        else if (bad) { me.pose = 'point'; S.fx = talk(me, '"너도 좀 바뀌어야지"', '#a33a2e'); later(svg, 1100, () => { a.jh.pose = Object.assign({}, SIT, { head: 40, tilt: 22 }); S.gdim = .22; S.fx = note('지호가 고개를 숙였어요', '#a33a2e'); }); }
+        else { me.pose = 'arms'; S.fx = note('지호는 오늘도 혼자 점심을 먹었어요', '#8a5a0b'); later(svg, 800, () => { S.gdim = .12; }); }
+      }
+      if (id === 'n2') {
+        if (good) { S.over = () => phoneMsg('민재 · 방금', ['지호 새 별명 만들었어 ㅋㅋ', '우리끼리만 부르자'])() + `<g transform="translate(244 128)"><rect width="138" height="22" rx="8" fill="#2d333b"/>${vpT(69, 14.6, '그것도 괴롭힘이야. 난 안 할래', { s: 7.4, c: '#fff', w: 700 })}</g>`; later(svg, 1100, () => { S.fx = note('민재가 "알았어..." 하고 별명을 지웠어요'); }); }
+        else if (bad) { S.over = () => phoneMsg('민재 · 방금', ['지호 새 별명 만들었어 ㅋㅋ', '우리끼리만 부르자'])() + `<g transform="translate(330 128)"><rect width="52" height="22" rx="8" fill="#2d333b"/>${vpT(26, 14.6, 'ㅋㅋㅋ', { s: 8, c: '#fff', w: 700 })}</g>`; later(svg, 900, () => { S.fx = t => flies(300, 150, '#c9503f', '↗')(t) + note('별명이 퍼지기 시작했어요', '#a33a2e')(); }); }
+        else { S.fx = t => flies(300, 150, '#c9852c', '↗')(t) + note('답이 없자 별명이 몇몇에게 퍼졌어요', '#8a5a0b')(); }
+      }
+      if (id === 'n3') {
+        if (good) { Object.assign(me, { flip: true, gx: 60, sp: 90, pose: 'stand' }); later(svg, 800, () => { a.tc = PV.actor({ x: -40, y: 236, s: .84, pose: 'idle', look: VPV.teacher, gx: 20, sp: 100, then: m => { m.pose = 'point'; } }); S.fx = note('선생님이 나를 지켜 주기로 했어요'); }); a.js.pose = 'arms'; }
+        else if (bad) { me.pose = PV.reachTo('stand', me, 226, 150); S.fx = t => `<rect width="400" height="250" fill="#c9503f" opacity="${vpF(Math.max(0, .25 - (t % 1.2) * .3))}"/>` + note('싸움이 나서 둘 다 상담실에 갔어요', '#a33a2e')(); a.js.pose = 'shout'; }
+        else { Object.assign(me, { flip: true, gx: -60, sp: 40, pose: 'sad' }); S.gdim = .22; S.fx = note('며칠 동안 학교 가는 길이 무거웠어요', '#8a5a0b'); }
+      }
+      if (id === 'n4') {
+        if (good) { me.pose = Object.assign({}, SIT, { nh: [10, -176] }); later(svg, 900, () => { [a.k1, a.k2].forEach(k => { k.pose = Object.assign({}, SIT, { nh: [10, -170] }); }); S.fx = () => `<g transform="translate(150 66)"><rect width="100" height="40" fill="#fbfaf6" opacity=".96"/>${vpT(50, 12, '우리 반 단톡방 약속', { s: 6.6, w: 800 })}${vpT(8, 24, '1. 사진은 허락받고', { s: 6, a: 'start' })}${vpT(8, 34, '2. 놀림엔 "그만하자"', { s: 6, a: 'start' })}</g>` + note('반 친구들이 약속을 정했어요')(); }); }
+        else if (bad) { me.pose = Object.assign({}, SIT, { nh: [10, -176] }); S.fx = talk(me, '"둘만 빼면 돼요"', '#a33a2e'); later(svg, 1100, () => { a.k1.flip = true; a.k2.flip = false; S.fx = note('교실 분위기가 둘로 갈라졌어요', '#a33a2e'); }); }
+        else { S.fx = note('회의가 금방 끝났어요', '#8a5a0b'); }
+      }
+      if (id === 'n5') {
+        if (good) { me.pose = PV.reachTo('stand', me, 196, 130); S.fx = t => `<rect x="186" y="104" width="20" height="28" fill="#fff" opacity="${vpF(Math.max(0, .8 - (t % 3) * 2))}"/>` + talk(me, '"좋아요 말고 캡처해서 알리자"')(); later(svg, 1600, () => { S.fx = note('선생님이 글을 내리게 했어요'); }); }
+        else if (bad) { me.pose = 'phone'; S.fx = t => flies(240, 120, '#c9503f', '↗')(t) + note('글이 다른 학교까지 퍼졌어요', '#a33a2e')(); }
+        else { me.pose = 'arms'; S.fx = t => flies(240, 120, '#c9852c', '↗')(t) + note('글은 며칠 더 퍼졌어요', '#8a5a0b')(); }
+      }
+    },
+  };
+}
