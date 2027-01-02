@@ -225,6 +225,7 @@ function drScratch(el, done, ctx) {
 
 // ---- 라운드를 늘린 부분: 편의점 돋보기, 권유 막기, 결정의 순간 ----
 function drHunt(el, done, ctx) {
+  if (typeof dpOn === 'function' && dpOn() && typeof dpHuntRound === 'function') return dpHuntRound(el, done, ctx);
   const K = '#1f1b4d';
   const bg = `<rect width="400" height="250" fill="#f7fee7"/><rect x="0" y="0" width="400" height="30" fill="#65a30d"/><text x="200" y="21" text-anchor="middle" font-family="Jua" font-size="13" fill="#fff">가상마트 편의점</text>
     <rect y="176" width="400" height="74" fill="#e5e7eb"/><path d="M0 176h400" stroke="#9ca3af" stroke-width="3"/>
