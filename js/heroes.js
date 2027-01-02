@@ -35,7 +35,7 @@ const HERO = (() => {
       <path d="M46 160 C44 150 49 146 48 138 C53 144 55 150 52 160 Z" fill="#f2c16b" class="fl2"/>
       <rect x="334" y="70" width="56" height="90" fill="#5d6a61"/><rect x="338" y="74" width="48" height="86" fill="#6c7a70"/>
       <rect x="330" y="44" width="64" height="20" rx="3" fill="#2f7d57"/><text x="362" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">비상구</text>
-      <path d="M90 126 H330" stroke="#a79f93" stroke-width="3"/><text x="96" y="120" font-size="9" fill="#6d665d" font-family="Pretendard, system-ui, sans-serif">벽을 짚고 가요</text>
+      <path d="M90 126 H330" stroke="#a79f93" stroke-width="3"/><text x="286" y="120" text-anchor="end" font-size="10" fill="#6d665d" font-family="Pretendard, system-ui, sans-serif">벽을 짚고 가요</text>
       <g class="who"><ellipse cx="0" cy="160" rx="16" ry="3" fill="#000" opacity=".18"/>
         <path d="M-12 160 L-8 140 C-10 132 -4 124 6 122 L14 122 C20 124 22 132 18 140 L16 160 L10 160 L10 146 L0 146 L-4 160 Z" fill="#3f4a5c"/>
         <path d="M6 122 C2 116 4 108 12 106 C20 104 26 110 24 118 C23 122 18 124 14 123 Z" fill="#d7a888"/>
