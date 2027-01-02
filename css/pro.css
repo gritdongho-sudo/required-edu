@@ -1101,3 +1101,15 @@ body.skin-pro .rp-strip{gap:8px}
 body.skin-pro .rp-strip li svg{display:block;width:100%;aspect-ratio:16/10;height:auto;border:1px solid #dedad3;border-radius:8px;background:#fff}
 body.skin-pro .rp-strip b{font-family:inherit;font-size:13px;font-weight:700;color:#23262c}
 body.skin-pro .rp-strip span{font-size:12px;color:#6b6f76}
+/* 선거관 게시판 정리: 공약 쪽지 판정은 장면 밖 상자에 */
+body.skin-pro .gp-pn.elb-pn{padding:12px}
+body.skin-pro .gp-pn.elb-pn:not(:has(.note)){display:none}
+body.skin-pro .elb-pn .elb-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+body.skin-pro .elb-pn .note{position:static;inset:auto;transform:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;border:1px solid #e1ddd5;border-radius:10px;background:#fff;box-shadow:none}
+body.skin-pro .elb-pn .note .nt{font-size:14px;font-weight:600;color:#23262c;text-align:left}
+body.skin-pro .elb-pn .note .ox{gap:4px}
+body.skin-pro .elb-pn .note .ox button{width:40px;height:36px;border:1px solid #dedad3;border-radius:8px;background:#fff;box-shadow:none;font:inherit;font-size:16px;font-weight:700}
+body.skin-pro .elb-pn .note .ox button:hover:not(:disabled){background:#f6f4f0}
+body.skin-pro .elb-pn .note .nm{display:none}
+body.skin-pro .elb-pn .note.right{border-color:#5a9b72;background:#eef6f0}
+body.skin-pro .elb-pn .note.miss{border-color:#c9675c;background:#fbefed}

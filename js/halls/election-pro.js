@@ -321,3 +321,90 @@ function elTimeScene(fit) {
     },
   };
 }
+
+// ---- 게시판 돋보기: 복도 선거 게시판 ----
+function elHuntArt() {
+  const P = (x, y, w, h, fill, lines, o) => rpPaper(x, y, w, h, fill, lines, o);
+  const O = [
+    { id: 'torn', x: 28, y: 30, w: 78, h: 86, label: '찢어진 포스터', art: `<g>${elPoster(30, 32, 1, '급식 의견함 만들기', { w: 74, h: 82 })}<path d="M64 32 L72 52 L63 66 L76 82 L69 96 L74 114 L106 114 L106 32 Z" fill="#c9a574"/><path d="M64 32 L72 52 L63 66 L76 82 L69 96 L74 114" fill="none" stroke="#f4efe4" stroke-width="2.2"/><path d="M66 36 L73 52 L64 66 L77 82 L70 96 L75 112" fill="none" stroke="#e3d9c6" stroke-width=".8"/></g>` },
+    { id: 'fake', x: 116, y: 30, w: 84, h: 70, label: '사퇴 공지 종이', art: P(118, 32, 80, 66, '#f4e7b8', [['[긴급 공지]', 8.6, '#8a2f24'], ['기호 3번 누리', 8], ['후보 사퇴함', 8], ['붙인 사람 없음', 7, '#6b7280']], { rot: -3, pin: '#a33a2e' }) },
+    { id: 'gift', x: 210, y: 30, w: 82, h: 78, label: '쿠폰 약속 포스터', art: P(212, 32, 78, 74, '#f6e6d2', [['기호 1번 한별', 7.6, ELC[0]], ['나 뽑으면', 8.4], ['매점 쿠폰', 11, '#8a2f24'], ['한 장씩 줄게!', 7.6]], { rot: 2, pin: ELC[0] }) },
+    { id: 'slur', x: 300, y: 30, w: 74, h: 84, label: '낙서가 있는 포스터', art: `<g>${elPoster(302, 32, 2, '체육대회 종목 투표', { w: 70, h: 80 })}<path d="M308 74 q16 10 30 4 t26 8 M310 104 q18 -12 52 0" stroke="#b3362a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${elT(337, 94, '거짓말쟁이', { s: 9.6, c: '#b3362a', w: 800 })}</g>` },
+    { id: 'impossible', x: 28, y: 126, w: 92, h: 76, label: '시험 공약 포스터', art: P(30, 128, 88, 72, '#fbfaf6', [['기호 2번 바다', 7.6, ELC[1]], ['당선되면', 8], ['시험 없애기!', 10.6, '#2f5d78'], ['숙제도 없애기', 7.6]], { pin: ELC[1] }) },
+    { id: 'nec', x: 132, y: 120, w: 86, h: 82, label: '선거관리위원회 안내', art: P(134, 122, 82, 78, '#e7ebee', [['선거관리위원회', 8.2, '#3f4650'], ['투표일: 금요일', 7.4], ['장소: 각 교실', 7.4], ['본인 확인 후 투표', 7.4]], { pin: '#3f4650' }) },
+    { id: 'good', x: 228, y: 120, w: 74, h: 82, label: '도서실 공약 포스터', art: elPoster(230, 122, 0, '도서실 점심 개방', { w: 70, h: 80 }) },
+    { id: 'event', x: 310, y: 124, w: 64, h: 76, label: '축제 포스터', art: P(312, 126, 60, 72, '#f3e3e6', [['가을 축제', 9.6, '#8a3a52'], ['동아리 공연', 7.4], ['다음 달', 7.4]], { rot: -2, tape: 1 }) },
+  ];
+  const title = byLv({ e: '전교 어린이회 선거 게시판', m: '학생회장 선거 게시판' });
+  const art = `<defs><linearGradient id="elhw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elhl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="250" fill="url(#elhw)"/><path d="M0 214 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 214 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
+    ${elCork(20, 20, 360, 188)}<rect x="140" y="207" width="120" height="15" rx="2" fill="#c39a52"/><rect x="142" y="209" width="116" height="11" rx="1.5" fill="#d9b874"/>${elT(200, 217.6, title, { s: 7.6, w: 800, c: '#3b2c20' })}${O.map(o => o.art).join('')}
+    <rect width="400" height="250" fill="url(#elhl)" pointer-events="none"/>`;
+  const scene = `<svg viewBox="0 0 400 250" class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice" role="img" aria-label="복도 선거 게시판. 후보 포스터와 공지 여덟 장이 붙어 있어요">${art}</svg>`.replace(/<text /g, '<text data-fit="1" ');
+  const spots = O.map(o => ({ id: o.id, x: +(o.x / 4).toFixed(2), y: +(o.y / 2.5).toFixed(2), w: +(o.w / 4).toFixed(2), h: +(o.h / 2.5).toFixed(2), label: o.label }));
+  return { scene, spots };
+}
+
+// ---- 2-2. 게시판 정리: 반칙 포스터를 떼어 구겨서 통에 넣고, 후보 포스터 아래 공약 쪽지를 판정해요 ----
+function elBoardFrame(el, inner, left, posters) {
+  const COL = [26, 94, 162, 230], ROW = [28, 118], W = 62, H = 80;
+  const pos = posters.map((p, i) => ({ x: COL[i % 4], y: ROW[Math.floor(i / 4)] }));
+  const title = byLv({ e: '전교 어린이회 선거 게시판', m: '학생회장 선거 게시판' });
+  const F = gpFrame(el, `<defs><linearGradient id="elbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elbl" cx=".4" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world"><rect width="400" height="250" fill="url(#elbw)"/><path d="M0 214 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 214 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
+      ${elCork(18, 20, 282, 188)}<rect x="104" y="207" width="110" height="15" rx="2" fill="#c39a52"/><rect x="106" y="209" width="106" height="11" rx="1.5" fill="#d9b874"/>${elT(159, 217.6, title, { s: 7.2, w: 800, c: '#3b2c20' })}
+      <g class="elb-p"></g><g class="elb-me"></g><g class="elb-fx"></g><rect width="400" height="250" fill="url(#elbl)" pointer-events="none"/></g>`, left, 'elb');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '복도 선거 게시판 앞. 후보 포스터와 공지 사이에 규칙을 어긴 종이가 섞여 있고, 내가 옆에서 정리 통을 들고 있어요');
+  const P = gpPanel(F, `<div class="rp-sr">${inner}</div><div class="elb-notes" aria-live="polite"></div>`, 'elb-pn');
+  const NB = P.querySelector('.elb-notes');
+  elTapTo(svg, P, 'data-elb', v => `.poster-c[data-id="${v}"]`);
+  const S = {}; posters.forEach(p => { S[p.id] = {}; });
+  let last = 0, curT = 0, hand = null;
+  const me = PV.actor({ x: 352, y: 246, s: .66, flip: true, pose: 'idle', look: ELV.me });
+  const art = (p, x, y) => {
+    if (p.kind === 'cand') return elPoster(x, y, p.k, p.s, { w: W, h: H });
+    if (p.kind === 'notice') return `<g>${rpPaper(x, y, W, H, '#e7ebee', [['투표 안내', 9.4, '#3f4650'], ...rpWrap(p.s, 8).map(l => [l, 7.4])], { pin: '#3f4650' })}<g transform="translate(${x + W - 14} ${y + H - 14}) rotate(-12)"><circle r="9" fill="none" stroke="#a33a2e" stroke-width="1.4"/>${elT(0, 2.4, '선관위', { s: 5.4, c: '#a33a2e', w: 800 })}</g></g>`;
+    if (p.kind === 'fake') return rpPaper(x, y, W, H, '#f4e7b8', [['급공지', 10, '#8a2f24'], ...rpWrap(p.s, 7).map(l => [l, 7.6])], { rot: -4, tape: 1 });
+    if (p.kind === 'bribe') return rpPaper(x, y, W, H, '#f6e6d2', rpWrap(p.s, 6).map((l, i) => [l, i === 1 ? 10 : 8.4, i === 1 ? '#8a2f24' : undefined]), { rot: 3, tape: 1 });
+    return `<g>${rpPaper(x, y, W, H, '#fbfaf6', [], { rot: -2, tape: 1 })}${rpWrap(p.s, 6).map((l, i) => elT(x + W / 2, y + 24 + i * 14, l, { s: 10, c: '#b3362a', w: 800 })).join('')}</g>`;
+  };
+  const sync = () => {
+    posters.forEach(p => {
+      const b = P.querySelector(`.poster-c[data-id="${p.id}"]`); if (!b) return; const s = S[p.id];
+      if (b.classList.contains('torn') && !s.torn) { s.torn = curT; hand = { i: posters.indexOf(p), t0: curT }; }
+      if (b.classList.contains('nope') && (!s.nope || curT - s.nope > .5)) s.nope = curT;
+      if (b.classList.contains('missed')) s.missed = 1;
+      if (b.classList.contains('nope')) b.classList.remove('nope');
+    });
+    P.querySelectorAll('.rp-sr .note').forEach(n => { const slot = n.closest('.pslot'), pb = slot && slot.querySelector('.poster-c'); n.dataset.k = pb ? pb.dataset.k : ''; NB.appendChild(n); });
+  };
+  if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(P, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; curT = t; PV.stepActor(me, dt);
+    let out = '', fx = '';
+    posters.forEach((p, i) => {
+      const { x, y } = pos[i], s = S[p.id];
+      if (s.torn) {
+        const q = Math.min(1, (t - s.torn) / .9);
+        out += `<g><circle cx="${x + W / 2}" cy="${y + 4}" r="1.4" fill="#5a4330"/><path d="M${x + 4} ${y} l6 3 l-5 2 Z M${x + W - 6} ${y + 1} l5 2 l-6 3 Z" fill="#f4efe4" opacity=".9"/></g>`;
+        if (q < 1) { const bx = 316, by = 222, px = x + W / 2 + (bx - x - W / 2) * PV.ease(q), py = y + H / 2 + (by - y - H / 2) * q * q - Math.sin(q * Math.PI) * 30, sc = 1 - q * .8; fx += `<g transform="translate(${elF(px)} ${elF(py)}) rotate(${elF(q * 200)}) scale(${elF(sc)})"><g transform="translate(${-W / 2} ${-H / 2})">${art(p, 0, 0)}</g></g>`; }
+        return;
+      }
+      const sh = s.nope && t - s.nope < .45 ? Math.sin((t - s.nope) * 40) * 3 : 0;
+      out += `<g data-elb="${p.id}" style="cursor:pointer" transform="translate(${elF(sh)} 0)">${art(p, x, y)}${s.missed ? `<rect x="${x - 3}" y="${y - 3}" width="${W + 6}" height="${H + 6}" fill="none" stroke="#b3362a" stroke-width="1.6" stroke-dasharray="4 3"/>${elT(x + W / 2, y + H + 10, '못 뗀 반칙', { s: 7, c: '#b3362a', w: 800 })}` : ''}</g>`;
+    });
+    NB.querySelectorAll('.note').forEach(n => {
+      const k = +n.dataset.k, i = posters.findIndex(p => p.kind === 'cand' && p.k === k); if (i < 0) return;
+      const { x, y } = pos[i], r = n.classList.contains('right'), m = n.classList.contains('miss'), mk = (n.querySelector('.nm') || {}).textContent || '';
+      const L = rpWrap(n.dataset.t || '', 7).slice(0, 2);
+      out += `<g transform="rotate(-3 ${x + W - 8} ${y + H - 6})"><rect x="${x + W - 34}" y="${y + H - 22}" width="42" height="28" fill="${r ? '#dcefdf' : m ? '#f3dcd8' : '#f6efc4'}" stroke="#d6cba5" stroke-width=".5"/>${L.map((l, j) => elT(x + W - 13, y + H - 11 + j * 8, l, { s: 6.2, w: 700 })).join('')}${mk ? `<circle cx="${x + W + 4}" cy="${y + H - 20}" r="6" fill="#fff" stroke="${mk === 'O' ? '#2f6b47' : '#a33a2e'}" stroke-width="1.2"/>${elT(x + W + 4, y + H - 17.4, mk, { s: 7.4, c: mk === 'O' ? '#2f6b47' : '#a33a2e', w: 800 })}` : ''}</g>`;
+    });
+    // 나: 정리 통을 들고 서 있다가, 뗄 때 손을 뻗어요
+    if (hand && t - hand.t0 < .6) me.pose = PV.reachTo('stand', me, 300, 120); else me.pose = PV.reachTo('stand', me, 322, 196);
+    $('.elb-p').innerHTML = out;
+    $('.elb-me').innerHTML = PV.drawActor(me, t) + `<g transform="translate(316 222)"><path d="M-14 -12 L14 -12 L11 14 L-11 14 Z" fill="#6f7f8c"/><rect x="-15" y="-14" width="30" height="4" rx="1" fill="#56646f"/>${elT(0, 4, '정리', { s: 6.4, c: '#fff', w: 800 })}</g>`;
+    $('.elb-fx').innerHTML = fx;
+  });
+  return F;
+}

@@ -141,7 +141,8 @@ function electionBoard(el, done) {
     if (p.kind === 'fake') return `<b class="pc-name scrawl">급공지</b><span class="pc-s scrawl">${esc(p.s)}</span>`;
     return `<span class="pc-s big">${esc(p.s)}</span>`;
   };
-  const F = elFrame(el, `<div class="el-fit cork" style="--cols:${posters.length > 6 ? 4 : 3}">${posters.map(p => `<div class="pslot"><button class="poster-c k-${p.kind}" data-id="${p.id}"${p.kind === 'cand' ? ` data-k="${p.k}" style="--pcol:${C[p.k].c}"` : ''}>${card(p)}</button></div>`).join('')}</div>`, elDots(badN));
+  const BRD = `<div class="el-fit cork" style="--cols:${posters.length > 6 ? 4 : 3}">${posters.map(p => `<div class="pslot"><button class="poster-c k-${p.kind}" data-id="${p.id}"${p.kind === 'cand' ? ` data-k="${p.k}" style="--pcol:${C[p.k].c}"` : ''}>${card(p)}</button></div>`).join('')}</div>`;
+  const F = typeof elOn === 'function' && elOn() ? elBoardFrame(el, BRD, elDots(badN), posters) : elFrame(el, BRD, elDots(badN));
   F.say('규칙을 어긴 포스터를 눌러 떼요');
   F.button('다 뗐어요', () => {
     posters.filter(p => p.bad).forEach(p => { const b = el.querySelector(`[data-id="${p.id}"]`); if (!b.disabled) { wrong.push(p.id); b.disabled = true; b.classList.add('missed'); } });
@@ -375,7 +376,7 @@ function electionHunt(el, done, ctx) {
     { id: 'good', x: 228, y: 140, w: 74, h: 82, label: '도서실 공약 포스터', art: poster(230, 142, 70, 78, '#f97316', 1, '한별', '도서실 점심 개방') },
     { id: 'event', x: 310, y: 144, w: 64, h: 76, label: '축제 포스터', art: huSign(312, 146, 60, 72, '#fce7f3', [['가을 축제', 10, '#be185d'], ['동아리 공연', 6.5], ['다음 달', 6.5]], { pin: '#ec4899', rot: -2, center: true }) },
   ];
-  const A = huArt('선거 게시판 그림', bg, O);
+  const A = typeof elOn === 'function' && elOn() ? elHuntArt() : huArt('선거 게시판 그림', bg, O);
   hunt(el, done, ctx, {
     scene: A.scene, spots: A.spots, noteTitle: '선거 규칙 노트',
     targets: {
