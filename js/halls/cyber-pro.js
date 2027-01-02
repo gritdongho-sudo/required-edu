@@ -587,7 +587,7 @@ function cdcScene() {
       const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
       if (id === 'n1') {
         if (good) { me.pose = PV.reachTo('stand', me, me.x - 40, me.y - 120 * me.s); S.fx = talk(me, '"민지가 싫어할 거야"'); later(svg, 1000, () => { a.fr.pose = SIT; S.ph = ''; S.fx = note(230, 30, '친구가 사진을 지웠어요'); }); }
-        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = 'cheer'; later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = 'sad'; }); }
+        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = PV.reachTo('stand', me, me.x - 50, me.y - 116 * me.s); later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = Object.assign({}, SIT, { head: 30, tilt: 14 }); }); }
         else { me.pose = 'hip'; S.fx = t => flies(250, 110, '#c9852c', '↗')(t) + note(210, 30, '사진이 단톡에 올라갔어요', '#8a5a0b')(); }
       }
       if (id === 'n2') {
