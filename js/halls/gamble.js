@@ -99,6 +99,7 @@ function gbLine(vals, lo, hi, base) {
 }
 
 function gbMachine(el, done, ctx) {
+  if (typeof gpOn === 'function' && gpOn()) return gpMachineRound(el, done, ctx);
   const SEQ = [['h', 'h', 'h'], ['s', 'd', 'h'], ['s', 's', 'h'], ['d', 'h', 's'], ['h', 'd', 'd'], ['s', 's', 'd'], ['d', 's', 'h'], ['h', 'h', 's'], ['d', 'd', 's'], ['s', 's', 'h']];
   const PAY = { s: 90, h: 60, d: 60 }, BET = 10, N = SEQ.length;
   let coins = 100, n = 0, score = 0, busy = false, guess = 1000; const hist = [100], wrong = [];

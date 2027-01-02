@@ -1273,8 +1273,8 @@ function safetyAlarmPro(el, done, ctx) {
   };
   const drawTea = t => {
     if (S.teacher < 0) { $('.sfa-tea').innerHTML = ''; return; }
-    const k = Math.min(1, S.teacher), x = PV.lerp(440, 336, PV.ease(k));
-    const pose = k < 1 ? PV.walkPose(t * 7) : 'point';
+    const k = Math.min(1, S.teacher), x = PV.lerp(440, 356, PV.ease(k));
+    const pose = k < 1 ? PV.walkPose(t * 7) : { hip: [0, -84], tilt: 2, head: -2, nf: [6, -4], ff: [-6, -4], nh: [34, -118], fh: [-4, -78] };
     $('.sfa-tea').innerHTML = PV.person(pose, Object.assign({ x, y: 242, scale: .84, flip: true }, SFP.teacher));
   };
   let last = 0;

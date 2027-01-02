@@ -57,6 +57,13 @@ const PV = (() => {
     sit: { hip: [0, -48], tilt: 6, head: 2, nf: [40, -4], ff: [36, -4], nh: [34, -76], fh: [30, -78], chair: true },
     bend: { hip: [-6, -80], tilt: 58, head: -20, nf: [10, -4], ff: [-10, -4], nh: [40, -24], fh: [30, -30] },
     carry: { hip: [0, -84], tilt: 8, head: -2, nf: [10, -4], ff: [-6, -4], nh: [18, -96], fh: [14, -98] },
+    arms: { hip: [0, -84], tilt: 0, head: -2, nf: [5, -4], ff: [-7, -4], nh: [14, -104], fh: [12, -100] },
+    think: { hip: [0, -84], tilt: 3, head: 10, nf: [6, -4], ff: [-5, -4], nh: 'mouth', fh: [12, -98] },
+    hip: { hip: [1, -84], tilt: 1, head: -4, nf: [9, -4], ff: [-9, -4], nh: [6, -76], fh: [-16, -90] },
+    cheer: { hip: [0, -86], tilt: -2, head: -14, nf: [6, -6], ff: [-6, -4], nh: [16, -180], fh: [2, -182] },
+    sad: { hip: [0, -83], tilt: 9, head: 26, nf: [5, -4], ff: [-5, -4], nh: [4, -74], fh: [-2, -74] },
+    wave: { hip: [0, -84], tilt: 1, head: -6, nf: [6, -4], ff: [-6, -4], nh: [30, -166], fh: [-4, -78] },
+    floor: { hip: [0, -14], tilt: 10, head: 24, nf: [52, -4], ff: [46, -4], nh: [38, -46], fh: [32, -48] },
   };
   function walkPose(ph, crouch) {
     const s = Math.sin(ph), c = Math.cos(ph), lift = k => Math.max(0, k);
@@ -203,13 +210,20 @@ const PV = (() => {
   const vignette = () => `<rect class="pv-vig" width="${RM.W}" height="${RM.H}" fill="url(#${'pvvig'})" pointer-events="none"/>`;
 
   // 연기: 흐릿한 덩어리 여러 개. depth(0~1)로 천장에서 얼마나 내려왔는지 정해요
-  function smokeDefs() { return `<filter id="pvblur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>`; }
+  function smokeDefs() { return `<filter id="pvblur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><linearGradient id="pvsmkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3238"/><stop offset=".7" stop-color="#4a4e56"/><stop offset="1" stop-color="#5d626a"/></linearGradient>`; }
+  // 연기는 한 덩어리 층으로 내려와요. 아래 가장자리만 출렁이고, 가장자리에 덩이가 부풀어요. 투명도는 묶음 전체에 한 번만 줘서 겹친 곳이 따로 짙어지지 않아요
   function smoke(n = 16) {
-    return `<g class="pv-smoke" filter="url(#pvblur)">${Array.from({ length: n }, (_, i) => `<ellipse class="pv-pf" data-i="${i}" cx="${f1((i * 53) % 420 - 10)}" cy="10" rx="${40 + (i * 17) % 30}" ry="${16 + (i * 7) % 10}" fill="#4a4e55" opacity=".5"/>`).join('')}<rect class="pv-smk-layer" x="-20" y="-20" width="440" height="30" fill="#3f434a" opacity=".55"/></g>`;
+    const m = Math.min(n, 12);
+    return `<g class="pv-smoke" filter="url(#pvblur)" opacity=".74"><path class="pv-smk-body" d="M-30 -30 H430 V10 H-30 Z" fill="url(#pvsmkg)"/>${Array.from({ length: m }, (_, i) => `<ellipse class="pv-pf" data-i="${i}" cx="${f1(i * 38 - 10)}" cy="10" rx="${30 + (i * 13) % 18}" ry="${12 + (i * 7) % 8}" fill="#5a5f67"/>`).join('')}</g>`;
   }
   function smokeTo(svg, depth, t) {
-    const L2 = svg.querySelector('.pv-smk-layer'); if (L2) L2.setAttribute('height', f1(20 + depth * 0.8));
-    svg.querySelectorAll('.pv-pf').forEach(p => { const i = +p.dataset.i; p.setAttribute('cy', f1(depth * .9 + Math.sin(t * 1.3 + i) * 6)); p.setAttribute('cx', f1(((i * 53 + t * (14 + i % 5 * 3)) % 460) - 30)); });
+    const body = svg.querySelector('.pv-smk-body');
+    if (body) {
+      let d = 'M-30 -30 H430 V' + f1(depth);
+      for (let x = 430; x >= -30; x -= 20) d += ` L${x} ${f1(depth + Math.sin(x * .035 + t * .9) * 5 + Math.sin(x * .011 - t * .5) * 4)}`;
+      body.setAttribute('d', d + ' Z');
+    }
+    svg.querySelectorAll('.pv-pf').forEach(p => { const i = +p.dataset.i; p.setAttribute('cy', f1(depth - 2 + Math.sin(t * 1.1 + i * 1.7) * 4)); p.setAttribute('cx', f1(((i * 38 + t * (8 + i % 4 * 2)) % 470) - 35)); });
   }
   // 흔들림: 장면 안 한 그룹을 흔들고, 전등을 흔들어요
   function shake(svg, k, amp = 3) {
@@ -268,5 +282,29 @@ const PV = (() => {
   const obj = (k, x = 0, y = 0, s = 1, cls = '') => `<g class="pv-obj ${cls}" data-o="${k}" transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><ellipse cx="0" cy="-1" rx="20" ry="3" fill="#000" opacity=".14"/>${OBJ[k] || ''}</g>`;
   const objIcon = k => `<svg viewBox="-28 -58 56 62" aria-hidden="true">${OBJ[k] || ''}</svg>`;
 
-  return { figure, person, POSE, walkPose, room, desk, floorX, floorY, scaleAt, RM, smokeDefs, smoke, smokeTo, shake, loop, tween, ease, pick, clearPick, obj, objIcon, OBJ, shade, smooth, lerp };
+  // 움직이는 사람: 목표 자리(gx, gy, gs)를 주면 걸어가고, 닿으면 then 을 불러요
+  const actor = o => Object.assign({ x: 0, y: 240, s: .8, gx: null, gy: null, gs: null, op: 1, gop: 1, pose: 'idle', flip: false, sp: 90, crouch: false, wait: 0, then: null, look: {} }, o);
+  function stepActor(a, dt) {
+    if (a.wait > 0) { a.wait -= dt; a._mv = false; return false; }
+    let moving = false;
+    if (a.gx != null) {
+      const dx = a.gx - a.x, dy = (a.gy ?? a.y) - a.y, d = Math.hypot(dx, dy);
+      if (d > 1) { const k = Math.min(1, dt * a.sp / d); a.x += dx * k; a.y += dy * k; if (a.gs != null) a.s += (a.gs - a.s) * k; a.flip = dx < -.3 ? true : dx > .3 ? false : a.flip; moving = true; }
+      else { a.x = a.gx; a.y = a.gy ?? a.y; if (a.gs != null) a.s = a.gs; a.gx = a.gy = a.gs = null; if (a.then) { const f = a.then; a.then = null; f(a); } }
+    }
+    if (Math.abs(a.gop - a.op) > .01) a.op += Math.sign(a.gop - a.op) * Math.min(Math.abs(a.gop - a.op), dt * 1.2);
+    a._mv = moving;
+    return moving;
+  }
+  function drawActor(a, t) {
+    if (a.op <= .02) return '';
+    const pose = a._mv ? walkPose(t * (a.crouch ? 8 : 10) + a.x * .01, a.crouch) : a.pose;
+    const fig = person(pose, Object.assign({ x: a.x, y: a.y, scale: a.s, flip: a.flip }, a.look));
+    return a.op < .99 ? `<g opacity="${f1(a.op)}">${fig}</g>` : fig;
+  }
+  // 세계 좌표(wx, wy)에 손을 두는 자세를 만들어요 (사람 자리 x, y, 크기 s, 뒤집힘 flip)
+  const reachTo = (base, a, wx, wy, hand = 'nh') => Object.assign({}, typeof base === 'string' ? POSE[base] : base, { [hand]: [(wx - a.x) / (a.s * (a.flip ? -1 : 1)), (wy - a.y) / a.s] });
+  const text = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 9}" font-weight="${o.w || 600}" fill="${o.c || '#fff'}"${o.op ? ` opacity="${o.op}"` : ''} font-family="Pretendard, system-ui, sans-serif"${o.cls ? ` class="${o.cls}"` : ''}>${t}</text>`;
+
+  return { actor, stepActor, drawActor, reachTo, text, figure, person, POSE, walkPose, room, desk, floorX, floorY, scaleAt, RM, smokeDefs, smoke, smokeTo, shake, loop, tween, ease, pick, clearPick, obj, objIcon, OBJ, shade, smooth, lerp };
 })();

@@ -374,3 +374,29 @@ body.skin-pro .el-stage:has(.pv-fit) .pv-pick.pv-dcb{grid-template-columns:minma
   body.skin-pro .el-stage:has(.pv-fit) .pv-pick.pv-c2.pv-inv{grid-template-columns:1fr 1fr}
   body.skin-pro .pv-dcb .dc-chs{grid-template-columns:1fr}
 }
+/* 도박 예방관 새 디자인: 장면 밖 정보 상자 */
+body.skin-pro .gp-pn{display:block}
+body.skin-pro .gp-stats{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:4px 16px}
+body.skin-pro .gp-stats span{display:grid;gap:2px}
+body.skin-pro .gp-stats small{font-size:var(--fs-xs);color:#6b7280}
+body.skin-pro .gp-stats b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#1b1d22;line-height:1.1}
+body.skin-pro .gp-res{justify-self:end;align-self:center;padding:4px 10px;border-radius:6px;background:#f1efeb;font-size:var(--fs-sm);font-weight:600;color:#4b5058}
+body.skin-pro .gp-res.win{background:#fbf1da;color:#8a5a0b}
+body.skin-pro .gp-res.near{background:#fbefed;color:#a3463b}
+body.skin-pro .gp-guess{display:grid;gap:8px;text-align:left}
+body.skin-pro .gp-guess p{margin:0;font-size:var(--fs-sm);color:#3b3f46}
+body.skin-pro .gp-guess .gb-gv{text-align:center}
+body.skin-pro .gp-guess .gb-gv b{font-family:inherit;font-weight:700;font-size:32px;font-variant-numeric:tabular-nums}
+body.skin-pro .gp-guess .gb-gv b.down{color:#b23b30}body.skin-pro .gp-guess .gb-gv b.up{color:#2f6b47}
+body.skin-pro .gp-guess input[type=range]{accent-color:#2b2f36}
+body.skin-pro .gp-result{display:grid;gap:8px}
+body.skin-pro .gp-rh{margin:0;font-size:var(--fs-xs);font-weight:600;color:#6b7280}
+body.skin-pro .gp-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body.skin-pro .gp-nums span{display:grid;gap:2px;padding:8px 12px;border:1px solid #e4e0d9;border-radius:10px}
+body.skin-pro .gp-nums small{font-size:var(--fs-xs);color:#6b7280}
+body.skin-pro .gp-nums b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+body.skin-pro .gp-nums b.down{color:#b23b30}
+body.skin-pro .gp-rt,body.skin-pro .gp-tip{margin:0;font-size:var(--fs-sm);color:#3b3f46;line-height:1.5}
+body.skin-pro .gp-lm{cursor:pointer}
+body.skin-pro .gp-lm:focus{outline:none}
+body.skin-pro .gp-lm:focus rect:first-child{stroke:#fff;stroke-width:1}

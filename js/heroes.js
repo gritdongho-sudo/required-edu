@@ -30,15 +30,16 @@ const HERO = (() => {
       <path d="M30 228 C28 214 34 208 33 198 C40 206 42 214 38 226 Z" fill="#f2c16b" class="fl2"/>
       <path d="M62 58 V200" stroke="#6a5546" stroke-width="3"/>
       <rect x="176" y="96" width="48" height="72" fill="#56655c"/><rect x="180" y="100" width="40" height="68" fill="#6c7a70"/><circle cx="214" cy="136" r="1.8" fill="#d6d0c2"/>
-      <rect x="172" y="78" width="56" height="14" rx="2" fill="#2f9e62"/><text x="200" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">비상구</text>
+      
       <path d="M396 150 L306 132" stroke="#a79f93" stroke-width="3"/>
       <g class="who"></g>
       ${P ? P.smoke(14) : ''}
+      <g class="exit"><rect x="166" y="74" width="68" height="22" rx="4" fill="#7fe0a8" opacity=".35" filter="url(#pvblur)"/><rect x="172" y="78" width="56" height="14" rx="2" fill="#2f9e62"/><text x="200" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">비상구</text></g>
       <text class="cap1" x="200" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="#f1eee8" font-family="Pretendard, system-ui, sans-serif">연기는 천장부터 차올라요</text>
     </svg>`;
     const ME = { shirt: '#b98a4e', pants: '#2f3540', tone: 0, style: 'short' };
     mount(cover, { svg, title: '연기 아래로, 낮게 비상구까지', sub: '연기와 뜨거운 공기는 위부터 차요. 젖은 천으로 입을 막고 자세를 낮춰 벽을 짚고 나가요', period: 9, still: .55, tick(s, k) {
-      const depth = lerp(26, 92, ease(clamp(k / .7)));
+      const depth = lerp(26, 84, ease(clamp(k / .7)));
       if (P) P.smokeTo(s, depth, k * 9);
       const w = ease(clamp((k - .08) / .84));
       const x = lerp(112, 248, w), y = lerp(246, 184, w), sc = lerp(.92, .56, w);
