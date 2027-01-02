@@ -902,7 +902,8 @@ function dpPopRound(el, done, ctx, G) {
   const bar = el.querySelector('.ar-time i'), barBox = el.querySelector('.ar-time');
   const P = gpPanel(F, `<p class="dp-ptal"><span><b id="p1">0</b> ${esc(G.labs[0])}</span><span><b id="p2">0</b> ${esc(G.labs[1])}</span><span id="pk">0 / ${N}</span></p><div class="dp-pl" id="pf" aria-live="polite"></div>`, 'dp-ppn');
   const pf = P.querySelector('#pf');
-  const ppl = DP_SEAT.map(([x, y, s, flip], i) => PV.actor({ x, y: y - 6, s, flip, op: 0, gop: 0, pose: 'sit', look: DPV.kids[i] }));
+  const LOG = Object.assign({}, PV.POSE.sit, { chair: false });
+  const ppl = DP_SEAT.map(([x, y, s, flip], i) => PV.actor({ x, y: y + 28 * s, s, flip, op: 0, gop: 0, pose: LOG, look: DPV.kids[i] }));
   const tags = new Array(6).fill(null);
   let last = 0;
   PV.loop(svg, tt => {
@@ -910,7 +911,7 @@ function dpPopRound(el, done, ctx, G) {
     ppl.forEach((a, i) => {
       PV.stepActor(a, dt);
       const L = used[i];
-      if (!a._mv) a.pose = L && !L.done ? PV.reachTo(Object.assign({}, PV.POSE.sit), a, a.x + (a.flip ? -1 : 1) * 40 * a.s, a.y - 96 * a.s) : 'sit';
+      if (!a._mv) a.pose = L && !L.done ? PV.reachTo(LOG, a, a.x + (a.flip ? -1 : 1) * 40 * a.s, a.y - 96 * a.s) : LOG;
     });
     const f = [0, 1, 2].map(i => { const h = 24 + Math.sin(tt * (7 + i) + i) * 4 + i * 4, w = 14 - i * 3; return `<path d="M${-w} 0 Q${-w * .8} ${-h * .5} ${gpF(Math.sin(tt * 5 + i) * 2)} ${gpF(-h)} Q${w * .8} ${-h * .5} ${w} 0 Z" fill="${['#c4552a', '#ee8a34', '#f8cf6a'][i]}"/>`; }).join('');
     $('.dpp-fire').innerHTML = `<ellipse cx="0" cy="2" rx="26" ry="6" fill="#221d19"/><path d="M-22 0 L20 -6 M-20 -6 L22 0" stroke="#6f4f36" stroke-width="6" stroke-linecap="round"/>${f}${[0, 1, 2].map(i => `<circle cx="${gpF(Math.sin(tt * 2 + i * 2) * 10)}" cy="${gpF(-30 - ((tt * 24 + i * 14) % 40))}" r="1" fill="#f8cf6a" opacity="${gpF(1 - ((tt * 24 + i * 14) % 40) / 40)}"/>`).join('')}`;
