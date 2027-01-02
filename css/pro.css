@@ -905,3 +905,19 @@ body.skin-pro .vpd-chips .vq-chip{padding:8px 10px;border:1px solid var(--line);
 body.skin-pro .vpd-chips .vq-chip.sel{border-color:#2d333b;box-shadow:inset 0 0 0 1px #2d333b;background:#f4f5f7}
 body.skin-pro .vpd-chips .vq-chip.used{opacity:.45;text-decoration:line-through}
 body.skin-pro .vpd-chips .vq-chip.no{border-color:#c9675c;background:#fbefed;color:#a33a2e}body.skin-pro .vpd-chips .vq-chip.no::before{content:"× "}
+body.skin-pro .gp-pn.vpl-pn{padding:12px}
+body.skin-pro .vpl-call{display:grid;gap:8px;background:none;border:0;padding:0;box-shadow:none}
+body.skin-pro .vpl-dialer{display:grid;grid-template-columns:1fr;gap:8px;max-width:320px;margin:0 auto;width:100%;padding:0;border:0;background:none;box-shadow:none}
+body.skin-pro .vpl-screen{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#f7f6f3;font-size:18px;font-weight:700;letter-spacing:.08em;text-align:center;color:#1b1d22;min-height:0}
+body.skin-pro .vpl-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.skin-pro .vpl-keys .v-key{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:16px;font-weight:600;color:#1b1d22;box-shadow:none;cursor:pointer}
+body.skin-pro .vpl-dbtn{display:flex;gap:6px}
+body.skin-pro .vpl-dbtn button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#3b3f46;box-shadow:none;cursor:pointer}
+body.skin-pro .vpl-dbtn .v-go{background:#2f6b47;border-color:#2f6b47;color:#fff;font-weight:700}
+body.skin-pro .vpl-call.called .vpl-dialer{display:none}
+body.skin-pro .vpl-belt{position:relative;height:44px;border:1px solid var(--line);border-radius:8px;background:#f7f6f3;overflow:hidden}
+body.skin-pro .vpl-belt .v-zone{position:absolute;left:39%;width:22%;top:0;bottom:0;border-left:1.5px dashed #2d333b;border-right:1.5px dashed #2d333b;background:rgba(45,51,59,.05)}
+body.skin-pro .vpl-belt .v-zone span{position:absolute;top:2px;left:50%;translate:-50% 0;font-size:10px;color:#6b7280;white-space:nowrap}
+body.skin-pro .vpl-belt .v-bc{position:absolute;top:14px;translate:-50% 0;padding:4px 8px;border:1px solid #d9d3c8;border-radius:6px;background:#fff;font-size:12px;font-weight:600;white-space:nowrap;color:#1b1d22}
+body.skin-pro .vpl-belt .v-bc.gone{opacity:0;transition:opacity .3s}
+body.skin-pro .vpl-say{min-height:44px;border-radius:10px!important}

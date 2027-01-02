@@ -393,3 +393,53 @@ function vpDmFrame(el) {
   if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(ct, { childList: true, characterData: true, subtree: true });
   return F;
 }
+
+// ---- 3-3. 117 신고 연습: 왼쪽은 밤 내 방, 오른쪽은 117 상담실. 연결되면 휴대폰을 귀에 대고, 말한 내용이 상담원 메모에 적혀요 ----
+function vpCallFrame(el, SLOTS, pad, cards) {
+  const g = 'vpcl';
+  const F = gpFrame(el, `<defs><linearGradient id="${g}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3346"/><stop offset="1" stop-color="#3a4357"/></linearGradient>
+      <linearGradient id="${g}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0ee"/><stop offset="1" stop-color="#dfe3e0"/></linearGradient>
+      <radialGradient id="${g}l" cx=".3" cy=".6" r=".6"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world"><rect width="200" height="250" fill="url(#${g}n)"/><rect x="110" y="40" width="70" height="60" fill="#4a3f36"/><rect x="114" y="44" width="62" height="52" fill="#15203a"/><circle cx="160" cy="60" r="5" fill="#e9e6d8"/>
+      <path d="M0 196 H200 V250 H0 Z" fill="#5a4f45"/><rect x="14" y="160" width="130" height="38" rx="5" fill="#4d5a6b"/><rect x="14" y="150" width="34" height="18" rx="5" fill="#d8dce2"/><rect width="200" height="250" fill="url(#${g}l)"/>
+      <rect x="200" width="200" height="250" fill="url(#${g}o)"/><rect x="222" y="40" width="70" height="24" rx="2" fill="#fbfaf6"/>${vpT(257, 56, '117 상담실', { s: 8, w: 800, c: '#2f6b47' })}
+      <path d="M200 196 H400 V250 H200 Z" fill="#c9bfae"/><rect x="250" y="168" width="140" height="8" rx="2" fill="#8d6a4e"/><path d="M258 176 V232 M382 176 V232" stroke="#6f523c" stroke-width="4"/>
+      <rect x="330" y="128" width="50" height="36" rx="3" fill="#2d333b"/><rect x="333" y="131" width="44" height="28" fill="#9fc3da"/><rect x="352" y="164" width="6" height="6" fill="#2d333b"/>
+      <g class="vpcl-memo"></g><g class="vpcl-act"></g><g class="vpcl-fx"></g>
+      <rect x="198.5" y="0" width="3" height="250" fill="#fbfaf6"/></g>`, '', 'vp-call');
+  F.svg.setAttribute('aria-label', '왼쪽은 밤의 내 방, 오른쪽은 117 상담실이에요. 상담원이 헤드셋을 쓰고 있어요');
+  gpPanel(F, `<div class="v-call vpl-call"><div class="v-dialer vpl-dialer"><div class="v-screen vpl-screen" id="sc" aria-live="polite">번호를 눌러요</div>
+      <div class="v-keys vpl-keys">${pad.map(k => `<button type="button" class="v-key" data-k="${k}">${k}</button>`).join('')}</div>
+      <div class="v-dbtn vpl-dbtn"><button type="button" class="v-del" id="del">지우기</button><button type="button" class="v-go" id="call">통화</button></div></div>
+    <p class="v-ob" id="ob" hidden>연습용 전화예요. 실제로 걸리지 않아요</p>
+    <div class="v-memo" id="mm" hidden>${SLOTS.map(s => `<div class="v-slot" data-s="${s.k}"><b>${s.n}</b><span></span></div>`).join('')}</div>
+    <div class="v-belt vpl-belt" id="bt" hidden><div class="v-zone" aria-hidden="true"><span>말하는 곳</span></div>${cards.map((c, i) => `<div class="v-bc" data-i="${i}">${esc(c.t)}</div>`).join('')}</div>
+    <button type="button" class="btn primary v-say vpl-say" id="sy" hidden>지금 말하기 <kbd>Space</kbd></button></div>`, 'vpl-pn');
+  const svg = F.svg, $ = s => svg.querySelector(s), ob = el.querySelector('#ob'), call = el.querySelector('.v-call');
+  const me = PV.actor({ x: 92, y: 200, s: .7, pose: Object.assign({}, PV.POSE.sit, { chair: false, item: 'phone', nh: [26, -104], fh: [22, -104], head: 18 }), look: VPV.me });
+  const op = PV.actor({ x: 300, y: 232, s: .78, flip: true, pose: Object.assign({}, PV.POSE.sit), look: VPV.teacher });
+  let on = false, last = 0, talkT = 0;
+  const memo = () => {
+    const rows = SLOTS.map((s, i) => { const d = el.querySelector(`.v-slot[data-s="${s.k}"]`), v = d && d.classList.contains('on') ? d.querySelector('span').textContent : ''; return `${vpT(268, 140 + i * 9, s.n, { s: 5.6, c: '#6b7280', a: 'start' })}${v ? vpT(290, 140 + i * 9, v.length > 11 ? v.slice(0, 11) + '…' : v, { s: 5.8, c: '#1f4d33', w: 700, a: 'start' }) : `<path d="M290 ${138 + i * 9} h34" stroke="#c9c3b8" stroke-width=".8"/>`}`; }).join('');
+    $('.vpcl-memo').innerHTML = `<g transform="rotate(-3 296 150)"><rect x="262" y="128" width="66" height="42" fill="#fbfaf6"/><rect x="262" y="128" width="66" height="5" fill="#e3c155"/>${rows}</g>`;
+  };
+  memo();
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(() => { if (!on && call.classList.contains('called')) { on = true; me.pose = Object.assign({}, PV.POSE.sit, { chair: false, item: 'phone', nh: 'head', fh: [22, -100], head: 4 }); talkT = performance.now(); } }).observe(call, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { memo(); talkT = performance.now(); }).observe(el.querySelector('#mm'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { talkT = performance.now(); }).observe(ob, { childList: true, characterData: true, subtree: true });
+  }
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; PV.stepActor(me, dt); PV.stepActor(op, dt);
+    op.pose = on ? Object.assign({}, PV.POSE.sit, { nh: [40, -80], fh: [30, -96], head: -4 }) : 'sit';
+    const hs = `<path d="M${vpF(op.x - 6)} ${vpF(op.y - 150 * op.s)} q${vpF(8)} -14 16 0" stroke="#2d333b" stroke-width="2" fill="none"/><circle cx="${vpF(op.x - 12)}" cy="${vpF(op.y - 140 * op.s)}" r="2" fill="#2d333b"/>`;
+    const speaking = on && performance.now() - talkT < 2600, txt = ob.textContent;
+    let bub = '';
+    if (speaking && txt) { const w = Math.min(176, [...txt].length * 6.2 + 14); bub = `<g><rect x="${vpF(392 - w)}" y="70" width="${vpF(w)}" height="30" rx="6" fill="#fff"/>${wrapT(txt, 392 - w + 7, 82, w - 14)}</g>`; }
+    const sig = on ? [0, 1, 2].map(i => `<path d="M${112 + i * 7} ${96 - i * 2} q6 ${-6 - i * 2} 0 ${-12 - i * 4}" stroke="#bcd9ff" stroke-width="1.6" fill="none" opacity="${vpF(.3 + .7 * ((Math.sin(t * 5 - i) + 1) / 2))}"/>`).join('') : '';
+    $('.vpcl-act').innerHTML = PV.drawActor(me, t) + PV.drawActor(op, t) + hs + sig;
+    $('.vpcl-fx').innerHTML = bub + (on ? '' : `<g transform="translate(100 44)"><rect x="-44" y="-10" width="88" height="18" rx="5" fill="#fbfaf6" opacity=".95"/>${vpT(0, 3, '연습용 전화예요', { s: 7.4, w: 700 })}</g>`);
+  });
+  const wrapT = (s, x, y, w) => { const per = Math.max(6, Math.floor(w / 6.2)), a = [...s]; const l1 = a.slice(0, per).join(''), l2 = a.slice(per, per * 2).join(''); return vpT(x, y, l1, { s: 6.6, a: 'start', w: 600 }) + (l2 ? vpT(x, y + 10, l2 + (a.length > per * 2 ? '…' : ''), { s: 6.6, a: 'start', w: 600 }) : ''); };
+  return F;
+}

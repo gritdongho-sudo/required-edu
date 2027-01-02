@@ -270,7 +270,7 @@ function violenceCall(el, done, ctx) {
     { t: '다른 반에서 들은 소문', why: '확실하지 않은 소문은 빼요', lv: 'h' },
   ]));
   const SP = { e: .42, m: .55, h: .7 }[lv()], GAP = 30, LEN = cards.length * GAP;
-  const F = elFrame(el, `<div class="el-fit v-call">
+  const F = typeof vpOn === 'function' && vpOn() ? vpCallFrame(el, SLOTS, pad, cards) : elFrame(el, `<div class="el-fit v-call">
       <div class="v-dialer"><div class="v-screen" id="sc" aria-live="polite">번호를 눌러요</div>
         <div class="v-keys">${pad.map(k => `<button class="v-key" data-k="${k}">${k}</button>`).join('')}</div>
         <div class="v-dbtn"><button class="v-del" id="del">지우기</button><button class="v-go" id="call">통화</button></div></div>
