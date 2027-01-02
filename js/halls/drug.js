@@ -151,6 +151,7 @@ function drCabinet(el, done, ctx) {
 }
 
 function drScratch(el, done, ctx) {
+  if (typeof dpOn === 'function' && dpOn() && typeof dpScratchRound === 'function') return dpScratchRound(el, done, ctx);
   const cards = pickLv([
     { t: '과일향 전자담배는 순해서 괜찮다', ok: false, ex: '달콤한 향은 거부감을 줄이는 장치예요. 니코틴이 들어 있으면 중독될 수 있어요', sh: '향은 미끼, 니코틴은 중독', c: '#f9a8d4' },
     { t: '전자담배에서 나오는 건 그냥 수증기다', ok: false, ex: '물방울만이 아니라 니코틴과 해로운 물질이 섞인 에어로졸이에요', sh: '해로운 물질이 섞인 에어로졸', c: '#a5f3fc', lv: 'mh' },

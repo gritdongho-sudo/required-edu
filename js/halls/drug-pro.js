@@ -486,14 +486,14 @@ function dpLungRound(el, done, ctx) {
     const wisp = V ? '' : `<path d="M${gpF(hand[0] + (a.flip ? -6 : 6))} ${gpF(hand[1] - 3)} q${gpF(3 * Math.sin(tt * 3))} -6 0 -12 q${gpF(-3 * Math.sin(tt * 3))} -6 0 -12" stroke="#9aa0a7" stroke-width="1.2" fill="none" opacity=".6"/>`;
     return PV.person(pose, Object.assign({ x, y, scale: s, flip: a.flip }, look)) + stick + wisp;
   };
-  const tree = (r, c) => { const x = cx(c, r), y = cy(r) + 10, s = sAt(r) / .5; return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})"><ellipse cx="0" cy="0" rx="18" ry="5" fill="#000" opacity=".12"/><rect x="-3" y="-30" width="6" height="30" rx="2" fill="#7a5a40"/><circle cx="-10" cy="-38" r="13" fill="#5f8f5c"/><circle cx="10" cy="-40" r="14" fill="#6b9b62"/><circle cx="0" cy="-54" r="15" fill="#7aa86d"/><circle cx="6" cy="-58" r="6" fill="#9cc48a" opacity=".6"/></g>`; };
+  const tree = (r, c) => { const x = cx(c, r), y = cy(r) + 10, s = sAt(r) / .42; return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})"><ellipse cx="0" cy="0" rx="18" ry="5" fill="#000" opacity=".12"/><rect x="-3" y="-30" width="6" height="30" rx="2" fill="#7a5a40"/><circle cx="-10" cy="-38" r="13" fill="#5f8f5c"/><circle cx="10" cy="-40" r="14" fill="#6b9b62"/><circle cx="0" cy="-54" r="15" fill="#7aa86d"/><circle cx="6" cy="-58" r="6" fill="#9cc48a" opacity=".6"/></g>`; };
   const building = (r, c) => {
     const h = 30 + r * 4, x0 = X(c, r) + 2, x1 = X(c + 1, r) - 2, x2 = X(c + 1, r + 1) - 2, x3 = X(c, r + 1) + 2, y0 = yB(r), y1 = yB(r + 1);
     const win = [.25, .6].map(k => `<rect x="${gpF(x3 + (x2 - x3) * k)}" y="${gpF(y1 - h + 8)}" width="${gpF((x2 - x3) * .2)}" height="${gpF(h * .3)}" rx="1" fill="#cfe0ea"/>`).join('');
     return `<path d="M${gpF(x0)} ${gpF(y0 - h)} L${gpF(x1)} ${gpF(y0 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x3)} ${gpF(y1 - h)} Z" fill="#c9bfb2"/><path d="M${gpF(x3)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1)} L${gpF(x3)} ${gpF(y1)} Z" fill="#a9998a"/>${win}<rect x="${gpF((x2 + x3) / 2 - 5)}" y="${gpF(y1 - 14)}" width="10" height="14" rx="1.5" fill="#6f5f52"/>`;
   };
   const goalArt = (r, c, m) => {
-    const x = cx(c, r) + 8, y = cy(r) + 8, s = sAt(r) / .5, lab = byLv(DP_GOAL[m.id] || { e: '도착', m: '도착' });
+    const x = cx(c, r) + 8, y = cy(r) + 8, s = sAt(r) / .4, lab = byLv(DP_GOAL[m.id] || { e: '도착', m: '도착' });
     return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})"><rect x="-1.5" y="-44" width="3" height="44" fill="#5d6168"/><rect x="-24" y="-58" width="48" height="16" rx="3" fill="#2f6b47"/>${dpT(0, -47, lab, { s: 8, c: '#fff', w: 800 })}<path d="M-10 -2 h20" stroke="#000" stroke-opacity=".15" stroke-width="3"/></g>`;
   };
   const meA = PV.actor({ s: .4, pose: 'idle', look: DPV.me, sp: 150 });
@@ -622,4 +622,141 @@ function dpLungRound(el, done, ctx) {
   };
   setLung();
   load();
+}
+
+// ---- 미션 B-3. 광고 속 진실: 지하철 통로 광고판. 맞는지 고른 뒤 포스터 아래 은박을 긁어요 ----
+function dpAdDecor(t) {
+  if (/과일향/.test(t)) return `<g transform="translate(0 0)"><rect x="-6" y="-34" width="12" height="40" rx="5" fill="#f3a6bf"/><rect x="-4" y="-44" width="8" height="12" rx="3" fill="#2b2f36"/><circle cx="22" cy="-6" r="9" fill="#e8607a"/><circle cx="-22" cy="-2" r="8" fill="#f2b84a"/><path d="M22 -15 q3 -5 7 -4" stroke="#5f8f5c" stroke-width="2" fill="none"/></g>`;
+  if (/수증기/.test(t)) return `<g><circle cx="-12" cy="-16" r="12" fill="#fff" opacity=".9"/><circle cx="6" cy="-22" r="14" fill="#fff" opacity=".9"/><circle cx="18" cy="-10" r="10" fill="#fff" opacity=".9"/><rect x="-5" y="-2" width="10" height="28" rx="4" fill="#5b6270"/></g>`;
+  if (/팔 수 없다/.test(t)) return `<g><circle cx="0" cy="-12" r="22" fill="#fff"/><circle cx="0" cy="-12" r="19" fill="none" stroke="#c23b3b" stroke-width="4"/>${dpT(0, -5, '19', { s: 20, c: '#c23b3b', w: 800 })}<path d="M-13 -25 L13 1" stroke="#c23b3b" stroke-width="4"/></g>`;
+  if (/한 잔/.test(t)) return `<g><path d="M-12 -34 h24 l-3 36 h-18 z" fill="#fff" opacity=".85"/><path d="M-11 -20 h22 l-2 21 h-18 z" fill="#e2a948"/><path d="M-12 -34 h24" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="-4" cy="-12" r="1.6" fill="#fff6dc"/><circle cx="3" cy="-6" r="1.2" fill="#fff6dc"/></g>`;
+  if (/마약/.test(t)) return `<g transform="rotate(-24)"><rect x="-22" y="-20" width="44" height="18" rx="9" fill="#fff"/><path d="M0 -20 h13 a9 9 0 0 1 0 18 h-13 z" fill="#8e7bb8"/></g>`;
+  return `<g><rect x="-13" y="-38" width="26" height="44" rx="5" fill="#2b2f36"/><rect x="-10" y="-33" width="20" height="32" rx="2" fill="#dff0e4"/><path d="M-6 -20 q6 -8 12 0 q-6 8 -12 0" fill="#3f7a58"/></g>`;
+}
+function dpScratchRound(el, done, ctx) {
+  const cards = pickLv([
+    { t: '과일향 전자담배는 순해서 괜찮다', ok: false, ex: '달콤한 향은 거부감을 줄이는 장치예요. 니코틴이 들어 있으면 중독될 수 있어요', sh: '향은 미끼, 니코틴은 중독', c: '#f6dbe3' },
+    { t: '전자담배에서 나오는 건 그냥 수증기다', ok: false, ex: '물방울만이 아니라 니코틴과 해로운 물질이 섞인 에어로졸이에요', sh: '해로운 물질이 섞인 에어로졸', c: '#d7ecef', lv: 'mh' },
+    { t: '청소년에게는 술과 담배를 팔 수 없다', ok: true, ex: '맞아요. 청소년보호법이 청소년에게 술과 담배 파는 것을 금지해요', sh: '청소년보호법으로 금지', c: '#f4ead0' },
+    { t: '딱 한 잔 정도는 괜찮다', ok: false, ex: '청소년의 뇌는 자라는 중이라 적은 술도 기억과 판단에 해로울 수 있어요', sh: '자라는 뇌에 해로워요', c: '#f3e0cf' },
+    { t: '마약은 한 번만 하면 중독되지 않는다', ok: false, ex: '한 번이 다시 찾게 만드는 시작이 될 수 있어요. 처음부터 하지 않는 것이 가장 안전해요', sh: '그 한 번이 시작', c: '#e4def0' },
+    { t: '담배를 끊고 싶은 청소년도 상담을 받을 수 있다', ok: true, ex: '맞아요. 금연상담전화 1544-9030에서 청소년도 상담받을 수 있어요', sh: '금연상담 1544-9030', c: '#dcecdf' },
+  ]);
+  let score = 0, fin = 0, ci = 0, rub = 0, phase = 'judge'; const wrong = [];
+  const PX0 = 120, PX1 = 280, PY0 = 30, PY1 = 196, CY0 = 160, CY1 = 188;
+  const F = gpFrame(el, `<defs><linearGradient id="dpsw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e6df"/><stop offset="1" stop-color="#d8d3c9"/></linearGradient>
+      <linearGradient id="dpsf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dcdf"/><stop offset=".5" stop-color="#f3f4f5"/><stop offset="1" stop-color="#b9bdc2"/></linearGradient>
+      <radialGradient id="dpsl" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="dpsm"><rect x="0" y="0" width="400" height="250" fill="#fff"/><g class="dps-holes"></g></mask></defs>
+    <rect width="400" height="250" fill="url(#dpsw)"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<path d="M${i * 44 - 10} 0 V206" stroke="#cfc9be" stroke-width="1"/>`).join('')}${[40, 90, 140].map(y => `<path d="M0 ${y} H400" stroke="#cfc9be" stroke-width="1"/>`).join('')}
+    <rect x="0" y="0" width="400" height="12" fill="#bdb6aa"/>${[60, 200, 340].map(x => `<rect x="${x - 30}" y="12" width="60" height="4" rx="2" fill="#fffbe8"/>`).join('')}
+    <path d="M0 206 H400 V250 H0 Z" fill="#a9a195"/><path d="M0 206 H400" stroke="#8f877b" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 60} 206 L${i * 70 - 30} 250" stroke="#968e82"/>`).join('')}
+    <rect x="${PX0 - 8}" y="${PY0 - 8}" width="${PX1 - PX0 + 16}" height="${PY1 - PY0 + 16}" rx="3" fill="#5d6168"/><rect x="${PX0 - 4}" y="${PY0 - 4}" width="${PX1 - PX0 + 8}" height="${PY1 - PY0 + 8}" fill="#fbfaf6"/>
+    <g class="dps-poster"></g>
+    <rect x="${PX0}" y="${PY0}" width="${PX1 - PX0}" height="${PY1 - PY0}" fill="url(#dpsl)" pointer-events="none"/>
+    <g class="dps-coat" role="button" tabindex="0" aria-label="긁어서 진실 보기"></g>
+    <g class="dps-side"><rect x="24" y="60" width="60" height="90" rx="2" fill="#5d6168"/><rect x="28" y="64" width="52" height="82" fill="#e3ddd2"/>${dpT(54, 84, '2번 출구', { s: 8, c: '#3b3f46', w: 800 })}<path d="M44 104 h16 l-6 -6 M60 104 l-6 6" stroke="#3b3f46" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+    <g class="dps-me"></g>`, elDots(cards.length), 'dp-scr');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '지하철 통로 벽의 광고판. 학생이 광고를 보고 있어요');
+  const P = gpPanel(F, `<p class="dp-sq" id="sq"></p><p class="dp-sc" id="sc"></p><div class="dp-sj" id="sj"><button data-a="1">맞아요</button><button data-a="0">아니에요</button></div>`, 'dp-spn');
+  const me = PV.actor({ x: 340, y: 236, s: .8, flip: true, pose: 'think', look: DPV.me });
+  let last = 0;
+  PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; PV.stepActor(me, dt); $('.dps-me').innerHTML = PV.drawActor(me, t); });
+  const poster = (c, i) => {
+    const lines = dpWrap(`"${c.t}"`, 12).slice(0, 3);
+    return `<g class="dps-pg" transform="translate(0 0)"><rect x="${PX0}" y="${PY0}" width="${PX1 - PX0}" height="${PY1 - PY0}" fill="${c.c}"/>
+      <rect x="${PX0}" y="${PY0}" width="${PX1 - PX0}" height="14" fill="#fff" opacity=".55"/>${dpT(PX0 + 8, PY0 + 10, `광고 ${i + 1}`, { s: 6.6, c: '#5b5f66', w: 700, a: 'start' })}${dpT(PX1 - 8, PY0 + 10, '소문판', { s: 6.6, c: '#5b5f66', w: 700, a: 'end' })}
+      <g transform="translate(200 98)">${dpAdDecor(c.t)}</g>
+      ${lines.map((l, k) => dpT(200, 122 + k * 13 - (lines.length - 1) * 3, l, { s: 11, c: '#23262c', w: 800 })).join('')}
+      <g class="dps-truth"><rect x="${PX0 + 10}" y="${CY0}" width="${PX1 - PX0 - 20}" height="${CY1 - CY0}" rx="4" fill="${c.ok ? '#e3f1e6' : '#f7e3df'}"/>
+        ${c.ok ? `<path d="M${PX0 + 20} ${CY0 + 14} l4 4 l8 -9" stroke="#2f6b47" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<path d="M${PX0 + 20} ${CY0 + 9} l9 9 M${PX0 + 29} ${CY0 + 9} l-9 9" stroke="#a33a2e" stroke-width="2.6" stroke-linecap="round"/>`}
+        ${dpT(PX0 + 38, CY0 + 12, c.ok ? '진실: 맞아요' : '진실: 아니에요', { s: 8, c: c.ok ? '#2f6b47' : '#a33a2e', w: 800, a: 'start' })}${dpT(PX0 + 38, CY0 + 23, c.sh, { s: 7.4, c: '#3b3f46', w: 600, a: 'start' })}</g></g>`;
+  };
+  const coat = on => {
+    $('.dps-holes').innerHTML = '';
+    $('.dps-coat').innerHTML = on ? `<g mask="url(#dpsm)"><rect x="${PX0 + 8}" y="${CY0 - 2}" width="${PX1 - PX0 - 16}" height="${CY1 - CY0 + 4}" rx="5" fill="url(#dpsf)"/>
+      ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(k => `<path d="M${PX0 + 14 + k * 10} ${CY0} l-6 ${CY1 - CY0}" stroke="#fff" stroke-opacity=".35"/>`).join('')}
+      ${dpT(200, CY0 + 17, phase === 'scratch' ? '여기를 긁어요' : '먼저 맞는지 골라요', { s: 8, c: '#5b5f66', w: 800 })}</g>` : '';
+    $('.dps-coat').style.cursor = phase === 'scratch' ? 'crosshair' : 'default';
+  };
+  const show = (slide) => {
+    const c = cards[ci]; phase = 'judge'; rub = 0;
+    const html = poster(c, ci);
+    if (slide) {
+      const old = $('.dps-pg');
+      PV.tween(svg, 420, k => { if (old) old.setAttribute('transform', `translate(${gpF(-220 * PV.ease(k))} 0)`); old && old.setAttribute('opacity', gpF(1 - k)); }, () => {
+        $('.dps-poster').innerHTML = html; const ng = $('.dps-pg');
+        PV.tween(svg, 420, k => ng.setAttribute('transform', `translate(${gpF(220 * (1 - PV.ease(k)))} 0)`));
+      });
+    } else $('.dps-poster').innerHTML = html;
+    coat(true);
+    P.querySelector('#sq').textContent = `광고 ${ci + 1} / ${cards.length}`;
+    P.querySelector('#sc').textContent = `"${c.t}" 맞는 말일까요?`;
+    P.querySelector('#sj').innerHTML = '<button data-a="1">맞아요</button><button data-a="0">아니에요</button>';
+    me.pose = 'think';
+    F.say(ci ? '다음 광고예요. 맞는 말인지 먼저 골라요' : '광고와 소문이 붙은 벽이에요. 맞는 말인지 먼저 골라요');
+  };
+  P.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a != null && phase === 'judge') {
+      const c = cards[ci], right = (b.dataset.a === '1') === c.ok; buzz(right);
+      if (right) score++; else wrong.push('c' + ci);
+      P.querySelectorAll('#sj button').forEach(x => { x.disabled = true; if (x === b) x.classList.add(right ? 'right' : 'miss'); });
+      phase = 'scratch'; coat(true);
+      P.querySelector('#sc').textContent = '광고 아래 은박을 손가락으로 긁어요. 세 번 눌러도 돼요.';
+      me.pose = 'point';
+      F.say(right ? '좋아요. 이제 은박을 긁어서 진실을 확인해요' : '진실은 어떨까요? 은박을 긁어 봐요', right);
+    } else if (b.id === 'sn') { ci++; show(true); }
+  });
+  const RUB = 3, PX = 60;
+  const toSvg = e => { const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m || !svg.createSVGPoint) return [200, (CY0 + CY1) / 2]; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m.inverse()); return [q.x, q.y]; };
+  const hole = (x, y, r = 9) => { $('.dps-holes').insertAdjacentHTML('beforeend', `<circle cx="${gpF(x)}" cy="${gpF(y)}" r="${r}" fill="#000"/>`); };
+  const scratch = amt => {
+    if (phase !== 'scratch') return;
+    rub = Math.min(RUB, rub + amt);
+    if (rub >= RUB) reveal();
+  };
+  let lastP = null, dragged = 0;
+  const coatEl = $('.dps-coat');
+  coatEl.addEventListener('pointerdown', e => { lastP = [e.clientX, e.clientY]; dragged = 0; try { coatEl.setPointerCapture(e.pointerId); } catch (x) {} });
+  coatEl.addEventListener('pointermove', e => {
+    if (!lastP || phase !== 'scratch') return;
+    const d = Math.hypot(e.clientX - lastP[0], e.clientY - lastP[1]); lastP = [e.clientX, e.clientY];
+    dragged += d; const [x, y] = toSvg(e); hole(x, y, 10); scratch(d / PX);
+  });
+  const up = () => { lastP = null; };
+  coatEl.addEventListener('pointerup', up); coatEl.addEventListener('pointercancel', up);
+  const tap = () => { if (phase !== 'scratch') { F.say('먼저 아래에서 맞는지 골라요'); return; } const n = Math.floor(rub); for (let k = 0; k < 6; k++) hole(PX0 + 16 + (n * 6 + k) * 7.6, CY0 + 6 + (k % 3) * 9, 10); scratch(1); };
+  coatEl.addEventListener('click', () => { if (dragged > 12) { dragged = 0; return; } tap(); });
+  coatEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
+  const reveal = () => {
+    phase = 'shown'; const c = cards[ci];
+    const co = $('.dps-coat g');
+    if (co) PV.tween(svg, 300, k => co.setAttribute('opacity', gpF(1 - k)), () => coat(false)); else coat(false);
+    fin++; elFill(F, fin); F.say(c.ex, c.ok || null);
+    me.pose = c.ok ? 'cheer' : 'arms';
+    P.querySelector('#sc').textContent = c.ex;
+    P.querySelector('#sj').innerHTML = ci < cards.length - 1 ? '<button id="sn" class="dp-sn">다음 광고</button>' : '';
+    if (fin === cards.length) later(el, 2200, end);
+  };
+  let extra = 0;
+  const end = () => caseWave(F, { title: '진짜 권유가 왔을 때', skin: 'chat', say: '광고 말고 진짜 권유예요. 알맞게 골라요', cases: DR_SCR_CASES }, w => {
+    score += w.score; wrong.push(...w.wrong); extra = w.max; lastCard();
+  });
+  const lastCard = () => {
+    F.say('');
+    keyCard(F, {
+      title: '광고와 소문 따져 보기',
+      points: [
+        { i: '향과 디자인', t: '달콤한 향, 예쁜 모양은 거부감을 줄이려는 장치예요' },
+        { i: '한 번', t: '"한 번은 괜찮아"가 가장 흔한 시작이에요' },
+        { i: '법', t: '청소년에게 술과 담배를 파는 것은 금지예요. 자라는 몸을 지키려는 약속이에요' },
+        { i: '도움', t: byLv({ e: '담배를 끊고 싶으면 금연상담전화 1544-9030, 약물이 걱정되면 1342(24시간)에 물어요', m: '끊고 싶다면 금연상담전화 1544-9030, 마약류 상담 1342(24시간)' }) },
+      ],
+      note: `점수 ${score} / ${cards.length + extra}`, next: '다음으로', four: true,
+    }, () => done({ score, max: cards.length + extra, wrong, skipEnd: true }));
+  };
+  show(false);
 }
