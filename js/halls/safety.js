@@ -1959,14 +1959,14 @@ function sdcScene() {
       S.amp = 2.4; S.trays = 1;
       S.a.k1 = A({ x: PV.floorX(.3, .58), y: PV.floorY(.58) + 2, s: PV.scaleAt(.58) * .78, pose: 'sit', look: K[1] });
       S.a.k2 = A({ x: PV.floorX(.66, .58), y: PV.floorY(.58) + 2, s: PV.scaleAt(.58) * .78, pose: 'sit', flip: true, look: K[3] });
-      S.a.me = A({ x: 132, y: 244, s: .8, pose: 'carry', look: me });
+      S.a.me = A({ x: 300, y: 244, s: .8, pose: 'carry', flip: true, look: me });
       svg.setAttribute('aria-label', '흔들리는 급식실. 전등이 흔들리고 식판이 미끄러져요');
     }
     if (id === 'n5') {
       const xs = [96, 136, 216, 256, 296];
       xs.forEach((x, i) => { S.a['k' + i] = A({ x, y: 198, s: .5, pose: 'stand', look: K[i % 4] }); });
       S.a.te = A({ x: 340, y: 204, s: .56, pose: 'carry', flip: true, look: Object.assign({ item: 'clip' }, T) });
-      S.a.me = A({ x: 150, y: 244, s: .8, look: me });
+      S.a.me = A({ x: 66, y: 244, s: .8, look: me });
       svg.setAttribute('aria-label', '운동장에 반 친구들이 줄을 섰어요. 줄 가운데가 한 자리 비어 있고, 선생님이 명단을 들고 있어요');
     }
   };
@@ -2027,7 +2027,7 @@ function sdcScene() {
       if (id === 'n4') {
         if (good) { Object.assign(me, { gx: PV.floorX(.34, .1) - 4, gy: PV.floorY(.1) - 2, gs: .8, then: m => { m.pose = 'duck'; m.flip = false; } }); a.k1.pose = 'duck'; a.k2.pose = 'duck'; }
         else if (/휴대폰|찍/.test(c.t)) { me.pose = 'phone'; S.lampDrop = .01; S.amp = 3.2; }
-        else { me.sp = 160; Object.assign(me, { gx: 330, gy: 244, then: m => { m.pose = FALL; S.amp = 3; } }); }
+        else { me.sp = 160; Object.assign(me, { gx: 352, gy: 236, then: m => { m.pose = FALL; m.flip = false; S.amp = 3; } }); }
       }
       if (id === 'n5') {
         if (good) Object.assign(me, { gx: 300, gy: 238, then: m => { m.pose = 'point'; m.flip = false; a.te.pose = CALL; } });
