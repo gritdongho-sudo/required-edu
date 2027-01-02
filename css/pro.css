@@ -366,3 +366,11 @@ body.skin-pro .pv-dcb .dc-m i{grid-row:2}
 body.skin-pro .pv-dcb .dc-m s{top:auto;bottom:10px;right:26px}
 body.skin-pro .el-stage:has(.pv-fit) .pv-pick.pv-dcb{grid-template-columns:minmax(0,1fr)}
 @media (min-width:700px){body.skin-pro .pv-dcb .dc-chs{grid-template-columns:1fr 1fr 1fr}body.skin-pro .pv-dcb .dc-ch{align-items:flex-start}}
+/* 넓은 화면(PC): 장면은 왼쪽, 설명과 고르기는 오른쪽에 나란히 */
+@media (min-width:1000px){
+  body.skin-pro .el-stage:has(.pv-fit){grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);grid-template-rows:auto;align-items:start;gap:16px}
+  body.skin-pro .el-stage:has(.pv-fit) .el-bar{align-self:stretch;align-content:start}
+  body.skin-pro .el-stage:has(.pv-fit) .pv-pick:not(.pv-c3){grid-template-columns:1fr}
+  body.skin-pro .el-stage:has(.pv-fit) .pv-pick.pv-c2.pv-inv{grid-template-columns:1fr 1fr}
+  body.skin-pro .pv-dcb .dc-chs{grid-template-columns:1fr}
+}
