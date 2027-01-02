@@ -558,8 +558,8 @@ function dsOrderFrame(el, inner, left) {
       <path d="M-4 0 H404 V26 H-4 Z" fill="#c9675c"/>${[...Array(12).keys()].map(i => `<path d="M${i * 36} 0 h18 v26 h-18 z" fill="#fbfaf6" opacity=".85"/>`).join('')}<path d="M-4 26 Q14 36 32 26 T68 26 T104 26 T140 26 T176 26 T212 26 T248 26 T284 26 T320 26 T356 26 T392 26 T428 26" fill="#c9675c"/>
       <path d="M14 26 V250 M386 26 V250" stroke="#8a6a4e" stroke-width="6"/>
       <g><rect x="22" y="50" width="70" height="62" rx="2" fill="#2f3a40"/>${dsT(57, 64, '메뉴', { s: 8, c: '#f1d27a', w: 800 })}${['떡꼬치 1천', '주스 1천', '솜사탕 5백', '물 5백'].map((m, i) => dsT(57, 76 + i * 10, m, { s: 6.4, c: '#e9e4da' })).join('')}</g>
-      <rect x="0" y="198" width="400" height="52" fill="#a98562"/><rect x="0" y="198" width="400" height="5" fill="#c4a27c"/><path d="M0 222 H400" stroke="#8a6a4e" stroke-opacity=".5"/>
-      <g><rect x="140" y="194" width="120" height="12" rx="3" fill="#6f523c"/><rect x="144" y="192" width="112" height="9" rx="2" fill="#8a6a4e"/></g><g class="dso-tray"></g><g class="dso-fx"></g></g>`, left, 'ds-order');
+      <rect x="0" y="178" width="400" height="72" fill="#a98562"/><rect x="0" y="178" width="400" height="6" fill="#c4a27c"/><path d="M0 206 H400" stroke="#8a6a4e" stroke-opacity=".5"/>
+      <g><rect x="140" y="174" width="120" height="12" rx="3" fill="#6f523c"/><rect x="144" y="172" width="112" height="9" rx="2" fill="#8a6a4e"/></g><g class="dso-tray"></g><g class="dso-fx"></g></g>`, left, 'ds-order');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '축제 날 먹거리 부스 안에서 본 모습. 계산대 너머로 손님이 와서 주문해요');
   const P = gpPanel(F, `<div class="rp-sr">${inner.sr}</div>${inner.pre}${inner.counter}`, 'dso-pn');
@@ -592,7 +592,7 @@ function dsOrderFrame(el, inner, left) {
       else if (kind === 'sign') guest.pose = Object.assign({}, PV.POSE.stand, { nh: [26, -118 + Math.sin(t * 6) * 6], fh: [20, -112 - Math.sin(t * 6) * 6] });
     }
     const ty = [...P.querySelectorAll('#ty .dq-ti')].map(b => [b.dataset.m, parseInt((b.querySelector('b') || {}).textContent.replace(/\D/g, ''), 10) || 1]);
-    $('.dso-tray').innerHTML = ty.map(([m, n], i) => [...Array(n).keys()].map(j => dsFood(m, 158 + i * 28 + j * 8, 184 - j * 2, .9)).join('')).join('');
+    $('.dso-tray').innerHTML = ty.map(([m, n], i) => [...Array(n).keys()].map(j => dsFood(m, 158 + i * 28 + j * 8, 164 - j * 2, .9)).join('')).join('');
     let fx = '';
     if (arrived && voice) fx += rpBub(Math.min(300, guest.x + 76), 60, rpWrap(voice.textContent, 14), { s: 8, tx: guest.x + 10, ty: guest.y - 150 * guest.s });
     if (arrived && memo) fx += `<g transform="translate(${dsF(guest.x + 30)} 92) rotate(-4)"><rect x="0" y="0" width="84" height="38" rx="2" fill="#fbfaf6"/><rect x="0" y="0" width="84" height="6" fill="#d9b24a"/>${rpWrap(memo.textContent, 9).map((l, i) => dsT(42, 20 + i * 11, l, { s: 8, c: '#23262c', w: 700 })).join('')}</g>`;
@@ -698,8 +698,8 @@ if (typeof HERO === 'object') HERO.disability = cover => {
       fx = `<ellipse cx="220" cy="190" rx="90" ry="14" fill="#cfa06e"/><circle cx="226" cy="186" r="4.4" fill="#fbfaf6"/><circle cx="${dsF(bx)}" cy="${dsF(by)}" r="5" fill="#a33a2e"/>`;
       who = dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 120, y: 244, scale: .8, ...DSV.jian }) + rpP(ph > .7 ? 'cheer' : 'idle', { x: 268, y: 242, scale: .84, flip: true, ...DSV.me });
     } else {
-      fx = `<path d="M-4 14 H290 V34 H-4 Z" fill="#c9675c"/>${[...Array(9).keys()].map(i => `<path d="M${i * 34} 14 h17 v20 h-17 z" fill="#fbfaf6" opacity=".85"/>`).join('')}<rect x="0" y="194" width="290" height="8" fill="#c4a27c"/><rect x="0" y="202" width="290" height="48" fill="#a98562"/><path d="M0 222 H290" stroke="#8a6a4e" stroke-opacity=".5"/><g transform="translate(128 80)"><rect x="-4" y="-4" width="86" height="36" rx="4" fill="#2f3540"/><rect width="78" height="28" rx="2" fill="#fbfaf6"/>${['떡꼬치', '주세요'].map((w, i) => `<g transform="translate(${i * 39 + 19} 0)" opacity="${ph > .2 + i * .3 ? 1 : .2}"><rect x="-17" y="2" width="34" height="24" rx="2" fill="#f3efe6"/>${dsFood(DS_WORDTXT[w], 0, 11, .9)}${dsT(0, 24, w, { s: 5, c: '#23262c', w: 700 })}</g>`).join('')}</g>`;
-      who = rpP(PV.reachTo('stand', { x: 120, y: 236, s: .84 }, 146, 112), { x: 120, y: 236, scale: .84, ...DSV.jian }) + rpP(ph > .7 ? PV.reachTo('stand', { x: 252, y: 240, s: .84, flip: true }, 212, 186) : 'idle', { x: 252, y: 240, scale: .84, flip: true, ...DSV.me }) + (ph > .7 ? dsFood('tk', 214, 188, 1.2) : '');
+      fx = `<path d="M-4 14 H290 V34 H-4 Z" fill="#c9675c"/>${[...Array(9).keys()].map(i => `<path d="M${i * 34} 14 h17 v20 h-17 z" fill="#fbfaf6" opacity=".85"/>`).join('')}<rect x="0" y="174" width="290" height="8" fill="#c4a27c"/><rect x="0" y="182" width="290" height="68" fill="#a98562"/><path d="M0 206 H290" stroke="#8a6a4e" stroke-opacity=".5"/><g transform="translate(128 80)"><rect x="-4" y="-4" width="86" height="36" rx="4" fill="#2f3540"/><rect width="78" height="28" rx="2" fill="#fbfaf6"/>${['떡꼬치', '주세요'].map((w, i) => `<g transform="translate(${i * 39 + 19} 0)" opacity="${ph > .2 + i * .3 ? 1 : .2}"><rect x="-17" y="2" width="34" height="24" rx="2" fill="#f3efe6"/>${dsFood(DS_WORDTXT[w], 0, 11, .9)}${dsT(0, 24, w, { s: 5, c: '#23262c', w: 700 })}</g>`).join('')}</g>`;
+      who = rpP(PV.reachTo('stand', { x: 120, y: 236, s: .84 }, 146, 112), { x: 120, y: 236, scale: .84, ...DSV.jian }) + rpP(ph > .7 ? PV.reachTo('stand', { x: 252, y: 240, s: .84, flip: true }, 212, 168) : 'idle', { x: 252, y: 240, scale: .84, flip: true, ...DSV.me }) + (ph > .7 ? dsFood('tk', 208, 168, 1.2) : '');
     }
     s.querySelector('.who').innerHTML = who; s.querySelector('.fx').innerHTML = fx;
     s.querySelector('.lab').innerHTML = Z.map(([n, tt], i) => { const on = i === zi; return `<g transform="translate(292 ${52 + i * 40})" opacity="${on ? 1 : .5}"><rect x="0" y="0" width="100" height="32" rx="6" fill="${on ? '#1b1d22' : '#fbfaf7'}"/>${dsT(10, 14, n, { s: 8, c: on ? '#fff' : '#23262c', w: 800, a: 'start' })}${dsT(10, 26, tt, { s: 6.2, c: on ? '#d8dbe0' : '#6b6f76', a: 'start' })}</g>`; }).join('');
