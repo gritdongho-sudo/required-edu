@@ -67,5 +67,5 @@ const REFLECT_HELP = {
 function reflectPic(id, lv) {
   if (id !== 'election' || typeof elQuestArt !== 'function') return '';
   const h = HALLS.find(x => x.id === 'election'), Q = (h && h.quest) || [];
-  return `<ol class="rp-strip">${Q.map((q, k) => `<li>${elQuestArt(q.art || q.id)}<b>${k + 1}. ${esc(q.tag)}</b><span>${esc(byLv(q.title))}</span></li>`).join('')}</ol>`;
+  return `<ol class="rp-strip">${Q.map((q, k) => `<li>${h.questArtPro && document.body.classList.contains('skin-pro') ? h.questArtPro(q.art || q.id) : elQuestArt(q.art || q.id)}<b>${k + 1}. ${esc(q.tag)}</b><span>${esc(byLv(q.title))}</span></li>`).join('')}</ol>`;
 }
