@@ -326,7 +326,7 @@ function fmCircleFrame(el, inner, left) {
   const bt = P.querySelector('.fmr-btns');
   hold.querySelectorAll('.fq-sec').forEach(b => bt.appendChild(b)); bt.appendChild(hold.querySelector('.fq-out'));
   bt.querySelectorAll('.fq-sec, .fq-out').forEach(b => b.insertAdjacentHTML('beforeend', '<em class="fmr-n">0</em>'));
-  const SP = { school: [[78, 176], [104, 190], [54, 196], [120, 206]], home: [[320, 176], [294, 192], [346, 196], [280, 208]], call: [[180, 136], [220, 136], [200, 128]] };
+  const SP = { school: [[78, 176], [104, 190], [54, 196], [120, 206]], home: [[320, 176], [294, 192], [346, 196], [280, 208]], call: [[138, 112], [262, 112], [138, 140]] };
   const who = [], out = [], cnt = {}; let flash = 0;
   const looks = [FMV.hr, FMV.tc, FMV.kids[2], FMV.mom, FMV.kids[3]];
   const sync = () => {
