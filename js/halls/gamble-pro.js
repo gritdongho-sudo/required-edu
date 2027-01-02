@@ -506,7 +506,7 @@ function gpLootRound(el, done, ctx) {
     PV.tween(svg, 420, k => { ch.setAttribute('transform', `translate(${gpF(200 + Math.sin(k * 40) * 2.4 * (1 - k))} 184)`); }, () => {
       ch.innerHTML = gpChest(g, true);
       const col = r === 'r' ? '#8ec3ee' : r === 'n' ? '#ffd58a' : '#f3e9ff';
-      it.innerHTML = `<g transform="translate(200 118) scale(1.7)">${GP_ITEM[r]}</g>`;
+      it.innerHTML = `<g transform="translate(200 134) scale(1.5)">${GP_ITEM[r]}</g>`;
       PV.tween(svg, 500, k => { it.setAttribute('opacity', gpF(k)); it.setAttribute('transform', `translate(0 ${gpF((1 - PV.ease(k)) * 30)})`); beam.setAttribute('opacity', gpF(k * (r === 'r' ? .9 : .5))); });
       const got = $s('.gp-got'); got.setAttribute('fill', col);
       got.textContent = r === 'n' ? `${name}… 전설 바로 옆 칸에서 멈췄어요` : `획득: ${name}`;
