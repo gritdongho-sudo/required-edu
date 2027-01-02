@@ -1079,13 +1079,13 @@ if (typeof HERO === 'object') HERO.gamble = cover => {
   if (!cover || typeof PV !== 'object' || !HERO.mount) return;
   const g = 'gph0', MX = 150, MY = 232, MS = .86;
   // 한 판에 10코인, 가끔 당첨. 오래 할수록 줄어드는 정해진 흐름
-  const RUN = [100]; [0, 0, 60, 0, 0, 0, 60, 0, 0, 0, 0, 90, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 60, 0, 0, 0].forEach(w => RUN.push(RUN[RUN.length - 1] - 10 + w));
+  const RUN = [100]; [0, 0, 60, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0].forEach(w => RUN.push(RUN[RUN.length - 1] - 10 + w));
   const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="과학실 코인 기계 앞에서 학생이 버튼을 누르고, 벽 화면의 코인 그래프가 오르내리다 점점 내려가는 그림">
     <defs>${gpMachineDefs(g)}</defs>${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인')}
     <g transform="translate(${MX} ${MY}) scale(${MS})">${gpMachine(g)}</g><g class="who"></g></svg>`;
   HERO.mount(cover, { svg, title: '오래 할수록, 코인은 줄어요', sub: '가끔 당첨되어 선이 오르지만, 판이 쌓일수록 기계를 만든 쪽이 이기도록 짜여 있어요', period: 13, still: .8, tick(s, k) {
     const n = Math.min(RUN.length - 1, Math.floor(k * 1.08 * (RUN.length - 1)));
-    gpMonitorSet(s, 206, 58, 88, 60, RUN.slice(0, n + 1).concat(n ? [] : [100]), 20, 160, 100, String(RUN[n]));
+    gpMonitorSet(s, 206, 58, 88, 60, RUN.slice(0, n + 1).concat(n ? [] : [100]), 0, 170, 100, String(RUN[n]));
     const ph = (k * 1.08 * (RUN.length - 1)) % 1, press = ph < .18;
     const me = { x: 240, y: 238, s: .8, flip: true };
     const pose = press ? PV.reachTo('reach', me, MX + 18 * MS, MY - 86 * MS) : (RUN[n] > RUN[Math.max(0, n - 1)] ? 'cheer' : 'idle');
