@@ -632,8 +632,8 @@ body.skin-pro .cpl-rt{font-size:6.6px;font-weight:600;line-height:1.25;word-brea
 body.skin-pro .cpl-rv{font-size:6px;color:#6b7280}
 body.skin-pro .cpl-sw{position:relative;width:18px;height:10px;border-radius:5px;background:#c9ccd1;transition:background .2s}
 body.skin-pro .cpl-sw::after{content:"";position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:#fff;transition:left .2s}
-body.skin-pro .cpl-row.on .cpl-sw{background:#5a8a6e}body.skin-pro .cpl-row.on .cpl-sw::after{left:9px}
-body.skin-pro .cpl-row.right{box-shadow:inset 2px 0 0 #5a9b72}body.skin-pro .cpl-row.miss{box-shadow:inset 2px 0 0 #c9675c;background:#fbefed}
+body.skin-pro .cpl-row.on .cpl-sw{background:#3b4250}body.skin-pro .cpl-row.on .cpl-sw::after{left:9px}
+body.skin-pro .cpl-row.right{box-shadow:inset 2px 0 0 #5a9b72}body.skin-pro .cpl-row.miss{box-shadow:inset 2px 0 0 #c9675c;background:#fbefed}body.skin-pro .cpl-row.miss .cpl-rv{color:#a33a2e;font-weight:700}body.skin-pro .cpl-row.right .cpl-rv{color:#2f6b47;font-weight:700}
 body.skin-pro .cpl-row:disabled{cursor:default}
 body.skin-pro .gp-pn.cpl-pn{display:grid;gap:8px;padding:12px}
 body.skin-pro .cpl-ph{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1b1d22}

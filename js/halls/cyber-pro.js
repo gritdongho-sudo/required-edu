@@ -223,7 +223,7 @@ function cpLockRound(el, done, ctx) {
       later(el, 1100, step);
     };
     const after = () => {
-      R.forEach(r => { const b = st.querySelector(`.cpl-row[data-id="${r.id}"]`); b.classList.add(s[r.id] ? 'right' : 'miss'); if (!s[r.id]) wrong.push(r.id); });
+      R.forEach(r => { const b = st.querySelector(`.cpl-row[data-id="${r.id}"]`); b.classList.add(s[r.id] ? 'right' : 'miss'); b.querySelector('.cpl-rv').textContent = (s[r.id] ? '✓ ' : '! ') + (s[r.id] ? r.good : r.bad); if (!s[r.id]) wrong.push(r.id); });
       const bad = R.filter(r => !s[r.id]);
       F.say(bad.length ? `공격 ${AT.length}개 가운데 ${blocked}개를 막았어요. 빨간 줄은 ${bad.map(r => byLv(r.t) + ' → ' + r.good).join(', ')}이 안전해요` : `공격 ${AT.length}개를 모두 막았어요!`, !bad.length);
       later(el, bad.length ? 2600 : 1300, ask);
@@ -528,11 +528,21 @@ function cpDayScene(el) {
 function cdcScene() {
   let svg = null, LP = null, S = null, last = 0;
   const phoneAt = (a, scr = '#cfe0f0') => { const h = [a.x + (a.flip ? -1 : 1) * 30 * a.s, a.y - 104 * a.s]; return `<g transform="translate(${gpF(h[0])} ${gpF(h[1])})"><rect x="-4.5" y="-8" width="9" height="15" rx="2" fill="#1b1d22"/><rect x="-3.6" y="-6.8" width="7.2" height="12" rx="1" fill="${scr}"/></g>`; };
-  const bus = () => `<defs><linearGradient id="cdbs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cde3"/><stop offset="1" stop-color="#e6ecdf"/></linearGradient></defs>
-    <rect width="400" height="250" fill="#d8d2c6"/><rect x="0" y="40" width="400" height="80" fill="url(#cdbs)"/>
-    <g class="cdc-pass"></g>${[0, 1, 2, 3].map(i => `<rect x="${i * 100}" y="36" width="12" height="90" fill="#bdb5a8"/>`).join('')}
-    <rect x="0" y="120" width="400" height="10" fill="#bdb5a8"/><path d="M0 196 H400 V250 H0 Z" fill="#7c7f86"/><path d="M0 196 H400" stroke="#62656b" stroke-width="2"/>
-    ${[60, 250].map(x => `<g><rect x="${x}" y="118" width="16" height="76" rx="6" fill="#4d6a86"/><rect x="${x + 10}" y="166" width="90" height="16" rx="5" fill="#5d7a96"/><rect x="${x + 10}" y="180" width="8" height="16" fill="#3a3f48"/></g>`).join('')}`;
+  const bus = () => `<defs><linearGradient id="cdbs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3dc"/><stop offset=".7" stop-color="#d9e6e6"/><stop offset="1" stop-color="#eef0e6"/></linearGradient>
+      <linearGradient id="cdbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc7b9"/><stop offset="1" stop-color="#e4ddd0"/></linearGradient>
+      <linearGradient id="cdbf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8d93"/><stop offset="1" stop-color="#5f6268"/></linearGradient>
+      <radialGradient id="cdbl" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff6df" stop-opacity=".55"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/></radialGradient>
+      <linearGradient id="cdbs2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f5a75"/><stop offset=".5" stop-color="#5a7896"/><stop offset="1" stop-color="#46627e"/></linearGradient></defs>
+    <rect width="400" height="250" fill="url(#cdbw)"/>
+    <path d="M0 0 H400 V22 L372 30 H28 L0 22 Z" fill="#e9e4da"/><path d="M28 30 H372" stroke="#b9b1a3" stroke-width="1.2"/>${[70, 200, 330].map(x => `<rect x="${x - 22}" y="8" width="44" height="6" rx="3" fill="#fffaf0"/><rect x="${x - 26}" y="6" width="52" height="10" rx="5" fill="#fffaf0" opacity=".25"/>`).join('')}
+    <rect x="0" y="34" width="400" height="8" fill="#6d6a66"/><rect x="0" y="42" width="400" height="3" fill="#4f4d4a" opacity=".5"/>
+    ${[[6, 118], [138, 118], [276, 118]].map(([x, w]) => `<g><rect x="${x}" y="50" width="${w}" height="72" rx="9" fill="#8d8478"/><rect x="${x + 4}" y="54" width="${w - 8}" height="64" rx="6" fill="url(#cdbs)"/><path d="M${x + 14} 118 L${x + 44} 54 H${x + 56} L${x + 26} 118 Z" fill="#fff" opacity=".22"/><path d="M${x + 60} 118 L${x + 78} 54 H${x + 84} L${x + 66} 118 Z" fill="#fff" opacity=".16"/></g>`).join('')}
+    <g class="cdc-pass"></g>
+    <rect x="0" y="122" width="400" height="6" fill="#b7ae9f"/><rect x="0" y="128" width="400" height="68" fill="#d6cebf"/><path d="M0 150 H400" stroke="#c6bdad" stroke-width="1"/>
+    <path d="M0 196 H400 V250 H0 Z" fill="url(#cdbf)"/><path d="M150 196 L120 250 M250 196 L280 250" stroke="#c9a94a" stroke-width="2" opacity=".6"/><path d="M0 196 H400" stroke="#4a4d52" stroke-width="2"/>
+    <rect x="198" y="30" width="5" height="166" rx="2.5" fill="#c8ccd2"/><rect x="199" y="30" width="1.6" height="166" fill="#fff" opacity=".7"/><ellipse cx="200.5" cy="198" rx="8" ry="2.5" fill="#3e4146" opacity=".5"/>
+    ${[60, 250].map(x => `<g><ellipse cx="${x + 56}" cy="200" rx="62" ry="6" fill="#2f3238" opacity=".28"/><rect x="${x}" y="112" width="20" height="84" rx="8" fill="url(#cdbs2)"/><rect x="${x + 2}" y="112" width="16" height="18" rx="6" fill="#eef0f3"/><rect x="${x + 4}" y="132" width="3" height="56" rx="1.5" fill="#fff" opacity=".18"/><rect x="${x + 12}" y="164" width="96" height="18" rx="6" fill="url(#cdbs2)"/><rect x="${x + 14}" y="165" width="92" height="4" rx="2" fill="#fff" opacity=".15"/><rect x="${x + 14}" y="182" width="8" height="15" fill="#2e333b"/><rect x="${x + 96}" y="182" width="8" height="15" fill="#2e333b"/></g>`).join('')}
+    <rect width="400" height="196" fill="url(#cdbl)" pointer-events="none"/>`;
   const room = (night) => `<defs><linearGradient id="cdrw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e1d4"/><stop offset="1" stop-color="#d8ccbb"/></linearGradient></defs>
     <rect width="400" height="250" fill="url(#cdrw)"/><rect x="248" y="26" width="96" height="74" rx="2" fill="#7a6350"/><rect x="252" y="30" width="88" height="66" fill="${night ? '#1c2740' : '#bfd6e2'}"/><path d="M296 30 V96 M252 63 H340" stroke="#7a6350" stroke-width="3"/>
     ${night ? '<circle cx="320" cy="46" r="6" fill="#eeeacb"/>' : ''}<rect x="30" y="96" width="120" height="6" rx="2" fill="#a68a72"/>${[40, 60, 82, 104, 124].map((x, i) => `<rect x="${x}" y="${78 + (i % 2) * 4}" width="13" height="${18 - (i % 2) * 4}" rx="1.5" fill="${['#c9a45c', '#7fa3c2', '#d98b6a', '#9cb88a', '#b98fb0'][i]}"/>`).join('')}
@@ -555,7 +565,7 @@ function cdcScene() {
   const SIT = Object.assign({}, PV.POSE.sit, { chair: false });
   const BG = { bus, room: () => room(false), dm: () => room(true), studio, night: () => room(true) + bed };
   const SETS = {
-    n1: { bg: 'bus', aria: '체험학습 버스 안. 민지는 자고 있고, 친구가 휴대폰을 들어 사진을 찍으려 해요', a: { mj: { x: 112, y: 190, s: .78, pose: SIT, look: Object.assign({ sleep: true }, CPV.jiu) }, fr: { x: 300, y: 190, s: .78, flip: true, pose: PV.reachTo(SIT, { x: 300, y: 190, s: .78, flip: true }, 250, 112), look: CPV.minsu }, me: { x: 350, y: 238, s: .82, flip: true, pose: 'idle', look: CPV.me } }, ph: 'fr' },
+    n1: { bg: 'bus', aria: '체험학습 버스 안. 민지는 자고 있고, 친구가 휴대폰을 들어 사진을 찍으려 해요', a: { mj: { x: 112, y: 190, s: .78, pose: SIT, look: Object.assign({ sleep: true }, CPV.jiu) }, fr: { x: 300, y: 190, s: .78, flip: true, pose: PV.reachTo(SIT, { x: 300, y: 190, s: .78, flip: true }, 250, 112), look: CPV.minsu }, me: { x: 372, y: 238, s: .82, flip: true, pose: 'idle', look: CPV.me } }, ph: 'fr' },
     n2: { bg: 'room', aria: '내 방. 휴대폰에 출처 없는 휴교 속보가 떠 있어요', a: { me: { x: 190, y: 236, s: .84, pose: 'phone', look: CPV.me } }, ph: 'me', post: true },
     n3: { bg: 'dm', aria: '밤, 내 방. 모르는 사람의 메시지가 휴대폰에 와 있어요', a: { me: { x: 200, y: 236, s: .84, pose: 'phone', look: CPV.me } }, ph: 'me', dm: true },
     n4: { bg: 'studio', aria: '방송부실. 모니터에 학교 소개 영상 편집 화면이 열려 있어요', a: { me: { x: 130, y: 236, s: .84, pose: PV.reachTo('stand', { x: 130, y: 236, s: .84 }, 214, 150), look: CPV.me }, ga: { x: 60, y: 236, s: .8, pose: 'arms', look: CPV.ga } } },
@@ -575,7 +585,7 @@ function cdcScene() {
     const order = Object.values(S.a).sort((p, q) => p.y - q.y);
     order.forEach(a => PV.stepActor(a, dt));
     svg.querySelector('.cdc-act').innerHTML = order.map(a => PV.drawActor(a, t) + (S.ph && a === S.a[S.ph] ? phoneAt(a, S.scr) : '')).join('');
-    const ps = svg.querySelector('.cdc-pass'); if (ps) ps.innerHTML = [0, 1, 2].map(i => { const x = 420 - ((t * 60 + i * 150) % 480); return `<g transform="translate(${gpF(x)} 98)"><circle r="14" fill="#8fb27a"/><rect x="-2" y="8" width="4" height="14" fill="#6f5a44"/></g>`; }).join('');
+    const ps = svg.querySelector('.cdc-pass'); if (ps) ps.innerHTML = [0, 1, 2].map(i => { const x = 420 - ((t * 60 + i * 150) % 480); return `<g transform="translate(${gpF(x)} 96)" opacity=".85"><rect x="-2" y="6" width="4" height="18" fill="#6f5a44"/><circle r="13" fill="#86ab74"/><circle cx="-6" cy="-4" r="7" fill="#9cc088"/></g>`; }).join('');
     svg.querySelector('.cdc-over').innerHTML = S.over ? S.over(t) : '';
     S.dim += (S.gdim - S.dim) * Math.min(1, dt * 2); svg.querySelector('.cdc-dim').setAttribute('opacity', gpF(S.dim));
     svg.querySelector('.cdc-fx').innerHTML = S.fx ? S.fx(t) : '';
@@ -586,8 +596,8 @@ function cdcScene() {
     react(id, c) {
       const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
       if (id === 'n1') {
-        if (good) { me.pose = PV.reachTo('stand', me, me.x - 40, me.y - 120 * me.s); S.fx = talk(me, '"민지가 싫어할 거야"'); later(svg, 1000, () => { a.fr.pose = SIT; S.ph = ''; S.fx = note(230, 30, '친구가 사진을 지웠어요'); }); }
-        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = PV.reachTo('stand', me, me.x - 50, me.y - 116 * me.s); later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = Object.assign({}, SIT, { head: 30, tilt: 14 }); }); }
+        if (good) { me.pose = PV.reachTo('stand', me, 316, 98); S.fx = talk(me, '"민지가 싫어할 거야"'); later(svg, 1000, () => { a.fr.pose = SIT; S.ph = ''; S.fx = note(230, 30, '친구가 사진을 지웠어요'); }); }
+        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = PV.reachTo('stand', me, 306, 92); later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = Object.assign({}, SIT, { head: 30, tilt: 14 }); }); }
         else { me.pose = 'hip'; S.fx = t => flies(250, 110, '#c9852c', '↗')(t) + note(210, 30, '사진이 단톡에 올라갔어요', '#8a5a0b')(); }
       }
       if (id === 'n2') {
