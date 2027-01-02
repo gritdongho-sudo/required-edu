@@ -53,7 +53,7 @@ function dsStage(ramp, o = {}) {
 function dsFront(x, y, s, look, hands) {
   const sk = ['#f1cdb1', '#e4b794', '#f6dac6'][look.tone || 0], sk2 = ['#d9a98a', '#c99473', '#e0b69c'][look.tone || 0], hr = ['#2a2420', '#3d2b22', '#1d1b1e', '#4d3526'][look.hair || 0];
   const L = ([wx, wy]) => [(wx - x) / s, (wy - y) / s];
-  const arm = (sx, h) => { const [hx, hy] = L(h), ex = (sx + hx) / 2 + (sx < 0 ? -6 : 6), ey = (-118 + hy) / 2 + 4; return `<path d="M${sx} -120 Q${dsF(ex)} ${dsF(ey)} ${dsF(hx)} ${dsF(hy)}" stroke="${look.shirt}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="${dsF(hx)}" cy="${dsF(hy)}" r="4.6" fill="${sk}"/>`; };
+  const arm = (sx, h) => { const [hx, hy] = L(h), ex = (sx + hx) / 2 + (sx < 0 ? -6 : 6), ey = (-118 + hy) / 2 + 4; return `<path d="M${sx * .86} -117 Q${dsF(ex)} ${dsF(ey)} ${dsF(hx)} ${dsF(hy)}" stroke="${look.shirt}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="${dsF(hx)}" cy="${dsF(hy)}" r="4.6" fill="${sk}"/>`; };
   const [h1, h2] = hands;
   return `<g transform="translate(${dsF(x)} ${dsF(y)}) scale(${s})"><ellipse cx="0" cy="1" rx="24" ry="4.5" fill="#000" opacity=".16"/>
     <path d="M-12 -80 L-11 -4 H-3 L-1 -78 M12 -80 L11 -4 H3 L1 -78" fill="${look.pants}"/><path d="M-12 -80 H12 L11 -4 H3 L0 -70 L-3 -4 H-11 Z" fill="${look.pants}"/>
@@ -457,7 +457,7 @@ function dsBocciaFrame(el, inner, left) {
       ppl += dsChair(Object.assign({}, DS_SIT, { head: -8, nh: [40, -64], fh: [34, -60] }), { x: 146, y: 248, scale: .74, ...DSV.jian });
       ppl += `<g><path d="M${dsF(tx - 5)} ${dsF(ty)} L${dsF(bx - 7)} ${by} M${dsF(tx + 5)} ${dsF(ty)} L${dsF(bx + 7)} ${by}" stroke="#6d737b" stroke-width="3"/><path d="M${dsF(tx - 4)} ${dsF(ty)} L${dsF(bx - 6)} ${by} L${dsF(bx + 6)} ${by} L${dsF(tx + 4)} ${dsF(ty)} Z" fill="#d9b24a"/><path d="M${dsF(tx)} ${dsF(ty)} L${dsF(bx)} ${by}" stroke="#b8912e"/>
         <path d="M${dsF(tx - 6)} ${dsF(ty + 20)} L${dsF(tx - 10)} 246 M${dsF(tx + 6)} ${dsF(ty + 20)} L${dsF(tx + 10)} 246" stroke="#8d949c" stroke-width="2"/>${[1, 2, 3, 4, 5].map(i => `<path d="M${dsF(tx + 12)} ${246 - i * 9} h4" stroke="${i <= h ? '#2f6b47' : '#c9c2b4'}" stroke-width="2.4"/>`).join('')}</g>`;
-      const hx = tx + 40; ppl += dsFront(hx, 250, .8, DSV.me, back ? [[tx + 5, ty + 8], [tx + 8, ty + 22]] : [[hx - 20, 196], [hx + 20, 196]]);
+      const hx = tx + 58; ppl += dsFront(hx, 250, .8, DSV.me, back ? [[tx + 6, ty + 10], [hx + 20, 194]] : [[hx - 20, 194], [hx + 20, 194]]);
       ppl += back ? `<g><rect x="226" y="84" width="104" height="26" rx="4" fill="#fbfaf7"/>${dsT(278, 95, '도우미는 코트를 등지고', { s: 6.6, c: '#3b2c20', w: 700 })}${dsT(278, 105, '선수 말대로만 맞춰요', { s: 6.6, c: '#3b2c20', w: 700 })}</g>` : '';
     } else {
       const thrown = balls.some(b => !b.classList.contains('old') && b.classList.contains('mine'));
@@ -738,7 +738,7 @@ function dsQuestPro(id) {
     <g transform="translate(160 150) rotate(-3)"><rect width="80" height="34" fill="#fbfaf6"/>${dsT(40, 14, '축제 안내문', { s: 7.4, c: '#23262c', w: 800 })}${dsT(40, 26, '쉬운 글로 고치기', { s: 6, c: '#6b6f76' })}</g>`, 'D-21 말: 회의실 탁자에 둘러앉은 하린, 도현, 서윤이와 축제 안내문');
   if (id === 'q2') return wrap(`${dsFest('dsq2', { gy: 200, bx: 20, bw: 200 })}${dsStage(true)}${dsChair(DS_SIT, { x: 150, y: dsRampY(150), scale: .68, ...DSV.seo })}${dsCanePerson({ x: 250, y: 240, scale: .84 }, DS_CANE)}`, 'D-14 길: 서윤이가 새로 놓은 경사로로 무대에 오르고 도현이가 점자블록을 따라 걸어요');
   if (id === 'q3') return wrap(`<rect width="400" height="250" fill="#e3dacd"/><path d="M0 120 H400 V250 H0 Z" fill="#c99a6a"/><path d="M90 236 L150 126 H250 L310 236 Z" fill="#cfa06e" stroke="#f4efe6" stroke-width="2"/><circle cx="204" cy="150" r="4" fill="#fff"/><circle cx="196" cy="160" r="5" fill="#a33a2e"/><circle cx="216" cy="146" r="4.4" fill="#a33a2e"/>
-    <path d="M174 200 L196 240 M180 200 L204 240" stroke="#d9b24a" stroke-width="3"/>${dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 140, y: 246, scale: .8, ...DSV.jian })}${dsFront(222, 248, .8, DSV.me, [[180, 208], [184, 222]])}`, 'D-7 규칙: 체육관 보치아 코트에서 지안이가 홈통으로 공을 굴리고 내가 도우미를 해요');
+    <path d="M174 200 L196 240 M180 200 L204 240" stroke="#d9b24a" stroke-width="3"/>${dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 140, y: 246, scale: .8, ...DSV.jian })}${dsFront(228, 248, .8, DSV.me, [[180, 208], [246, 192]])}`, 'D-7 규칙: 체육관 보치아 코트에서 지안이가 홈통으로 공을 굴리고 내가 도우미를 해요');
   return wrap(`${dsFest('dsq4', { gy: 150, bx: 0, bw: 400, flags: true })}<path d="M-4 0 H404 V26 H-4 Z" fill="#c9675c"/>${[...Array(12).keys()].map(i => `<path d="M${i * 36} 0 h18 v26 h-18 z" fill="#fbfaf6" opacity=".85"/>`).join('')}
     ${rpP(PV.reachTo('stand', { x: 150, y: 236, s: .84 }, 188, 122), { x: 150, y: 236, scale: .84, ...DSV.jian })}<g transform="translate(176 104)"><rect x="-4" y="-4" width="60" height="36" rx="4" fill="#2f3540"/><rect width="52" height="28" rx="2" fill="#fbfaf6"/>${dsFood('tk', 13, 12, .8)}${dsFood('please', 39, 12, .8)}</g>
     ${dsChair(DS_SIT, { x: 290, y: 238, scale: .8, flip: true, ...DSV.seo })}<rect x="0" y="198" width="400" height="52" fill="#a98562"/>${dsFood('tk', 180, 188, 1.1)}${dsFood('js', 210, 188, 1.1)}`, '축제 날 소통: 먹거리 부스에서 지안이가 그림판으로 떡꼬치를 주문해요');
