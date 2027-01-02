@@ -290,7 +290,9 @@ function safetyHunt(el, done, ctx) {
     { id: 'bell', x: 200, y: 104, w: 46, h: 46, label: '비상벨', art: `<g><rect x="206" y="110" width="34" height="34" rx="4" fill="#ef4444" stroke="${K}" stroke-width="2.5"/><circle cx="223" cy="127" r="8" fill="#fee2e2" stroke="${K}" stroke-width="2"/></g>` },
     { id: 'clock', x: 250, y: 104, w: 44, h: 44, label: '시계', art: `<g><circle cx="272" cy="126" r="17" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M272 114v12l8 5" stroke="${K}" stroke-width="2.5" fill="none"/></g>` },
   ];
-  const A = huArt('교실 안전 점검 그림', bg, O);
+  const P = (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) ? sfpHuntArt() : null;
+  const A = P ? huArt('원근으로 그린 교실. 뒷문, 방화문, 대피 안내도, 비상벨, 시계, 소화기, 콘센트, 전열기가 보여요', P.bg, P.O) : huArt('교실 안전 점검 그림', bg, O);
+  if (P) A.scene = A.scene.replace('class="hu-art"', 'class="hu-art pv-hu" data-calm="1"');
   hunt(el, done, ctx, {
     scene: A.scene, spots: A.spots, noteTitle: '안전 점검 노트',
     targets: {
@@ -599,6 +601,7 @@ function sqPatrol(el, done, ctx) {
     { id: 'hyd', kind: 'hyd', st: { chair: 1 }, fixed: { chair: 0 }, n: '복도 소화전', why: '소화전 문 앞을 막으면 불이 났을 때 바로 쓸 수 없어요. 의자를 치워요.', lv: 'mh' },
   ]));
   let i = 0, score = 0, busy = true; const wrong = [], miss = new Set();
+  if (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) return sqPatrolPro(el, done, ctx, items);
   const F = elFrame(el, `<div class="el-fit sq-patrol">
       <div class="sq-clip"><b class="sq-clip-h">안전 점검표</b><ol>${items.map((it, k) => `<li data-k="${k}"><span>${esc(it.n)}</span><i></i></li>`).join('')}</ol></div>
       <div class="sq-view"><p class="sq-vn" id="vn"></p><div class="sq-vart" id="va"></div><span class="sq-fixed" id="vf" hidden>고침</span>
@@ -1611,4 +1614,119 @@ function sqBagPro(el, done, ctx, items, ess, cap) {
       });
     });
   };
+}
+
+// 교실 돋보기(새 디자인): 원근 교실에 실제 모양의 물건을 놓아요. 찾는 자리(id)는 예전과 같아요
+function sfpHuntArt() {
+  const T = (x, y, t, s = 8, c = '#3b3a37', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="600" fill="${c}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
+  const box = (x, y, w, h, c) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><path d="M${x} ${y} l6 -5 h${w} l-6 5 z" fill="${PV.shade(c, 1.12)}"/><path d="M${x + w} ${y} l6 -5 v${h} l-6 5 z" fill="${PV.shade(c, .82)}"/><path d="M${x + w / 2} ${y} v${h * .45}" stroke="#b89a6a" stroke-width="3" opacity=".55"/></g>`;
+  const bg = `${PV.room({ board: false })}
+    <rect x="192" y="96" width="54" height="34" rx="1.5" fill="#35504a"/><rect x="192" y="129" width="54" height="3" fill="#a89a86"/>${T(219, 110, '수업 전', 7, '#dfe8e2')}${T(219, 121, '안전 점검', 7, '#dfe8e2')}`;
+  const O = [
+    { id: 'exit', x: 20, y: 48, w: 92, h: 172, label: '뒷문 비상구', art: `<g><rect x="34" y="40" width="28" height="9" rx="1" fill="#2f7d57" transform="skewY(-13) translate(0 9)"/>${T(49, 57, '비상구', 6.5, '#fff')}
+      ${box(34, 176, 38, 32, '#c39b6b')}${box(58, 192, 40, 26, '#b38a5b')}${box(40, 150, 30, 26, '#cfa978')}</g>` },
+    { id: 'door', x: 244, y: 78, w: 60, h: 94, label: '복도 방화문', art: `<g><rect x="250" y="90" width="50" height="78" fill="#8f979e"/><rect x="252" y="92" width="22" height="76" fill="#a3abb2"/><rect x="274" y="92" width="24" height="76" fill="#3c4147"/>
+      <path d="M274 92 L290 98 V164 L274 168 Z" fill="#b3bac0"/><rect x="258" y="82" width="34" height="8" rx="1" fill="#b8322b"/>${T(275, 88.5, '방화문', 6, '#fff')}<path d="M286 168 l12 -6 v6 z" fill="#8a6a3c"/></g>` },
+    { id: 'sign', x: 104, y: 86, w: 50, h: 42, label: '대피 안내도', art: `<g><rect x="108" y="90" width="42" height="32" fill="#f5f2ea"/><rect x="108" y="90" width="42" height="7" fill="#2f7d57"/>${T(129, 95.6, '대피 안내도', 5, '#fff')}<path d="M112 102 h34 v16 h-34 z M124 102 v16 M136 110 h10" fill="none" stroke="#8d949b" stroke-width="1"/><path d="M118 114 l8 -6 l8 4" fill="none" stroke="#c0392b" stroke-width="1.4"/></g>` },
+    { id: 'bell', x: 158, y: 96, w: 30, h: 30, label: '비상벨', art: `<g><rect x="163" y="100" width="20" height="20" rx="2" fill="#b8322b"/><circle cx="173" cy="110" r="5.6" fill="#ece6dc"/><circle cx="173" cy="110" r="2.2" fill="#b8322b"/></g>` },
+    { id: 'clock', x: 208, y: 52, w: 28, h: 28, label: '시계', art: `<g><circle cx="222" cy="66" r="11" fill="#f8f6f1"/><circle cx="222" cy="66" r="11" fill="none" stroke="#5b5f66" stroke-width="1.6"/><path d="M222 59 v7 l5 3" stroke="#2b2f36" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>` },
+    { id: 'ext', x: 96, y: 176, w: 100, h: 72, label: '교실 앞 소화기 자리', art: `<g><rect x="112" y="186" width="14" height="40" rx="6" fill="#c63a2f"/><rect x="112" y="186" width="5" height="40" rx="3" fill="#e05a4c" opacity=".7"/><path d="M114 186 v-5 h10 v5 M124 182 q10 -2 8 14" fill="none" stroke="#2b2f36" stroke-width="2"/>
+      <path d="M100 246 C98 226 114 212 132 214 C150 212 160 224 158 246 Z" fill="#5d7d68"/><path d="M132 246 C132 222 150 212 168 216 C186 218 194 232 190 246 Z" fill="#4f6f95"/><path d="M110 226 q16 -6 30 0" stroke="#3f5d4a" stroke-width="2" fill="none"/>${T(150, 240, '체육복 가방', 6.5, '#f3efe8')}</g>` },
+    { id: 'plug', x: 206, y: 200, w: 92, h: 48, label: '바닥 콘센트', art: `<g><path d="M218 232 l42 -4 l4 8 l-42 4 z" fill="#eeebe4"/><path d="M252 222 l34 -3 l3 7 l-34 3 z" fill="#e2ded6"/>
+      ${[0, 1, 2, 3].map(i => `<rect x="${224 + i * 9}" y="${226 - i * .8}" width="6" height="6" fill="#2b2f36"/><path d="M${227 + i * 9} ${226 - i * .8} C${224 + i * 9} ${212 - i * 3} ${214 + i * 14} ${206} ${204 + i * 22} ${200 + i * 2}" stroke="#2b2f36" stroke-width="1.6" fill="none"/>`).join('')}
+      ${[0, 1, 2].map(i => `<rect x="${258 + i * 9}" y="${217 - i * .8}" width="6" height="6" fill="#3b4048"/>`).join('')}<path d="M262 236 C262 244 236 246 226 242" stroke="#2b2f36" stroke-width="1.6" fill="none"/>${T(250, 247, '문어발 콘센트', 6.5, '#3b3a37')}</g>` },
+    { id: 'heater', x: 300, y: 170, w: 96, h: 78, label: '전열기', art: `<g><rect x="308" y="196" width="40" height="42" rx="5" fill="#d9d4cb"/><rect x="313" y="202" width="30" height="24" rx="3" fill="#2b2f36"/>${[0, 1, 2, 3].map(i => `<rect x="316" y="${205 + i * 5}" width="24" height="2.4" fill="#ff8a4c" opacity="${.7 + i * .05}"/>`).join('')}
+      <path d="M352 178 V240 M390 178 V240 M352 184 H390" stroke="#9aa0a7" stroke-width="2"/><path d="M356 184 h14 v26 l-4 3 h-6 l-4 -3 z" fill="#8aa6c2"/><path d="M372 184 h16 v34 h-16 z" fill="#d7c39a"/><path d="M356 198 h14" stroke="#7593b0"/>${T(350, 176, '빨래 말리는 중', 6.5, '#3b3a37')}</g>` },
+  ];
+  return { bg, O };
+}
+
+// 점검 순찰(새 디자인): 복도 벽 앞에 실제 모양의 소화기·방화문·비상구·소화전, 옆에 점검표를 든 나
+function sfpPatrolArt(kind, st) {
+  const T = (x, y, t, s = 9, c = '#fff', w = 700) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w}" fill="${c}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
+  const floorL = Array.from({ length: 9 }, (_, i) => `<path d="M${i * 60 - 40} 250 L${200 + (i - 4) * 14} 176" stroke="#8c7b66" stroke-opacity=".25"/>`).join('') + [190, 208, 230].map(y => `<path d="M0 ${y} H400" stroke="#8c7b66" stroke-opacity=".2"/>`).join('');
+  const base = `<defs><linearGradient id="spw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e5de"/><stop offset="1" stop-color="#d8d2c7"/></linearGradient>
+      <linearGradient id="spf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9bba6"/><stop offset="1" stop-color="#b3a38c"/></linearGradient>
+      <linearGradient id="spr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a62c24"/><stop offset=".45" stop-color="#d9473b"/><stop offset="1" stop-color="#9e2a22"/></linearGradient>
+      <radialGradient id="spg"><stop offset="0" stop-color="#7bdc9a" stop-opacity=".7"/><stop offset="1" stop-color="#7bdc9a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="176" fill="url(#spw)"/><rect y="176" width="400" height="74" fill="url(#spf)"/>${floorL}<rect y="170" width="400" height="6" fill="#bdb3a4"/>
+    <rect x="0" y="0" width="400" height="14" fill="#f3f0ea"/><rect x="60" y="4" width="70" height="5" rx="2" fill="#fffbe9"/><rect x="270" y="4" width="70" height="5" rx="2" fill="#fffbe9"/>`;
+  const me = PV.person('carry', Object.assign({ x: 336, y: 244, scale: .8, flip: true }, SFP.me)) + `<rect x="312" y="150" width="16" height="21" rx="1.5" fill="#f4f1ea" transform="rotate(-8 320 160)"/><rect x="315" y="148" width="10" height="4" rx="1" fill="#8d9096" transform="rotate(-8 320 160)"/>`;
+  const P = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+  const arc = (cx, cy, r, a0, a1, c, w = 7) => `<path d="M${P(cx, cy, r, a0)} A${r} ${r} 0 0 1 ${P(cx, cy, r, a1)}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  let art = '';
+  if (kind === 'ext') {
+    const ang = st.g === 'g' ? -90 : -152;
+    art = `<rect x="128" y="176" width="70" height="6" rx="2" fill="#000" opacity=".12"/>
+      <path d="M150 92 C128 104 126 150 140 172" fill="none" stroke="#25282d" stroke-width="5" stroke-linecap="round"/>
+      <rect x="144" y="88" width="44" height="88" rx="15" fill="url(#spr)"/><rect x="150" y="120" width="32" height="30" rx="3" fill="#f3efe6"/>${T(166, 135, '소화기', 8, '#a62c24')}${T(166, 145, 'ABC', 6.5, '#6b6f76', 600)}
+      <rect x="156" y="72" width="20" height="18" rx="3" fill="#a3aab1"/><path d="M174 76 l28 -10" stroke="#3a3e44" stroke-width="6" stroke-linecap="round"/><path d="M160 72 l-4 -8 h18" stroke="#3a3e44" stroke-width="4" fill="none"/>
+      <circle cx="166" cy="98" r="6" fill="#f7f5ef"/><path d="M166 98 L${P(166, 98, 5, ang)}" stroke="#25282d" stroke-width="1.4"/>
+      ${st.pin ? `<circle cx="182" cy="80" r="5" fill="none" stroke="#e0b93a" stroke-width="2.6"/><path d="M177 80 h-6" stroke="#e0b93a" stroke-width="2.6"/>` : `<circle cx="226" cy="238" r="5" fill="none" stroke="#e0b93a" stroke-width="2.6"/><path d="M221 238 h-8" stroke="#e0b93a" stroke-width="2.6"/>${T(226, 228, '빠진 안전핀', 7.5, '#3b3a37', 600)}`}
+      <path d="M172 96 L242 62" stroke="#5b5f66" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle cx="270" cy="60" r="40" fill="#fbfaf6"/><circle cx="270" cy="60" r="40" fill="none" stroke="#5b5f66" stroke-width="2"/>
+      ${arc(270, 66, 26, -170, -118, '#d0584b')}${arc(270, 66, 26, -118, -62, '#3f9e66')}${arc(270, 66, 26, -62, -10, '#d0584b')}
+      <path d="M270 66 L${P(270, 66, 25, ang)}" stroke="#25282d" stroke-width="2.6" stroke-linecap="round"/><circle cx="270" cy="66" r="3" fill="#25282d"/>${T(270, 86, '압력계', 8, '#3b3a37', 600)}`;
+  } else if (kind === 'fdoor') {
+    art = st.open
+      ? `<rect x="118" y="30" width="150" height="146" fill="#8f979e"/><rect x="124" y="36" width="69" height="140" fill="#a3abb2"/><rect x="193" y="36" width="69" height="140" fill="#2b2f35"/>
+         <path d="M193 36 L232 48 V168 L193 176 Z" fill="#b6bdc3"/><path d="M262 36 V176" stroke="#7b838a"/>${T(158, 60, '방화문', 11, '#fff')}
+         <path d="M226 172 l22 -10 v10 z" fill="#8a6a3c"/>${T(252, 196, '고임목', 9, '#3b3a37', 600)}<path d="M240 188 l-6 -14" stroke="#3b3a37" stroke-width="1"/>`
+      : `<rect x="118" y="30" width="150" height="146" fill="#8f979e"/><rect x="124" y="36" width="68" height="140" fill="#a3abb2"/><rect x="194" y="36" width="68" height="140" fill="#9ba3aa"/>
+         <rect x="168" y="104" width="50" height="5" rx="2" fill="#6b7279"/>${T(193, 62, '방화문', 12, '#fff')}${T(193, 78, '항상 닫아 두세요', 8, '#eef0f2', 600)}`;
+  } else if (kind === 'exit') {
+    art = `<rect x="128" y="50" width="124" height="126" fill="#c9ced2"/><rect x="134" y="56" width="56" height="120" fill="#dfe3e6"/><rect x="190" y="56" width="56" height="120" fill="#d7dbde"/><rect x="182" y="110" width="4" height="18" rx="1.5" fill="#7b838a"/><rect x="194" y="110" width="4" height="18" rx="1.5" fill="#7b838a"/>
+      ${st.lit ? `<ellipse cx="190" cy="34" rx="62" ry="22" fill="url(#spg)"/>` : ''}<rect x="150" y="22" width="80" height="24" rx="2" fill="${st.lit ? '#2f9e62' : '#6f7479'}"/>
+      <circle cx="166" cy="29" r="2.6" fill="#fff"/><path d="M166 32 l-2 6 l-3 3 M164 38 l4 3 M165 34 l4 1" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>${T(200, 38, '비상구', 11, st.lit ? '#fff' : '#c9cdd1')}
+      ${st.box ? `<g><rect x="118" y="132" width="54" height="44" fill="#c39b6b"/><path d="M118 132 l8 -6 h54 l-8 6 z" fill="#d3ad7e"/><rect x="164" y="146" width="60" height="30" fill="#b38a5b"/><path d="M164 146 l8 -6 h60 l-8 6 z" fill="#c49a6a"/><rect x="132" y="104" width="44" height="28" fill="#cfa978"/><path d="M132 104 l8 -6 h44 l-8 6 z" fill="#dcb98a"/></g>` : ''}`;
+  } else {
+    art = `<rect x="136" y="56" width="110" height="116" rx="3" fill="url(#spr)"/><rect x="146" y="66" width="90" height="22" rx="2" fill="#f3efe6"/>${T(191, 82, '소화전', 12, '#a62c24')}
+      <circle cx="191" cy="128" r="26" fill="#2b2f35"/><circle cx="191" cy="128" r="20" fill="#c9473b"/><circle cx="191" cy="128" r="7" fill="#8a2a22"/><rect x="232" y="108" width="6" height="26" rx="2" fill="#7a1f19"/>
+      ${st.chair ? `<g><path d="M150 236 V196 M206 236 V196 M150 196 V160" stroke="#596069" stroke-width="5" stroke-linecap="round"/><rect x="144" y="190" width="70" height="10" rx="3" fill="#4f6f95"/><rect x="144" y="156" width="12" height="40" rx="3" fill="#4f6f95"/></g>` : ''}`;
+  }
+  return base + art + me;
+}
+
+function sqPatrolPro(el, done, ctx, items) {
+  let i = 0, score = 0, busy = true; const wrong = [], miss = new Set();
+  const F = sfpFrame(el, '', `<span class="el-chip" id="pc">1 / ${items.length}</span>`);
+  const svg = F.svg;
+  const box = PV.pick(F, [{ k: '1', t: '1 · 정상이에요' }, { k: '0', t: '2 · 고칠 게 있어요' }], { cols: 2 });
+  const btns = box.querySelectorAll('.pv-op');
+  const show = () => {
+    if (i >= items.length) return end();
+    busy = false; const it = items[i];
+    svg.innerHTML = sfpPatrolArt(it.kind, it.st);
+    svg.setAttribute('aria-label', `점검 장소: ${it.n}`);
+    el.querySelector('#pc').textContent = `${i + 1} / ${items.length}`;
+    btns.forEach(b => { b.disabled = false; b.classList.remove('right', 'miss'); });
+    F.say(`${it.n}. ` + (i === 0 ? byLv({ e: '그림을 잘 보고 정상인지, 고칠 게 있는지 골라요', m: '압력계, 안전핀, 문, 물건까지 자세히 보고 정해요' }) : '자세히 보고 정해요'));
+  };
+  const pick = v => {
+    if (busy || i >= items.length) return; busy = true;
+    const it = items[i], ok = v === !!it.ok;
+    btns.forEach(b => { b.disabled = true; if ((b.dataset.k === '1') === v) b.classList.add(ok ? 'right' : 'miss'); });
+    buzz(ok);
+    if (ok) score++; else { wrong.push(it.id); miss.add(it.kind); }
+    if (!it.ok) { const g = svg; PV.tween(g, 500, k => { g.style.opacity = String(1 - Math.sin(k * Math.PI) * .6); }, () => { g.style.opacity = ''; }); later(el, 250, () => { svg.innerHTML = sfpPatrolArt(it.kind, it.fixed) + '<g><rect x="12" y="20" width="64" height="24" rx="4" fill="#2f7d57"/><text x="44" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">고친 뒤</text></g>'; }); }
+    F.say((ok ? '맞아요. ' : '다시 봐요. ') + it.why, ok);
+    i++; later(el, ok ? 1500 : 2800, show);
+  };
+  btns.forEach(b => b.onclick = () => pick(b.dataset.k === '1'));
+  const offKeys = arKeys(el, e => { const n = keyNum(e); if (n === 1 || n === 2) { e.preventDefault(); pick(n === 1); } });
+  const end = () => {
+    offKeys(); F.say(''); PV.clearPick(F);
+    keyCard(F, {
+      title: '순찰에서 본 것',
+      points: pickLv([
+        { i: '소화기', t: byLv({ e: '압력계 바늘이 초록 칸에 있어야 해요. 앞을 비워 둬요', m: '압력계 바늘은 초록 칸, 안전핀은 꽂힌 채로. 앞은 늘 비워 둬요' }), miss: miss.has('ext') },
+        { i: '방화문', t: '늘 닫혀 있어야 연기를 막아요. 고임목으로 열어 두지 않아요', miss: miss.has('fdoor') },
+        { i: '비상구', t: '앞에 물건을 두지 않고, 초록 유도등이 켜져 있는지 봐요', miss: miss.has('exit') },
+        { i: '소화전', t: '문 앞을 막지 않아요', miss: miss.has('hyd'), lv: 'mh' },
+        { i: '알리기', t: '고장이나 막힌 곳을 보면 선생님께 바로 알려요' },
+      ]),
+      note: `점수 ${score} / ${items.length}`, next: '스테이지 결과로',
+    }, () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  show();
 }
