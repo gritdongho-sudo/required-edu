@@ -169,7 +169,7 @@ function elPoster(x, y, k, line, o = {}) {
   const c = ELC[k], C = ELX.cands[k], W0 = o.w || 64, H0 = o.h || 84, w = 64, h = 84;
   return `<g transform="translate(${elF(x)} ${elF(y)}) rotate(${o.rot || 0} ${W0 / 2} ${H0 / 2}) scale(${elF(W0 / 64)} ${elF(H0 / 84)})"><rect x="2" y="3" width="${w}" height="${h}" fill="#1f160e" opacity=".18"/><rect width="${w}" height="${h}" fill="#fbf8f0"/><rect width="${w}" height="16" fill="${c}"/>${elT(w / 2, 11.4, `기호 ${C.n}번`, { s: 7.4, c: '#fff', w: 800 })}
     <svg x="${w / 2 - 17}" y="20" width="34" height="34" viewBox="${w / 2 - 17} 20 34 34" overflow="hidden"><rect x="${w / 2 - 17}" y="20" width="34" height="34" fill="#e9e2d4"/>${elP('stand', Object.assign({ x: w / 2 - 2, y: 104, scale: .42 }, ELV.cand[k]))}</svg>
-    ${elT(w / 2, 66, C.name, { s: 10, w: 800, c })}${rpWrap(line, 8).slice(0, 2).map((l, i) => elT(w / 2, 76 + i * 8, l, { s: 6, c: '#3a3f46' })).join('')}<circle cx="${w / 2}" cy="3" r="2.6" fill="#a33a2e"/></g>`;
+    ${elT(w / 2, 64, C.name, { s: 10, w: 800, c })}${rpWrap(line, 8).slice(0, 2).map((l, i) => elT(w / 2, 73 + i * 7.4, l, { s: 6, c: '#3a3f46' })).join('')}<circle cx="${w / 2}" cy="3" r="2.6" fill="#a33a2e"/></g>`;
 }
 
 // ---- 첫 화면: 선거 주간. 월요일 원칙 도장 → 화요일 게시판 → 금요일 투표 → 다음 달 개표와 공약 ----

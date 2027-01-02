@@ -135,3 +135,4 @@ body.skin-pro .cpr-hero figcaption b{font-size:var(--fs-md);font-weight:700}
 body.skin-pro .cpr-hero figcaption span{font-size:var(--fs-xs);color:#a3a9b3}
 @media (max-width:620px){body.skin-pro .cpr-hero-c{aspect-ratio:4/3}}
 body.skin-pro .play-cpr .cpro-pb{background:transparent!important;border:0!important;border-radius:10px;overflow:hidden}
+@container elscene (min-aspect-ratio:1/1){body.skin-pro .play-cpr .cp-mat:has(>.cp-rhythm[hidden])>.cp-top{grid-column:1/-1;justify-self:center;width:78%}}

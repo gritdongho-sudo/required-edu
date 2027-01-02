@@ -1237,7 +1237,7 @@ function safetyAlarmPro(el, done, ctx) {
     { id: 'push', n: '앞사람 밀며 먼저 나가기', ok: false },
   ];
   let got = 0, score = 0, phase = 1; const wrong = [], miss = new Set();
-  const S = { smoke: .15, alarm: 0, shout: 0, teacher: -1, me: 'idle', meX: 236, walk: 0, look: 0, kidsUp: 0 };
+  const S = { smoke: .15, alarm: 0, shout: 0, teacher: -1, me: 'idle', meX: 258, walk: 0, look: 0, kidsUp: 0 };
   const kidAt = [[.2, .46], [.5, .46], [.8, .46]];
   const F = sfpFrame(el, `<defs>${PV.smokeDefs()}<radialGradient id="sfa-glow"><stop offset="0" stop-color="#ff5a45" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a45" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world">${PV.room({ boardText: '과학' })}

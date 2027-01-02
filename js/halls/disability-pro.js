@@ -249,7 +249,7 @@ function dsHuntRound() {
       <rect x="28" y="76" width="112" height="20" rx="2" fill="#4f7f76"/>${dsT(84, 90, '축제 무대', { s: 9.4, c: '#fff', w: 800 })}
       <path d="M30 96 V112 M138 96 V112" stroke="#6d737b" stroke-width="2"/><rect x="30" y="112" width="110" height="8" fill="#b89672"/><rect x="30" y="120" width="110" height="48" fill="#8a6a4e"/><path d="M30 134 H140 M30 150 H140" stroke="#6f523c" stroke-opacity=".5"/>
       <path d="M14 168 H22 V156 H26 V144 H30 V132" fill="none" stroke="#6b5a4a" stroke-width="1"/><path d="M14 168 V156 H22 V144 H26 V132 H30 V168 Z" fill="#b5a28a"/><path d="M14 156 H22 M22 144 H26 M26 132 H30" stroke="#e2d6c4" stroke-width="1.6"/>
-      ${rpP(Object.assign({}, PV.POSE.cheer, { nh: [20, -170], fh: [30, -120] }), { x: 98, y: 112, scale: .44, ...DSV.kids[4] })}</g>` },
+      ${rpP(Object.assign({}, PV.POSE.cheer, { nh: [20, -170], fh: [30, -120] }), { x: 126, y: 112, scale: .44, ...DSV.kids[4] })}</g>` },
     { id: 'seat', x: 150, y: 100, w: 106, h: 66, label: '관람석 의자', art: `<g>${dsT(203, 108, '관람석', { s: 7, c: '#4b4238', w: 800 })}
       ${[0, 1, 2].map(r => [0, 1, 2, 3, 4, 5].map(c => seat(162 + c * 16 + r * 2, 130 + r * 16, .9 + r * .08)).join('')).join('')}</g>` },
     { id: 'small', x: 262, y: 28, w: 64, h: 62, label: '작은 글씨 안내판', art: `<g><path d="M280 90 V74 M308 90 V74" stroke="#6d737b" stroke-width="2"/><rect x="264" y="30" width="60" height="46" rx="2" fill="#fbfaf6" stroke="#8a7a62" stroke-width="1"/>
@@ -264,7 +264,7 @@ function dsHuntRound() {
   ];
   const art = `${dsFest(g, { gy: 168, bx: 160, bw: 240 })}${O.filter(o => o.id === 'block').map(o => o.art).join('')}${O.filter(o => o.id !== 'block').map(o => o.art).join('')}
     ${dsChair(Object.assign({}, DS_SIT, { head: -16, tilt: -2 }), { x: 122, y: 204, scale: .6, flip: true, ...DSV.seo })}
-    ${dsCanePerson({ x: 300, y: 246, scale: .66, flip: true, ...DSV.doh })}`;
+    ${dsCanePerson({ x: 262, y: 246, scale: .66, flip: true, ...DSV.doh })}`;
   const scene = `<svg viewBox="0 0 400 250" class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice" role="img" aria-label="학교 축제장. 계단뿐인 무대 앞에 휠체어를 탄 서윤이가, 점자블록 위 자전거 앞에 흰지팡이를 든 도현이가 있어요">${art}</svg>`.replace(/<text /g, '<text data-fit="1" ');
   const spots = O.map(o => ({ id: o.id, x: +(o.x / 4).toFixed(2), y: +(o.y / 2.5).toFixed(2), w: +(o.w / 4).toFixed(2), h: +(o.h / 2.5).toFixed(2), label: o.label }));
   return { scene, spots };
