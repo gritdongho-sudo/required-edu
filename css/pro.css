@@ -1124,3 +1124,21 @@ body.skin-pro .elr-pn .rl-why[hidden]{display:none}
 body.skin-pro .elr-pn .rl-why p{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#23262c}
 body.skin-pro .elr-pn .rl-why .cp-role{min-height:40px;border:1px solid #dedad3;border-radius:8px;background:#fff;box-shadow:none;font:inherit;font-size:14px;font-weight:600;color:#1b1d22}
 body.skin-pro .elr-pn .rl-why .cp-role:hover{background:#f6f4f0}
+/* 선거관 기표소 안 */
+body.skin-pro .booth-in{border-radius:12px}
+body.skin-pro .bi-body{background:#fff!important;border:1px solid #e1ddd5;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:16px;gap:16px}
+body.skin-pro .bi-say{font-size:15px;font-weight:700;color:#23262c}
+body.skin-pro .bi-say.good{color:#2f6b47}body.skin-pro .bi-say.bad{color:#a33a2e}
+body.skin-pro .ballot{border:1px solid #cfc7b8;border-radius:4px;background:#fffdf8;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+body.skin-pro .ballot .b-top{font-family:inherit;font-weight:700;color:#23262c}
+body.skin-pro .brow{border:1px solid #cfc7b8;border-bottom-width:0}
+body.skin-pro .brow:last-child{border-bottom-width:1px}
+body.skin-pro .brow>span{font-weight:700;font-size:15px}
+body.skin-pro .brow .bn{border-radius:4px}
+body.skin-pro .brow .bx{border-left:1px solid #cfc7b8}
+body.skin-pro .mk{border:2px solid #b3362a;color:#b3362a;font-family:inherit;font-weight:800}
+body.skin-pro .ballot.live .brow[role=button]:hover{background:#f6f2e6}
+body.skin-pro .peeker .bub{border:1px solid #d9d3c8;border-radius:8px;box-shadow:none;font-weight:600}
+body.skin-pro .peeker .bub::after{border-color:#d9d3c8}
+body.skin-pro .bi-btns .btn{border-radius:10px;box-shadow:none;min-height:44px;font-weight:700}
+body.skin-pro .bi-btns .btn:not(.primary){border:1px solid #dedad3;background:#fff}

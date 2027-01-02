@@ -202,13 +202,14 @@ function electionBooth(el, done, ctx) {
   ]);
   const bads = people.filter(p => p.bad), badN = bads.length;
   let found = 0, miss = 0, score = 0, hid = false, voting = false; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit ps" id="ps">
+  const PS = `<div class="el-fit ps" id="ps">
       <div class="ps-door"><span>입구</span></div>
       <button class="ps-desk" data-z="desk"><span>명부</span></button><div class="ps-staff">${ELX.fig('#8b5cf6', 'card')}</div>
       <button class="ps-booth b1" data-z="booth"><span>기표소</span></button><button class="ps-booth b2" data-z="booth"><span>기표소</span></button>
       <button class="ps-box" data-z="box" aria-label="투표함">${ELX.box}</button>
       ${people.map(p => `<button class="ps-p${p.cl}" data-id="${p.id}" style="--x:${p.x};--y:${p.y};--px:${p.px};--py:${p.py}" aria-label="${esc(p.bub)}"><span class="bub">${esc(p.bub)}</span>${ELX.fig(p.c, p.item)}</button>`).join('')}
-    </div>`, elDots(badN));
+    </div>`;
+  const F = typeof elOn === 'function' && elOn() ? elBoothFrame(el, PS, elDots(badN), people) : elFrame(el, PS, elDots(badN));
   const ps = el.querySelector('#ps');
   F.say(`규칙을 어긴 사람 ${badN}명을 눌러 찾아요`);
   F.button('다 찾았어요', () => { bads.filter(p => !el.querySelector(`[data-id="${p.id}"]`).disabled).forEach(p => wrong.push(p.id)); vote(); });
