@@ -314,10 +314,11 @@ function gpSimRound(el, done, ctx) {
   const g = 'gps';
   const F = gpFrame(el, `<defs><linearGradient id="${g}gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe0e6" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#cfe0e6" stop-opacity=".45"/></linearGradient></defs>
     <g class="pv-world">${gpLab({ board: '20명 확률 실험', door: false })}
-      <g class="gp-vault"><rect x="160" y="70" width="80" height="62" rx="3" fill="#5b5f66"/><rect x="164" y="74" width="72" height="54" rx="2" fill="#2a2d33"/>
-        <g class="gp-vc"></g><rect x="164" y="74" width="72" height="54" rx="2" fill="url(#${g}gl)"/>
-        <rect x="170" y="56" width="60" height="12" rx="2" fill="#f3efe6"/>${PV.text(200, 65, '운영자 금고', { s: 7.4, c: '#3f3a33', w: 700 })}
-        <text class="gp-vn" x="200" y="144" text-anchor="middle" font-size="8" font-weight="700" fill="#6b4d12" font-family="Pretendard, system-ui, sans-serif"></text></g>
+      <g class="gp-vault"><rect x="222" y="92" width="66" height="60" rx="3" fill="#6b7079"/><rect x="222" y="92" width="66" height="5" rx="2" fill="#8a9099"/>
+        <rect x="228" y="100" width="54" height="46" rx="2" fill="#24272c"/><g class="gp-vc"></g>
+        <path d="M288 98 L304 92 L304 154 L288 148 Z" fill="#7d838c"/><circle cx="297" cy="122" r="5" fill="#b9bec5"/><circle cx="297" cy="122" r="2" fill="#5b6068"/>
+        <rect x="226" y="76" width="58" height="12" rx="2" fill="#f3efe6"/>${PV.text(255, 85, '운영자 금고', { s: 7.4, c: '#3f3a33', w: 700 })}
+        <text class="gp-vn" x="255" y="164" text-anchor="middle" font-size="8" font-weight="700" fill="#6b4d12" font-family="Pretendard, system-ui, sans-serif"></text></g>
       <g class="gp-crowd"></g>
     </g>`, `<span class="gb-count" id="ct">미션 1 / ${S.length}</span>`);
   F.svg.setAttribute('aria-label', '과학실에 20명이 두 줄로 서 있고, 저마다 발 앞에 코인 더미가 있어요. 뒷벽에 운영자 금고가 있어요');
@@ -331,7 +332,7 @@ function gpSimRound(el, done, ctx) {
     }).join('');
     $s('.gp-crowd').innerHTML = html;
     const v = Math.max(0, vault(n));
-    $s('.gp-vc').innerHTML = Array.from({ length: Math.min(60, Math.round(v / 20)) }, (_, k) => `<ellipse cx="${gpF(172 + (k * 17) % 56 + (Math.floor(k / 4) % 2) * 3)}" cy="${gpF(124 - Math.floor(k / 4) * 2.4)}" rx="4.6" ry="1.8" fill="${k % 2 ? '#c89a2e' : '#ddb043'}"/>`).join('');
+    $s('.gp-vc').innerHTML = Array.from({ length: Math.min(60, Math.round(v / 20)) }, (_, k) => `<ellipse cx="${gpF(234 + (k * 13) % 40 + (Math.floor(k / 4) % 2) * 3)}" cy="${gpF(142 - Math.floor(k / 4) * 2.2)}" rx="4.6" ry="1.8" fill="${k % 2 ? '#c89a2e' : '#ddb043'}"/>`).join('');
     $s('.gp-vn').textContent = n ? `+${vault(n)}코인` : '';
   };
   drawCrowd(0);
@@ -840,10 +841,10 @@ function gpDebtRound(el, done, ctx) {
         else { b.classList.add('miss'); b.disabled = true; fail(w.why); }
       });
     } else {
-      const box = gpPanel(F, `<div class="gp-pad"><div class="gp-scr" id="sc">번호를 눌러요</div><div class="gp-keys">${pad.map(x => `<button type="button" class="gp-key" data-k="${x}">${x}</button>`).join('')}</div>
-        <div class="gp-pk2"><button type="button" class="gp-key del" id="del">지우기</button><button type="button" class="gp-key call" id="call">전화 걸기</button></div></div>`);
+      const box = gpPanel(F, `<div class="gp-pad"><div class="gp-scr" id="sc">번호를 눌러요</div><div class="gp-keys">${pad.map(x => `<button type="button" class="gp-k" data-k="${x}">${x}</button>`).join('')}</div>
+        <div class="gp-pk2"><button type="button" class="gp-k del" id="del">지우기</button><button type="button" class="gp-k call" id="call">전화 걸기</button></div></div>`);
       const sc = box.querySelector('#sc');
-      box.querySelectorAll('.gp-keys .gp-key').forEach(b => b.onclick = () => { if (over || !rolling || Q[k].kind !== 'dial') return; if (dial.length < 6) dial += b.dataset.k; sc.textContent = dial; SFX.mid(); });
+      box.querySelectorAll('.gp-keys .gp-k').forEach(b => b.onclick = () => { if (over || !rolling || Q[k].kind !== 'dial') return; if (dial.length < 6) dial += b.dataset.k; sc.textContent = dial; SFX.mid(); });
       box.querySelector('#del').onclick = () => { dial = dial.slice(0, -1); sc.textContent = dial || '번호를 눌러요'; };
       box.querySelector('#call').onclick = () => {
         if (over || !rolling || Q[k].kind !== 'dial') return;

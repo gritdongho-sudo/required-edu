@@ -481,9 +481,9 @@ body.skin-pro .gp-u:disabled{opacity:.4}
 body.skin-pro .gp-pad{display:grid;gap:6px;max-width:320px}
 body.skin-pro .gp-scr{padding:8px 12px;border-radius:8px;background:#15181d;color:#f2f2f0;font-size:var(--fs-md);font-weight:700;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.08em}
 body.skin-pro .gp-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-body.skin-pro .gp-key{min-height:40px;border:1px solid #dedad3;border-radius:8px;background:#fff;font:inherit;font-size:var(--fs-md);font-weight:600;color:#1b1d22;cursor:pointer}
+body.skin-pro .gp-k{min-height:40px;border:1px solid #dedad3;border-radius:8px;background:#fff;font:inherit;font-size:var(--fs-md);font-weight:600;color:#1b1d22;cursor:pointer}
 body.skin-pro .gp-pk2{display:grid;grid-template-columns:1fr 2fr;gap:6px}
-body.skin-pro .gp-key.del{font-size:var(--fs-sm);font-weight:500}
-body.skin-pro .gp-key.call{background:#2f6b47;border-color:#2f6b47;color:#fff;font-size:var(--fs-sm)}
+body.skin-pro .gp-k.del{font-size:var(--fs-sm);font-weight:500}
+body.skin-pro .gp-k.call{background:#2f6b47;border-color:#2f6b47;color:#fff;font-size:var(--fs-sm)}
 body.skin-pro .gp-who2{margin:8px 0 0}
 body.skin-pro .gp-who2 .pv-ico svg{height:32px}
