@@ -88,11 +88,11 @@ function lpZone(zi, ph, t) {
     fx = walk ? fmTag(x + 10, 64, '같이 가자. 내가 옆에 있을게', { s: 7.2, tx: x + 4, ty: 90 }) : fmTag(196, 50, '어서 와, 이야기 들을게', { s: 7.2, c: '#2f4f6b', tx: 242, ty: 66 });
   } else {
     const b = Math.min(1, .2 + ph * .9);
-    bg = `<rect width="400" height="250" fill="#463f48"/><rect x="0" y="0" width="400" height="190" fill="#514a54"/><rect x="200" y="30" width="96" height="74" rx="2" fill="#5a4a3c"/><rect x="204" y="34" width="88" height="66" fill="#27304a"/><path d="M248 34 V100 M204 67 H292" stroke="#5a4a3c" stroke-width="3"/>
+    bg = `<rect width="400" height="250" fill="#463f48"/><rect x="0" y="0" width="400" height="190" fill="#514a54"/><rect x="180" y="30" width="96" height="74" rx="2" fill="#5a4a3c"/><rect x="184" y="34" width="88" height="66" fill="#27304a"/><path d="M228 34 V100 M184 67 H272" stroke="#5a4a3c" stroke-width="3"/>
       <path d="M0 190 H400 V250 H0 Z" fill="#5c5046"/>${fmDesk(60, 220, 178)}`;
     const L = 170, r = 30 + b * 60;
     fx = `<radialGradient id="lpzl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a8" stop-opacity="${fmF(.25 + b * .4)}"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient><ellipse cx="${L}" cy="150" rx="${fmF(r * 1.3)}" ry="${fmF(r)}" fill="url(#lpzl)"/>`
-      + lpLantern(L, 178, b) + `<g transform="translate(92 118)"><rect width="64" height="50" rx="2" fill="#fbfaf6"/>${['잘 자기', '이야기하기', '걷기'].map((l, i) => `<g>${fmT(8, 14 + i * 13, l, { s: 6.4, a: 'start', c: '#3a3f46' })}${ph > .25 + i * .2 ? `<path d="M50 ${10 + i * 13} l2.6 2.6 l5 -5" stroke="#2f6b47" stroke-width="1.4" fill="none"/>` : ''}</g>`).join('')}</g>`;
+      + lpLantern(L, 178, b) + `<g transform="translate(40 72)"><rect width="64" height="50" rx="2" fill="#fbfaf6"/>${['잘 자기', '이야기하기', '걷기'].map((l, i) => `<g>${fmT(8, 14 + i * 13, l, { s: 6.4, a: 'start', c: '#3a3f46' })}${ph > .25 + i * .2 ? `<path d="M50 ${10 + i * 13} l2.6 2.6 l5 -5" stroke="#2f6b47" stroke-width="1.4" fill="none"/>` : ''}</g>`).join('')}</g>`;
     who = fmP(lpSit({ head: 10 - b * 10, nh: [46, -80], chair: true }), { x: 118, y: 236, scale: .82, ...LPV.me });
   }
   return { bg, who, fx, cons };
