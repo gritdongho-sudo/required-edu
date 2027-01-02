@@ -918,7 +918,7 @@ function gpBrakeRound(el, done, ctx) {
       <g class="gp-tiles"></g>
       <g class="gp-zone"><rect x="56" y="184" width="104" height="46" rx="4" fill="#f2b84a" opacity=".16"/><rect x="56" y="184" width="104" height="46" rx="4" fill="none" stroke="#c98a2c" stroke-width="1.2" stroke-dasharray="5 3"/>${PV.text(108, 226, '브레이크 칸', { s: 7, c: '#8a5a0b', w: 700 })}</g>
       <g class="gp-sign"></g><g class="gp-dy"></g>
-    </g>`, `<span class="gb-count" id="ix"></span>`);
+    </g>`);
   F.svg.setAttribute('aria-label', '도윤이가 길을 걸어가고, 오른쪽에서 하루하루 있었던 일이 적힌 표지판이 다가와요');
   const svg = F.svg, $s = s => svg.querySelector(s);
   let k = 0, x = 110, cur = null, signOn = false, answered = false, over = false, score = 0, fast = 1, mark = ''; const wrong = [];
@@ -974,6 +974,7 @@ function gpBrakeRound(el, done, ctx) {
     if (cur.sig) { score++; A.hit(); buzz(true); mark = 'stop'; walking = false; stopT = 1.1; F.say(`멈춤! ${cur.why}`, true); }
     else { wrong.push('over'); buzz(false); mark = 'oops'; F.say('그건 괜찮은 일이에요. 멈출 신호가 아니에요', false); if (!A.miss()) { over = true; later(el, 900, fin); } }
   };
+  gpPanel(F, `<p class="gp-ph"><b>도윤이의 하루하루</b><span id="ix"></span></p>`);
   F.button('멈춤', brake);
   arKeys(el, e => { if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); brake(); } });
   const lane = { set innerHTML(v) { signOn = false; } };
@@ -1021,7 +1022,7 @@ function gdcScene() {
   };
   const build = id => {
     const st = SETS[id] || SETS.n1;
-    svg.innerHTML = `<defs></defs><g class="pv-world">${BG[st.bg]()}<g class="gdc-act"></g><g class="gdc-fx"></g></g><rect class="gdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
+    svg.innerHTML = `<defs><radialGradient id="gdcg0"><stop offset="0" stop-color="#ffd77a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient><radialGradient id="gdcg1"><stop offset="0" stop-color="#ff6b5a" stop-opacity=".6"/><stop offset="1" stop-color="#ff6b5a" stop-opacity="0"/></radialGradient></defs><g class="pv-world">${BG[st.bg]()}<g class="gdc-act"></g><g class="gdc-fx"></g></g><rect class="gdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
     S = { id, a: {}, dim: 0, gdim: 0, glow: 0, fx: null };
     Object.entries(st.a).forEach(([k, o]) => { S.a[k] = PV.actor(Object.assign({}, o)); });
     svg.setAttribute('aria-label', st.aria);
@@ -1034,7 +1035,7 @@ function gdcScene() {
     if (S.fx) svg.querySelector('.gdc-fx').innerHTML = S.fx(t);
   };
   // 휴대폰 빛: 고른 것이 나쁘면 화면에서 금빛·붉은빛이 번쩍여요
-  const glowAt = (a, col) => t => { const p = [a.x + (a.flip ? -1 : 1) * 12 * a.s / .8, a.y - 110 * a.s / .8]; return `<circle cx="${gpF(p[0])}" cy="${gpF(p[1])}" r="${gpF(14 + Math.sin(t * 8) * 3)}" fill="${col}" opacity=".35"/>`; };
+  const glowAt = (a, col) => t => { const p = [a.x + (a.flip ? -1 : 1) * 16 * a.s, a.y - 128 * a.s]; return `<circle cx="${gpF(p[0])}" cy="${gpF(p[1])}" r="${gpF((22 + Math.sin(t * 8) * 4) * a.s)}" fill="url(#${col === '#e24b3c' ? 'gdcg1' : 'gdcg0'})"/>`; };
   const note = (x, y, txt, col = '#2f6b47') => () => `<g><rect x="${x - 40}" y="${y - 11}" width="80" height="16" rx="4" fill="#fbfaf7" opacity=".94"/>${T(x, y + .5, txt, { s: 7, c: col, w: 700 })}</g>`;
   return {
     mount(el) { svg = el; },

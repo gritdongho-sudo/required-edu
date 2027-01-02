@@ -2037,3 +2037,21 @@ function sdcScene() {
     },
   };
 }
+
+// 스테이지 그림(새 디자인): 점검, 화재, 지진, 우리 집
+function sqQuestPro(id) {
+  const W = (inner, label) => `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${inner}</svg>`;
+  const me = SFP.me, K = SFP.kids;
+  if (id === 'q1') return W(`${PV.room({ boardText: '안전 점검' })}<g><rect x="70" y="176" width="14" height="40" rx="6" fill="#c63a2f"/><rect x="73" y="170" width="8" height="8" rx="2" fill="#2b2f36"/></g>
+    ${PV.person('point', Object.assign({ x: 150, y: 240, scale: .8, flip: true, item: 'clip' }, me))}${PV.desk(.62, .32)}`, '스테이지 1: 교실을 점검하며 소화기를 가리키는 나');
+  if (id === 'q2') return W(`<defs>${PV.smokeDefs()}</defs>${PV.room({ board: false, window: false, door: false, cab: false })}
+    <rect x="176" y="96" width="48" height="72" fill="#56655c"/><rect x="172" y="78" width="56" height="14" rx="2" fill="#2f9e62"/>${PV.text(200, 88, '비상구', { s: 8.5, w: 700 })}
+    ${PV.person(PV.walkPose(1.2, true), Object.assign({ x: 160, y: 236, scale: .8 }, me))}<g class="q2s">${PV.smoke(10)}</g>`.replace(/cy="10"/g, 'cy="62"').replace('V10 H-30 Z', 'V66 H-30 Z'), '스테이지 2: 연기 아래로 낮게 비상구를 향하는 나');
+  if (id === 'q3') return W(`${PV.room({ boardText: '지진 대피' })}
+    ${PV.person('duck', Object.assign({ x: PV.floorX(.3, .25) + 6, y: PV.floorY(.25) - 2, scale: .7 }, me))}${PV.person('duck', Object.assign({ x: PV.floorX(.7, .25) + 6, y: PV.floorY(.25) - 2, scale: .7, flip: true }, K[1]))}
+    ${PV.desk(.3, .25)}${PV.desk(.7, .25)}`, '스테이지 3: 책상 아래로 몸을 숨긴 친구들');
+  return W(`<rect width="400" height="250" fill="#e9e3d8"/><path d="M0 190 H400 V250 H0 Z" fill="#c9b79c"/>
+    <g transform="translate(200 206)"><path d="M-40 0 C-44 -50 -36 -74 0 -76 C36 -74 44 -50 40 0 Z" fill="#3f5874"/><path d="M-26 -34 h52 v24 h-52 z" fill="#33495f"/><path d="M-16 -76 C-16 -92 16 -92 16 -76" fill="none" stroke="#2c3e52" stroke-width="5"/></g>
+    ${[['water', 66], ['food', 122], ['light', 280], ['radio', 334], ['aid', 250]].map(([k, x]) => PV.obj(k, x, k === 'aid' ? 246 : 232, 1.1)).join('')}`, '스테이지 4: 비상 배낭과 물, 음식, 손전등, 라디오, 구급상자');
+}
+HALLS.find(h => h.id === 'safety').questArtPro = id => (typeof PV === 'object' ? sqQuestPro(id) : '');
