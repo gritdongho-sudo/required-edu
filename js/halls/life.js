@@ -2,6 +2,9 @@
 // 근거: 보건복지부·한국생명존중희망재단 자살예방 생명지킴이 교육 「보고듣고말하기」(청소년용 포함)의 흐름: 보기(말·행동·상황으로 드러나는 신호), 듣기(직접 묻고 "그랬구나" 하며 경청), 말하기(믿을 어른·전문기관으로 연결).
 // 초등(e) 화면에는 "사라지고 싶다", 작별 인사 같은 표현을 쓰지 않고 "너무 힘들어", "아무도 몰라 줘" 같은 말로 신호를 보여 줘요.
 // 방법, 수단, 장소, 계획은 어떤 형태로도 다루지 않아요(틀린 답으로도). 신호 알아채기, 들어 주기, 어른과 상담 창구로 잇기, 나 돌보기만 다뤄요. 모든 인물과 학교는 가상입니다.
+// 새 디자인(skin-pro)이면 life-pro.js 의 장면 틀을 써요
+const lpF = (k, el, h, l) => (typeof lpOn === 'function' && lpOn() && typeof LP_FR === 'object' && LP_FR[k]) ? LP_FR[k](el, h, l) : elFrame(el, h, l);
+const lpPro = () => typeof lpOn === 'function' && lpOn();
 HALLS.push({
   id: 'life', title: '마음 신호 잇기', topic: '생명존중 (자살예방)', color: '#22c55e', cs: '#15803d', mark: '잇',
   genre: '마음 별자리 밤: 4스테이지 10라운드 (보기, 듣기, 말하기, 나 돌보기)',
@@ -74,7 +77,7 @@ HALLS.push({
     { id: 'care', label: '마음 배터리', title: '나 돌보기 별자리: 내 마음 배터리', what: '나를 돌보는 일은 알맞은 때에 계획표에 넣고, 무거운 짐은 내려놓아요.',
       run(el, done, ctx) { lifeCare(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 도윤이와 일주일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
-      run(el, done, ctx) { decide(el, done, ctx, LIFE_DC); } },
+      run(el, done, ctx) { decide(el, done, ctx, Object.assign({}, LIFE_DC, { scene: () => (lpPro() && typeof lpDcScene === 'function') ? lpDcScene() : null })); } },
   ],
   reflect: {
     e: '친구가 힘들어 보일 때 건넬 말 한마디를 써 보세요. 함께 찾아갈 어른도 써 보세요.',
@@ -109,7 +112,7 @@ function lifeListen(el, done, ctx) {
       { t: '무서워… 못 들은 걸로 할게', ok: false, why: '무서운 게 당연해요. 그래서 어른과 함께해야 해요' } ] },
   ];
   let ti = 0, door = 0, score = 0; const wrong = [], picks = [];
-  const F = elFrame(el, `<div class="el-fit lf-bench">
+  const F = lpF('listen', el, `<div class="el-fit lf-bench">
       <div class="lf-sky" aria-hidden="true"></div>
       <div class="lf-door" aria-label="마음의 문" id="dr"><i></i><span>마음의 문</span></div>
       <div class="lf-seat"><div class="lf-p me">${person('#3b82f6')}<b>나</b></div><div class="lf-p">${person('#22c55e', 'sad')}<b>도윤</b><p class="lf-bub" id="bb"></p></div></div>
@@ -158,7 +161,7 @@ function lifeLink(el, done, ctx) {
   ];
   const need = 2;
   let found = 0, score = 0, tries = 0, together = null; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit lf-hall">
+  const F = lpF('link', el, `<div class="el-fit lf-hall">
       <div class="lf-wall">${doors.map(d => `<button class="lf-dr" data-d="${d.id}" style="--dc:${d.c}"><span class="lf-plate">${esc(d.n)}</span><span class="lf-leaf"></span><span class="lf-who" hidden>${esc(d.who)}</span></button>`).join('')}</div>
       <div class="lf-floor"><div class="lf-pair" id="pr"><span>${person('#3b82f6')}</span><span>${person('#22c55e', 'sad')}</span></div></div>
       <div class="lf-ask" id="ak"><p>도윤이에게 뭐라고 할까요?</p><button class="btn" data-w="1">같이 가자. 내가 옆에 있을게</button><button class="btn" data-w="0">선생님께 혼자 가서 말해 봐</button></div>
@@ -220,9 +223,9 @@ function lifeHunt(el, done, ctx) {
     { id: 'plant', x: 20, y: 150, w: 60, h: 80, label: '화분', art: `<g><path d="M34 200h32l-4 26H38z" fill="#fb923c" stroke="${K}" stroke-width="2.5"/><path d="M50 200v-24M50 186q-12-6-14-16M50 180q12-6 16-16" stroke="#16a34a" stroke-width="3" fill="none"/></g>` },
     { id: 'bag', x: 90, y: 166, w: 44, h: 60, label: '가방', art: `<rect x="94" y="180" width="36" height="42" rx="8" fill="#60a5fa" stroke="${K}" stroke-width="2.5"/>` },
   ];
-  const A = huArt('도윤이 자리 그림', bg, O);
+  const A = lpPro() && typeof lpHuntRound === 'function' ? Object.assign({ cls: 'vp-hu', popNote: true }, lpHuntRound(E)) : huArt('도윤이 자리 그림', bg, O);
   hunt(el, done, ctx, {
-    scene: A.scene, spots: A.spots, noteTitle: '마음 신호 노트',
+    scene: A.scene, spots: A.spots, cls: A.cls, popNote: A.popNote, noteTitle: '마음 신호 노트',
     targets: {
       fig: { n: '잠과 기운의 변화', t: '잠을 못 자거나 늘 지쳐 있는 것도 마음이 힘들다는 신호예요.' },
       give: { n: '물건 나눠 주기', t: '아끼던 물건을 갑자기 나눠 주면 꼭 마음을 물어봐요.' },
@@ -240,7 +243,7 @@ function lifeHunt(el, done, ctx) {
 function lifePop(el, done, ctx) {
   popRush(el, done, ctx, {
     cls: 'pr-life', labs: ['보낸 힘 되는 말', '흘려보낸 말'], pop: '전했다!',
-    deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#dcfce7"/><circle cx="340" cy="44" r="24" fill="#fde68a"/><path d="M0 200q100-30 200 0t200 0v50H0z" fill="#86efac"/></svg>`,
+    deco: lpPro() && typeof lpPopDeco === 'function' ? lpPopDeco() : `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#dcfce7"/><circle cx="340" cy="44" r="24" fill="#fde68a"/><path d="M0 200q100-30 200 0t200 0v50H0z" fill="#86efac"/></svg>`,
     items: [
       { who: '나', t: '요즘 힘들어 보여서 걱정돼', hit: true, why: '걱정을 솔직하게 전하는 말이에요' },
       { who: '나', t: '네 얘기 끝까지 들을게', hit: true, why: '들어 주겠다는 말이 마음의 문을 열어요' },
@@ -269,6 +272,7 @@ function lifePop(el, done, ctx) {
     },
     next: '듣기 별자리 마치기',
   });
+  if (lpPro() && typeof lpPopLive === 'function') lpPopLive(el);
 }
 
 const LIFE_DC = {
@@ -361,7 +365,7 @@ function lifeStay(el, done, ctx) {
   const WAIT = { id: 'wait', t: '"내일 말하지 뭐" 미루기', why: '걱정되는 신호는 미루지 않아요. 그날 바로 어른에게 이어요' };
   const TOGETHER = { id: 'together', t: '같이 상담 선생님께 가기', why: '먼저 도윤이와 함께 믿을 어른에게 가요' };
   timeRush(el, done, ctx, {
-    cls: 'tm-life', pop: '곁에 있어요!',
+    cls: 'tm-life', pop: '곁에 있어요!', scene: lpPro() && typeof lpTimeScene === 'function' ? lpTimeScene : null,
     rounds: [
       { tag: 'notice', who: '쉬는 시간, 교실', q: '요즘 도윤이가 말이 줄었어요. 오늘은 "그냥 다 귀찮아"라고 해요. 쉬는 시간이 끝나기 전에 다가가요.',
         sec: { e: 19.5, m: 16, h: 14 },
@@ -490,7 +494,7 @@ function lifeStars(el, done, ctx) {
   let gi = 0, found = 0, miss = 0; const wrong = [], hard = new Set();
   const cons = g => { const n = need(g.id), pts = n === 2 ? [[10, 30], [50, 10]] : [[8, 32], [30, 10], [54, 26]];
     return `<svg viewBox="0 0 62 40" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}" class="lfq-cl"/>${pts.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" class="lfq-cs" data-k="${k}"/>`).join('')}</svg>`; };
-  const F = elFrame(el, `<div class="el-fit lfq-stars">
+  const F = lpF('stars', el, `<div class="el-fit lfq-stars">
       <div class="lfq-cons">${groups.map((g, k) => `<div class="lfq-con${k === 0 ? ' now' : ''}" data-g="${g.id}" style="--gc:${g.c}">${cons(g)}<b>${esc(g.n)}</b></div>`).join('')}</div>
       <div class="lfq-sky" role="group" aria-label="밤하늘의 별">${stars.map((s, k) => `<button class="lfq-star" data-k="${k}"><i>${LFQ_STAR}</i><span>${esc(s.t)}</span></button>`).join('')}</div>
     </div>`, `<span class="el-chip">이은 별 <b id="lfn">0</b> / ${max}</span>`);
@@ -548,7 +552,7 @@ function lifeWait(el, done, ctx) {
   ]);
   const speakMs = { e: 2600, m: 2300, h: 2000 }[lv()] || 2300, pauseMs = { e: 6000, m: 5000, h: 4200 }[lv()] || 5000;
   let i = 0, phase = 'idle', tok = 0, cutThis = false, score = 0, ear = 0; const wrong = [], tags = new Set();
-  const F = elFrame(el, `<div class="el-fit lfq-wait">
+  const F = lpF('wait', el, `<div class="el-fit lfq-wait">
       <div class="lfq-wsky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="lfq-wfr"><div class="lfq-wp">${person('#22c55e', 'sad')}<b>도윤</b></div><p class="lfq-wb" id="wb">…</p></div>
       <div class="lfq-wme"><div class="lfq-wp">${person('#3b82f6')}<b>나</b></div>
@@ -646,7 +650,7 @@ function lifeMap(el, done, ctx) {
   ]);
   const toks = shuffle(Object.keys(T).filter(k => !T[k].lv || T[k].lv.includes(lv())).filter(k => T[k].bad || slots.some(s => s.acc.includes(k))));
   let sel = null, filled = 0, miss = 0; const wrong = [], missSlot = new Set(); let decoyHit = false;
-  const F = elFrame(el, `<div class="el-fit lfq-map">
+  const F = lpF('map', el, `<div class="el-fit lfq-map">
       <div class="lfq-mgrid" style="--n:${slots.length}">${slots.map(s => `<button class="lfq-slot" data-s="${s.id}"><i aria-hidden="true">${LFQ_IC[s.ic]}</i><span class="lfq-sw">${esc(s.w)}</span><span class="lfq-sv">빈자리</span></button>`).join('')}</div>
       <div class="lfq-tray" role="group" aria-label="도움 카드">${toks.map(k => `<button class="lfq-tok${T[k].bad ? ' dec' : ''}" data-t="${k}" aria-pressed="false"><b>${esc(T[k].n)}</b><small>${esc(T[k].s)}</small></button>`).join('')}</div>
     </div>`, elDots(slots.length));
@@ -709,7 +713,7 @@ function lifeCare(el, done, ctx) {
   ]));
   const max = cards.length;
   let sel = null, left = max, score = 0, bat = 20; const wrong = [], tries = {}; let badErr = false, goodErr = false;
-  const F = elFrame(el, `<div class="el-fit lfq-care">
+  const F = lpF('care', el, `<div class="el-fit lfq-care">
       <div class="lfq-plan">${times.map(t => `<button class="lfq-tslot" data-s="${t.id}"><b>${esc(t.n)}</b><span class="lfq-tl"></span></button>`).join('')}
         <button class="lfq-drop" data-s="drop"><b>짐 내려놓기</b><small>나를 지치게 하는 생각과 행동</small><span class="lfq-tl"></span></button></div>
       <div class="lfq-side"><div class="lfq-bat" role="img" aria-label="내 마음 배터리 ${bat}%"><i id="bt"></i><em id="bp">${bat}%</em></div><p>내 마음 배터리</p></div>
