@@ -434,6 +434,7 @@ function hallRun(h) {
       <div class="row-end">${nDone && !allDone ? '<button class="btn ghost" id="qrs">처음부터 다시</button>' : ''}<button class="btn primary big" id="go">${allDone ? '생각 정리 쓰러 가기' : nDone ? `이어서: 스테이지 ${nx + 1}` : esc(h.go || '스테이지 1 시작')}</button></div></section>`;
     window.scrollTo(0, 0);
     if (PRO && h.questHero) h.questHero(app.querySelector('.q-cover'));
+    else if (PRO && typeof HERO === 'object' && HERO[h.id]) HERO[h.id](app.querySelector('.q-cover'));
     app.querySelectorAll('.q-tbtn:not([disabled])').forEach(b => b.onclick = () => { const k = +b.dataset.k; qDone(Q[k]) ? qReview(k) : qBrief(k); });
     app.querySelector('#go').onclick = () => (allDone ? qAll() : qBrief(nx));
     const rs = app.querySelector('#qrs'); if (rs) rs.onclick = () => confirmBox('이 체험관 스테이지 기록을 지우고 처음부터 할까요?', () => { qReset(); qMap(); });
