@@ -670,7 +670,7 @@ function dpScratchRound(el, done, ctx) {
       <rect x="${PX0}" y="${PY0}" width="${PX1 - PX0}" height="14" fill="#fff" opacity=".55"/>${dpT(PX0 + 8, PY0 + 10, `광고 ${i + 1}`, { s: 6.6, c: '#5b5f66', w: 700, a: 'start' })}${dpT(PX1 - 8, PY0 + 10, '소문판', { s: 6.6, c: '#5b5f66', w: 700, a: 'end' })}
       <g transform="translate(200 98)">${dpAdDecor(c.t)}</g>
       ${lines.map((l, k) => dpT(200, 122 + k * 13 - (lines.length - 1) * 3, l, { s: 11, c: '#23262c', w: 800 })).join('')}
-      <g class="dps-truth"><rect x="${PX0 + 10}" y="${CY0}" width="${PX1 - PX0 - 20}" height="${CY1 - CY0}" rx="4" fill="${c.ok ? '#e3f1e6' : '#f7e3df'}"/>
+      <g class="dps-truth" aria-hidden="true"><rect x="${PX0 + 10}" y="${CY0}" width="${PX1 - PX0 - 20}" height="${CY1 - CY0}" rx="4" fill="${c.ok ? '#e3f1e6' : '#f7e3df'}"/>
         ${c.ok ? `<path d="M${PX0 + 20} ${CY0 + 14} l4 4 l8 -9" stroke="#2f6b47" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<path d="M${PX0 + 20} ${CY0 + 9} l9 9 M${PX0 + 29} ${CY0 + 9} l-9 9" stroke="#a33a2e" stroke-width="2.6" stroke-linecap="round"/>`}
         ${dpT(PX0 + 38, CY0 + 12, c.ok ? '진실: 맞아요' : '진실: 아니에요', { s: 8, c: c.ok ? '#2f6b47' : '#a33a2e', w: 800, a: 'start' })}${dpT(PX0 + 38, CY0 + 23, c.sh, { s: 7.4, c: '#3b3f46', w: 600, a: 'start' })}</g></g>`;
   };
@@ -733,6 +733,7 @@ function dpScratchRound(el, done, ctx) {
   coatEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
   const reveal = () => {
     phase = 'shown'; const c = cards[ci];
+    const tr = $('.dps-truth'); if (tr) tr.removeAttribute('aria-hidden');
     const co = $('.dps-coat g');
     if (co) PV.tween(svg, 300, k => co.setAttribute('opacity', gpF(1 - k)), () => coat(false)); else coat(false);
     fin++; elFill(F, fin); F.say(c.ex, c.ok || null);
