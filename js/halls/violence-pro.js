@@ -69,15 +69,15 @@ const vpThermo = (x, y, h, t, g) => {
 // ---- 1-2. 유형 분류함: 교실 뒤 선반의 분류 상자 다섯 개. 카드를 고른 상자로 던지면 쌓이고, 틀리면 튕겨 나와요 ----
 function vpSortRound(el, done, ctx, BINS, items, SEC) {
   let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set(), cnt = {};
-  const g = 'vps', BX = b => 112 + b * 56, BY = 198, BW = 48, BH = 52;
+  const g = 'vps', BX = b => 96 + b * 50, BY = 198, BW = 44, BH = 52;
   const CAL = { body: '#b5544a', word: '#c9852c', lone: '#7a6b94', cyber: '#3f7f9a', take: '#5a8a6e' };
   BINS = BINS.map(b => Object.assign({}, b, { c: CAL[b.id] || b.c }));
   const box = (b, k) => `<g class="vps-box" data-b="${b.id}"><rect x="${BX(k)}" y="${BY - BH}" width="${BW}" height="${BH}" rx="2" fill="#c7a883"/><rect x="${BX(k)}" y="${BY - BH}" width="${BW}" height="5" fill="#a9865f"/>
       <g class="vps-stack" data-b="${b.id}"></g><rect x="${BX(k)}" y="${BY - 22}" width="${BW}" height="22" fill="#b8966f"/>
-      <rect x="${BX(k) + 3}" y="${BY - 19}" width="${BW - 6}" height="14" rx="1.5" fill="#fbfaf6"/><rect x="${BX(k) + 3}" y="${BY - 19}" width="3.5" height="14" fill="${b.c}"/>${vpT(BX(k) + BW / 2 + 2, BY - 9, String(k + 1) + ' ' + b.n, { s: b.n.length > 4 ? 6.2 : 7.2, w: 700 })}
+      <rect x="${BX(k) + 3}" y="${BY - 19}" width="${BW - 6}" height="14" rx="1.5" fill="#fbfaf6"/><rect x="${BX(k) + 3}" y="${BY - 19}" width="3.5" height="14" fill="${b.c}"/>${vpT(BX(k) + BW / 2 + 2, BY - 9, String(k + 1) + ' ' + b.n, { s: b.n.length > 4 ? 5.6 : 6.6, w: 700 })}
       <rect class="vps-hl" x="${BX(k) - 2}" y="${BY - BH - 2}" width="${BW + 4}" height="${BH + 4}" rx="3" fill="none" stroke="#2d333b" stroke-width="1.6" stroke-dasharray="3 2" opacity="0"/></g>`;
   const F = gpFrame(el, `<g class="pv-world">${PV.room({ board: false, cab: false, door: false })}
-      <rect x="104" y="${BY}" width="292" height="7" rx="1.5" fill="#8d6a4e"/><rect x="104" y="${BY + 6}" width="292" height="2" fill="#6f523c"/><path d="M112 ${BY + 7} V240 M388 ${BY + 7} V240" stroke="#6f523c" stroke-width="4"/><ellipse cx="250" cy="242" rx="150" ry="5" fill="#2f2a24" opacity=".16"/>
+      <rect x="88" y="${BY}" width="262" height="7" rx="1.5" fill="#8d6a4e"/><rect x="88" y="${BY + 6}" width="262" height="2" fill="#6f523c"/><path d="M96 ${BY + 7} V240 M342 ${BY + 7} V240" stroke="#6f523c" stroke-width="4"/><ellipse cx="250" cy="242" rx="150" ry="5" fill="#2f2a24" opacity=".16"/>
       <rect x="170" y="62" width="118" height="22" rx="2" fill="#fbfaf6"/>${vpT(229, 77, '우리 반 사건 분류함', { s: 8.4, w: 800 })}
       <rect x="192" y="92" width="96" height="44" rx="2" fill="#b9946b"/><rect x="195" y="95" width="90" height="38" fill="#c9a77c"/>
       <g transform="rotate(-3 214 113)"><rect x="199" y="99" width="30" height="28" fill="#fbfaf6"/>${vpT(214, 110, '장난?', { s: 6.4, w: 800 })}${vpT(214, 120, '받는 사람이', { s: 4.8, c: '#5b6270' })}</g><circle cx="214" cy="99" r="1.6" fill="#c9503f"/>
@@ -92,7 +92,7 @@ function vpSortRound(el, done, ctx, BINS, items, SEC) {
   const P = gpPanel(F, `<div class="vps-card" id="sc" aria-live="polite"></div><p class="vps-ix"><span id="ix"></span><span>고른 칸으로 카드를 넣어요</span></p>
     <div class="vps-bins">${BINS.map((b, k) => `<button type="button" class="vps-bin" data-b="${b.id}" disabled><i style="background:${b.c}" aria-hidden="true"></i><b>${esc(b.n)}</b><small>${esc(b.s)}</small><em id="vc-${b.id}">0</em>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>`, 'vps-pn');
   const sc = P.querySelector('#sc'), bins = [...P.querySelectorAll('.vps-bin')];
-  const me = PV.actor({ x: 58, y: 240, s: .9, pose: 'carry', look: VPV.me });
+  const me = PV.actor({ x: 50, y: 244, s: .9, pose: 'carry', look: VPV.me });
   let fly = null, lastT = 0;
   const cardAt = (x, y, r = 0, o = 1) => `<g transform="translate(${vpF(x)} ${vpF(y)}) rotate(${vpF(r)})" opacity="${vpF(o)}"><rect x="-11" y="-8" width="22" height="16" rx="1.5" fill="#fffdf6" stroke="#d6cfc2" stroke-width=".6"/><path d="M-7 -3 h12 M-7 1 h14 M-7 5 h8" stroke="#8d8578" stroke-width="1"/></g>`;
   PV.loop(svg, t => {
@@ -101,7 +101,7 @@ function vpSortRound(el, done, ctx, BINS, items, SEC) {
     if (!fly && !lock) card = cardAt(me.x + 26 * me.s, me.y - 100 * me.s + Math.sin(t * 2) * 1.2, -8);
     if (fly) {
       const p = Math.min(1, (t - (fly.t0 || (fly.t0 = t))) / .55), e = PV.ease(p);
-      const x = fly.sx + (fly.tx - fly.sx) * e, y = fly.sy + (fly.ty - fly.sy) * e - Math.sin(p * Math.PI) * 50;
+      const x = fly.sx + (fly.tx - fly.sx) * e, y = fly.sy + (fly.ty - fly.sy) * e - Math.sin(p * Math.PI) * 28;
       if (p < 1) card = cardAt(x, y, -8 + p * 340);
       else if (!fly.ok) { const q = Math.min(1, (t - fly.t0 - .55) / .6); card = cardAt(fly.tx + q * 24, fly.ty + q * q * (236 - fly.ty), 30 + q * 90, 1 - q * .3); if (q >= 1) fly = null; }
       else fly = null;
@@ -145,4 +145,104 @@ function vpSortRound(el, done, ctx, BINS, items, SEC) {
       () => done({ score, max: items.length, wrong, skipEnd: true }));
   };
   startPad(F, '학교폭력 유형 분류함', '3월에 우리 반에서 본 일이 사건 카드로 와요. 시간 안에 알맞은 유형 상자를 골라 넣어요. 틀리면 기회가 줄고 반 온도가 올라가요.', show);
+}
+
+// ---- 2-1. 체육대회 온도 지도: 원근 운동장. 뜨거워진 곳에서 사람들이 그 일을 벌이고, 고르면 식어요 ----
+const VPM_Z = {
+  cheer: { x: 74, y: 128, r: [36, 86, 80, 70], lab: [74, 80] },
+  photo: { x: 168, y: 134, r: [124, 92, 80, 62], lab: [164, 86] },
+  door: { x: 276, y: 104, r: [248, 56, 58, 66], lab: [276, 50] },
+  water: { x: 326, y: 170, r: [292, 128, 70, 68], lab: [326, 124] },
+  relay: { x: 206, y: 206, r: [150, 176, 110, 54], lab: [206, 172] },
+  phone: { x: 86, y: 210, r: [40, 178, 92, 62], lab: [86, 176] },
+};
+function vpMapBg(g) {
+  const win = [];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 9; c++) if (!(r === 1 && (c === 5 || c === 6))) win.push(`<rect x="${162 + c * 26}" y="${46 + r * 26}" width="16" height="14" fill="#9fb6c2"/><rect x="${162 + c * 26}" y="${46 + r * 26}" width="16" height="3" fill="#c9d8df"/>`);
+  return `<defs><linearGradient id="${g}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3dc"/><stop offset="1" stop-color="#e6ecdf"/></linearGradient>
+      <linearGradient id="${g}grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b18c"/><stop offset="1" stop-color="#b3966f"/></linearGradient>
+      <linearGradient id="${g}trk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7684e"/><stop offset="1" stop-color="#a45a42"/></linearGradient>
+      <radialGradient id="${g}hot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0704f" stop-opacity=".55"/><stop offset="1" stop-color="#e0704f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${g}cool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fb69a" stop-opacity=".5"/><stop offset="1" stop-color="#7fb69a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="250" fill="url(#${g}sky)"/><path d="M0 92 Q80 76 160 86 T400 80 V120 H0 Z" fill="#a9bf9a" opacity=".6"/>
+    <rect x="150" y="30" width="260" height="90" fill="#e4dbcd"/><rect x="146" y="26" width="268" height="6" fill="#b9ab97"/>${win.join('')}
+    <rect x="262" y="72" width="28" height="48" fill="#7d6b5a"/><rect x="265" y="76" width="22" height="42" fill="#8d7a68"/><circle cx="284" cy="99" r="1.6" fill="#d9cdb9"/><rect x="258" y="62" width="36" height="9" rx="1.5" fill="#fbfaf6"/>${vpT(276, 69, '탈의실', { s: 6, w: 700 })}
+    <rect x="0" y="116" width="400" height="134" fill="url(#${g}grd)"/>
+    <ellipse cx="200" cy="200" rx="230" ry="62" fill="url(#${g}trk)"/><ellipse cx="200" cy="198" rx="170" ry="38" fill="#a9bf8a"/>
+    ${[196, 184, 172].map((rx, i) => `<ellipse cx="200" cy="199" rx="${rx + 12}" ry="${44 + i * 0}" fill="none" stroke="#f1e6dc" stroke-opacity=".55" stroke-width="1" transform="scale(1 ${1 + i * .12}) translate(0 ${-i * 21})"/>`).join('')}
+    <path d="M196 232 L200 256 M208 232 L214 256" stroke="#fbfaf6" stroke-width="2.4"/>
+    <g><path d="M30 88 L120 88 L128 104 L22 104 Z" fill="#d9d2c3"/><path d="M22 104 h106" stroke="#b5aa97" stroke-width="2"/><path d="M28 104 V164 M122 104 V164" stroke="#8d8578" stroke-width="2.4"/><rect x="44" y="92" width="60" height="9" rx="1.5" fill="#4d6a86"/>${vpT(74, 99, '2학년 3반', { s: 6.2, c: '#fff', w: 700 })}</g>
+    <g><rect x="296" y="150" width="64" height="6" rx="1.5" fill="#8d6a4e"/><path d="M302 156 V186 M354 156 V186" stroke="#6f523c" stroke-width="3"/><rect x="306" y="130" width="14" height="20" rx="3" fill="#bfe0ef"/><rect x="306" y="136" width="14" height="6" fill="#3f86b5"/>${[326, 334, 342].map(x => `<rect x="${x}" y="142" width="6" height="8" fill="#fbfaf6"/>`).join('')}</g>
+    <g><path d="M214 150 L206 176 M214 150 L222 176 M214 150 V178" stroke="#3b4048" stroke-width="1.6"/><rect x="206" y="140" width="18" height="11" rx="2" fill="#2d333b"/><circle cx="215" cy="145.5" r="3.4" fill="#5b6270"/></g>
+    <g><rect x="46" y="214" width="84" height="6" rx="2" fill="#8d6a4e"/><path d="M52 220 V236 M124 220 V236" stroke="#6f523c" stroke-width="3"/></g>`;
+}
+function vpMapFrame(el, ctx, ZONES) {
+  const g = 'vpm';
+  const F = gpFrame(el, `<g class="pv-world">${vpMapBg(g)}<g class="vpm-glow"></g><g class="vpm-act"></g><g class="vpm-tag"></g><g class="vpm-th">${vpThermo(372, 40, 60, vqTemp(ctx), g)}</g></g>`, '', 'vp-map');
+  const svg = F.svg, fit = el.querySelector('.gp-fit');
+  svg.setAttribute('aria-label', '체육대회 날 운동장. 응원석 천막, 단체 사진 자리, 탈의실 앞, 물 마시는 곳, 계주 출발선, 벤치가 있어요');
+  fit.insertAdjacentHTML('beforeend', `<div class="vpm-hits">${ZONES.map(z => `<button type="button" class="vq-zone vpm-z" data-z="${z.id}" aria-label="${z.n}, 괜찮아요"><span class="vq-zq" hidden></span><i class="vq-fuse" aria-hidden="true"></i></button>`).join('')}</div>`);
+  gpPanel(F, `<div class="vpm-top"><p class="vpm-hint">빨갛게 달아오른 곳을 눌러요</p><p class="vq-left" id="lf"></p></div><div id="th" hidden></div><div class="vq-pan vpm-pan" id="pn" role="dialog" aria-label="어떻게 할까요?" hidden></div>`, 'vpm-pn');
+  // 버튼 자리: 장면(slice)과 같은 비율로 맞춰요
+  const place = () => {
+    const w = fit.clientWidth, h = fit.clientHeight; if (!w || !h) return;
+    const k = Math.max(w / 400, h / 250), ox = (w - 400 * k) / 2, oy = (h - 250 * k) / 2;
+    fit.querySelectorAll('.vpm-z').forEach(b => { const r = VPM_Z[b.dataset.z].r; Object.assign(b.style, { left: ox + r[0] * k + 'px', top: oy + r[1] * k + 'px', width: r[2] * k + 'px', height: r[3] * k + 'px' }); });
+  };
+  place(); if (typeof ResizeObserver === 'function') new ResizeObserver(place).observe(fit);
+  // 사람들: 곳마다 평소 모습과 뜨거울 때 모습
+  const K = VPV.kids, P = (o) => PV.actor(Object.assign({ s: .5, pose: 'idle' }, o));
+  const Z = {
+    cheer: { a: [P({ x: 56, y: 158, look: K[0], pose: 'cheer' }), P({ x: 80, y: 160, flip: true, look: K[1], pose: 'wave' }), P({ x: 102, y: 158, look: VPV.haeun, flip: true })],
+      hot: A => { A[0].pose = 'shout'; A[1].pose = 'point'; A[2].pose = PV.reachTo('stand', A[2], 60, 118); } },
+    photo: { a: [P({ x: 140, y: 146, look: K[2], pose: 'stand' }), P({ x: 156, y: 147, look: K[3] }), P({ x: 188, y: 148, flip: true, look: VPV.jiho, s: .48 })],
+      hot: A => { A[0].pose = PV.reachTo('stand', A[0], 190, 110); A[1].pose = 'arms'; A[2].pose = 'sad'; A[2].gx = 198; A[2].sp = 20; } },
+    door: { a: [P({ x: 276, y: 121, look: VPV.jiho, s: .42 })], hot: A => { A[0].pose = 'sad'; } , extra: [P({ x: 258, y: 123, look: K[4], s: .44 }), P({ x: 294, y: 123, flip: true, look: VPV.junseo, s: .44 })] },
+    water: { a: [P({ x: 312, y: 188, look: VPV.junseo, s: .52 }), P({ x: 338, y: 190, flip: true, look: VPV.jiho, s: .5 })],
+      hot: A => { A[0].pose = PV.POSE.cheer; A[1].pose = PV.reachTo('stand', A[1], 310, 112); } },
+    relay: { a: [P({ x: 188, y: 226, look: VPV.jiho, s: .58, pose: 'stand' }), P({ x: 224, y: 228, flip: true, look: K[5], s: .58 })],
+      hot: A => { A[0].pose = 'sad'; A[1].pose = 'point'; }, extra: [P({ x: 246, y: 230, flip: true, look: K[1], s: .58, pose: 'point' })] },
+    phone: { a: [P({ x: 70, y: 232, look: K[3], s: .58, pose: 'phone' }), P({ x: 98, y: 233, flip: true, look: K[0], s: .58, pose: 'phone' })],
+      hot: A => { A[0].pose = 'cheer'; A[1].pose = 'phone'; } },
+  };
+  const st = {}; ZONES.forEach(z => { st[z.id] = { hot: 0, t0: 0, cool: 0, late: 0, life: 10 }; Z[z.id].base = Z[z.id].a.map(a => ({ pose: a.pose, x: a.x })); });
+  const setHot = (id, on) => {
+    const zz = Z[id];
+    if (on) { zz.hot(zz.a); if (zz.extra) zz.a.push(...zz.extra.filter(e => !zz.a.includes(e))); }
+    else { if (zz.extra) zz.a = zz.a.filter(a => !zz.extra.includes(a)); zz.a.forEach((a, i) => { a.pose = zz.base[i].pose; a.gx = zz.base[i].x; a.sp = 30; }); }
+  };
+  const obs = typeof MutationObserver === 'function' ? new MutationObserver(() => {
+    fit.querySelectorAll('.vpm-z').forEach(b => {
+      const s = st[b.dataset.z], hot = b.classList.contains('hot');
+      if (hot && !s.hot) { s.hot = 1; s.t0 = performance.now(); s.life = (parseFloat(b.style.getPropertyValue('--life')) || 10000) / 1000; setHot(b.dataset.z, true); }
+      if (!hot && s.hot) { s.hot = 0; setHot(b.dataset.z, false); if (b.classList.contains('cool')) s.cool = performance.now(); if (b.classList.contains('late')) s.late = performance.now(); }
+    });
+  }) : null;
+  if (obs) obs.observe(fit.querySelector('.vpm-hits'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  const thObs = typeof MutationObserver === 'function' ? new MutationObserver(() => { svg.querySelector('.vpm-th').innerHTML = vpThermo(372, 40, 60, ctx.state.temp, g); }) : null;
+  if (thObs) thObs.observe(el.querySelector('#th'), { childList: true, subtree: true });
+  let last = 0;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; const now = performance.now();
+    let glow = '', tag = '';
+    const all = [];
+    ZONES.forEach(z => {
+      const s = st[z.id], c = VPM_Z[z.id]; Z[z.id].a.forEach(a => { PV.stepActor(a, dt); all.push(a); });
+      if (s.hot) {
+        const left = Math.max(0, 1 - (now - s.t0) / 1000 / s.life), pulse = 1 + Math.sin(t * 6) * .06;
+        glow += `<ellipse cx="${c.x}" cy="${c.y}" rx="${vpF(c.r[2] * .62 * pulse)}" ry="${vpF(c.r[3] * .5 * pulse)}" fill="url(#${g}hot)"/>`;
+        const L = 18 * 2 * Math.PI;
+        tag += `<g transform="translate(${c.lab[0]} ${c.lab[1]})"><rect x="-30" y="-9" width="60" height="16" rx="4" fill="#2d333b"/>${vpT(0, 2.6, '! ' + z.n, { s: 7, c: '#fff', w: 800 })}<circle cx="38" cy="-1" r="6.5" fill="#fbfaf6"/><circle cx="38" cy="-1" r="5" fill="none" stroke="#c9503f" stroke-width="2.4" stroke-dasharray="${vpF(31.4 * left)} 40" transform="rotate(-90 38 -1)"/></g>`;
+        void L;
+      } else {
+        const ck = s.cool && now - s.cool < 1600, lk = s.late && now - s.late < 1600;
+        if (ck) glow += `<ellipse cx="${c.x}" cy="${c.y}" rx="${c.r[2] * .6}" ry="${c.r[3] * .5}" fill="url(#${g}cool)"/>`;
+        tag += `<g transform="translate(${c.lab[0]} ${c.lab[1]})" opacity="${ck || lk ? 1 : .88}"><rect x="-28" y="-8" width="56" height="14" rx="4" fill="#fbfaf6"/>${vpT(0, 2.4, (ck ? '✓ ' : lk ? '× ' : '') + z.n, { s: 6.4, c: ck ? '#2f6b47' : lk ? '#a33a2e' : '#3b3f46', w: 700 })}</g>`;
+      }
+    });
+    svg.querySelector('.vpm-glow').innerHTML = glow;
+    svg.querySelector('.vpm-act').innerHTML = all.sort((p, q) => p.y - q.y).map(a => PV.drawActor(a, t)).join('');
+    svg.querySelector('.vpm-tag').innerHTML = tag;
+  });
+  return F;
 }

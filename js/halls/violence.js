@@ -800,7 +800,7 @@ function violenceMap(el, done, ctx) {
   const evs = (() => { const a = pickLv(VQ_MAP_EV); return [a[0], ...shuffle(a.slice(1))]; })();
   const LIFE = byLv({ e: 15000, m: 12000, h: 9500 }), GAP = byLv({ e: 5600, m: 4400, h: 3500 });
   let sent = 0, score = 0, over = false, open = null; const wrong = [], miss = new Set(), act = {};
-  const F = elFrame(el, `<div class="el-fit vq-map">
+  const F = typeof vpOn === 'function' && vpOn() ? vpMapFrame(el, ctx, VQ_ZONES) : elFrame(el, `<div class="el-fit vq-map">
       <div class="vq-field">${VQ_ZONES.map(z => `<button class="vq-zone" data-z="${z.id}" aria-label="${z.n}, 괜찮아요"><svg viewBox="0 0 40 40" aria-hidden="true">${z.ic}</svg><b>${z.n}</b><span class="vq-zq"></span><i class="vq-fuse" aria-hidden="true"></i></button>`).join('')}</div>
       <div class="vq-side"><div id="th">${VTHERMO(vqTemp(ctx))}</div><p class="vq-left" id="lf"></p></div>
       <div class="vq-pan" id="pn" role="dialog" aria-label="어떻게 할까요?" hidden></div>
