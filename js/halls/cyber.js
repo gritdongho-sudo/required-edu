@@ -362,6 +362,7 @@ function cyPop(el, done, ctx) {
 
 const CYBER_DC = {
   bg: '#ecfeff', start: 'n1', steps: 5, timer: { e: 20, m: 15, h: 12 },
+  scene: () => (typeof cpOn === 'function' && cpOn() && typeof cdcScene === 'function') ? cdcScene() : null,
   meters: [{ id: 'respect', label: '존중', color: '#0891b2' }, { id: 'check', label: '확인', color: '#8b5cf6' }, { id: 'balance', label: '균형', color: '#f59e0b' }],
   nodes: {
     n1: { who: '반 친구', c: '#0ea5e9', item: 'phone', next: 'n2', text: '체험학습 버스에서 자는 민지 사진을 친구가 찍었어요. "웃기지? 단톡에 올리자"',

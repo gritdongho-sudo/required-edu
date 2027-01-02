@@ -523,3 +523,146 @@ function cpDayScene(el) {
   glow();
   if (typeof MutationObserver === 'function') new MutationObserver(glow).observe(el.querySelector('.cy-tiles'), { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
+
+// ---- 결정의 순간: 다섯 장면 (버스, 가짜 속보, 낯선 DM, 방송부 음악, 새벽 1시 알림). 고른 대로 사람들이 움직여요 ----
+function cdcScene() {
+  let svg = null, LP = null, S = null, last = 0;
+  const phoneAt = (a, scr = '#cfe0f0') => { const h = [a.x + (a.flip ? -1 : 1) * 30 * a.s, a.y - 104 * a.s]; return `<g transform="translate(${gpF(h[0])} ${gpF(h[1])})"><rect x="-4.5" y="-8" width="9" height="15" rx="2" fill="#1b1d22"/><rect x="-3.6" y="-6.8" width="7.2" height="12" rx="1" fill="${scr}"/></g>`; };
+  const bus = () => `<defs><linearGradient id="cdbs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cde3"/><stop offset="1" stop-color="#e6ecdf"/></linearGradient></defs>
+    <rect width="400" height="250" fill="#d8d2c6"/><rect x="0" y="40" width="400" height="80" fill="url(#cdbs)"/>
+    <g class="cdc-pass"></g>${[0, 1, 2, 3].map(i => `<rect x="${i * 100}" y="36" width="12" height="90" fill="#bdb5a8"/>`).join('')}
+    <rect x="0" y="120" width="400" height="10" fill="#bdb5a8"/><path d="M0 196 H400 V250 H0 Z" fill="#7c7f86"/><path d="M0 196 H400" stroke="#62656b" stroke-width="2"/>
+    ${[60, 250].map(x => `<g><rect x="${x}" y="118" width="16" height="76" rx="6" fill="#4d6a86"/><rect x="${x + 10}" y="166" width="90" height="16" rx="5" fill="#5d7a96"/><rect x="${x + 10}" y="180" width="8" height="16" fill="#3a3f48"/></g>`).join('')}`;
+  const room = (night) => `<defs><linearGradient id="cdrw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e1d4"/><stop offset="1" stop-color="#d8ccbb"/></linearGradient></defs>
+    <rect width="400" height="250" fill="url(#cdrw)"/><rect x="248" y="26" width="96" height="74" rx="2" fill="#7a6350"/><rect x="252" y="30" width="88" height="66" fill="${night ? '#1c2740' : '#bfd6e2'}"/><path d="M296 30 V96 M252 63 H340" stroke="#7a6350" stroke-width="3"/>
+    ${night ? '<circle cx="320" cy="46" r="6" fill="#eeeacb"/>' : ''}<rect x="30" y="96" width="120" height="6" rx="2" fill="#a68a72"/>${[40, 60, 82, 104, 124].map((x, i) => `<rect x="${x}" y="${78 + (i % 2) * 4}" width="13" height="${18 - (i % 2) * 4}" rx="1.5" fill="${['#c9a45c', '#7fa3c2', '#d98b6a', '#9cb88a', '#b98fb0'][i]}"/>`).join('')}
+    <path d="M0 196 H400 V250 H0 Z" fill="#b89c80"/><path d="M0 196 H400" stroke="#9e8368" stroke-width="2"/>
+    <g><rect x="260" y="150" width="120" height="8" rx="2" fill="#8d6a4e"/><rect x="266" y="158" width="6" height="40" fill="#6f523c"/><rect x="368" y="158" width="6" height="40" fill="#6f523c"/></g>`;
+  const studio = () => `<rect width="400" height="250" fill="#d9d2c6"/><rect x="20" y="30" width="84" height="6" fill="#8a7a68"/><rect x="26" y="8" width="10" height="22" fill="#4d6a86"/><rect x="40" y="12" width="8" height="18" fill="#b0734e"/>
+    <rect x="200" y="40" width="160" height="100" rx="6" fill="#1b1d22"/><rect x="206" y="46" width="148" height="88" rx="2" fill="#20242b"/>
+    <rect x="212" y="52" width="136" height="48" fill="#a9cde3"/><path d="M212 86 Q260 78 348 84 V100 H212 Z" fill="#9bbd7f"/><rect x="250" y="66" width="60" height="22" fill="#e7ddd0"/>
+    <rect x="212" y="106" width="136" height="10" rx="2" fill="#3a3f48"/><rect class="cdc-mus" x="212" y="120" width="136" height="10" rx="2" fill="#3a3f48"/>${cpT(214, 114, '영상', { s: 6.4, c: '#d8dbe0', w: 700, a: 'start' })}${cpT(214, 128, '음악', { s: 6.4, c: '#d8dbe0', w: 700, a: 'start' })}
+    <path d="M270 140 L266 154 H294 L290 140 Z" fill="#2d2f34"/><path d="M0 196 H400 V250 H0 Z" fill="#8a6a4e"/><rect x="150" y="160" width="250" height="8" fill="#6f523c"/>`;
+  const bed = `<g><rect x="20" y="150" width="170" height="40" rx="6" fill="#6f7d8e"/><rect x="20" y="138" width="40" height="22" rx="6" fill="#eef0f3"/><rect x="60" y="146" width="130" height="24" rx="6" fill="#8ea0b4"/><rect x="14" y="120" width="10" height="76" fill="#5d4a3a"/></g>`;
+  const note = (x, y, txt, col = '#2f6b47') => () => `<g><rect x="${x - 64}" y="${y - 12}" width="128" height="18" rx="4" fill="#fbfaf7" opacity=".95"/>${cpT(x, y + 1, txt, { s: 8, c: col, w: 700 })}</g>`;
+  const talk = (a, txt, col = '#2f6b47') => () => {
+    if (a.x > 392) return '';
+    const w = [...txt].length * 7.4 + 16, hy = a.y - 168 * a.s, x = Math.min(400 - w / 2 - 4, Math.max(w / 2 + 4, a.x)), y = hy - 14, tx = Math.min(x + w / 2 - 8, Math.max(x - w / 2 + 8, a.x));
+    return `<g><path d="M${gpF(x - w / 2)} ${gpF(y - 10)} H${gpF(x + w / 2)} V${gpF(y + 8)} H${gpF(tx + 4)} L${gpF(tx)} ${gpF(y + 14)} L${gpF(tx - 4)} ${gpF(y + 8)} H${gpF(x - w / 2)} Z" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/>${cpT(x, y + 2, txt, { s: 8.4, c: col, w: 700 })}</g>`;
+  };
+  const flies = (x, y, col, ico) => t => [0, 1, 2, 3, 4].map(i => { const p = (t * .5 + i / 5) % 1, dx = (i % 2 ? 1 : -1) * (30 + i * 18) * p; return `<g transform="translate(${gpF(x + dx)} ${gpF(y - p * 70)})" opacity="${gpF(1 - p)}"><rect x="-9" y="-7" width="18" height="14" rx="3" fill="${col}"/>${cpT(0, 3, ico, { s: 8, c: '#fff', w: 800 })}</g>`; }).join('');
+  const glow = (a, col) => t => `<circle cx="${gpF(a.x + 26 * a.s * (a.flip ? -1 : 1))}" cy="${gpF(a.y - 104 * a.s)}" r="${gpF((20 + Math.sin(t * 6) * 3) * a.s)}" fill="${col}" opacity=".35"/>`;
+  const SIT = Object.assign({}, PV.POSE.sit, { chair: false });
+  const BG = { bus, room: () => room(false), dm: () => room(true), studio, night: () => room(true) + bed };
+  const SETS = {
+    n1: { bg: 'bus', aria: '체험학습 버스 안. 민지는 자고 있고, 친구가 휴대폰을 들어 사진을 찍으려 해요', a: { mj: { x: 112, y: 190, s: .78, pose: SIT, look: Object.assign({ sleep: true }, CPV.jiu) }, fr: { x: 300, y: 190, s: .78, flip: true, pose: PV.reachTo(SIT, { x: 300, y: 190, s: .78, flip: true }, 250, 112), look: CPV.minsu }, me: { x: 350, y: 238, s: .82, flip: true, pose: 'idle', look: CPV.me } }, ph: 'fr' },
+    n2: { bg: 'room', aria: '내 방. 휴대폰에 출처 없는 휴교 속보가 떠 있어요', a: { me: { x: 190, y: 236, s: .84, pose: 'phone', look: CPV.me } }, ph: 'me', post: true },
+    n3: { bg: 'dm', aria: '밤, 내 방. 모르는 사람의 메시지가 휴대폰에 와 있어요', a: { me: { x: 200, y: 236, s: .84, pose: 'phone', look: CPV.me } }, ph: 'me', dm: true },
+    n4: { bg: 'studio', aria: '방송부실. 모니터에 학교 소개 영상 편집 화면이 열려 있어요', a: { me: { x: 130, y: 236, s: .84, pose: PV.reachTo('stand', { x: 130, y: 236, s: .84 }, 214, 150), look: CPV.me }, ga: { x: 60, y: 236, s: .8, pose: 'arms', look: CPV.ga } } },
+    n5: { bg: 'night', aria: '새벽 1시, 침대 위. 휴대폰에 게임 알림이 빛나요', a: { me: { x: 120, y: 166, s: .7, pose: SIT, look: CPV.me } }, ph: 'me', buzz: true },
+  };
+  const build = id => {
+    const st = SETS[id] || SETS.n1;
+    svg.innerHTML = `<g class="pv-world">${BG[st.bg]()}<g class="cdc-act"></g><g class="cdc-over"></g><g class="cdc-fx"></g></g><rect class="cdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
+    S = { id, st, a: {}, dim: 0, gdim: 0, fx: null, ph: st.ph || '', scr: '#cfe0f0', over: null };
+    Object.entries(st.a).forEach(([k, o]) => { S.a[k] = PV.actor(Object.assign({}, o)); });
+    if (st.post) S.over = () => `<g transform="translate(236 70)"><rect x="0" y="0" width="128" height="58" rx="8" fill="#fff"/><circle cx="12" cy="12" r="5" fill="#c9675c"/>${cpT(22, 14.6, '@소식왕 · 공유 3천', { s: 6.4, c: '#6b7280', a: 'start' })}${cpT(8, 32, '[속보] 내일 휴교', { s: 9, c: '#a33a2e', w: 800, a: 'start' })}${cpT(8, 48, '출처: 없음', { s: 7, c: '#8a8f96', a: 'start' })}<path d="M0 44 L-14 60 L12 52 Z" fill="#fff"/></g>`;
+    if (st.dm) S.over = () => `<g transform="translate(236 64)"><rect x="0" y="0" width="140" height="64" rx="8" fill="#fff"/>${cpT(8, 14, '모르는 사람 · 방금', { s: 6.4, c: '#a33a2e', w: 700, a: 'start' })}${cpT(8, 30, '얼굴 사진이랑 학교', { s: 8, w: 700, a: 'start' })}${cpT(8, 43, '알려 주면 선물 줄게', { s: 8, w: 700, a: 'start' })}${cpT(8, 56, '부모님께는 비밀', { s: 7, c: '#a33a2e', w: 700, a: 'start' })}<path d="M0 46 L-16 62 L10 54 Z" fill="#fff"/></g>`;
+    if (st.buzz) S.fx = t => glow(S.a.me, '#bcd9ff')(t) + `<g transform="translate(300 60)"><rect x="-44" y="-12" width="88" height="22" rx="6" fill="#1b1d22"/>${cpT(0, 3, '새벽 1:00', { s: 9, c: '#fff', w: 800 })}</g>`;
+    svg.setAttribute('aria-label', st.aria);
+  };
+  const render = (t, dt) => {
+    const order = Object.values(S.a).sort((p, q) => p.y - q.y);
+    order.forEach(a => PV.stepActor(a, dt));
+    svg.querySelector('.cdc-act').innerHTML = order.map(a => PV.drawActor(a, t) + (S.ph && a === S.a[S.ph] ? phoneAt(a, S.scr) : '')).join('');
+    const ps = svg.querySelector('.cdc-pass'); if (ps) ps.innerHTML = [0, 1, 2].map(i => { const x = 420 - ((t * 60 + i * 150) % 480); return `<g transform="translate(${gpF(x)} 98)"><circle r="14" fill="#8fb27a"/><rect x="-2" y="8" width="4" height="14" fill="#6f5a44"/></g>`; }).join('');
+    svg.querySelector('.cdc-over').innerHTML = S.over ? S.over(t) : '';
+    S.dim += (S.gdim - S.dim) * Math.min(1, dt * 2); svg.querySelector('.cdc-dim').setAttribute('opacity', gpF(S.dim));
+    svg.querySelector('.cdc-fx').innerHTML = S.fx ? S.fx(t) : '';
+  };
+  return {
+    mount(el) { svg = el; },
+    show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
+    react(id, c) {
+      const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
+      if (id === 'n1') {
+        if (good) { me.pose = PV.reachTo('stand', me, me.x - 40, me.y - 120 * me.s); S.fx = talk(me, '"민지가 싫어할 거야"'); later(svg, 1000, () => { a.fr.pose = SIT; S.ph = ''; S.fx = note(230, 30, '친구가 사진을 지웠어요'); }); }
+        else if (bad) { S.fx = t => `<rect width="400" height="250" fill="#fff" opacity="${gpF(Math.max(0, .6 - (t % 1.4)))}"/>` + flies(250, 110, '#c9503f', '↗')(t); me.pose = 'cheer'; later(svg, 1400, () => { S.fx = note(210, 30, '사진이 다른 반까지 퍼졌어요', '#a33a2e'); a.mj.look = Object.assign({}, a.mj.look, { sleep: false }); a.mj.pose = 'sad'; }); }
+        else { me.pose = 'hip'; S.fx = t => flies(250, 110, '#c9852c', '↗')(t) + note(210, 30, '사진이 단톡에 올라갔어요', '#8a5a0b')(); }
+      }
+      if (id === 'n2') {
+        if (good) { S.scr = '#e3f1e6'; S.over = () => `<g transform="translate(236 70)"><rect x="0" y="0" width="128" height="50" rx="8" fill="#eef5ef"/>${cpT(8, 16, '가상중학교 공지', { s: 7, c: '#2f6b47', w: 700, a: 'start' })}${cpT(8, 36, '내일 정상 수업', { s: 9, c: '#1f4d33', w: 800, a: 'start' })}</g>`; later(svg, 900, () => { me.pose = 'stand'; S.fx = note(200, 30, '가짜였어요. 공유하지 않았어요'); }); }
+        else if (bad) { S.fx = flies(230, 130, '#c9503f', '↗'); later(svg, 1400, () => { S.fx = t => flies(230, 130, '#c9503f', '↗')(t) + note(200, 30, '반 친구 절반이 헷갈렸어요', '#a33a2e')(); }); }
+        else { me.pose = 'sit'; Object.assign(me, { pose: SIT, gy: 206 }); S.fx = note(200, 30, '다음 날 숙제 검사를 받았어요', '#8a5a0b'); }
+      }
+      if (id === 'n3') {
+        if (good) { S.over = () => `<g transform="translate(236 64)"><rect width="140" height="40" rx="8" fill="#fbefec"/>${cpT(70, 24, '차단 · 신고 완료', { s: 9, c: '#a33a2e', w: 800 })}</g>`; later(svg, 700, () => { a.mom = PV.actor({ x: 440, y: 238, s: .86, flip: true, pose: 'idle', look: CPV.senior, gx: 300, sp: 120, then: m => { m.pose = 'point'; me.flip = false; me.pose = PV.reachTo('stand', me, 250, 150); S.fx = note(200, 30, '어른이 신고를 도와줬어요'); } }); }); }
+        else if (bad) { S.fx = flies(230, 130, '#c9503f', '사진'); S.gdim = .25; later(svg, 1300, () => { me.pose = 'sad'; S.over = () => `<g transform="translate(236 64)"><rect width="140" height="40" rx="8" fill="#fff"/>${cpT(8, 18, '모르는 사람', { s: 6.4, c: '#a33a2e', w: 700, a: 'start' })}${cpT(8, 32, '사진 더 보내. 안 그러면...', { s: 8, w: 700, a: 'start' })}</g>`; }); }
+        else { me.pose = 'think'; S.fx = note(200, 30, '그 사람이 학교 앞에 올 수 있어요', '#8a5a0b'); }
+      }
+      if (id === 'n4') {
+        const mus = svg.querySelector('.cdc-mus');
+        if (good) { if (mus) mus.setAttribute('fill', '#2f6b47'); S.fx = t => `${Array.from({ length: 16 }, (_, i) => `<rect x="${gpF(250 + i * 6)}" y="${gpF(125 - (3 + Math.abs(Math.sin(t * 6 + i)) * 4))}" width="3" height="${gpF(6 + Math.abs(Math.sin(t * 6 + i)) * 8)}" fill="#e3f1e6"/>`).join('')}` + note(200, 30, '공유 음원 · 출처 적음')(); a.ga.pose = 'cheer'; }
+        else if (bad) { if (mus) mus.setAttribute('fill', '#a33a2e'); S.fx = flies(280, 120, '#c9503f', '↓'); later(svg, 1300, () => { S.fx = t => flies(280, 120, '#c9503f', '↓')(t) + note(200, 30, '불법 공유 경고를 받았어요', '#a33a2e')(); a.ga.pose = 'sad'; }); }
+        else { if (mus) mus.setAttribute('fill', '#c9852c'); S.fx = note(200, 30, '저작권 알림으로 소리가 꺼졌어요', '#8a5a0b'); }
+      }
+      if (id === 'n5') {
+        if (good) { S.fx = null; Object.assign(me, { pose: 'stand', gx: 330, gy: 236, gs: .84, sp: 90, then: m => { S.ph = ''; m.pose = PV.reachTo('stand', m, 372, 150); later(svg, 700, () => { S.gdim = .45; Object.assign(m, { flip: true, gx: 110, gy: 170, gs: .7, then: n => { n.pose = { hip: [0, -20], tilt: 80, head: 84, nf: [60, -8], ff: [56, -6], nh: [20, -30], fh: [16, -30] }; n.look = Object.assign({}, n.look, { sleep: true }); S.fx = note(200, 30, '휴대폰은 방 밖에서 충전해요'); } }); }); } }); }
+        else if (bad) { S.gdim = .3; S.fx = t => glow(me, '#e24b3c')(t) + `<g transform="translate(300 60)"><rect x="-44" y="-12" width="88" height="22" rx="6" fill="#a33a2e"/>${cpT(0, 3, '새벽 4:00', { s: 9, c: '#fff', w: 800 })}</g>`; later(svg, 1500, () => { me.pose = 'bend'; }); }
+        else { S.fx = t => glow(me, '#f2b84a')(t) + `<g transform="translate(300 60)"><rect x="-44" y="-12" width="88" height="22" rx="6" fill="#8a5a0b"/>${cpT(0, 3, '새벽 2:30', { s: 9, c: '#fff', w: 800 })}</g>` + note(200, 100, '한 판이 세 판이 됐어요', '#8a5a0b')(); }
+      }
+    },
+  };
+}
+
+// ---- 첫 화면 움직이는 그림: 디지털 시민 수사대. 사건 네 건이 차례로 켜지고, 그 사건을 푸는 행동이 움직여요 ----
+if (typeof HERO === 'object') HERO.cyber = cover => {
+  if (!cover || typeof PV !== 'object' || !HERO.mount) return;
+  const Z = [['지키기', '올리기 전에 얼굴을 가려요'], ['가려내기', '공식 출처로 확인해요'], ['만들기', '허락과 출처를 적어요'], ['조절하기', '밤엔 휴대폰을 방 밖에']];
+  const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="디지털 시민 수사대. 학생이 휴대폰을 들고 있고, 옆에서 사진 지키기, 가짜 가려내기, 출처 적기, 휴대폰 멀리 두기가 차례로 움직여요">
+    <defs><linearGradient id="cph0w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e1d4"/><stop offset="1" stop-color="#d8ccbb"/></linearGradient><radialGradient id="cph0g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".6"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="250" fill="url(#cph0w)"/><rect x="20" y="30" width="92" height="70" rx="2" fill="#7a6350"/><rect class="sky" x="24" y="34" width="84" height="62" fill="#bfd6e2"/><path d="M66 34 V96 M24 65 H108" stroke="#7a6350" stroke-width="3"/>
+    <path d="M0 214 H400 V250 H0 Z" fill="#b89c80"/><path d="M0 214 H400" stroke="#9e8368" stroke-width="2"/>
+    <g class="who"></g><g class="vig"></g><g class="lab"></g></svg>`;
+  HERO.mount(cover, { svg, title: '디지털 시민 수사대, 사건 네 건', sub: '사진과 계정을 지키고, 가짜를 가려내고, 허락받아 만들고, 화면 시간을 조절해요', period: 16, still: .3, tick(s, k) {
+    const zi = Math.min(3, Math.floor(k * 4)), ph = (k * 4) % 1;
+    const me = { x: 110, y: 230, s: 1, flip: false };
+    const pose = zi === 3 && ph > .5 ? PV.reachTo('stand', me, 60, 150) : 'phone';
+    s.querySelector('.sky').setAttribute('fill', zi === 3 ? '#1c2740' : '#bfd6e2');
+    s.querySelector('.who').innerHTML = `<ellipse cx="${gpF(me.x + 28)}" cy="${gpF(me.y - 104)}" rx="40" ry="32" fill="url(#cph0g)" opacity="${zi === 3 && ph > .5 ? 0 : 1}"/>` + PV.person(pose, Object.assign({ x: me.x, y: me.y, scale: me.s }, CPV.me));
+    let v = '';
+    const card = (inner) => `<g transform="translate(160 66)"><rect x="0" y="0" width="120" height="110" rx="8" fill="#fff"/><rect x=".5" y=".5" width="119" height="109" rx="7.5" fill="none" stroke="#d6d2ca"/>${inner}</g>`;
+    if (zi === 0) v = card(`<rect x="8" y="8" width="104" height="70" fill="#a9cde3"/><path d="M8 60 Q50 52 112 56 V78 H8 Z" fill="#9bbd7f"/>${[30, 60, 90].map((x, i) => `<circle cx="${x}" cy="48" r="9" fill="#e6bb9a"/><rect x="${x - 9}" y="57" width="18" height="21" rx="4" fill="${['#8a5a64', '#5d7d68', '#7a6b94'][i]}"/>`).join('')}${ph > .4 ? cpMosaic(51, 38, 18, 18) : `<rect x="50" y="37" width="20" height="20" fill="none" stroke="#c9852c" stroke-width="1.6" stroke-dasharray="3 2"/>`}${cpT(60, 96, ph > .4 ? '✓ 허락 없는 얼굴 가림' : '올리기 전 3초', { s: 8, c: ph > .4 ? '#2f6b47' : '#3b3f46', w: 700 })}`);
+    if (zi === 1) v = card(`<svg x="8" y="8" width="104" height="70" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${cpFakeMedia('vote').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg><g transform="translate(${gpF(44 + Math.sin(ph * 6) * 14)} 34)"><circle r="14" fill="#fff" fill-opacity=".25" stroke="#fbfaf7" stroke-width="2"/><path d="M10 10 l10 10" stroke="#fbfaf7" stroke-width="3" stroke-linecap="round"/></g><rect x="8" y="84" width="104" height="16" rx="3" fill="${ph > .5 ? '#eef5ef' : '#f4f1ec'}"/>${cpT(60, 95.6, ph > .5 ? '공식 채널: 이런 말 없음' : '출처 찾는 중', { s: 7.4, c: ph > .5 ? '#2f6b47' : '#6b6f76', w: 700 })}`);
+    if (zi === 2) v = card(`<rect x="8" y="8" width="104" height="52" fill="#20242b"/><rect x="12" y="12" width="96" height="36" fill="#a9cde3"/><path d="M12 40 Q50 34 108 38 V48 H12 Z" fill="#9bbd7f"/>${[0, 1, 2].map(i => `<rect x="${12 + i * 33}" y="52" width="30" height="5" rx="1.5" fill="${ph > i / 3 ? '#5fa57a' : '#3a3f48'}"/>`).join('')}${cpT(12, 74, '음악: 자유 이용 · 출처', { s: 6.6, c: ph > .34 ? '#23262c' : '#c9c5bd', w: 700, a: 'start' })}${cpT(12, 86, '사진: 내가 찍음', { s: 6.6, c: ph > .67 ? '#23262c' : '#c9c5bd', w: 700, a: 'start' })}${cpT(12, 98, '그림: 친구(허락받음)', { s: 6.6, c: ph > .9 ? '#23262c' : '#c9c5bd', w: 700, a: 'start' })}`);
+    if (zi === 3) v = card(`<rect x="8" y="8" width="104" height="70" fill="#2b3650"/><circle cx="90" cy="24" r="7" fill="#eeeacb"/><rect x="30" y="40" width="36" height="38" fill="#8a7461"/><circle cx="60" cy="60" r="1.6" fill="#e0d9cc"/><g transform="translate(${gpF(ph > .5 ? 84 : 52)} 74)"><rect x="-6" y="-3" width="12" height="4" rx="1" fill="#1b1d22"/><path d="M6 -1 h6" stroke="#5d6168" stroke-width="1.4"/></g>${cpT(60, 96, ph > .5 ? '방 밖에서 충전해요' : '새벽 1시 알림', { s: 8, c: ph > .5 ? '#2f6b47' : '#a33a2e', w: 700 })}`);
+    s.querySelector('.vig').innerHTML = v;
+    s.querySelector('.lab').innerHTML = Z.map(([n, t], i) => { const on = i === zi; return `<g transform="translate(292 ${52 + i * 40})" opacity="${on ? 1 : .5}"><rect x="0" y="0" width="100" height="32" rx="6" fill="${on ? '#1b1d22' : '#fbfaf7'}"/>${cpT(10, 14, `사건 ${i + 1} · ${n}`, { s: 8, c: on ? '#fff' : '#23262c', w: 800, a: 'start' })}${cpT(10, 26, t, { s: 6.2, c: on ? '#d8dbe0' : '#6b6f76', w: 600, a: 'start' })}</g>`; }).join('');
+  } });
+};
+
+// ---- 스테이지 그림 ----
+function cpQuestPro(id) {
+  const wrap = (inner, label) => `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${inner}</svg>`;
+  if (id === 'q1') {
+    const g = 'cpq1', b = cpPostArt(g, '가상중학교');
+    const kid = (x, lk, pose) => PV.person(PV.POSE[pose], Object.assign({ x, y: 236, scale: .74 }, lk));
+    return wrap(`${b}${kid(120, CPV.kids[0], 'stand')}${kid(200, CPV.kids[1], 'wave')}${kid(280, CPV.kids[2], 'hip')}${cpMosaic(272, 118, 18, 20, '가림')}
+      <g transform="translate(340 190)"><rect x="-16" y="-8" width="32" height="26" rx="4" fill="#2d333b"/><path d="M-9 -8 V-16 A9 9 0 0 1 9 -16 V-8" stroke="#2d333b" stroke-width="4" fill="none"/><circle cx="0" cy="4" r="3" fill="#fbfaf7"/></g>`, '사건 1: 단체 사진 속 얼굴을 가리고 계정을 잠그는 모습');
+  }
+  if (id === 'q2') {
+    const scr = `<rect x="${GP_SCR.x}" y="18" width="${GP_SCR.w}" height="250" fill="#eef0f3"/><svg x="${GP_SCR.x + 8}" y="44" width="${GP_SCR.w - 16}" height="84" viewBox="0 0 160 90">${cpFakeMedia('ad').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg>${cpT(GP_SCR.x + 10, 146, '"이 앱 깔면 1만 원"', { s: 8, w: 700, a: 'start' })}<rect x="${GP_SCR.x + 10}" y="160" width="${GP_SCR.w - 20}" height="22" rx="4" fill="#fbefec"/>${cpT(200, 175, '공식 채널: 이런 광고 없음', { s: 7.6, c: '#a33a2e', w: 700 })}`;
+    return wrap(gpPhoneScene('cpq2', scr, { bg: '#eef0f3' }) + `<g transform="translate(236 84)"><circle r="26" fill="#fff" fill-opacity=".2" stroke="#fbfaf7" stroke-width="3"/><path d="M18 18 l18 18" stroke="#3b3f46" stroke-width="6" stroke-linecap="round"/></g>`, '사건 2: 휴대폰 속 광고 영상을 돋보기로 살피는 모습');
+  }
+  if (id === 'q3') {
+    return wrap(`<rect width="400" height="250" fill="#d9d2c6"/><rect x="110" y="30" width="180" height="116" rx="6" fill="#1b1d22"/><rect x="116" y="36" width="168" height="104" rx="2" fill="#20242b"/><rect x="122" y="42" width="156" height="58" fill="#a9cde3"/><path d="M122 86 Q180 78 278 84 V100 H122 Z" fill="#9bbd7f"/><rect x="170" y="58" width="60" height="24" fill="#e7ddd0"/>
+      ${['#5fa57a', '#5fa57a', '#c9852c'].map((c, i) => `<rect x="122" y="${106 + i * 10}" width="${156 - i * 30}" height="7" rx="2" fill="${c}"/>`).join('')}<path d="M190 146 L186 160 H214 L210 146 Z" fill="#2d2f34"/>
+      <path d="M0 196 H400 V250 H0 Z" fill="#8a6a4e"/>${PV.person(PV.reachTo('stand', { x: 80, y: 240, s: .84 }, 130, 150), Object.assign({ x: 80, y: 240, scale: .84 }, CPV.me))}${PV.person(PV.POSE.point, Object.assign({ x: 330, y: 240, scale: .82, flip: true }, CPV.ga))}`, '사건 3: 방송부실 모니터로 영상을 편집하는 모습');
+  }
+  return wrap(`<rect width="400" height="250" fill="#e3d8c6"/><rect x="248" y="26" width="96" height="74" rx="2" fill="#7a6350"/><rect x="252" y="30" width="88" height="66" fill="#1c2740"/><circle cx="320" cy="46" r="6" fill="#eeeacb"/><path d="M296 30 V96 M252 63 H340" stroke="#7a6350" stroke-width="3"/>
+    <path d="M0 196 H400 V250 H0 Z" fill="#b89c80"/><g><rect x="20" y="150" width="170" height="40" rx="6" fill="#6f7d8e"/><rect x="20" y="138" width="40" height="22" rx="6" fill="#eef0f3"/><rect x="60" y="146" width="130" height="24" rx="6" fill="#8ea0b4"/></g>
+    <rect x="360" y="90" width="40" height="110" fill="#8a7461"/><circle cx="366" cy="150" r="2" fill="#e0d9cc"/>
+    ${PV.person(PV.reachTo('stand', { x: 300, y: 238, s: .84 }, 368, 150), Object.assign({ x: 300, y: 238, scale: .84 }, CPV.me))}<g transform="translate(372 148)"><rect x="-5" y="-8" width="10" height="16" rx="2" fill="#1b1d22"/></g>
+    <rect width="400" height="250" fill="#0d1424" opacity=".25"/>`, '사건 4: 새벽에 휴대폰을 방 밖에 두는 모습');
+}
+if (typeof HALLS === 'object') { const H = HALLS.find(h => h.id === 'cyber'); if (H) H.questArtPro = id => cpQuestPro(id); }
