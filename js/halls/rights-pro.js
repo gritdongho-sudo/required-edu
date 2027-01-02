@@ -306,23 +306,23 @@ function rpMeetFrame(el, left) {
   const kids = K.map((lk, i) => { const s = seat(i); return PV.actor({ x: s.x, y: s.y, s: s.s, pose: Object.assign({}, RSIT), look: lk }); });
   const me = PV.actor({ x: 86, y: 240, s: .86, pose: PV.reachTo('stand', { x: 86, y: 240, s: .86 }, 136, 100), look: RPV.me });
   const notes = []; let fx = null, last = 0, seen = '';
-  const drawQ = () => { const L = rpWrap(q.textContent, 15); $('.rpm-q').innerHTML = L.map((l, i) => rpT(200, 86 + i * 12 - (L.length - 1) * 6, l, { s: 8.6, c: '#eef3ee', w: 700 })).join(''); };
+  const drawQ = () => { const L = rpWrap(q.textContent, 15); $('.rpm-q').innerHTML = `<rect x="128" y="68" width="144" height="52" fill="#35504a"/>` + L.map((l, i) => rpT(200, 86 + i * 12 - (L.length - 1) * 6, l, { s: 8.6, c: '#eef3ee', w: 700 })).join(''); };
   const drawNotes = () => { $('.rpm-notes').innerHTML = notes.map((n, i) => { const L = rpWrap(n.t, 7).slice(0, 3); return `<g transform="rotate(${[-3, 2, -1][i % 3]} 47 ${98 + i * 22})"><rect x="21" y="${84 + i * 22}" width="52" height="${8 + L.length * 7}" fill="${n.ok ? '#f6efc4' : '#f3e3e6'}"/>${L.map((l, k) => rpT(47, 91 + i * 22 + k * 7, l, { s: 5.4, w: 700 })).join('')}</g>`; }).join(''); };
   const react = () => {
     const bs = [...nt.querySelectorAll('.r-note')]; if (!bs.length || !bs[0].disabled) return;
     const miss = bs.find(b => b.classList.contains('miss')), ok = !miss, pick = miss || bs.find(b => b.classList.contains('right'));
     if (!pick || notes.some(n => n.q === q.textContent)) return;
     notes.push({ q: q.textContent, t: pick.textContent, ok }); drawNotes();
-    me.pose = ok ? PV.reachTo('stand', me, 60, 110) : 'think';
-    if (ok) { [0, 2, 3].forEach((k, j) => later(svg, 200 + j * 180, () => { kids[k].pose = Object.assign({}, RSIT, { nh: [14, -168] }); })); fx = rpBub(PV.floorX(.62, D), 40, ['"좋아, 그렇게 하자"'], { s: 7.6, c: '#2f6b47', tx: kids[2].x, ty: kids[2].y - 130 * kids[2].s }); }
-    else { kids[1].pose = Object.assign({}, RSIT, { head: 30, tilt: 14 }); kids[3].pose = Object.assign({}, RSIT, { head: -10, nh: [20, -120] }); fx = rpBub(PV.floorX(.9, D), 40, ['"내 의견은요?"'], { s: 7.6, c: '#a33a2e', tx: kids[3].x, ty: kids[3].y - 130 * kids[3].s }); }
+    if (ok) { me.flip = true; me.pose = PV.reachTo('stand', me, 62, 112); } else { me.flip = false; me.pose = 'think'; }
+    if (ok) { [0, 2, 3].forEach((k, j) => later(svg, 200 + j * 180, () => { kids[k].pose = Object.assign({}, RSIT, { nh: [14, -168] }); })); fx = rpBub(336, 66, ['"좋아, 그렇게 하자"'], { s: 7.6, c: '#2f6b47', tx: kids[3].x + 4, ty: kids[3].y - 128 * kids[3].s }); }
+    else { kids[1].pose = Object.assign({}, RSIT, { head: 30, tilt: 14 }); kids[3].pose = Object.assign({}, RSIT, { head: -10, nh: [20, -120] }); fx = rpBub(336, 66, ['"내 의견은요?"'], { s: 7.6, c: '#a33a2e', tx: kids[3].x + 4, ty: kids[3].y - 128 * kids[3].s }); }
   };
   const sync = () => {
     const k = q.textContent + '|' + [...nt.querySelectorAll('.r-note')].map(b => b.className + b.disabled).join(',');
     if (k === seen) return; seen = k;
     drawQ();
     const bs = nt.querySelectorAll('.r-note');
-    if (bs.length && !bs[0].disabled) { fx = null; me.pose = PV.reachTo('stand', me, 136, 100); kids.forEach((a, i) => { a.pose = Object.assign({}, RSIT, { head: i % 2 ? -4 : 4 }); }); }
+    if (bs.length && !bs[0].disabled) { fx = null; me.flip = false; me.pose = PV.reachTo('stand', me, 136, 100); kids.forEach((a, i) => { a.pose = Object.assign({}, RSIT, { head: i % 2 ? -4 : 4 }); }); }
     else react();
   };
   if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(P, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'disabled'] });
