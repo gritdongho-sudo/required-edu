@@ -50,7 +50,7 @@ const elDesk = (x0, x1, y, o = {}) => `<g><rect x="${x0}" y="${y}" width="${x1 -
 function elRollBook(x, y, w, rows, o = {}) {
   const h = 14 + rows.length * 11;
   return `<g transform="translate(${elF(x)} ${elF(y)})${o.rot ? ` rotate(${o.rot})` : ''}"><rect x="2" y="3" width="${w}" height="${h}" rx="2" fill="#1f160e" opacity=".16"/><rect width="${w}" height="${h}" rx="2" fill="#fbfaf6"/><path d="M${w / 2} 0 V${h}" stroke="#d8d1c3"/>
-    ${elT(w / 2, 9.6, o.title || '선거인명부', { s: 6.4, w: 800 })}${rows.map(([n, sg, hi], i) => `<g>${hi ? `<rect x="3" y="${13 + i * 11}" width="${w - 6}" height="10" fill="#f4e3a4"/>` : ''}${elT(8, 20.5 + i * 11, n, { s: 6, a: 'start', c: '#2a2d33' })}${sg ? `<path d="M${w - 30} ${20 + i * 11} q4 -6 7 0 t7 -1 t6 0" stroke="#3f5f8a" stroke-width="1" fill="none"/>` : ''}</g>`).join('')}</g>`;
+    ${elT(w / 2, 9.6, o.title || '선거인명부', { s: 6.4, w: 800 })}${rows.map(([n, sg, hi], i) => `<g>${hi ? `<rect x="3" y="${13 + i * 11}" width="${w - 6}" height="10" fill="#f4e3a4"/>` : ''}${elT(8, 20.5 + i * 11, n, { s: 6, a: 'start', c: '#2a2d33' })}${sg ? `<path d="M${elF(w * .66)} ${20 + i * 11} q3 -5 5 0 t5 -1 t4 0" stroke="#3f5f8a" stroke-width="1" fill="none"/>` : ''}</g>`).join('')}</g>`;
 }
 // 투표지 한 장(앞모습). marks: [{k, t}] t: stamp|smudge|line|pen
 function elBallot(x, y, s, marks = [], o = {}) {
@@ -77,27 +77,28 @@ function elTapTo(svg, root, attr, sel) {
 // ---- 1-1. 원칙 도장: 선관위 회의실 스크린에 장면이 뜨고, 책상 위 도장이 날아가 찍혀요 ----
 const EL_PR = { bo: ['보통', '#b5683c'], pe: ['평등', '#3f7391'], jk: ['직접', '#4f8060'], bi: ['비밀', '#6d5f8e'] };
 function elVig(ic, t = 0) {
-  const G = 90, K = ELV.kids, st = (pose, x, s, look, o = {}) => elP(pose, Object.assign({ x, y: G, scale: s }, look, o));
-  const wall = `<rect width="272" height="96" fill="#efe8dc"/><rect y="74" width="272" height="22" fill="#d9ccb6"/><path d="M0 74 H272" stroke="#c4b59c"/>`;
+  const G = 92, K = ELV.kids, st = (pose, x, s, look, o = {}) => elP(pose, Object.assign({ x, y: G, scale: s }, look, o));
+  const wall = `<rect width="272" height="100" fill="#efe8dc"/><rect y="74" width="272" height="26" fill="#d9ccb6"/><path d="M0 74 H272" stroke="#c4b59c"/>`;
+  const sitBehind = (x, look, o = {}) => elP(Object.assign({}, PV.POSE.sit, { chair: false }, o.pose || {}), Object.assign({ x, y: 84, scale: .38 }, look, o.flip ? { flip: true } : {}));
   const desk = (x0, x1, sign) => `<rect x="${x0}" y="62" width="${x1 - x0}" height="5" fill="#a98562"/><rect x="${x0 + 3}" y="67" width="${x1 - x0 - 6}" height="25" fill="#8a6a4e"/>${sign ? `<rect x="${(x0 + x1) / 2 - 20}" y="71" width="40" height="11" rx="1" fill="#fbfaf6"/>${elT((x0 + x1) / 2, 78.6, sign, { s: 5.6, w: 800 })}` : ''}`;
   const paper = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-6" y="-8" width="12" height="16" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/><path d="M-3 -3 h6 M-3 1 h6 M-3 4 h4" stroke="#b5aea0" stroke-width=".6"/></g>`;
   const V = {
-    new: () => `${st('idle', 96, .4, ELV.staff, { y: 64 })}${desk(40, 140)}${elRollBook(62, 44, 56, [['07 한지우', 1], ['08 윤서진', 0, 1]], { title: '명부' })}
-      <g><rect x="186" y="28" width="16" height="22" rx="4" fill="#6d7f8f"/>${st(PV.reachTo('stand', { x: 196, y: G, s: .44, flip: true }, 120, 56), 196, .44, K[3], { flip: true })}</g>${elTag(206, 8, '저도 명부에 있어요', { s: 6, tx: 200, ty: 26 })}`,
-    all: () => `${[[38, .38, 0], [84, .44, 1], [128, .4, 2], [172, .42, 4]].map(([x, s, k], i) => st(i === 3 ? PV.reachTo('stand', { x, y: G, s }, 214, 54) : 'stand', x, s, K[k])).join('')}${elBox(226, G, .62)}${elTag(120, 6, '학년, 성적과 상관없이 모두', { s: 6 })}`,
+    new: () => `${sitBehind(92, ELV.staff)}${desk(40, 140)}${elRollBook(62, 40, 60, [['07 한지우', 1], ['08 이민서', 0, 1]], { title: '명부' })}
+      <g><rect x="190" y="38" width="14" height="20" rx="4" fill="#6d7f8f"/>${st(PV.reachTo('stand', { x: 198, y: G, s: .4, flip: true }, 122, 60), 198, .4, K[3], { flip: true })}</g>${elTag(228, 6, '저도 명부에 있어요', { s: 6, tx: 206, ty: 26 })}`,
+    all: () => `${[[38, .38, 0], [84, .4, 1], [128, .4, 2], [172, .42, 4]].map(([x, s, k], i) => st(i === 3 ? PV.reachTo('stand', { x, y: G, s }, 214, 54) : 'stand', x, s, K[k])).join('')}${elBox(226, G, .62)}${elTag(120, 6, '학년, 성적과 상관없이 모두', { s: 6 })}`,
     help: () => lv() === 'e'
-      ? `${elBooth(196, G, .68)}${st(Object.assign({}, PV.POSE.stand, { nh: [12, -96], fh: [-4, -78] }), 120, .44, K[2])}<path d="M${120 - 6} ${G - 58} q10 14 18 0" stroke="#fbfaf6" stroke-width="4" fill="none"/>${st(PV.reachTo('stand', { x: 152, y: G, s: .44, flip: true }, 128, 52), 152, .44, ELV.staff, { flip: true })}${elTag(136, 4, '도와줄게, 고른 칸에 찍어요', { s: 6 })}`
+      ? `${elBooth(196, G, .68)}${st(Object.assign({}, PV.POSE.stand, { nh: [12, -96], fh: [-4, -78] }), 120, .4, K[2])}<path d="M${120 - 6} ${G - 58} q10 14 18 0" stroke="#fbfaf6" stroke-width="4" fill="none"/>${st(PV.reachTo('stand', { x: 152, y: G, s: .4, flip: true }, 128, 52), 152, .4, ELV.staff, { flip: true })}${elTag(136, 4, '도와줄게, 고른 칸에 찍어요', { s: 6 })}`
       : `<rect x="196" y="12" width="46" height="78" fill="#cfd5da"/><rect x="200" y="16" width="38" height="74" fill="#8e9aa4"/><rect x="190" y="2" width="58" height="11" rx="1" fill="#2f6b47"/>${elT(219, 9.8, '1층 투표소', { s: 6, c: '#fff', w: 800 })}
-        ${typeof dsChair === 'function' ? dsChair(Object.assign({}, typeof DS_SIT === 'object' ? DS_SIT : PV.POSE.sit), { x: 140 + Math.sin(t * 2) * 3, y: G, scale: .44, rot: t * 60, ...K[4] }) : st('sit', 140, .44, K[4])}${st(PV.reachTo('stand', { x: 246, y: G, s: .44, flip: true }, 236, 50), 250, .44, ELV.staff, { flip: true })}`,
-    one: () => `${st(PV.reachTo('stand', { x: 96, y: 64, s: .4 }, 138, 30), 96, .4, ELV.staff, { y: 64 })}${desk(50, 150, '1인 1장')}${paper(144 + Math.sin(t * 3) * 1.5, 46)}${st(PV.reachTo('stand', { x: 190, y: G, s: .44, flip: true }, 150, 48), 190, .44, K[1], { flip: true })}${elTag(212, 6, '투표지는 딱 한 장', { s: 6 })}`,
-    sign: () => `${elRollBook(26, 14, 74, [['01 강하늘', 1], ['02 김도윤', 1, 1], ['03 박서연', 0]])}${st(Object.assign({}, PV.POSE.stand, { nh: [30, -96] }), 146, .42, ELV.staff, { y: 64 })}${desk(110, 186)}${st('idle', 222, .44, K[1], { flip: true })}${elTag(222, 6, '한 장 더 주세요', { s: 6, tx: 222, ty: 20 })}${elTag(146, 30, '이미 서명했어요', { s: 5.6, c: '#8a2f24' })}`,
-    self: () => `${st(Object.assign({}, PV.POSE.stand, { nh: [34, -100] }), 100, .46, ELV.me)}${st(PV.reachTo('stand', { x: 176, y: G, s: .44, flip: true }, 128, 50), 176, .44, K[5], { flip: true })}${paper(128, 48, -10)}${elTag(188, 6, '대신 찍어 줘', { s: 6.4, tx: 180, ty: 22 })}${elTag(84, 12, '표는 직접 찍어야 해', { s: 6, c: '#2f6b47', tx: 98, ty: 30 })}`,
-    card: () => `${st('idle', 92, .4, ELV.staff, { y: 64 })}${desk(40, 140, '본인 확인')}${elRollBook(50, 46, 52, [['05 정민지', 0, 1]], { title: '명부' })}${st(PV.reachTo('stand', { x: 190, y: G, s: .44, flip: true }, 150, 44), 190, .44, K[0], { flip: true })}
+        ${typeof dsChair === 'function' ? dsChair(Object.assign({}, typeof DS_SIT === 'object' ? DS_SIT : PV.POSE.sit), { x: 140 + Math.sin(t * 2) * 3, y: G, scale: .44, rot: t * 60, ...K[4] }) : st('sit', 140, .4, K[4])}${st(PV.reachTo('stand', { x: 246, y: G, s: .4, flip: true }, 236, 50), 250, .4, ELV.staff, { flip: true })}`,
+    one: () => `${sitBehind(96, ELV.staff, { pose: { nh: [52, -58] } })}${desk(50, 150, '1인 1장')}${paper(144 + Math.sin(t * 3) * 1.5, 46)}${st(PV.reachTo('stand', { x: 190, y: G, s: .4, flip: true }, 150, 48), 190, .4, K[1], { flip: true })}${elTag(212, 6, '투표지는 딱 한 장', { s: 6 })}`,
+    sign: () => `${elRollBook(26, 14, 74, [['01 강하늘', 1], ['02 김도윤', 1, 1], ['03 박서연', 0]])}${sitBehind(146, ELV.staff, { pose: { nh: [30, -92] } })}${desk(110, 186)}${st('idle', 222, .4, K[1], { flip: true })}${elTag(222, 6, '한 장 더 주세요', { s: 6, tx: 222, ty: 20 })}${elTag(146, 12, '이미 서명했어요', { s: 5.6, c: '#8a2f24' })}`,
+    self: () => `${st(Object.assign({}, PV.POSE.stand, { nh: [34, -100] }), 100, .41, ELV.me)}${st(PV.reachTo('stand', { x: 176, y: G, s: .4, flip: true }, 128, 50), 176, .4, K[5], { flip: true })}${paper(128, 48, -10)}${elTag(188, 6, '대신 찍어 줘', { s: 6.4, tx: 180, ty: 22 })}${elTag(52, 30, '표는 직접 찍어야 해', { s: 6, c: '#2f6b47', tx: 92, ty: 40 })}`,
+    card: () => `${sitBehind(92, ELV.staff)}${desk(40, 140, '본인 확인')}${elRollBook(50, 46, 52, [['05 정민지', 0, 1]], { title: '명부' })}${st(PV.reachTo('stand', { x: 190, y: G, s: .4, flip: true }, 150, 44), 190, .4, K[0], { flip: true })}
       <g transform="translate(146 30) rotate(-6)"><rect x="-14" y="-9" width="28" height="18" rx="2" fill="#fbfaf6" stroke="#9aa3ad" stroke-width=".7"/><rect x="-11" y="-6" width="9" height="12" fill="#8a5a64"/>${elT(5, -1, '정민지', { s: 4.4, w: 800 })}${elT(5, 5, '2-3 05', { s: 3.8 })}</g>`,
     booth: () => `${elBooth(92, G, .72, { feet: true })}${elBooth(150, G, .72)}${elBox(222, G, .62)}${elTag(120, 4, '커튼 치고 혼자', { s: 6.4 })}`,
-    fold: () => `${elBox(176, G, .72)}${st(PV.reachTo('stand', { x: 118, y: G, s: .46 }, 168, 44), 118, .46, K[2])}<g transform="translate(${elF(166 + Math.min(1, (t % 2)) * 4)} ${elF(30 + Math.min(1, (t % 2)) * 14)})"><path d="M-8 -5 L8 -5 L6 5 L-6 5 Z" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/><path d="M-7 0 H7" stroke="#c9c2b4" stroke-width=".6"/></g>${elTag(104, 6, '접어서 넣어요', { s: 6.4 })}`,
-    shh: () => `${st(Object.assign({}, PV.POSE.stand, { tilt: 8, nh: [30, -110] }), 100, .44, K[3])}${st(Object.assign({}, PV.POSE.stand, { nh: 'mouth' }), 170, .44, K[4], { flip: true })}${elTag(96, 4, '누구 찍었어?', { s: 6.4, tx: 104, ty: 20 })}${elTag(182, 12, '그건 비밀이야', { s: 6.4, c: '#2f6b47', tx: 174, ty: 28 })}`,
-    cam: () => `${elBooth(110, G, .72, { open: .9, inner: `<rect x="-14" y="-58" width="26" height="8" fill="#fbf8f0"/>` })}${st(Object.assign({}, PV.POSE.phone, { nh: [14, -118] }), 112, .44, K[5], { item: 'phone' })}
+    fold: () => `${elBox(176, G, .72)}${st(PV.reachTo('stand', { x: 118, y: G, s: .41 }, 168, 44), 118, .41, K[2])}<g transform="translate(${elF(166 + Math.min(1, (t % 2)) * 4)} ${elF(30 + Math.min(1, (t % 2)) * 14)})"><path d="M-8 -5 L8 -5 L6 5 L-6 5 Z" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/><path d="M-7 0 H7" stroke="#c9c2b4" stroke-width=".6"/></g>${elTag(104, 6, '접어서 넣어요', { s: 6.4 })}`,
+    shh: () => `${st(Object.assign({}, PV.POSE.stand, { tilt: 8, nh: [30, -110] }), 100, .4, K[3])}${st(Object.assign({}, PV.POSE.stand, { nh: 'mouth' }), 170, .4, K[4], { flip: true })}${elTag(96, 4, '누구 찍었어?', { s: 6.4, tx: 104, ty: 20 })}${elTag(214, 30, '그건 비밀이야', { s: 6.4, c: '#2f6b47', tx: 178, ty: 38 })}`,
+    cam: () => `${elBooth(110, G, .72, { open: .9, inner: `<rect x="-14" y="-58" width="26" height="8" fill="#fbf8f0"/>` })}${st(Object.assign({}, PV.POSE.phone, { nh: [14, -118] }), 112, .4, K[5], { item: 'phone' })}
       <g transform="translate(212 34)"><rect x="-34" y="-20" width="68" height="40" rx="3" fill="#fbfaf6" stroke="#a33a2e" stroke-width="1.2"/><rect x="-10" y="-14" width="20" height="13" rx="2" fill="none" stroke="#3a3f46" stroke-width="1.6"/><circle cy="-7.5" r="3.6" fill="none" stroke="#3a3f46" stroke-width="1.4"/><path d="M-14 -16 L14 2" stroke="#a33a2e" stroke-width="2"/>${elT(0, 12, '투표지 촬영 금지', { s: 6, c: '#8a2f24', w: 800 })}</g>`,
   };
   return wall + (V[ic] || V.booth)();
@@ -124,7 +125,7 @@ function elStampFrame(el, inner, left) {
   elTapTo(svg, P, 'data-elp', v => `.stb-pad[data-p="${v}"]`);
   const cap = () => {
     const txt = (sc.querySelector('p') || {}).textContent || '', L = rpWrap(txt, 26).slice(0, 2);
-    return `<rect x="56" y="128" width="288" height="40" fill="#f1ece2"/>${L.map((l, i) => elT(200, 143 + i * 14 - (L.length === 1 ? -6 : 0), l, { s: 10, w: 700 })).join('')}${elT(336, 26, ix.textContent || '', { s: 7, c: '#6b7280', a: 'end' })}`;
+    return `<rect x="56" y="128" width="288" height="40" fill="#f1ece2"/>${L.map((l, i) => elT(200, 143 + i * 14 - (L.length === 1 ? -6 : 0), l, { s: 10, w: 700 })).join('')}${elT(66, 30, ix.textContent || '', { s: 7, c: '#6b7280', a: 'start' })}`;
   };
   if (typeof MutationObserver === 'function') new MutationObserver(() => {
     const txt = sc.textContent || '';
