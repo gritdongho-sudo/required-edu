@@ -511,7 +511,7 @@ function rdcScene(kind) {
     n4: { bg: 'shopN', aria: '밤 9시 반 달빛분식. 사장님이 다음 달부터 밤 11시 마감까지 해 달라고 해요', a: { bs: { x: 272, y: 184, s: .62, flip: true, pose: 'point', look: RPV.boss }, me: { x: 150, y: 244, s: .86, pose: 'think', look: RPV.me } }, ctr: 200 },
     n5: { bg: 'home', aria: '집 거실. 마지막 월급이 일한 시간보다 적게 들어온 것을 보고, 부모님과 이야기해요', a: { pa: { x: 250, y: 238, s: .84, flip: true, pose: 'idle', look: RPV.parent }, me: { x: 160, y: 240, s: .84, pose: 'phone', look: RPV.me } } },
   };
-  const talk = (a, txt, col = '#2f6b47') => () => rpBub(a.x, Math.max(36, a.y - 178 * a.s - 20), rpWrap(txt, 16), { s: 7.8, c: col, tx: a.x, ty: a.y - 158 * a.s });
+  const talk = (a, txt, col = '#2f6b47') => () => rpBub(Math.min(300, Math.max(100, a.x + (a.x < 200 ? 70 : -70))), Math.max(36, a.y - 178 * a.s - 20), rpWrap(txt, 16), { s: 7.8, c: col, tx: a.x, ty: a.y - 158 * a.s });
   const build = id => {
     const st = SETS[id] || SETS.n1;
     svg.innerHTML = `<g class="pv-world">${BG[st.bg]()}<g class="rdc-act"></g>${st.ctr ? rpCounter(g, st.ctr, true) : ''}<g class="rdc-front"></g><g class="rdc-over"></g><g class="rdc-fx"></g></g><rect class="rdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
@@ -543,20 +543,35 @@ function rdcScene(kind) {
     n4: { good: '"밤 10시 넘는 일은 동의와 인가가 필요해요"', mid: '"네, 할게요"', bad: '"시급 더 주면 할게요"' },
     n5: { good: '"계약서랑 근무 기록 챙겨서 물어볼게요"', mid: '"그냥 친구한테 말할래"', bad: '"SNS에 올려야지"' },
   };
+  const REP = E ? {
+    n1: { good: '"미안, 지울게"', bad: '"흥, 맘대로 해"' },
+    n2: { good: '"좋아, 회의로 정하자"', bad: '"그럼 회의는 없어"' },
+    n3: { good: '"고마워, 같이 할래"', mid: '"응…"' },
+    n4: { good: '"얼른 선생님께 가"', bad: '"진짜 아픈 거야?"' },
+    n5: { good: '"좋은 방법이야"', mid: '"먼저 까닭을 들어 볼까?"' },
+  } : {
+    n1: { good: '"그래, 사흘 안에 줄게"', mid: '"고맙다, 나중에 줄게"', bad: '"어, 잠깐만…"' },
+    n2: { good: '"…제가 너무했네요"', mid: '"빨리 좀 해요!"', bad: '"뭐라고요?"' },
+    n3: { good: '"고마워, 같이 정리하자"', mid: '"그런가…"' },
+    n4: { good: '"그렇구나, 10시 전까지만 하자"', mid: '"고맙다, 잘 부탁해"', bad: '"그래, 조금 더 줄게"' },
+    n5: { good: '"같이 가 보자"', mid: '"어른께도 꼭 말하자"', bad: '"올리기 전에 먼저 확인하자"' },
+  };
+  const paper = () => `<g transform="translate(236 156) rotate(-5)"><rect x="-17" y="-11" width="34" height="22" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(0, -3, '월급 약속', { s: 5.4, w: 800, c: '#23262c' })}${rpT(0, 5, '사흘 안에', { s: 5, c: '#2f6b47', w: 700 })}<path d="M10 9 l8 -6" stroke="#3a3f46" stroke-width="1.4" stroke-linecap="round"/></g>`;
   return {
     mount(el) { svg = el; },
     show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
     react(id, c) {
       const me = S.a.me, o = other(), tag = c.tag, good = tag === 'good', bad = tag === 'bad', col = good ? '#2f6b47' : bad ? '#a33a2e' : '#8a5a0b';
       const line = (SAY[id] || {})[tag] || '…';
-      const res = byLv(c.res) || '', note = () => rpNote(res.length > 24 ? res.slice(0, 23) + '…' : res, col);
       if (me) { me.pose = good ? (me.pose && me.pose.chair ? sit({ nh: [14, -168] }) : 'arms') : bad ? (me.pose && me.pose.chair ? sit({ head: -10 }) : 'shout') : (me.pose && me.pose.chair ? sit({ head: 24, tilt: 12 }) : 'sad'); }
-      if (line !== '…' && me) S.fx = talk(me, line, col); else S.fx = note;
+      S.fx = line !== '…' && me ? talk(me, line, col) : null;
       if (id === 'n1' && E) S.over = good ? null : S.over;
       later(svg, 1300, () => {
         if (o) o.pose = good ? (o.pose && o.pose.chair ? sit({ head: -6 }) : 'idle') : bad ? (o.pose && o.pose.chair ? sit({ head: 20 }) : 'arms') : (o.pose && o.pose.chair ? sit() : 'idle');
         if (good && o && !(o.pose && o.pose.chair) && me && !(me.pose && me.pose.chair)) Object.assign(o, { gx: o.x + (me.x - o.x) * .35, sp: 50 });
-        S.fx = note; if (bad) S.gdim = .2; else if (!good) S.gdim = .1;
+        const r = (REP[id] || {})[tag]; S.fx = r && o ? talk(o, r, '#23262c') : null;
+        if (good && id === 'n1' && !E) S.over = paper;
+        if (bad) S.gdim = .2; else if (!good) S.gdim = .1;
       });
     },
   };
