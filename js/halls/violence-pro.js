@@ -443,3 +443,50 @@ function vpCallFrame(el, SLOTS, pad, cards) {
   const wrapT = (s, x, y, w) => { const per = Math.max(6, Math.floor(w / 6.2)), a = [...s]; const l1 = a.slice(0, per).join(''), l2 = a.slice(per, per * 2).join(''); return vpT(x, y, l1, { s: 6.6, a: 'start', w: 600 }) + (l2 ? vpT(x, y + 10, l2 + (a.length > per * 2 ? '…' : ''), { s: 6.6, a: 'start', w: 600 }) : ''); };
   return F;
 }
+
+// ---- 4-1. 진짜 사과 고치기: 방과 후 교실. 민재가 편지를 쓰고, 뺀 문장은 구겨져 휴지통으로 날아가요 ----
+function vpMendFrame(el, L) {
+  const g = 'vpmd', DX = PV.floorX(.5, .34), DY = PV.floorY(.34), DS = PV.scaleAt(.34);
+  const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, boardText: '7월 · 학기 말' })}${PV.desk(.2, .62)}${PV.desk(.8, .62)}
+      <rect x="0" y="0" width="400" height="250" fill="#ffb86b" opacity=".08"/>
+      <g class="vpm-bin"><ellipse cx="70" cy="236" rx="22" ry="4" fill="#2f2a24" opacity=".2"/><path d="M52 200 h36 l-5 36 h-26 Z" fill="#8f979f"/><ellipse cx="70" cy="200" rx="18" ry="4" fill="#6f777f"/></g>
+      <g class="vpm-mj"></g><g class="vpm-desk">${PV.desk(.5, .34)}</g><g class="vpm-lt"></g><g class="vpm-fly"></g><g class="vpm-fx"></g></g>`, '', 'vp-mend');
+  F.svg.setAttribute('aria-label', '방과 후 교실. 민재가 책상에서 사과 편지를 쓰고 있고, 옆에 휴지통이 있어요');
+  gpPanel(F, `<div class="vq-paper vpm-paper"><p class="vq-ph">민재가 쓴 사과 편지 <small>(보내기 전)</small></p>
+      <ol class="vq-lines" id="ln">${L.map((x, n) => `<li><button class="vq-line" data-n="${n}" aria-pressed="false">${esc(byLv(x.t))}</button><small class="vq-why" hidden></small></li>`).join('')}</ol>
+      <p class="vq-sig">민재가</p></div><p class="vpm-tip">진짜 사과가 <b>아닌</b> 문장을 눌러 빼요. 한 번 더 누르면 되살아나요.</p>`, 'vpm-pn');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  const top = DY - 62 * DS;
+  const mj = PV.actor({ x: DX + 40, y: DY - 6, s: DS * .9, flip: true, pose: Object.assign({}, PV.POSE.sit, { nh: [40, -64], fh: [34, -66], head: 24, tilt: 14 }), look: VPV.minjae });
+  const me = PV.actor({ x: 310, y: 240, s: .84, flip: true, pose: 'idle', look: VPV.me });
+  const jh = PV.actor({ x: -40, y: 232, s: .8, pose: 'stand', look: VPV.jiho, gop: 0 });
+  const balls = []; let cutN = 0, last = 0, done_ = 0;
+  const lines = () => [...el.querySelectorAll('.vq-line')];
+  if (typeof MutationObserver === 'function') new MutationObserver(() => {
+    const n = lines().filter(b => b.classList.contains('cut')).length;
+    if (n > cutN) balls.push({ t0: performance.now() });
+    cutN = n; mj.pose = Object.assign({}, PV.POSE.sit, { nh: [40, -64], fh: [34, -66], head: 24, tilt: 14 });
+    if (!done_ && lines().some(b => b.disabled)) {
+      done_ = 1;
+      const bad = lines().some(b => b.classList.contains('wrong'));
+      if (bad) { mj.pose = Object.assign({}, PV.POSE.sit, { nh: 'head', head: 10 }); }
+      else { later(svg, 400, () => { mj.pose = 'stand'; mj.y = DY + 30; Object.assign(jh, { gop: 1, gx: DX - 70, sp: 60, then: a => { a.pose = 'stand'; mj.pose = PV.reachTo('stand', mj, DX - 50, mj.y - 100 * mj.s); } }); }); }
+    }
+  }).observe(el.querySelector('#ln'), { subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; [mj, me, jh].forEach(a => PV.stepActor(a, dt));
+    const now = performance.now();
+    $('.vpm-mj').innerHTML = PV.drawActor(mj, t) + PV.drawActor(jh, t);
+    const rows = Math.max(1, lines().length - cutN);
+    $('.vpm-lt').innerHTML = `<g transform="rotate(-6 ${vpF(DX - 8)} ${vpF(top - 6)})"><rect x="${vpF(DX - 30)}" y="${vpF(top - 14)}" width="40" height="13" fill="#fffdf6"/>${Array.from({ length: Math.min(5, rows) }, (_, i) => `<path d="M${vpF(DX - 27)} ${vpF(top - 11 + i * 2.2)} h${22 + (i % 2) * 8}" stroke="#8d8578" stroke-width=".7"/>`).join('')}</g>` + PV.drawActor(me, t);
+    let o = '';
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const p = Math.min(1, (now - balls[i].t0) / 650), x = DX - 20 + (70 - (DX - 20)) * p, y = top - 10 + (196 - (top - 10)) * p - Math.sin(p * Math.PI) * 40;
+      if (p >= 1) { balls.splice(i, 1); continue; }
+      o += `<circle cx="${vpF(x)}" cy="${vpF(y)}" r="4.5" fill="#f4f1e8" stroke="#c9c3b8" stroke-width=".8"/><path d="M${vpF(x - 2)} ${vpF(y - 1)} l3 2 M${vpF(x + 1)} ${vpF(y - 3)} l-1 4" stroke="#b9b2a5" stroke-width=".6"/>`;
+    }
+    $('.vpm-fly').innerHTML = o;
+    $('.vpm-fx').innerHTML = cutN ? `<g transform="translate(70 186)"><rect x="-18" y="-8" width="36" height="14" rx="4" fill="#2d333b"/>${vpT(0, 2.6, '뺀 문장 ' + cutN, { s: 6, c: '#fff', w: 700 })}</g>` : '';
+  });
+  return F;
+}

@@ -1020,7 +1020,7 @@ function violenceMend(el, done, ctx) {
   ]));
   const SEC = byLv({ e: 70, m: 55, h: 48 });
   let score = 0, phase = 0; const wrong = [], miss = new Set(), cut = new Set();
-  const F = elFrame(el, `<div class="el-fit vq-mend">
+  const F = typeof vpOn === 'function' && vpOn() ? vpMendFrame(el, L) : elFrame(el, `<div class="el-fit vq-mend">
       <div class="vq-paper"><p class="vq-ph">민재가 쓴 사과 편지 <small>(보내기 전)</small></p>
         <ol class="vq-lines" id="ln">${L.map((x, n) => `<li><button class="vq-line" data-n="${n}" aria-pressed="false">${esc(byLv(x.t))}</button><small class="vq-why" hidden></small></li>`).join('')}</ol>
         <p class="vq-sig">민재가</p></div>
