@@ -473,7 +473,7 @@ function elRollFrame(el, inner) {
 
 // ---- 3-2. 투표소 지키기: 규칙을 어긴 사람을 찾고, 내 차례에 명부 → 기표소 → 투표함으로 걸어가요 ----
 function elBoothFrame(el, inner, left, people) {
-  const D = { camp: [66, 214], wait: [98, 246], two: [160, 246], proxy: [202, 246], peek: [248, 214], photo: [304, 214], drop: [322, 246] };
+  const D = { camp: [52, 214], wait: [92, 246], two: [158, 246], proxy: [226, 248], peek: [250, 212], photo: [304, 212], drop: [322, 246] };
   const F = gpFrame(el, `<defs><linearGradient id="elpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6db"/><stop offset="1" stop-color="#ddd4c5"/></linearGradient><radialGradient id="elpl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".45"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world"><rect width="400" height="250" fill="url(#elpw)"/><path d="M0 200 H400 V250 H0 Z" fill="#b89b78"/><path d="M0 200 H400" stroke="#9c8466" stroke-width="2"/>
       <rect x="132" y="26" width="136" height="20" rx="2" fill="#fbfaf6" stroke="#d2cbbf"/>${elT(200, 40, byLv({ e: '전교 어린이회장 선거 투표소', m: '학생회장 선거 투표소' }), { s: 8.4, w: 800 })}
@@ -489,7 +489,7 @@ function elBoothFrame(el, inner, left, people) {
   svg.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-elz]'); if (z) { const b = P.querySelector(`[data-z="${z.getAttribute('data-elz')}"]`); if (b) b.click(); } });
   const A = {}; people.forEach((p, i) => { const [x, y] = D[p.id] || [60 + i * 40, 236], s = y > 230 ? .56 : .46; A[p.id] = PV.actor({ x, y, s, pose: 'idle', flip: x > 250, look: ELV.kids[i % 6] }); });
   const poseOf = p => { const a = A[p.id];
-    if (p.id === 'camp') return PV.reachTo('stand', a, a.x + 10, a.y - 116 * a.s);
+    if (p.id === 'camp') return PV.reachTo('stand', a, a.x + 22, a.y - 150 * a.s);
     if (p.id === 'two') return PV.reachTo('stand', a, 134, 178);
     if (p.id === 'proxy') return PV.reachTo('stand', a, a.x + 26, a.y - 100 * a.s);
     if (p.id === 'peek') return Object.assign({}, PV.POSE.idle, { tilt: -14, head: -16, hip: [4, -82] });
@@ -498,7 +498,7 @@ function elBoothFrame(el, inner, left, people) {
     return 'idle'; };
   const prop = (p, a, t) => {
     const hx = a.x + (a.flip ? -1 : 1) * 0;
-    if (p.id === 'camp') return `<g transform="translate(${elF(a.x + 12)} ${elF(a.y - 116 * a.s)})"><rect x="-1" y="0" width="2" height="34" fill="#6b5a3a"/><rect x="-18" y="-22" width="36" height="22" rx="1" fill="#fbf8f0" stroke="#b3362a"/>${elT(0, -8, '2번 찍어!', { s: 6.4, c: '#b3362a', w: 800 })}</g>`;
+    if (p.id === 'camp') return `<g transform="translate(${elF(a.x + 24)} ${elF(a.y - 150 * a.s)})"><rect x="-1" y="-6" width="2" height="40" fill="#6b5a3a"/><rect x="-2" y="-28" width="38" height="22" rx="1" fill="#fbf8f0" stroke="#b3362a"/>${elT(17, -14, '2번 찍어!', { s: 6.4, c: '#b3362a', w: 800 })}</g>`;
     if (p.id === 'two') return `<g transform="translate(134 176)"><rect x="-6" y="-8" width="12" height="15" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5" transform="rotate(-8)"/><rect x="0" y="-7" width="12" height="15" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5" transform="rotate(8)"/></g>`;
     if (p.id === 'proxy' || p.id === 'drop') { const [x, y] = p.id === 'drop' ? [346, 166 + Math.abs(Math.sin(t * 2)) * 4] : [a.x + 28, a.y - 100 * a.s]; return `<rect x="${elF(x - 5)}" y="${elF(y - 6)}" width="10" height="12" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/>`; }
     if (p.id === 'photo') return `<g transform="translate(${elF(a.x - 20)} ${elF(a.y - 122 * a.s)})"><rect x="-4" y="-7" width="8" height="13" rx="1.5" fill="#2f3540"/>${Math.sin(t * 3) > .9 ? '<circle r="9" fill="#fff" opacity=".7"/>' : ''}</g>`;
@@ -533,7 +533,7 @@ function elBoothFrame(el, inner, left, people) {
       else if (fine) fx += elTag(a.x, a.y + 2, '괜찮아요', { s: 7, c: '#2f6b47' });
       if (!caught && p.id !== 'camp') bubs.push({ x: a.x, y: a.y - 176 * a.s - 20, w: [...txt].length * 6.3 + 12, txt, ty: a.y - 172 * a.s });
     });
-    bubs.sort((p, q) => p.x - q.x).forEach((b, k, L) => { for (let j = 0; j < k; j++) { const o = L[j]; if (Math.abs(o.x - b.x) < (o.w + b.w) / 2 + 2 && Math.abs(o.y - b.y) < 17) b.y = o.y - 18; } fx += elTag(b.x, b.y, b.txt, { s: 6.6, tx: b.x, ty: b.ty }); });
+    const turn = Math.floor(t / 2.6) % 3; bubs.sort((p, q) => p.x - q.x).filter((b, k) => k % 3 === turn).forEach((b, k, L) => { for (let j = 0; j < k; j++) { const o = L[j]; if (Math.abs(o.x - b.x) < (o.w + b.w) / 2 + 2 && Math.abs(o.y - b.y) < 17) b.y = o.y - 18; } fx += elTag(b.x, b.y, b.txt, { s: 6.6, tx: b.x, ty: b.ty }); });
     if (me) PV.stepActor(me, dt);
     $('.elp-ppl').innerHTML = pl.sort((p, q) => p[0] - q[0]).map(v => v[1]).join('');
     $('.elp-me').innerHTML = me && !hidden ? PV.drawActor(me, t) + (step === 2 ? `<rect x="${elF(me.x + 8)}" y="${elF(me.y - 104 * me.s)}" width="10" height="6" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/>` : '') : '';
@@ -714,7 +714,7 @@ function elPledgeFrame(el, inner, left, PL) {
 
 // ---- 4-3. 학급 회의: 나는 진행자. 손 든 친구 가운데 덜 말한 친구에게 발언권을 줘요 ----
 function elMeetFrame(el, inner, kids) {
-  const SEAT = [[186, 184, .46], [240, 184, .46], [294, 184, .46], [348, 184, .46], [148, 244, .6], [212, 244, .6], [276, 244, .6], [340, 244, .6]];
+  const SEAT = [[166, 184, .46], [230, 184, .46], [294, 184, .46], [354, 184, .46], [130, 244, .6], [194, 244, .6], [258, 244, .6], [318, 244, .6]];
   const LOOK = kids.map((k, n) => n < 6 ? ELV.kids[n] : Object.assign({}, ELV.kids[n - 4], { shirt: ['#7b8a62', '#9a6b7c'][n - 6] }));
   const F = gpFrame(el, `${elRoom('', { window: true, door: false })}
     <g class="pv-world"><rect x="136" y="72" width="128" height="16" rx="2" fill="#fbfaf6" opacity=".92"/>${elT(200, 83.4, '안건: 체육대회 우리 반 종목', { s: 7.6, w: 800 })}
@@ -734,7 +734,7 @@ function elMeetFrame(el, inner, kids) {
     const tk = st.findIndex(s => s.talk); if (tk !== lastTalk) { lastTalk = tk; talkAt = t; }
     const out = [];
     // 나 (진행자): 발언권 준 친구를 손으로 가리켜요
-    const M = { x: 104, y: 192, s: .58 };
+    const M = { x: 76, y: 190, s: .58 };
     const mp = tk >= 0 ? PV.reachTo('point', M, SEAT[tk][0] - 20, SEAT[tk][1] - 90 * SEAT[tk][2]) : st.some(s => s.bad) ? 'think' : st.some(s => s.up) ? 'hip' : 'idle';
     out.push([M.y, elP(mp, { x: M.x, y: M.y, scale: M.s, ...ELV.me })]);
     st.forEach((s, n) => {
