@@ -717,7 +717,7 @@ if (typeof HERO === 'object') HERO.disability = cover => {
     } else if (zi === 1) {
       const u = Math.min(1, ph * 1.25), cx = 44 + 236 * u;
       fx = dsStage(true);
-      who = dsChair(DS_SIT, { x: cx, y: dsRampY(cx), scale: .7 - .04 * u, rot: t * 3, ...DSV.seo }) + dsCanePerson({ x: 254 + ph * 22, y: 246, scale: .8 }, DS_CANE);
+      who = dsChair(DS_SIT, { x: cx, y: dsRampY(cx), scale: .7 - .04 * u, rot: t * 3, ...DSV.seo }) + dsCanePerson({ x: 266 + ph * 14, y: 248, scale: .8 }, DS_CANE);
     } else if (zi === 2) {
       const bx = 160 + 60 * Math.min(1, ph * 1.6), by = 228 - 40 * Math.min(1, ph * 1.6);
       fx = `<ellipse cx="220" cy="190" rx="90" ry="14" fill="#cfa06e"/><circle cx="226" cy="186" r="4.4" fill="#fbfaf6"/><circle cx="${dsF(bx)}" cy="${dsF(by)}" r="5" fill="#a33a2e"/>`;
