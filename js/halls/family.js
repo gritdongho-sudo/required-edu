@@ -75,7 +75,7 @@ HALLS.push({
     { id: 'envelope', label: '답장 봉투', title: '하린이에게 답장 봉투 꾸리기', what: '편지지 세 줄을 고르고, 접고, 함께 넣을 것과 받는 사람을 정해 우체통에 넣어요.',
       run(el, done, ctx) { fqEnvelope(el, done, ctx); } },
     { id: 'decide', label: '결정의 순간', title: '결정의 순간: 하린이와 일주일', what: '시간 막대가 줄기 전에 정해요. 선택마다 계기판과 결말이 달라져요.',
-      run(el, done, ctx) { decide(el, done, ctx, FAMILY_DC); } },
+      run(el, done, ctx) { decide(el, done, ctx, Object.assign({}, FAMILY_DC, { scene: () => (typeof fmOn === 'function' && fmOn() && typeof fmDcScene === 'function') ? fmDcScene() : null })); } },
   ],
   reflect: {
     e: '네 계절 편지 가운데 하나를 골라요. 친구가 "비밀이야" 하며 힘든 일을 말하면 나는 어떻게 할지 한 가지와 그 까닭을 써 보세요.',
@@ -102,9 +102,9 @@ function familyHunt(el, done, ctx) {
     { id: 'book', x: 150, y: 196, w: 90, h: 46, label: '교과서', art: huSign(152, 198, 86, 40, '#bbf7d0', [['국어 교과서', 8]], { center: true }) },
     { id: 'clock', x: 340, y: 100, w: 46, h: 46, label: '시계', art: `<g><circle cx="362" cy="122" r="18" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M362 110v12l8 6" stroke="${K}" stroke-width="2.5" fill="none"/></g>` },
   ];
-  const A = huArt('하린이 자리 그림', bg, O);
+  const A = (typeof fmOn === 'function' && fmOn()) ? Object.assign({ cls: 'vp-hu', popNote: true }, fmHuntRound()) : huArt('하린이 자리 그림', bg, O);
   hunt(el, done, ctx, {
-    scene: A.scene, spots: A.spots, noteTitle: '걱정 신호 노트',
+    scene: A.scene, spots: A.spots, cls: A.cls, popNote: A.popNote, noteTitle: '걱정 신호 노트',
     targets: {
       coat: { n: '날씨에 맞지 않는 옷', t: { e: '추운 날에도 반팔만 입는 일이 계속되나요? 집에서 돌봄을 못 받는다는 신호일 수 있어요.', m: '추운 날 반팔처럼 계절에 맞지 않는 옷이 계속되면 돌봄을 못 받는 신호일 수 있어요.' } },
       bruise: { n: '가린 멍', t: '설명하기 어려운 멍을 자꾸 가리면 걱정 신호예요. 혼자 캐묻지 말고 어른에게 알려요.' },
@@ -120,7 +120,7 @@ function familyHunt(el, done, ctx) {
 }
 
 function familySort(el, done, ctx) {
-  sortRush(el, done, ctx, {
+  (typeof fmOn === 'function' && fmOn() ? fmSortRound : sortRush)(el, done, ctx, {
     cls: 'sr-family', bins: ['어른에게 알려요', '지켜도 돼요'], btns: ['알려요', '지켜요'],
     head: '친구가 "비밀이야" 하고 말한 것',
     items: [
@@ -242,7 +242,7 @@ function fmTime(el, done, ctx) {
   const SNS = { id: 'sns', t: '반 단톡방에 알리기', why: '퍼뜨리면 하린이가 더 상처받아요. 도와줄 수 있는 어른에게만 알려요' };
   const GO = { id: 'go', t: '직접 하린이 집에 찾아가기', why: '직접 찾아가면 하린이와 내가 더 위험해질 수 있어요. 어른에게 맡겨요' };
   timeRush(el, done, ctx, {
-    cls: 'tm-family', pop: '고마워!',
+    cls: 'tm-family', pop: '고마워!', scene: (typeof fmOn === 'function' && fmOn()) ? fmTimeScene : null,
     rounds: [
       { tag: 'listen', who: '쉬는 시간, 하린이', q: '하린이가 작은 목소리로 "요즘 집에 가기 싫어…"라고 해요. 쉬는 시간이 곧 끝나요.',
         sec: { e: 13.5, m: 11, h: 10 },
@@ -372,11 +372,12 @@ function fqCode(el, done, ctx) {
   let fi = 0; for (let i = 0; i < grid.length; i++) if (!grid[i]) grid[i] = fill[fi++ % fill.length];
   const order = shuffle(plan.put.map(p => p[0]));
   let qi = 0, sel = [], tries = 0, score = 0, busy = false; const wrong = [], got = [];
-  const F = elFrame(el, `<div class="el-fit fq-code">
+  const FH = `<div class="el-fit fq-code">
       <div class="fq-clue"><p class="fq-cno" id="cno"></p><p class="fq-ct" id="ct"></p><div class="fq-slots" id="sl"></div></div>
       <div class="fq-grid" style="--n:${N}">${grid.map((ch, i) => `<button class="fq-cell" data-i="${i}" aria-label="${esc(ch)}, ${Math.floor(i / N) + 1}행 ${i % N + 1}열">${esc(ch)}</button>`).join('')}</div>
       <ol class="fq-got" id="got" aria-label="푼 암호"></ol>
-    </div>`, elDots(order.length));
+    </div>`, FL = elDots(order.length);
+  const F = (typeof fmOn === 'function' && fmOn()) ? fmCodeFrame(el, FH, FL) : elFrame(el, FH, FL);
   const cells = [...el.querySelectorAll('.fq-cell')];
   const slots = () => { const w = W[order[qi]].w; el.querySelector('#sl').innerHTML = [...w].map((_, k) => `<i>${sel[k] !== undefined ? esc(grid[sel[k]]) : ''}</i>`).join(''); };
   const show = () => {
@@ -457,11 +458,12 @@ function fqFeel(el, done, ctx) {
   ]);
   const left = shuffle(FEEL), right = shuffle(FEEL);
   let a = null, b = null, score = 0, n = 0; const wrong = [], tried = new Set(), pairs = [];
-  const F = elFrame(el, `<div class="el-fit fq-feel">
+  const FH = `<div class="el-fit fq-feel">
       <svg class="fq-lines" aria-hidden="true"></svg>
       <div class="fq-col fq-lts">${left.map((f, k) => `<button class="fq-lt" data-id="${f.id}" aria-label="편지 ${k + 1}: ${esc(f.t)}"><span class="fq-stamp" aria-hidden="true">${k + 1}</span><span>${esc(f.t)}</span></button>`).join('')}</div>
       <div class="fq-col fq-tgs">${right.map(f => `<button class="fq-tg" data-id="${f.id}" style="--fc:${f.c}"><i aria-hidden="true"></i><b>${esc(f.tag)}</b></button>`).join('')}</div>
-    </div>`, `<span class="el-chip">이은 줄 <b id="pn">0</b> / ${FEEL.length}</span>`);
+    </div>`, FL = `<span class="el-chip">이은 줄 <b id="pn">0</b> / ${FEEL.length}</span>`;
+  const F = (typeof fmOn === 'function' && fmOn()) ? fmFeelFrame(el, FH, FL) : elFrame(el, FH, FL);
   const fit = el.querySelector('.fq-feel'), svg = el.querySelector('.fq-lines');
   // 폰에서는 상자 안이 스크롤되므로, 스크롤 위치까지 더해 줄의 좌표를 구해요.
   const mid = x => { const r = x.getBoundingClientRect(), R = fit.getBoundingClientRect(); return [r.left - R.left - fit.clientLeft + fit.scrollLeft + r.width / 2, r.top - R.top - fit.clientTop + fit.scrollTop + r.height / 2]; };
@@ -533,7 +535,7 @@ function fqCircle(el, done, ctx) {
     { id: 'scare', n: '겁주는 어른', s: 'out', c: '#64748b', d: '"말하면 더 혼난다"며 말을 못 하게 해요', why: '겁을 주며 입을 막는 사람은 믿을 어른이 아니에요. 그래도 말해도 돼요', lv: 'mh' },
   ]));
   let k = 0, score = 0, busy = false; const wrong = [], missS = new Set();
-  const F = elFrame(el, `<div class="el-fit fq-circle">
+  const FH = `<div class="el-fit fq-circle">
       <div class="fq-ring">
         <div class="fq-me">${person('#ec4899')}<b>나</b></div>
         ${['school', 'home', 'call'].map(s => `<button class="fq-sec s-${s}" data-s="${s}"><b>${SEC[s]}</b><span class="fq-toks"></span></button>`).join('')}
@@ -543,7 +545,8 @@ function fqCircle(el, done, ctx) {
         <div class="fq-deck" id="dk"></div>
         <button class="fq-out" data-s="out"><b>조심 상자</b><small>믿기 어려운 사람·곳</small><span class="fq-toks"></span></button>
       </div>
-    </div>`, `<span class="el-chip">카드 <b id="cn">1</b> / ${P.length}</span>`);
+    </div>`, FL = `<span class="el-chip">카드 <b id="cn">1</b> / ${P.length}</span>`;
+  const F = (typeof fmOn === 'function' && fmOn()) ? fmCircleFrame(el, FH, FL) : elFrame(el, FH, FL);
   const dk = el.querySelector('#dk');
   const nm = p => byLv(p.n);
   const show = () => {
@@ -607,11 +610,12 @@ function fqMail(el, done, ctx) {
     { day: '월요일', at: '아침 8:30', open: true, t: '친구가 "어젯밤 집에서 쫓겨나 밖에서 잤어"라고 해요.', ok: ['school', '112'], tag: 'school', why: '아이를 밤에 밖으로 내모는 것은 위험해요. 바로 선생님께 알리고, 위험이 이어지면 112예요', lv: 'h' },
   ]);
   let k = 0, score = 0, first = true, busy = false; const wrong = [], missT = new Set();
-  const F = elFrame(el, `<div class="el-fit fq-mail">
+  const FH = `<div class="el-fit fq-mail">
       <div class="fq-clock" id="ck" aria-live="polite"></div>
       <div class="fq-boxes" style="--nb:${BOX.length}">${BOX.map(b => `<button class="fq-box${b.id === 'group' ? ' fake' : ''}" data-b="${b.id}" style="--bc:${b.c}"><span class="fq-lid" aria-hidden="true"></span><b>${esc(b.n)}</b><small>${esc(b.sub)}</small>${b.hrs ? `<em>${esc(b.hrs)}</em>` : ''}<span class="fq-shut" aria-hidden="true">문 닫힘</span></button>`).join('')}</div>
       <div class="fq-desk" id="dk"></div>
-    </div>`, `<span class="el-chip">편지 <b id="mn">1</b> / ${MAIL.length}</span>`);
+    </div>`, FL = `<span class="el-chip">편지 <b id="mn">1</b> / ${MAIL.length}</span>`;
+  const F = (typeof fmOn === 'function' && fmOn()) ? fmMailFrame(el, FH, FL) : elFrame(el, FH, FL);
   const dk = el.querySelector('#dk'), ck = el.querySelector('#ck'), sch = el.querySelector('[data-b="school"]');
   const show = () => {
     const m = MAIL[k]; first = true; busy = false;
@@ -683,7 +687,7 @@ function fqEnvelope(el, done, ctx) {
       { t: '우리 반 모두에게 돌려 읽히기', why: '친구의 일은 퍼뜨리지 않아요' } ] },
   ];
   let si = 0, score = 0, extra = 0, busy = false; const wrong = [], miss = new Set();
-  const F = elFrame(el, `<div class="el-fit fq-env">
+  const FH = `<div class="el-fit fq-env">
       <div class="fq-in"><b>하린이의 쪽지</b><p>${esc(note)}</p></div>
       <div class="fq-work" id="wk">
         <div class="fq-paper" id="pp"><b>하린이에게</b>${STEPS.slice(0, 3).map((s, n) => `<p class="fq-line" data-n="${n}"><span>${n + 1}</span></p>`).join('')}</div>
@@ -693,7 +697,8 @@ function fqEnvelope(el, done, ctx) {
         </div>
       </div>
       <div class="fq-tray" id="tr" role="group" aria-label="고를 조각"></div>
-    </div>`, `<ol class="el-steps" id="stp"></ol>`);
+    </div>`, FL = `<ol class="el-steps" id="stp"></ol>`;
+  const F = (typeof fmOn === 'function' && fmOn()) ? fmEnvFrame(el, FH, FL) : elFrame(el, FH, FL);
   const tr = el.querySelector('#tr'), stp = el.querySelector('#stp');
   const marks = ['편지지', '접기', '넣을 것', '받는 사람', '우체통'];
   const at = () => (si < 3 ? 0 : si === 3 ? 2 : si === 4 ? 3 : 4);
