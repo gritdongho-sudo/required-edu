@@ -1079,3 +1079,5 @@ body.skin-pro .dso-pn .dq-pre:not([hidden])~.dq-counter{display:none}
 }
 body.skin-pro .dsb-pn .dq-tool.dq-sel,body.skin-pro .dsp-pn .dq-card.dq-sel{border-color:#2d333b!important;background:#2d333b!important;color:#fff!important}
 body.skin-pro .dsb-pn .dq-tool small{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;border-radius:0!important}
+body.skin-pro :is(.dsp-pn .dq-fmt,.dsr-pn .d-rc)[aria-pressed="true"]:not(.right):not(.miss){border-color:#2d333b!important;background:#2d333b!important;color:#fff!important}
+body.skin-pro .dsb-pn .dq-tool{justify-items:center}

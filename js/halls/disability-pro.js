@@ -333,7 +333,7 @@ function dsClearDeco() {
 
 // ---- 3-1. 이어달리기 작전판: 운동장 트랙. 고른 규칙 카드가 트랙에 바로 보이고, 경기 시작이면 넷이 달려요 ----
 function dsRelayFrame(el, trackHtml, cardsHtml, left) {
-  const g = 'dsr', X0 = 70, X1 = 340, LY = k => 150 + k * 24, LS = k => .44 + k * .07;
+  const g = 'dsr', X0 = 70, X1 = 340, SX = k => 96 + (3 - k) * 30, LY = k => 222 - k * 24, LS = k => .65 - k * .07;
   const F = gpFrame(el, `<g class="pv-world">${dsFest(g, { gy: 118, building: false, flags: true })}
       <g><path d="M0 92 H400 V118 H0 Z" fill="#9a8f82"/>${[0, 1, 2].map(r => `<path d="M0 ${96 + r * 7} H400" stroke="#b8ad9f" stroke-width="3"/>`).join('')}
         ${[...Array(18).keys()].map(i => rpP(i % 3 ? 'idle' : 'cheer', { x: 12 + i * 22, y: 104 + (i % 2) * 6, scale: .16, ...DSV.kids[i % 6] })).join('')}</g>
@@ -344,12 +344,12 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
   svg.setAttribute('aria-label', '운동장 이어달리기 트랙. 서윤, 도현, 하린, 내가 출발선에 있고, 고른 규칙 카드가 트랙에 나타나요');
   const P = gpPanel(F, `<div class="rp-sr">${trackHtml}</div>${cardsHtml}`, 'dsr-pn');
   const tr = P.querySelector('#tr');
-  const seo = PV.actor({ x: X0 - 10, y: LY(0), s: LS(0), wheel: true, pose: DS_SIT, look: DSV.seo, sp: 120 });
-  const doh = PV.actor({ x: X0 - 10, y: LY(1), s: LS(1), pose: 'idle', look: DSV.doh, sp: 120 });
-  const gui = PV.actor({ x: X0 - 22, y: LY(1) + 4, s: LS(1), pose: 'idle', look: DSV.kids[3], sp: 120 });
-  const har = PV.actor({ x: X0 - 10, y: LY(2), s: LS(2), pose: 'idle', look: DSV.har, sp: 120 });
-  const me = PV.actor({ x: X0 - 10, y: LY(3), s: LS(3), pose: 'idle', look: DSV.me, sp: 120 });
-  const starter = PV.actor({ x: 34, y: 140, s: .4, pose: 'idle', look: DSV.staff });
+  const seo = PV.actor({ x: SX(0), y: LY(0), s: LS(0), wheel: true, pose: DS_SIT, look: DSV.seo, sp: 120 });
+  const doh = PV.actor({ x: SX(1), y: LY(1), s: LS(1), pose: 'idle', look: DSV.doh, sp: 120 });
+  const gui = PV.actor({ x: SX(1) - 14, y: LY(1) + 4, s: LS(1), pose: 'idle', look: DSV.kids[3], sp: 120 });
+  const har = PV.actor({ x: SX(2), y: LY(2), s: LS(2), pose: 'idle', look: DSV.har, sp: 120 });
+  const me = PV.actor({ x: SX(3), y: LY(3), s: LS(3), pose: 'idle', look: DSV.me, sp: 120 });
+  const starter = PV.actor({ x: 36, y: 236, s: .62, pose: 'idle', look: DSV.staff });
   let on = new Set(), running = false, runT = 0, last = 0, seen = '';
   const deco = () => {
     let s = '';
@@ -363,7 +363,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
   const place = () => {
     const out = on.has('out');
     if (!running) {
-      Object.assign(seo, out ? { x: 30, y: 234, s: .62, flip: false } : { x: X0 - 10, y: LY(0), s: LS(0), flip: false });
+      Object.assign(seo, out ? { x: 372, y: 128, s: .4, flip: true } : { x: SX(0), y: LY(0), s: LS(0), flip: false });
       seo.pose = out ? Object.assign({}, DS_SIT, { nh: [20, -118], fh: [16, -60] }) : DS_SIT;
     }
     starter.pose = on.has('sig') ? Object.assign({}, PV.POSE.wave, { nh: [24, -170] }) : Object.assign({}, PV.POSE.point, { nh: [30, -150] });
@@ -389,7 +389,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
     const tether = doh.op > .1 ? `<path d="M${dsF(gui.x + 10 * gui.s)} ${dsF(gui.y - 74 * gui.s)} Q${dsF((gui.x + doh.x) / 2)} ${dsF(doh.y - 60 * doh.s)} ${dsF(doh.x - 4 * doh.s)} ${dsF(doh.y - 76 * doh.s)}" stroke="#d9b24a" stroke-width="1.2" fill="none"/>` : '';
     $('.dsr-run').innerHTML = PV.drawActor(starter, t) + [seo, gui, doh, har, me].sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') + tether + dsAid(har.x, har.y, har.s, har.flip);
     const rt = running ? t - (runT - (performance.now() / 1000 - t)) : 0;
-    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(60, 126, '탕!', { s: 10, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(60, 126, '깃발!', { s: 9, c: '#2f6b47', w: 800 })}</g>` : '';
+    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(56, 140, '탕!', { s: 10, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(56, 140, '깃발!', { s: 9, c: '#2f6b47', w: 800 })}</g>` : '';
   });
   sync();
   return F;
