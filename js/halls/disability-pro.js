@@ -39,6 +39,32 @@ function dsChair(pose, o) {
   const s = o.scale || 1, fl = o.flip ? -1 : 1, tr = `translate(${dsF(o.x)} ${dsF(o.y)}) scale(${dsF(s * fl * 100) / 100} ${dsF(s * 100) / 100})`;
   return `<g class="ds-wc"><ellipse cx="${dsF(o.x)}" cy="${dsF(o.y)}" rx="${dsF(34 * s)}" ry="${dsF(4 * s)}" fill="#000" opacity=".16"/><g transform="${tr}">${dsWheelBack(o.rot)}</g>${rpP(pose || DS_SIT, o)}<g transform="${tr}">${dsWheelFront(o.rot)}</g></g>`;
 }
+// 낮은 무대와 길고 완만한 경사로(기울기 약 1:5). 앞쪽 계단은 늘 있고, 경사로는 ramp 일 때만
+const DS_RP = { x0: 30, y0: 200, x1: 236, y1: 158 };
+const dsRampY = x => x <= DS_RP.x0 ? DS_RP.y0 : x >= DS_RP.x1 ? DS_RP.y1 : DS_RP.y0 - (DS_RP.y0 - DS_RP.y1) * (x - DS_RP.x0) / (DS_RP.x1 - DS_RP.x0);
+function dsStage(ramp, o = {}) {
+  const { x0, y0, x1, y1 } = DS_RP;
+  const rail = [60, 110, 160, 210].map(x => `<path d="M${x} ${dsF(dsRampY(x))} V${dsF(dsRampY(x) - 16)}" stroke="#8d949c" stroke-width="2"/>`).join('');
+  return `<rect x="${x1}" y="${y1}" width="${400 - x1}" height="6" fill="#b89672"/><rect x="${x1}" y="${y1 + 6}" width="${400 - x1}" height="${y0 - y1 - 6}" fill="#8a6a4e"/>
+    <path d="M300 200 V190 H312 V180 H324 V170 H336 V164 H348 V200 Z" fill="#b5a28a"/><path d="M300 190 H312 M312 180 H324 M324 170 H336" stroke="#e2d6c4" stroke-width="2"/>
+    ${ramp ? `<path d="M${x0} ${y0} L${x1} ${y1} V${y1 + 8} L${x0 + 40} ${y0} Z" fill="#aeb3b8"/><path d="M${x0} ${y0} L${x1} ${y1}" stroke="#d9b24a" stroke-width="2.4"/>${rail}<path d="M60 ${dsF(dsRampY(60) - 16)} L${x1} ${y1 - 16}" stroke="#8d949c" stroke-width="2.4"/>` : ''}`;
+}
+// 앞을 보고 선 사람(코트를 등진 도우미). hands: 두 손 목표점(세계 좌표)
+function dsFront(x, y, s, look, hands) {
+  const sk = ['#f1cdb1', '#e4b794', '#f6dac6'][look.tone || 0], sk2 = ['#d9a98a', '#c99473', '#e0b69c'][look.tone || 0], hr = ['#2a2420', '#3d2b22', '#1d1b1e', '#4d3526'][look.hair || 0];
+  const L = ([wx, wy]) => [(wx - x) / s, (wy - y) / s];
+  const arm = (sx, h) => { const [hx, hy] = L(h), ex = (sx + hx) / 2 + (sx < 0 ? -6 : 6), ey = (-118 + hy) / 2 + 4; return `<path d="M${sx} -120 Q${dsF(ex)} ${dsF(ey)} ${dsF(hx)} ${dsF(hy)}" stroke="${look.shirt}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="${dsF(hx)}" cy="${dsF(hy)}" r="4.6" fill="${sk}"/>`; };
+  const [h1, h2] = hands;
+  return `<g transform="translate(${dsF(x)} ${dsF(y)}) scale(${s})"><ellipse cx="0" cy="1" rx="24" ry="4.5" fill="#000" opacity=".16"/>
+    <path d="M-12 -80 L-11 -4 H-3 L-1 -78 M12 -80 L11 -4 H3 L1 -78" fill="${look.pants}"/><path d="M-12 -80 H12 L11 -4 H3 L0 -70 L-3 -4 H-11 Z" fill="${look.pants}"/>
+    <ellipse cx="-8" cy="-2" rx="7" ry="3.6" fill="#2a2d33"/><ellipse cx="8" cy="-2" rx="7" ry="3.6" fill="#2a2d33"/>
+    <path d="M-17 -124 Q0 -130 17 -124 L14 -80 H-14 Z" fill="${look.shirt}"/><path d="M8 -126 L17 -124 L14 -80 H8 Z" fill="#000" opacity=".08"/><rect x="-14" y="-84" width="28" height="7" fill="${look.pants}"/>
+    <rect x="-4" y="-134" width="8" height="10" fill="${sk2}"/>
+    ${arm(-17, h1)}${arm(17, h2)}
+    <ellipse cx="0" cy="-148" rx="12.5" ry="14.5" fill="${sk}"/><ellipse cx="-12.6" cy="-146" rx="2.4" ry="3.6" fill="${sk2}"/><ellipse cx="12.6" cy="-146" rx="2.4" ry="3.6" fill="${sk2}"/>
+    <path d="M-13.4 -148 Q-14 -165 0 -164 Q14 -165 13.4 -148 Q10 -157 0 -156 Q-9 -156 -13.4 -148 Z" fill="${hr}"/>
+    <ellipse cx="-4.6" cy="-147" rx="1.2" ry="1.6" fill="#2b211c"/><ellipse cx="4.6" cy="-147" rx="1.2" ry="1.6" fill="#2b211c"/><path d="M-3 -139.5 H3" stroke="#9a5d4e" stroke-width="1.1" stroke-linecap="round"/></g>`;
+}
 // 움직이는 휠체어 사람 (PV.actor 에 wheel: true)
 function dsDrawA(a, t) {
   if (a.op <= .02) return '';
@@ -249,8 +275,8 @@ const DS_SPOT = { stage: [78, 112, .9], hall2: [200, 74, .78], screen: [322, 112
 function dsVig(id, fixed, t) {
   const W = '#a98562', F = '#8a6a4e', ok = fixed;
   const V = {
-    stage: () => `<rect x="-30" y="-34" width="62" height="8" fill="#b89672"/><rect x="-30" y="-26" width="62" height="26" fill="${F}"/><rect x="-28" y="-52" width="58" height="12" rx="1.5" fill="#4f7f76"/>${dsT(1, -43, '무대', { s: 6.4, c: '#fff', w: 800 })}
-      ${ok ? `<path d="M-30 -26 L-56 0 H-30 Z" fill="#aeb3b8"/><path d="M-30 -26 L-56 0" stroke="#d9b24a" stroke-width="2"/>` : `<path d="M-44 0 V-8 H-40 V-16 H-35 V-24 H-30 V0 Z" fill="#b5a28a"/>`}`,
+    stage: () => `<rect x="-40" y="-20" width="56" height="5" fill="#b89672"/><rect x="-40" y="-15" width="56" height="15" fill="${F}"/><rect x="-38" y="-38" width="52" height="12" rx="1.5" fill="#4f7f76"/>${dsT(-12, -29, '무대', { s: 6.4, c: '#fff', w: 800 })}
+      ${ok ? `<path d="M16 -20 L76 0 H60 L16 -14 Z" fill="#aeb3b8"/><path d="M16 -20 L76 0" stroke="#d9b24a" stroke-width="2"/><path d="M30 -15 V-25 M50 -8 V-18 M70 -2 V-12 M28 -25 L72 -11" stroke="#8d949c" stroke-width="1.4"/>` : `<path d="M16 0 V-5 H21 V-10 H26 V-15 H16 Z" fill="#b5a28a"/><path d="M16 -5 H21 M21 -10 H26" stroke="#e2d6c4" stroke-width="1.4"/>`}`,
     hall2: () => `<rect x="-34" y="-56" width="68" height="56" fill="#e0d4c0"/><path d="M-34 -28 H34" stroke="#bfae94" stroke-width="2"/><rect x="-26" y="-50" width="14" height="16" fill="#a9c1cc"/><rect x="12" y="-50" width="14" height="16" fill="#a9c1cc"/>${dsT(0, -38, '2층 체험관', { s: 5.6, c: '#3b2c20', w: 800 })}
       ${ok ? `<rect x="-10" y="-24" width="20" height="24" fill="#c9ced4"/><path d="M0 -24 V0" stroke="#9aa3ad"/><rect x="12" y="-22" width="16" height="10" rx="1" fill="#2f6b47"/>${dsT(20, -14.6, '승강기', { s: 4.2, c: '#fff', w: 700 })}` : `<path d="M-30 0 V-6 H-24 V-12 H-18 V-18 H-12 V-24" fill="none" stroke="#8a7a62" stroke-width="2"/><rect x="4" y="-20" width="26" height="9" rx="1" fill="#fbfaf6"/>${dsT(17, -13.8, '계단으로', { s: 4.4, c: '#8a2f24', w: 700 })}`}`,
     screen: () => `<rect x="-32" y="-52" width="64" height="38" rx="2" fill="#23272e"/><rect x="-29" y="-49" width="58" height="32" fill="${ok ? '#2f3a44' : '#2a3038'}"/>
@@ -333,7 +359,7 @@ function dsClearDeco() {
 
 // ---- 3-1. 이어달리기 작전판: 운동장 트랙. 고른 규칙 카드가 트랙에 바로 보이고, 경기 시작이면 넷이 달려요 ----
 function dsRelayFrame(el, trackHtml, cardsHtml, left) {
-  const g = 'dsr', X0 = 70, X1 = 340, SX = k => 96 + (3 - k) * 30, LY = k => 222 - k * 24, LS = k => .65 - k * .07;
+  const g = 'dsr', X0 = 70, X1 = 340, SX = k => 84 + k * 38, LY = k => 222 - k * 24, LS = k => .65 - k * .07;
   const F = gpFrame(el, `<g class="pv-world">${dsFest(g, { gy: 118, building: false, flags: true })}
       <g><path d="M0 92 H400 V118 H0 Z" fill="#9a8f82"/>${[0, 1, 2].map(r => `<path d="M0 ${96 + r * 7} H400" stroke="#b8ad9f" stroke-width="3"/>`).join('')}
         ${[...Array(18).keys()].map(i => rpP(i % 3 ? 'idle' : 'cheer', { x: 12 + i * 22, y: 104 + (i % 2) * 6, scale: .16, ...DSV.kids[i % 6] })).join('')}</g>
@@ -376,10 +402,10 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
     if (tr.classList.contains('run') && !running) {
       running = true; runT = performance.now() / 1000;
       const sp = k => 120 * (on.has('len') ? 1 : [.78, .9, 1, 1.12][k]);
-      if (!on.has('out')) Object.assign(seo, { gx: X1 + 10, sp: sp(0) });
-      Object.assign(doh, { gx: X1 + 10, sp: sp(1) }); Object.assign(gui, { gx: X1 - 2, sp: sp(1) });
-      Object.assign(har, { gx: X1 + 10, sp: sp(2), wait: on.has('sig') ? 0 : .35 }); Object.assign(me, { gx: X1 + 10, sp: sp(3) });
-      [seo, doh, gui, har, me].forEach(a => { a.then = b => { b.pose = 'cheer'; }; });
+      const END = 440;
+      if (!on.has('out')) Object.assign(seo, { gx: END, sp: sp(0) });
+      Object.assign(doh, { gx: END, sp: sp(1) }); Object.assign(gui, { gx: END - 14, sp: sp(1) });
+      Object.assign(har, { gx: END, sp: sp(2), wait: on.has('sig') ? 0 : .35 }); Object.assign(me, { gx: END, sp: sp(3) });
     }
   };
   if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(P, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'class'] });
@@ -389,7 +415,7 @@ function dsRelayFrame(el, trackHtml, cardsHtml, left) {
     const tether = doh.op > .1 ? `<path d="M${dsF(gui.x + 10 * gui.s)} ${dsF(gui.y - 74 * gui.s)} Q${dsF((gui.x + doh.x) / 2)} ${dsF(doh.y - 60 * doh.s)} ${dsF(doh.x - 4 * doh.s)} ${dsF(doh.y - 76 * doh.s)}" stroke="#d9b24a" stroke-width="1.2" fill="none"/>` : '';
     $('.dsr-run').innerHTML = PV.drawActor(starter, t) + [seo, gui, doh, har, me].sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') + tether + dsAid(har.x, har.y, har.s, har.flip);
     const rt = running ? t - (runT - (performance.now() / 1000 - t)) : 0;
-    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(86, 112, '탕!', { s: 11, c: '#a33a2e', w: 800 })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(86, 112, '깃발!', { s: 10, c: '#2f6b47', w: 800 })}</g>` : '';
+    $('.dsr-fx').innerHTML = running && !on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(112, 124, '탕!', { s: 12, c: '#a33a2e', w: 800, st: '#fbfaf6' })}</g>` : running && on.has('sig') && performance.now() / 1000 - runT < .8 ? `<g>${dsT(114, 124, '깃발!', { s: 11, c: '#2f6b47', w: 800, st: '#fbfaf6' })}</g>` : '';
   });
   sync();
   return F;
@@ -430,7 +456,7 @@ function dsBocciaFrame(el, inner, left) {
       ppl += dsChair(Object.assign({}, DS_SIT, { head: -8, nh: [40, -64], fh: [34, -60] }), { x: 146, y: 248, scale: .74, ...DSV.jian });
       ppl += `<g><path d="M${dsF(tx - 5)} ${dsF(ty)} L${dsF(bx - 7)} ${by} M${dsF(tx + 5)} ${dsF(ty)} L${dsF(bx + 7)} ${by}" stroke="#6d737b" stroke-width="3"/><path d="M${dsF(tx - 4)} ${dsF(ty)} L${dsF(bx - 6)} ${by} L${dsF(bx + 6)} ${by} L${dsF(tx + 4)} ${dsF(ty)} Z" fill="#d9b24a"/><path d="M${dsF(tx)} ${dsF(ty)} L${dsF(bx)} ${by}" stroke="#b8912e"/>
         <path d="M${dsF(tx - 6)} ${dsF(ty + 20)} L${dsF(tx - 10)} 246 M${dsF(tx + 6)} ${dsF(ty + 20)} L${dsF(tx + 10)} 246" stroke="#8d949c" stroke-width="2"/>${[1, 2, 3, 4, 5].map(i => `<path d="M${dsF(tx + 12)} ${246 - i * 9} h4" stroke="${i <= h ? '#2f6b47' : '#c9c2b4'}" stroke-width="2.4"/>`).join('')}</g>`;
-      ppl += rpP(back ? Object.assign({}, PV.POSE.reach, { nh: [-30, -70], head: 6 }) : 'idle', { x: 262, y: 248, scale: .82, flip: true, ...DSV.me });
+      const hx = tx + 40; ppl += dsFront(hx, 250, .8, DSV.me, back ? [[tx + 5, ty + 8], [tx + 8, ty + 22]] : [[hx - 20, 196], [hx + 20, 196]]);
       ppl += back ? `<g><rect x="226" y="84" width="104" height="26" rx="4" fill="#fbfaf7"/>${dsT(278, 95, '도우미는 코트를 등지고', { s: 6.6, c: '#3b2c20', w: 700 })}${dsT(278, 105, '선수 말대로만 맞춰요', { s: 6.6, c: '#3b2c20', w: 700 })}</g>` : '';
     } else {
       const thrown = balls.some(b => !b.classList.contains('old') && b.classList.contains('mine'));
@@ -610,8 +636,7 @@ function dsOrderFrame(el, inner, left) {
 function dsDcScene() {
   let svg = null, LP = null, S = null, last = 0;
   const g = 'dsd';
-  const stage = (ramp) => `<rect x="232" y="128" width="168" height="10" fill="#b89672"/><rect x="232" y="138" width="168" height="62" fill="#8a6a4e"/><rect x="276" y="50" width="112" height="22" rx="2" fill="#4f7f76"/>${dsT(332, 65, '축제 무대', { s: 9, c: '#fff', w: 800 })}<path d="M282 72 V128 M382 72 V128" stroke="#6d737b" stroke-width="2"/>
-    ${ramp ? `<path d="M232 138 L150 200 H232 Z" fill="#aeb3b8"/><path d="M232 138 L150 200" stroke="#d9b24a" stroke-width="2.4"/>` : `<path d="M204 200 V186 H213 V172 H222 V158 H232 V200 Z" fill="#b5a28a"/><path d="M204 186 H213 M213 172 H222 M222 158 H232" stroke="#e2d6c4" stroke-width="2"/>`}`;
+  const stage = (ramp) => `${dsStage(ramp)}<rect x="276" y="54" width="112" height="22" rx="2" fill="#4f7f76"/>${dsT(332, 69, '축제 무대', { s: 9, c: '#fff', w: 800 })}<path d="M282 76 V158 M382 76 V158" stroke="#6d737b" stroke-width="2"/>`;
   const BG = {
     stage: () => dsFest(g, { gy: 200, bx: 20, bw: 200 }),
     hall: () => `${PV.room({ cab: false, board: false, window: true, door: true, lockers: true })}<rect x="150" y="62" width="100" height="16" rx="2" fill="#2f3a40"/>${dsT(200, 73.4, '급식실 →', { s: 7.4, c: '#f1ead9', w: 800 })}<path d="M0 238 H400" stroke="#d9b24a" stroke-width="8" opacity=".8"/>`,
@@ -664,7 +689,7 @@ function dsDcScene() {
       if (me && id !== 'n3' && id !== 'n4') me.pose = good ? 'arms' : bad ? 'shout' : 'idle';
       if (me && id === 'n3') me.pose = Object.assign({}, PV.POSE.sit, good ? { nh: [30, -130] } : bad ? { nh: 'mouth' } : {});
       S.fx = line && line !== '…' && me ? talk(me, line, col) : null;
-      if (id === 'n1') later(svg, 1200, () => { if (good) { S.ramp = true; Object.assign(A.seo, { gx: 246, gy: 138, gs: .74, sp: 40, then: a => { a.pose = Object.assign({}, DS_SIT, { nh: [20, -120] }); } }); } else if (bad) Object.assign(A.seo, { gx: -60, sp: 50 }); else A.seo.pose = Object.assign({}, DS_SIT, { head: 24, tilt: 12 }); });
+      if (id === 'n1') later(svg, 1200, () => { if (good) { S.ramp = true; Object.assign(A.seo, { gx: 44, gy: dsRampY(44), gs: .7, sp: 60, then: a => { Object.assign(a, { gx: 236, gy: DS_RP.y1, gs: .66, sp: 34, then: b => { Object.assign(b, { gx: 262, sp: 30, then: c => { c.pose = Object.assign({}, DS_SIT, { nh: [20, -120] }); } }); } }); } }); } else if (bad) Object.assign(A.seo, { gx: -60, sp: 50 }); else A.seo.pose = Object.assign({}, DS_SIT, { head: 24, tilt: 12 }); });
       if (id === 'n2') { if (good) { me.pose = Object.assign({}, PV.POSE.stand, { fh: [-14, -96] }); later(svg, 900, () => { Object.assign(A.doh, { gx: me.x - 46, flip: false, sp: 50, then: d => { d.flip = false; d.pose = Object.assign({}, DS_CANE, { fh: [22, -98] }); Object.assign(me, { gx: 310, sp: 34 }); Object.assign(d, { gx: 264, sp: 34 }); } }); }); } else if (tag === 'mid') { me.pose = PV.reachTo('stand', me, A.doh.x - 14, A.doh.y - 100); A.doh.pose = Object.assign({}, PV.POSE.sad, { head: -14, nh: [10, -120] }); A.doh.cane = true; } else { A.doh.cane = false; A.doh.pose = Object.assign({}, PV.POSE.sad, { nh: [14, -90], fh: [10, -90] }); } }
       if (id === 'n3') later(svg, 1100, () => { if (good) { S.note = true; A.har.pose = Object.assign({}, PV.POSE.sit, { nh: [30, -150], head: -8 }); S.fx = talk(A.har, '"그럼 나는 포스터를 맡을게"', '#23262c'); } else if (bad) { Object.assign(A.har, { gx: 430, sp: 50 }); } else A.har.pose = Object.assign({}, PV.POSE.sit, { head: 30, tilt: 16 }); });
       if (id === 'n4') { S.chat = good ? [['나', '그 말은 장애를 낮추는 말이야. 쓰지 말자', 1]] : bad ? [['나', 'ㅋㅋㅋ', 1]] : []; me.pose = good ? 'phone' : bad ? Object.assign({}, PV.POSE.phone, { head: -6 }) : Object.assign({}, PV.POSE.phone, { head: 20 }); later(svg, 1300, () => { if (good) S.chat = [['민재', '삭제된 메시지예요', 0], ['나', '그 말은 장애를 낮추는 말이야. 쓰지 말자', 1], ['민재', '미안, 지웠어', 0]]; else if (bad) S.chat = [['나', 'ㅋㅋㅋ', 1], ['준서', 'ㅋㅋㅋㅋ', 0], ['보라', '(같은 별명) ㅋㅋ', 0]]; else S.chat = [['준서', '(같은 별명) 또 쓰네', 0]]; }); }
@@ -689,10 +714,9 @@ if (typeof HERO === 'object') HERO.disability = cover => {
       fx = `<g transform="translate(74 74)"><rect width="120" height="92" fill="#fbfaf6"/>${dsT(60, 16, '모두의 축제', { s: 10, c: '#23262c', w: 800 })}${['토요일 10시', '운동장', '누구나 와요'].map((l, i) => `<g opacity="${ph > i * .25 ? 1 : .2}"><circle cx="14" cy="${34 + i * 18}" r="5" fill="#d9b24a"/>${dsT(26, 38 + i * 18, l, { s: 8.6, c: '#23262c', w: 700, a: 'start' })}</g>`).join('')}</g>`;
       who = rpP(PV.reachTo('stand', { x: 218, y: 238, s: .86, flip: true }, 190, 140), { x: 218, y: 238, scale: .86, flip: true, ...DSV.me }) + dsChair(DS_SIT, { x: 40, y: 240, scale: .84, ...DSV.seo });
     } else if (zi === 1) {
-      const u = Math.min(1, ph * 1.4), x = 150 + 82 * u, y = 236 - 60 * Math.max(0, (u - .35) / .65) * (u > .35 ? 1 : 0);
-      fx = `<rect x="232" y="128" width="168" height="10" fill="#b89672"/><rect x="232" y="138" width="168" height="62" fill="#8a6a4e"/><path d="M232 138 L150 200 H232 Z" fill="#aeb3b8"/><path d="M232 138 L150 200" stroke="#d9b24a" stroke-width="2.4"/>`;
-      who = dsChair(DS_SIT, { x: 130 + 100 * u, y: 236 - 98 * Math.max(0, (u - .2) / .8), scale: .78 - .06 * u, rot: t * 3, ...DSV.seo }) + dsCanePerson({ x: 60 + ph * 30, y: 240, scale: .82 }, DS_CANE);
-      void x; void y;
+      const u = Math.min(1, ph * 1.25), cx = 44 + 236 * u;
+      fx = dsStage(true);
+      who = dsChair(DS_SIT, { x: cx, y: dsRampY(cx), scale: .7 - .04 * u, rot: t * 3, ...DSV.seo }) + dsCanePerson({ x: 110 + ph * 40, y: 240, scale: .82 }, DS_CANE);
     } else if (zi === 2) {
       const bx = 160 + 60 * Math.min(1, ph * 1.6), by = 228 - 40 * Math.min(1, ph * 1.6);
       fx = `<ellipse cx="220" cy="190" rx="90" ry="14" fill="#cfa06e"/><circle cx="226" cy="186" r="4.4" fill="#fbfaf6"/><circle cx="${dsF(bx)}" cy="${dsF(by)}" r="5" fill="#a33a2e"/>`;
@@ -711,9 +735,9 @@ function dsQuestPro(id) {
   const wrap = (inner, label) => `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${inner}</svg>`;
   if (id === 'q1') return wrap(`${PV.room({ cab: false, boardText: '준비위원회 첫 회의' })}${dsTable(70, 330, 190)}${rpP(PV.POSE.sit, { x: 110, y: 232, scale: .76, ...DSV.har })}${dsAid(110, 232, .76)}${dsCanePerson({ x: 180, y: 232, scale: .76 }, Object.assign({}, PV.POSE.sit, { head: -6 }))}${dsChair(DS_SIT, { x: 270, y: 234, scale: .76, flip: true, ...DSV.seo })}
     <g transform="translate(160 150) rotate(-3)"><rect width="80" height="34" fill="#fbfaf6"/>${dsT(40, 14, '축제 안내문', { s: 7.4, c: '#23262c', w: 800 })}${dsT(40, 26, '쉬운 글로 고치기', { s: 6, c: '#6b6f76' })}</g>`, 'D-21 말: 회의실 탁자에 둘러앉은 하린, 도현, 서윤이와 축제 안내문');
-  if (id === 'q2') return wrap(`${dsFest('dsq2', { gy: 200, bx: 20, bw: 200 })}<rect x="232" y="128" width="168" height="10" fill="#b89672"/><rect x="232" y="138" width="168" height="62" fill="#8a6a4e"/><path d="M232 138 L150 200 H232 Z" fill="#aeb3b8"/><path d="M232 138 L150 200" stroke="#d9b24a" stroke-width="2.4"/>${dsChair(DS_SIT, { x: 196, y: 176, scale: .7, ...DSV.seo })}${dsCanePerson({ x: 80, y: 240, scale: .84 }, DS_CANE)}`, 'D-14 길: 서윤이가 새로 놓은 경사로로 무대에 오르고 도현이가 점자블록을 따라 걸어요');
+  if (id === 'q2') return wrap(`${dsFest('dsq2', { gy: 200, bx: 20, bw: 200 })}${dsStage(true)}${dsChair(DS_SIT, { x: 150, y: dsRampY(150), scale: .68, ...DSV.seo })}${dsCanePerson({ x: 250, y: 240, scale: .84 }, DS_CANE)}`, 'D-14 길: 서윤이가 새로 놓은 경사로로 무대에 오르고 도현이가 점자블록을 따라 걸어요');
   if (id === 'q3') return wrap(`<rect width="400" height="250" fill="#e3dacd"/><path d="M0 120 H400 V250 H0 Z" fill="#c99a6a"/><path d="M90 236 L150 126 H250 L310 236 Z" fill="#cfa06e" stroke="#f4efe6" stroke-width="2"/><circle cx="204" cy="150" r="4" fill="#fff"/><circle cx="196" cy="160" r="5" fill="#a33a2e"/><circle cx="216" cy="146" r="4.4" fill="#a33a2e"/>
-    <path d="M174 200 L196 240 M180 200 L204 240" stroke="#d9b24a" stroke-width="3"/>${dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 140, y: 246, scale: .8, ...DSV.jian })}${rpP(Object.assign({}, PV.POSE.reach, { nh: [-30, -70] }), { x: 270, y: 246, scale: .82, flip: true, ...DSV.me })}`, 'D-7 규칙: 체육관 보치아 코트에서 지안이가 홈통으로 공을 굴리고 내가 도우미를 해요');
+    <path d="M174 200 L196 240 M180 200 L204 240" stroke="#d9b24a" stroke-width="3"/>${dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 140, y: 246, scale: .8, ...DSV.jian })}${dsFront(222, 248, .8, DSV.me, [[180, 208], [184, 222]])}`, 'D-7 규칙: 체육관 보치아 코트에서 지안이가 홈통으로 공을 굴리고 내가 도우미를 해요');
   return wrap(`${dsFest('dsq4', { gy: 150, bx: 0, bw: 400, flags: true })}<path d="M-4 0 H404 V26 H-4 Z" fill="#c9675c"/>${[...Array(12).keys()].map(i => `<path d="M${i * 36} 0 h18 v26 h-18 z" fill="#fbfaf6" opacity=".85"/>`).join('')}
     ${rpP(PV.reachTo('stand', { x: 150, y: 236, s: .84 }, 188, 122), { x: 150, y: 236, scale: .84, ...DSV.jian })}<g transform="translate(176 104)"><rect x="-4" y="-4" width="60" height="36" rx="4" fill="#2f3540"/><rect width="52" height="28" rx="2" fill="#fbfaf6"/>${dsFood('tk', 13, 12, .8)}${dsFood('please', 39, 12, .8)}</g>
     ${dsChair(DS_SIT, { x: 290, y: 238, scale: .8, flip: true, ...DSV.seo })}<rect x="0" y="198" width="400" height="52" fill="#a98562"/>${dsFood('tk', 180, 188, 1.1)}${dsFood('js', 210, 188, 1.1)}`, '축제 날 소통: 먹거리 부스에서 지안이가 그림판으로 떡꼬치를 주문해요');

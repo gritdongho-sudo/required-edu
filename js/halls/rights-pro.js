@@ -556,7 +556,7 @@ function rdcScene(kind) {
     n4: { good: '"그렇구나, 10시 전까지만 하자"', mid: '"고맙다, 잘 부탁해"', bad: '"그래, 조금 더 줄게"' },
     n5: { good: '"같이 가 보자"', mid: '"어른께도 꼭 말하자"', bad: '"올리기 전에 먼저 확인하자"' },
   };
-  const paper = () => `<g><path d="M216 132 L222 110 M236 132 L230 110" stroke="#7d848d" stroke-width="1.4"/><g transform="rotate(-4 222 120)"><rect x="205" y="107" width="34" height="24" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(222, 116, '월급 약속', { s: 5.4, w: 800, c: '#23262c' })}${rpT(222, 125, '사흘 안에', { s: 5, c: '#2f6b47', w: 700 })}</g><ellipse cx="222" cy="132.5" rx="16" ry="1.2" fill="#2f2a24" opacity=".25"/><path d="M242 131 l12 -3" stroke="#3a3f46" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const paper = () => `<g><path d="M204 139 L238 139 L244 133 L210 133 Z" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/><path d="M212 135.5 H236 M210 137.2 H230" stroke="#9aa0a8" stroke-width=".7"/><path d="M246 137 l12 -2" stroke="#3a3f46" stroke-width="1.6" stroke-linecap="round"/><path d="M222 130 V118" stroke="#8d949c" stroke-width=".8"/><rect x="196" y="100" width="52" height="19" rx="3" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(222, 108, '월급 약속', { s: 5.6, w: 800, c: '#23262c' })}${rpT(222, 116, '사흘 안에', { s: 5.2, c: '#2f6b47', w: 700 })}</g>`;
   return {
     mount(el) { svg = el; },
     show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
