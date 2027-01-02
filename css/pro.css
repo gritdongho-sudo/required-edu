@@ -860,3 +860,28 @@ body.skin-pro .vpsh-mood{display:grid;grid-template-columns:auto 1fr auto;gap:12
 body.skin-pro .vpsh-bar{height:8px;border-radius:4px;background:#ebe7df;overflow:hidden}
 body.skin-pro .vpsh-bar i{display:block;height:100%;background:#d99a5b;transform-origin:left;transition:transform .5s}
 body.skin-pro .vpsh-mood b{min-width:28px;text-align:right;font-size:15px}
+body.skin-pro .vpc-app{height:100%;padding:16px 8px 8px;box-sizing:border-box;background:#eef0f3;display:grid;grid-template-rows:auto 1fr;gap:6px;font-family:inherit}
+body.skin-pro .vpc-top{margin:8px 0 0;display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 4px;border-bottom:1px solid #dde0e5}
+body.skin-pro .vpc-top b{font-size:8.6px;font-weight:800;color:#1b1d22}body.skin-pro .vpc-top small{font-size:6px;color:#6b7280}
+body.skin-pro .vpc-msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden;min-height:0}
+body.skin-pro .vpc-msgs .v-msg{position:relative;align-self:flex-start;max-width:84%;padding:4px 6px;border:0;border-radius:2px 8px 8px 8px;background:#fff;text-align:left;font:inherit;color:#1b1d22;box-shadow:none;cursor:pointer;overflow:hidden;animation:dpIn .25s ease-out}
+body.skin-pro .vpc-msgs .v-msg small{display:block;font-size:5.6px;color:#6b7280;line-height:1.2}
+body.skin-pro .vpc-msgs .v-msg p{margin:0;font-size:7.4px;font-weight:600;line-height:1.35}
+body.skin-pro .vpc-msgs .v-photo{display:block;width:52px;height:34px;margin-top:2px;border-radius:3px;background:linear-gradient(135deg,#b9c2ca,#9aa3ab);font-size:0}
+body.skin-pro .vpc-msgs .v-msg .v-fuse{position:absolute;left:0;right:0;bottom:0;height:2px;background:#c9852c;transform-origin:left;animation:vqfuse var(--life,3s) linear forwards}
+body.skin-pro .vpc-msgs .v-msg.me{align-self:flex-end;border-radius:8px 2px 8px 8px;background:#2d333b;color:#fff;cursor:default}
+body.skin-pro .vpc-msgs .v-msg.cap{outline:1.5px solid #2d333b;background:#f3f4f6}body.skin-pro .vpc-msgs .v-msg.cap::after{content:"캡처";position:absolute;top:2px;right:3px;font-size:5.4px;font-weight:800;color:#2d333b}
+body.skin-pro .vpc-msgs .v-msg.spread{background:#fbefed}body.skin-pro .vpc-msgs .v-msg.spread::after{content:"퍼짐";position:absolute;top:2px;right:3px;font-size:5.4px;font-weight:800;color:#a33a2e}
+body.skin-pro .vpc-msgs .v-msg.oops{background:#fbf3e4}body.skin-pro .vpc-msgs .v-msg.fine{opacity:.75}
+body.skin-pro .vpc-msgs .v-msg.cap .v-fuse,body.skin-pro .vpc-msgs .v-msg.spread .v-fuse,body.skin-pro .vpc-msgs .v-msg.fine .v-fuse,body.skin-pro .vpc-msgs .v-msg.oops .v-fuse{display:none}
+body.skin-pro .gp-pn.vpc-pn{display:grid;gap:8px;padding:12px}
+body.skin-pro .vpc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.skin-pro .vpc-cap,body.skin-pro .vpc-th{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:#6b7280}
+body.skin-pro .vpc-cap span{padding:1px 6px;border-radius:4px;background:#2d333b;color:#fff;font-size:11px;font-weight:700}
+body.skin-pro .vpc-cap b{font-size:18px;color:#1b1d22}
+body.skin-pro .vpc-th .v-thermo{display:flex;align-items:baseline;gap:2px}body.skin-pro .vpc-th .v-tube,body.skin-pro .vpc-th .v-thermo>span{display:none}
+body.skin-pro .vpc-th .v-thermo b{font-size:18px;color:#1b1d22}body.skin-pro .vpc-th .v-thermo.hot b{color:#a33a2e}body.skin-pro .vpc-th .v-thermo.hot b::after{content:" 높음";font-size:11px}
+body.skin-pro .vpc-stop{position:relative;display:grid;gap:2px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;text-align:left;color:#9aa0a6;overflow:hidden;box-shadow:none}
+body.skin-pro .vpc-stop span{font-size:14px;font-weight:700}body.skin-pro .vpc-stop small{font-size:11px}
+body.skin-pro .vpc-stop i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#2d333b;transform-origin:left;transform:scaleX(0);transition:transform .3s}
+body.skin-pro .vpc-stop.ready{border-color:#2d333b;background:#2d333b;color:#fff;cursor:pointer}body.skin-pro .vpc-stop.ready small{color:#d9dce0}

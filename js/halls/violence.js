@@ -109,7 +109,7 @@ function violenceChat(el, done, ctx) {
   let gap = SPD[0], live = 0, sent = 0, cap = 0, stopped = 0, okLeft = 0, charge = 0, over = false, hasStop = false;
   const total = q.length, wrong = [];
   vqTemp(ctx);
-  const F = elFrame(el, `<div class="el-fit v-chat">
+  const F = typeof vpOn === 'function' && vpOn() ? vpChatFrame(el, room, ctx.state.temp) : elFrame(el, `<div class="el-fit v-chat">
       <div class="v-phone"><div class="v-top"><b>${esc(room)} 단톡방</b><small>4명</small></div><div class="v-msgs" id="ms"></div>
         <div class="v-reply"><button class="v-stop" id="st" disabled><span>그만하자! 보내기</span><i id="sg"></i></button></div></div>
       <div class="v-side"><div id="th">${VTHERMO(ctx.state.temp)}</div><div class="v-cap"><span class="v-cam" aria-hidden="true"></span><b id="ev">0</b><small>캡처한 증거</small></div></div>

@@ -359,3 +359,24 @@ function vpTimeScene(fit) {
     },
   };
 }
+
+// ---- 3-1. 단톡방 막기: 밤, 두 손에 든 휴대폰 속 반 단톡방. 캡처하면 셔터가 번쩍, 놓치면 다른 방으로 퍼져 나가요 ----
+function vpChatFrame(el, room, temp) {
+  const { x, y, w } = GP_SCR, g = 'vpch';
+  const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="236"><div xmlns="http://www.w3.org/1999/xhtml" class="vpc-app"><p class="vpc-top"><b>${esc(room)} 단톡방</b><small>4명 · 밤 10:12</small></p><div class="v-msgs vpc-msgs" id="ms"></div></div></foreignObject>`, { bg: '#eef0f3' }) + `<g class="vpc-fx" pointer-events="none"></g>`, '', 'gp-phn vp-chat');
+  const svg = F.svg;
+  svg.setAttribute('aria-label', '밤, 두 손에 든 휴대폰에 반 단톡방이 열려 있어요');
+  gpPanel(F, `<div class="vpc-row"><div class="vpc-cap"><span aria-hidden="true">캡처</span><b id="ev">0</b><small>남긴 증거</small></div><div class="vpc-th"><span>갈등 온도</span><div id="th">${VTHERMO(temp)}</div></div></div>
+    <button type="button" class="v-stop vpc-stop" id="st" disabled><span>"그만하자" 보내기</span><small>캡처 3번이면 보낼 수 있어요</small><i id="sg"></i></button>`, 'vpc-pn');
+  const fx = svg.querySelector('.vpc-fx'), box = el.querySelector('#ms');
+  let flash = 0, spread = 0, last = 0;
+  if (typeof MutationObserver === 'function') new MutationObserver(ms => ms.forEach(m => { const c = m.target; if (m.attributeName === 'class') { if (c.classList.contains('cap') && !c._f) { c._f = 1; flash = performance.now(); } if (c.classList.contains('spread') && !c._f) { c._f = 1; spread = performance.now(); } } })).observe(box, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  PV.loop(svg, () => {
+    const now = performance.now(), f = Math.max(0, 1 - (now - flash) / 500), s = Math.max(0, 1 - (now - spread) / 1400);
+    let o = '';
+    if (f) o += `<rect x="${x}" y="${y}" width="${w}" height="250" rx="12" fill="#fff" opacity="${vpF(f * .8)}"/><g transform="translate(200 120)" opacity="${vpF(f)}"><rect x="-30" y="-10" width="60" height="20" rx="5" fill="#2d333b"/>${vpT(0, 4, '캡처 저장', { s: 8, c: '#fff', w: 800 })}</g>`;
+    if (s) { const k = 1 - s; o += [0, 1, 2].map(i => `<g transform="translate(${vpF(200 + (i - 1) * 120 * k)} ${vpF(80 - 40 * k + i * 30)})" opacity="${vpF(s)}"><rect x="-24" y="-9" width="48" height="18" rx="5" fill="#fbefed"/>${vpT(0, 3.5, ['3반 방', '운동부 방', '2학년 방'][i], { s: 6.6, c: '#a33a2e', w: 700 })}</g>`).join('') + `<rect x="${x}" y="${y}" width="${w}" height="250" rx="12" fill="none" stroke="#c9503f" stroke-width="${vpF(3 * s)}"/>`; }
+    fx.innerHTML = o; void last;
+  });
+  return F;
+}
