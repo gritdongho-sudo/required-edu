@@ -444,7 +444,7 @@ function dpLungRound(el, done, ctx) {
   let g, me, goal, emit, t, puffs, factN = 0, cough = 0, curM = null;
   const yB = r => 78 + r * 34, wB = r => 44 + r * 4;
   const X = (c, r) => 200 + (c - 2.5) * wB(r);
-  const cx = (c, r) => 200 + (c - 2) * wB(r + .5), cy = r => yB(r) + 17, sAt = r => .3 + r * .045;
+  const cx = (c, r) => 200 + (c - 2) * wB(r + .5), cy = r => yB(r) + 17, sAt = r => .24 + r * .032;
   const quad = (r, c, d = 0) => `M${gpF(X(c, r) + d)} ${gpF(yB(r) + d * .6)} L${gpF(X(c + 1, r) - d)} ${gpF(yB(r) + d * .6)} L${gpF(X(c + 1, r + 1) - d)} ${gpF(yB(r + 1) - d * .6)} L${gpF(X(c, r + 1) + d)} ${gpF(yB(r + 1) - d * .6)} Z`;
   const F = gpFrame(el, `<defs>${PV.smokeDefs()}<linearGradient id="dplsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ea"/><stop offset="1" stop-color="#eef1ee"/></linearGradient>
       <filter id="dplbl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
