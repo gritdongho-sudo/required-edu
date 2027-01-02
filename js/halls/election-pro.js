@@ -177,7 +177,7 @@ if (typeof HERO === 'object') HERO.election = cover => {
   if (!cover || typeof PV !== 'object' || !HERO.mount) return;
   const Z = byLv({ e: [['월요일 · 알기', '선거 4원칙 도장'], ['화요일 · 찾기', '게시판의 반칙 찾기'], ['금요일 · 대응', '혼자, 직접, 한 표'], ['다음 달 · 실천', '개표와 공약 지키기']], m: [['월요일 · 알기', '선거 4원칙 도장'], ['화요일 · 찾기', '반칙 포스터와 소문'], ['금요일 · 대응', '명부 확인, 비밀 투표'], ['다음 달 · 실천', '개표와 공약 점검']] });
   const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="학생회장 선거 주간. 선관위원인 내가 원칙 도장을 찍고, 게시판을 살피고, 투표소를 지키고, 표를 세요">
-    <g class="bg"></g><g class="who"></g><g class="fx"></g><g class="lab"></g></svg>`;
+    <g class="bg"></g><g class="fx"></g><g class="who"></g><g class="lab"></g></svg>`;
   let bz = -1;
   const wall = g => `<defs><linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6db"/><stop offset="1" stop-color="#dcd3c3"/></linearGradient><radialGradient id="${g}l" cx=".35" cy="0" r=".9"><stop offset="0" stop-color="#fff5da" stop-opacity=".5"/><stop offset="1" stop-color="#fff5da" stop-opacity="0"/></radialGradient></defs><rect width="400" height="250" fill="url(#${g}w)"/><path d="M0 196 H400 V250 H0 Z" fill="#b89b78"/><path d="M0 196 H400" stroke="#9c8466" stroke-width="2"/><rect width="400" height="250" fill="url(#${g}l)"/>`;
   HERO.mount(cover, { svg, title: '선거관리위원 수첩', sub: '월요일 첫 회의부터 투표 날, 개표와 그다음 달까지. 공정한 선거를 내 손으로 지켜요', period: 16, still: .35, tick(s, k) {
