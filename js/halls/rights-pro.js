@@ -279,7 +279,7 @@ function rpHuntArt(e) {
     { id: 'hand', x: 156, y: 196, w: 104, h: 40, label: '손 씻기 안내', art: rpPaper(156, 196, 104, 40, '#e3eef0', [['손 씻기 30초', 9.4], ['일하기 전에 꼭!', 8]], { tape: 1 }) },
   ];
   const art = `<defs><linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6d6"/><stop offset="1" stop-color="#e2d5bf"/></linearGradient><radialGradient id="${g}l" cx=".3" cy="0" r=".9"><stop offset="0" stop-color="#ffe3a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe3a8" stop-opacity="0"/></radialGradient></defs><rect width="400" height="250" fill="url(#${g}w)"/><rect y="186" width="400" height="64" fill="#d9ccb4"/>${[200, 216, 232].map(y => `<path d="M0 ${y} H400" stroke="#c7b79c" stroke-width=".7"/>`).join('')}
-    ${cork(18, 16, 246, 160)}${rpT(141, 12, '달빛분식 직원 게시판', { s: 8, w: 800, c: '#4b3a2c' })}
+    ${cork(18, 16, 246, 160)}<rect x="88" y="170" width="106" height="15" rx="2" fill="#c39a52"/><rect x="90" y="172" width="102" height="11" rx="1.5" fill="#d9b874"/>${rpT(141, 180.6, '달빛분식 직원 게시판', { s: 7.4, w: 800, c: '#3b2c20' })}
     ${rpCounter(g, 270, true)}<rect x="330" y="120" width="16" height="12" rx="2" fill="#e9e4da"/>
     ${rpP(Object.assign({}, PV.POSE.bend, { nh: [36, -30], fh: [28, -34] }), { x: 350, y: 250, scale: .6, flip: true, ...RPV.subin })}
     ${O.map(o => o.art).join('')}<rect width="400" height="250" fill="url(#${g}l)" pointer-events="none"/>`;
@@ -556,7 +556,7 @@ function rdcScene(kind) {
     n4: { good: '"그렇구나, 10시 전까지만 하자"', mid: '"고맙다, 잘 부탁해"', bad: '"그래, 조금 더 줄게"' },
     n5: { good: '"같이 가 보자"', mid: '"어른께도 꼭 말하자"', bad: '"올리기 전에 먼저 확인하자"' },
   };
-  const paper = () => `<g transform="translate(232 128) rotate(-5)"><rect x="-17" y="-11" width="34" height="22" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(0, -3, '월급 약속', { s: 5.4, w: 800, c: '#23262c' })}${rpT(0, 5, '사흘 안에', { s: 5, c: '#2f6b47', w: 700 })}<path d="M10 9 l8 -6" stroke="#3a3f46" stroke-width="1.4" stroke-linecap="round"/></g>`;
+  const paper = () => `<g><path d="M216 132 L222 110 M236 132 L230 110" stroke="#7d848d" stroke-width="1.4"/><g transform="rotate(-4 222 120)"><rect x="205" y="107" width="34" height="24" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(222, 116, '월급 약속', { s: 5.4, w: 800, c: '#23262c' })}${rpT(222, 125, '사흘 안에', { s: 5, c: '#2f6b47', w: 700 })}</g><ellipse cx="222" cy="132.5" rx="16" ry="1.2" fill="#2f2a24" opacity=".25"/><path d="M242 131 l12 -3" stroke="#3a3f46" stroke-width="1.6" stroke-linecap="round"/></g>`;
   return {
     mount(el) { svg = el; },
     show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
