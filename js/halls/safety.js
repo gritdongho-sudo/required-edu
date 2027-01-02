@@ -455,7 +455,7 @@ const SAFETY_QUAKE_CASES = [
 function sfTime(el, done, ctx) {
   const ELEV = { id: 'elev', t: '엘리베이터 타기', why: '불이 나거나 땅이 흔들리면 엘리베이터는 타지 않아요' };
   timeRush(el, done, ctx, {
-    cls: 'tm-safety', pop: '딱 그때!',
+    cls: 'tm-safety', pop: '딱 그때!', scene: (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) ? sfpTimeScene : null,
     rounds: [
       { lv: 'mh', tag: 'ext', who: '과학실, 쓰레기통', q: '쓰레기통에서 작은 불이 났어요. 불이 천장에 닿기 전이라면 소화기로 끌 수 있어요.',
         sec: { m: 12, h: 10 },
@@ -1020,7 +1020,8 @@ function sqTown(el, done, ctx) {
   const kid = lv() === 'e';
   const steps = [{ id: 'pin', t: '안전핀 뽑기' }, { id: 'aim', t: '호스를 불 쪽으로 향하기' }, { id: 'grip', t: '손잡이를 꽉 쥐기' }, { id: 'sweep', t: '빗자루로 쓸듯이 뿌리기' }];
   let s1 = 0, bad1 = 0, got = 0, s2 = 0, s3 = 0, ph = 1; const wrong = [], miss = new Set(), picked = [];
-  const F = elFrame(el, `<div class="el-fit sq-town">${sqTownArt()}
+  const PRO3 = typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on();
+  const F = elFrame(el, `<div class="el-fit sq-town${PRO3 ? ' pv-town' : ''}">${PRO3 ? sfpTownArt() : sqTownArt()}
       ${spots.map(p => `<button class="sq-spot" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><b>${esc(p.n)}</b></button>`).join('')}
       <span class="sq-home" aria-hidden="true">우리 집</span>
       <div class="sq-panel" id="pn" hidden></div></div>`, elDots(2));
@@ -1032,6 +1033,7 @@ function sqTown(el, done, ctx) {
     else { bad1++; wrong.push(p.id); miss.add('meet'); b.classList.add('miss'); F.say(p.why, false); }
   });
   const pn = el.querySelector('#pn');
+  if (PRO3) { pn.classList.add('pv-pn'); F.st.querySelector('.el-bar').insertBefore(pn, F.act); }
   const cardPhase = () => {
     ph = 2; s1 = Math.max(0, 2 - bad1);
     F.left.innerHTML = '<span class="el-chip">비상연락 카드</span>';
@@ -1056,8 +1058,8 @@ function sqTown(el, done, ctx) {
     pn.innerHTML = '';
     if (kid) {
       F.left.innerHTML = '<span class="el-chip">집에서 불이 나면</span>';
-      pn.hidden = true;
-      return sqAsk(F, el.querySelector('.sq-town'), '집에서 작은 불이 났어요. 어린이는 어떻게 할까요?', [
+      pn.hidden = !PRO3;
+      return sqAsk(F, PRO3 ? pn : el.querySelector('.sq-town'), '집에서 작은 불이 났어요. 어린이는 어떻게 할까요?', [
         { t: '"불이야!" 외치고 어른에게 알린 뒤 밖으로 대피해요', ok: true, why: '어린이는 혼자 불을 끄려 하지 말고, 알리고 대피해요' },
         { t: '혼자 소화기로 끝까지 꺼요', why: '혼자 끄려다 대피가 늦어질 수 있어요. 어른에게 알리고 대피해요' },
         { t: '무서우니 내 방 옷장에 숨어요', why: '숨으면 구조대가 찾기 어려워요. 밖으로 대피해요' },
@@ -1143,6 +1145,11 @@ function sqStreet(el, done, ctx) {
     : `<button class="sq-cell sq-t-${ch === '.' ? 'road' : ch}" data-r="${r}" data-c="${c}" aria-label="${label[ch] || '길'}">${label[ch] ? `<b>${label[ch]}</b>` : ''}</button>`).join('')).join('');
   const F = elFrame(el, `<div class="el-fit sq-smoke sq-street"><div class="sq-grid" style="--cols:${CN};--rows:${RN}">${cells}</div><div class="sq-me" id="me">${person('#f59e0b')}</div></div>`, '<span class="el-chip" id="mv">이동 0</span>');
   F.act.innerHTML = '<button class="sq-tg" id="tHead" aria-pressed="false">가방으로 머리 보호</button>';
+  if (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) {
+    const box = el.querySelector('.sq-street'); box.classList.add('pv-smk', 'pv-st'); box.insertAdjacentHTML('afterbegin', sfpStreetPlan(MAP));
+    el.querySelector('#me').innerHTML = sfpTop() + '<i class="sp-bag" aria-hidden="true"></i>';
+    F.act.querySelectorAll('.sq-tg').forEach(b => b.classList.add('pv-op'));
+  }
   const paint = () => {
     el.querySelectorAll('.sq-cell[data-r]').forEach(b => {
       const r = +b.dataset.r, c = +b.dataset.c;
@@ -1750,7 +1757,7 @@ function sfpPlan(MAP) {
   MAP.forEach((row, r) => [...row].forEach((ch, c) => {
     const x = c * S, y = r * S;
     if (ch === '#') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#6f7277"/><rect x="${x + 4}" y="${y + 4}" width="${S - 8}" height="${S - 8}" fill="#85888d"/><rect x="${x + 4}" y="${y + 4}" width="${S - 8}" height="10" fill="#979a9f"/>`;
-    if (ch === 'F') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#spwd)"/><circle cx="${x + 50}" cy="${y + 55}" r="62" fill="url(#spfire)" class="sp-glow"/><path class="sp-flame" d="M${x + 40} ${y + 80} C${x + 30} ${y + 60} ${x + 46} ${y + 52} ${x + 44} ${y + 34} C${x + 56} ${y + 46} ${x + 62} ${y + 40} ${x + 60} ${y + 26} C${x + 74} ${y + 44} ${x + 72} ${y + 66} ${x + 62} ${y + 80} Z" fill="#f08a3c"/>${T(x + 50, y + 22, '과학실', '#3b2a1e')}`;
+    if (ch === 'F') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#spwd)"/><circle cx="${x + 50}" cy="${y + 55}" r="62" fill="url(#spfire)" class="sp-glow"/><path class="sp-flame" d="M${x + 40} ${y + 80} C${x + 30} ${y + 60} ${x + 46} ${y + 52} ${x + 44} ${y + 34} C${x + 56} ${y + 46} ${x + 62} ${y + 40} ${x + 60} ${y + 26} C${x + 74} ${y + 44} ${x + 72} ${y + 66} ${x + 62} ${y + 80} Z" fill="#f08a3c"/>`;
     if (ch === 'M') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#spwd)"/>${[0, 1].map(i => [0, 1].map(j => `<rect x="${x + 18 + j * 38}" y="${y + 38 + i * 26}" width="26" height="14" rx="2" fill="#d7c29f"/>`).join('')).join('')}`;
     if (ch === 'S' || ch === 'E') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#cfd3d6"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${x + 10}" y="${y + 20 + i * 10}" width="${S - 20}" height="8" fill="${i % 2 ? '#b7bcc0' : '#c3c8cc'}"/>`).join('')}<rect x="${x + 22}" y="${y + 4}" width="56" height="13" rx="2" fill="#2f9e62"/>`;
     if (ch === 'V') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#b3b8bd"/><rect x="${x + 14}" y="${y + 14}" width="34" height="72" fill="#9aa0a6"/><rect x="${x + 52}" y="${y + 14}" width="34" height="72" fill="#a6acb2"/>`;
@@ -1772,12 +1779,103 @@ function sfpDoorArt(d, rev) {
       <linearGradient id="sdd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${d.fire ? '#8f979e' : '#9a7a5e'}"/><stop offset=".5" stop-color="${d.fire ? '#a7afb6' : '#b48f6e'}"/><stop offset="1" stop-color="${d.fire ? '#8f979e' : '#9a7a5e'}"/></linearGradient>
       <radialGradient id="sdh"><stop offset="0" stop-color="#ff6a3d" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
       <filter id="sdb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5"/></filter></defs>
-    <rect width="400" height="190" fill="url(#sdw)"/><rect y="186" width="400" height="64" fill="#b9ab96"/><rect y="184" width="400" height="5" fill="#a89c8a"/>
+    <rect width="400" height="190" fill="url(#sdw)"/><rect y="186" width="400" height="64" fill="#b9ab96"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M${i * 60 - 40} 250 L${160 + i * 10} 188" stroke="#9c8f7c" stroke-opacity=".35"/>`).join('')}<path d="M0 206 H400 M0 228 H400" stroke="#9c8f7c" stroke-opacity=".25"/><rect y="184" width="400" height="5" fill="#a89c8a"/>
+    <path d="M0 0 L56 20 V196 L0 250 Z" fill="#cdc6ba"/><rect x="0" y="0" width="400" height="12" fill="#f1eee8"/><rect x="170" y="3" width="60" height="5" rx="2" fill="#fffbe9"/>
+    <rect x="300" y="40" width="44" height="14" rx="2" fill="#2f9e62"/><text x="322" y="50.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">비상구 →</text>
+    <rect x="70" y="136" width="12" height="32" rx="5" fill="#c63a2f"/><rect x="68" y="168" width="16" height="4" fill="#000" opacity=".12"/>
     <rect x="128" y="26" width="124" height="162" fill="#6d5b4c"/><rect x="136" y="32" width="108" height="154" fill="url(#sdd)"/>
     ${d.fire ? T(190, 62, '방화문', 13) + T(190, 78, '항상 닫아 두세요', 8, '#eef0f2') : `<rect x="152" y="46" width="76" height="46" rx="2" fill="#aebfca"/><path d="M152 46 l76 46" stroke="#fff" stroke-opacity=".3" stroke-width="6"/>`}
     <rect x="136" y="184" width="108" height="3" fill="#1f1d1b"/>
     ${hot ? `<rect x="130" y="182" width="120" height="8" fill="url(#sdh)"/><path d="M134 32 v154 M246 32 v154" stroke="#ff7a45" stroke-width="2.5" opacity=".7"/><circle cx="216" cy="120" r="22" fill="url(#sdh)"/>` : ''}
     <rect x="206" y="114" width="26" height="8" rx="4" fill="${hot ? '#d94a2b' : '#c9c2b2'}"/><circle cx="210" cy="118" r="6" fill="${hot ? '#e0553a' : '#d6d0c2'}"/>
     ${puffs}${me}
+  </svg>`;
+}
+
+// 하굣길(새 디자인): 위에서 본 동네 길. 유리 건물, 간판, 담장, 공원 나무가 실제 모양이에요
+function sfpStreetPlan(MAP) {
+  const S = 100, RN = MAP.length, CN = MAP[0].length;
+  let g = `<defs><pattern id="sst" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#8d9096"/><circle cx="12" cy="18" r="1" fill="#7e8187"/><circle cx="36" cy="40" r="1.2" fill="#9a9da2"/></pattern>
+    <pattern id="sbr" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#a86a52"/><path d="M0 12 H24 M12 0 V6 M0 6 H24 M6 6 V12 M18 6 V12" stroke="#8a5442" stroke-width="1.2"/></pattern>
+    <linearGradient id="sgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe3ee"/><stop offset=".5" stop-color="#9fc0d3"/><stop offset="1" stop-color="#d9ebf2"/></linearGradient></defs>
+    <rect width="${CN * S}" height="${RN * S}" fill="url(#sst)"/>`;
+  MAP.forEach((row, r) => [...row].forEach((ch, c) => {
+    const x = c * S, y = r * S;
+    if (ch === '.' || ch === 'S') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#c9c3b8"/><path d="M${x} ${y + 50} H${x + S}" stroke="#d9d4cb" stroke-width="2" stroke-dasharray="14 10"/>`;
+    if (ch === '#') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#a7a39b"/><rect x="${x + 6}" y="${y + 6}" width="${S - 12}" height="${S - 12}" fill="#b9b5ad"/><rect x="${x + 20}" y="${y + 22}" width="24" height="16" fill="#9a968e"/><rect x="${x + 56}" y="${y + 56}" width="18" height="18" fill="#9a968e"/>`;
+    if (ch === 'W') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#sgl)"/><path d="M${x + 33} ${y} V${y + S} M${x + 66} ${y} V${y + S}" stroke="#eef5f8" stroke-width="3"/><path d="M${x + 8} ${y + 80} L${x + 40} ${y + 10}" stroke="#fff" stroke-opacity=".5" stroke-width="6"/>`;
+    if (ch === 'G') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#c9c3b8"/><rect x="${x}" y="${y + 36}" width="${S}" height="28" fill="url(#sbr)"/><rect x="${x}" y="${y + 36}" width="${S}" height="5" fill="#c48470"/>`;
+    if (ch === 'N') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#c9c3b8"/><rect x="${x + 10}" y="${y + 12}" width="80" height="30" rx="3" fill="${['#c24a3e', '#2f6f9a', '#d19a2a'][(r + c) % 3]}"/><rect x="${x + 14}" y="${y + 44}" width="72" height="8" fill="#000" opacity=".16"/>`;
+    if (ch === 'Y') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#86a76a"/>${[[28, 30, 18], [72, 66, 22]].map(([a, b, rr]) => `<circle cx="${x + a + 4}" cy="${y + b + 5}" r="${rr}" fill="#000" opacity=".15"/><circle cx="${x + a}" cy="${y + b}" r="${rr}" fill="#5f8a4c"/><circle cx="${x + a - 5}" cy="${y + b - 5}" r="${rr * .55}" fill="#78a35f"/>`).join('')}`;
+    if (ch === 'S') g += `<rect x="${x + 6}" y="${y + 6}" width="14" height="14" fill="#8d7d6c"/><rect x="${x + 80}" y="${y + 6}" width="14" height="14" fill="#8d7d6c"/><path d="M${x + 20} ${y + 13} H${x + 80}" stroke="#6b5d50" stroke-width="3" stroke-dasharray="6 4"/>`;
+  }));
+  return `<svg class="sp-plan" viewBox="0 0 ${CN * S} ${RN * S}" preserveAspectRatio="none" aria-hidden="true" data-calm="1">${g}</svg>`;
+}
+
+// 때 맞추기(새 디자인): 시간 막대 위에 실제 장면. 불이 자라고, 연기가 내려오고, 교실이 흔들려요. 맞게 누를 때마다 내 자세가 바뀌어요
+function sfpTimeScene(fit) {
+  fit.classList.add('pv-tm');
+  fit.insertAdjacentHTML('afterbegin', `<svg class="tm-pv" viewBox="0 30 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="지금 상황 그림" data-calm="1"><defs>${PV.smokeDefs()}
+    <radialGradient id="stf"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#f07a34"/><stop offset="1" stop-color="#d9452a" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world">${PV.room({ boardText: '' })}<g class="st-desk"></g>
+      <g class="st-bell"><path d="M80 104 L92 101 V117 L80 120 Z" fill="#b8322b"/><circle cx="86" cy="110.5" r="3.6" fill="#e9e3da"/></g>
+      <g class="st-can"><path d="M110 246 L106 214 H134 L130 246 Z" fill="#7b838a"/><rect x="104" y="210" width="32" height="6" rx="2" fill="#8f979e"/></g>
+      <g class="st-fire" transform="translate(120 214)"><ellipse cx="0" cy="-20" rx="26" ry="34" fill="url(#stf)" opacity=".8"/><path class="st-fl" d="M-12 0 C-18 -18 -4 -26 -6 -44 C4 -32 10 -38 8 -56 C22 -36 20 -14 12 0 Z" fill="#f08a3c"/><path d="M-5 0 C-8 -10 0 -16 -1 -26 C6 -18 8 -10 5 0 Z" fill="#ffd27a"/></g>
+      <g class="st-spray"></g><g class="st-me"></g>${PV.smoke(14)}</g>
+    <rect class="st-red" width="400" height="250" fill="#ff3b2f" opacity="0"/></svg>`);
+  const svg = fit.querySelector('.tm-pv'), $ = s => svg.querySelector(s);
+  let tag = '', k = 0, P = 0, seg = null, walk = 0, fire = 1, alarm = 0;
+  const me = t => {
+    let pose = 'idle', x = 230, flip = true;
+    if (tag === 'ext') { pose = k >= 3 ? { hip: [0, -84], tilt: 10, head: -6, nf: [12, -4], ff: [-8, -4], nh: [30, -86], fh: [22, -100] } : k >= 1 ? (k === 1 ? 'shout' : 'carry') : 'idle'; x = 200; }
+    if (tag === 'alarm') { pose = k >= 2 ? { hip: [0, -84], tilt: 4, head: -14, nf: [6, -4], ff: [-6, -4], nh: [64, -120], fh: [-4, -78] } : k >= 1 ? 'shout' : 'idle'; x = k >= 2 ? 150 : 230; }
+    if (tag === 'evac') { pose = k >= 3 ? PV.walkPose(t * 8, true) : k >= 2 ? 'crouch' : k >= 1 ? 'shout' : 'idle'; x = k >= 3 ? Math.max(40, 230 - walk) : 230; }
+    if (tag === 'quake') { pose = k === 1 ? 'duck' : k >= 2 ? PV.walkPose(t * 7) : 'idle'; x = k === 1 ? PV.floorX(.62, .12) - 6 : k >= 2 ? Math.max(40, 200 - walk) : 200; flip = k !== 1; }
+    const pp = typeof pose === 'string' ? pose : pose;
+    const flipEff = tag === 'alarm' && k >= 2 ? true : flip;
+    $('.st-me').innerHTML = PV.person(pp, Object.assign({ x, y: tag === 'quake' && k === 1 ? PV.floorY(.12) - 2 : 244, scale: .8, flip: flipEff }, SFP.me))
+      + (tag === 'ext' && k >= 2 ? `<g transform="translate(${x - 22} 178)"><rect x="-5" y="0" width="10" height="26" rx="4" fill="#c63a2f"/><path d="M0 0 v-5" stroke="#2b2f36" stroke-width="3"/></g>` : '');
+  };
+  let last = 0;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    const shaking = tag === 'quake' && seg && seg.id === 'shake';
+    PV.shake(svg, t, shaking ? 3 : 0);
+    const smokeD = tag === 'evac' ? 30 + P * 120 : tag === 'alarm' ? 10 + P * 80 : tag === 'ext' ? 10 + P * 40 : 0;
+    PV.smokeTo(svg, smokeD, t);
+    $('.pv-smoke').style.display = tag === 'quake' ? 'none' : '';
+    const showFire = tag === 'ext' || tag === 'alarm';
+    $('.st-fire').style.display = showFire ? '' : 'none'; $('.st-can').style.display = showFire ? '' : 'none';
+    if (showFire) { const h = tag === 'alarm' ? .35 : fire * (.45 + P * 1.4); $('.st-fire').setAttribute('transform', `translate(120 214) scale(${(.7 + h * .5).toFixed(2)} ${h.toFixed(2)})`); }
+    if (tag === 'ext' && k >= 4) fire = Math.max(0, fire - dt * 1.2);
+    $('.st-spray').innerHTML = tag === 'ext' && k >= 4 && fire > 0 ? `<path d="M176 160 L132 190 L140 214 Z" fill="#f4f6f8" opacity=".75" filter="url(#pvblur)"/>` : '';
+    if (alarm) $('.st-red').setAttribute('opacity', ((Math.sin(t * 9) + 1) / 2 * .1).toFixed(3));
+    if ((tag === 'evac' && k >= 3) || (tag === 'quake' && k >= 2)) walk += dt * 40;
+    me(t);
+  });
+  return {
+    start(R) { tag = R.tag; k = 0; P = 0; walk = 0; fire = 1; alarm = 0; $('.st-red').setAttribute('opacity', 0); $('.st-desk').innerHTML = tag === 'quake' ? PV.desk(.62, .12) : ''; if (tag === 'quake') svg.querySelector('.pv-world').appendChild($('.st-desk')); },
+    tick(p, s) { P = p; seg = s; },
+    step(kk, id) { k = kk; if (id === 'bell') alarm = 1; },
+  };
+}
+
+// 동네 지도(새 디자인): 비스듬히 내려다본 실제 동네. 길, 건널목, 나무 그림자, 벽돌 담장, 간판 상가, 지하상가 입구, 유리 건물, 운동장 트랙
+function sfpTownArt() {
+  const T = (x, y, t, s = 9, c = '#2b2f36') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${c}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
+  const tree = (x, y, r) => `<ellipse cx="${x + 4}" cy="${y + r * .7}" rx="${r}" ry="${r * .45}" fill="#000" opacity=".16"/><circle cx="${x}" cy="${y}" r="${r}" fill="#5f8a4c"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .5}" fill="#79a460"/>`;
+  return `<svg viewBox="0 0 400 250" class="sq-map pv-map" role="img" aria-label="비스듬히 내려다본 우리 동네" data-calm="1"><defs>
+      <pattern id="stb" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#a86a52"/><path d="M0 6 H12 M6 0 V3 M0 3 H12 M3 3 V6 M9 3 V6" stroke="#8a5442" stroke-width=".8"/></pattern>
+      <linearGradient id="stg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4e6ef"/><stop offset=".5" stop-color="#9fc0d3"/><stop offset="1" stop-color="#d9ebf2"/></linearGradient></defs>
+    <rect width="400" height="250" fill="#cfc9be"/>
+    <path d="M0 113 h400 v22 h-400 z M189 0 h22 v250 h-22 z" fill="#7f8389"/><path d="M0 124 h400 M200 0 v250" stroke="#e9e6df" stroke-width="1.6" stroke-dasharray="10 8"/>
+    ${[0, 1, 2, 3, 4].map(i => `<rect x="${166 + i * 0}" y="${114 + i * 4.4}" width="0" height="0"/><rect x="${213}" y="${114 + i * 4.4}" width="16" height="2.4" fill="#eceae4"/><rect x="${171}" y="${114 + i * 4.4}" width="16" height="2.4" fill="#eceae4"/>`).join('')}
+    <rect x="14" y="12" width="128" height="96" rx="8" fill="#8fb272"/>${tree(40, 40, 12)}${tree(72, 74, 14)}${tree(112, 36, 11)}${tree(120, 86, 10)}<path d="M20 98 C60 80 90 60 136 56" stroke="#d9cfb9" stroke-width="5" fill="none"/>
+    <rect x="152" y="12" width="30" height="96" fill="#c9c3b8"/><rect x="156" y="14" width="10" height="94" fill="url(#stb)"/><rect x="156" y="14" width="10" height="3" fill="#c48470"/>
+    <rect x="212" y="12" width="172" height="96" fill="#d9d3c8"/>${[0, 1, 2].map(k => `<rect x="${220 + k * 56}" y="18" width="50" height="60" fill="${['#e9e2d6', '#e2dccf', '#ebe5da'][k]}"/><rect x="${222 + k * 56}" y="22" width="46" height="14" rx="2" fill="${['#c24a3e', '#2f6f9a', '#d19a2a'][k]}"/><rect x="${224 + k * 56}" y="44" width="42" height="30" fill="#a9c3d2"/><rect x="${224 + k * 56}" y="78" width="42" height="4" fill="#000" opacity=".12"/>`).join('')}
+    <rect x="14" y="140" width="108" height="98" fill="#bdb7ad"/><path d="M40 238 v-38 h56 v38" fill="#4f5358"/>${[0, 1, 2, 3].map(k => `<path d="M42 ${208 + k * 8} h52" stroke="#8d9196" stroke-width="3"/>`).join('')}<rect x="36" y="190" width="64" height="10" rx="2" fill="#2f6f9a"/>${T(68, 198, '지하상가 입구', 7, '#fff')}
+    <rect x="130" y="140" width="52" height="98" fill="url(#stg)"/>${[0, 1, 2, 3].map(k => `<path d="M130 ${160 + k * 20} h52" stroke="#eef5f8" stroke-width="2"/>`).join('')}<path d="M156 140 v98" stroke="#eef5f8" stroke-width="2"/><path d="M136 230 L160 150" stroke="#fff" stroke-opacity=".45" stroke-width="6"/>
+    <rect x="212" y="140" width="172" height="98" fill="#c7a77f"/><rect x="230" y="156" width="136" height="66" rx="33" fill="none" stroke="#efe8dc" stroke-width="2.6"/><rect x="242" y="168" width="112" height="42" rx="21" fill="#86a76a"/><rect x="346" y="146" width="32" height="16" fill="#e8e1d4"/>
+    <g transform="translate(178 104)"><path d="M0 14 l22 -16 l22 16 v18 h-44z" fill="#f3efe6"/><path d="M-3 15 l25 -19 l25 19" fill="none" stroke="#a0473a" stroke-width="4"/><rect x="17" y="20" width="10" height="12" fill="#8d6e55"/></g>
   </svg>`;
 }

@@ -733,6 +733,7 @@ function timeRush(el, done, ctx, G) {
       <p class="tm-steps" id="tst"></p>
       <div class="tm-acts" id="tac"></div></div></div>`);
   const A = arcade(F, { lives: 3 }), fit = el.querySelector('.tm'), KB = kbFine();
+  const SC = G.scene ? G.scene(fit) : null;
   const $ = s => el.querySelector(s);
   let R = null, p = 0, k = 0, tok = 0, lock = false, kbAt = false;
   const segAt = x => R.segs.find(s => x >= s.a && x < s.b) || R.segs[R.segs.length - 1];
@@ -751,7 +752,7 @@ function timeRush(el, done, ctx, G) {
     if (st && id === st.act && st.seg.includes(seg.id)) {
       score++; k++; A.hit(); buzz(true); FX.pop(true, byLv(G.pop) || '딱 맞아요!');
       if (b) { b.classList.remove('miss'); b.classList.add('right'); later(b, 500, () => b.classList.remove('right')); }
-      paintSteps();
+      paintSteps(); if (SC) SC.step(k, id);
       if (k >= R.steps.length) return finishRound({ t: byLv(st.ok), ok: true });
       F.say(byLv(st.ok), true);
       return;
@@ -773,13 +774,13 @@ function timeRush(el, done, ctx, G) {
     $('#tac').querySelectorAll('[data-a]').forEach(b => b.onclick = () => press(b.dataset.a));
     // 앞 상황에서 행동 버튼에 초점이 있었다면(키보드 사용) 새 버튼 첫 칸으로 옮겨요. 버튼이 바뀌며 초점을 잃지 않게요.
     if (kbAt) { kbAt = false; const f = $('#tac [data-a]'); if (f) f.focus({ preventScroll: true }); }
-    paintSteps(); F.say(byLv(G.say) || '알맞은 때에 알맞은 행동을 눌러요');
+    paintSteps(); F.say(byLv(G.say) || '알맞은 때에 알맞은 행동을 눌러요'); if (SC) SC.start(R);
     // #tnow 는 화면 읽기 프로그램이 읽는 곳이라, 구간이 바뀔 때만 글자를 바꿔요(매 틱마다 바꾸지 않아요).
     const mk = $('#tmk'), now = $('#tnow'); now.dataset.s = ''; now.textContent = ''; now.className = 'tm-now';
     const tick = () => {
       if (me !== tok || over || !fit.isConnected) { if (!fit.isConnected) keysOff(); return; }
       p = Math.min(1, p + .1 / SEC);
-      mk.style.left = `${p * 100}%`;
+      mk.style.left = `${p * 100}%`; if (SC) SC.tick(p, segAt(p));
       const s = segAt(p); if (now.dataset.s !== s.id) { now.dataset.s = s.id; now.textContent = `지금: ${byLv(s.t)}`; now.className = `tm-now ${s.tone || 'calm'}`; }
       if (p >= 1) { for (let j = k; j < R.steps.length; j++) wrong.push(R.tag || 'late'); A.miss(); buzz(false); return finishRound({ t: byLv(R.late) || '때를 놓쳤어요. 다음 상황에서 다시 해 봐요', ok: false }); }
       later(fit, 100, tick);
