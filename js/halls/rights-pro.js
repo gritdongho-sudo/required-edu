@@ -166,14 +166,14 @@ function rpPairDress(el) {
 function rpSortRound(el, done, ctx, G) {
   const items = shuffle(pickLv(G.items)), SEC = byLv(G.sec) || 6;
   let i = 0, score = 0, lock = true, over = false, nl = 0, nr = 0; const wrong = [];
-  const g = 'rps', BL = 118, BR = 282, BY = 196;
+  const g = 'rps', BL = 116, BR = 284, BY = 214;
   const look = (who, k) => /선생님/.test(who) ? RPV.teacher : /선배/.test(who) ? RPV.senior : /회장|학생회/.test(who) ? RPV.council : /짝/.test(who) ? RPV.minji : RPV.kids[k % RPV.kids.length];
-  const box = (x, lab, mk, id) => `<g><rect x="${x - 44}" y="${BY - 46}" width="88" height="46" rx="2" fill="#c7a883"/><rect x="${x - 44}" y="${BY - 46}" width="88" height="5" fill="#a9865f"/><g class="rps-stk" data-b="${id}"></g>
+  const box = (x, lab, mk, id) => `<g><rect x="${x - 44}" y="${BY - 40}" width="88" height="40" rx="2" fill="#c7a883"/><rect x="${x - 44}" y="${BY - 40}" width="88" height="5" fill="#a9865f"/><g class="rps-stk" data-b="${id}"></g>
     <rect x="${x - 44}" y="${BY - 24}" width="88" height="24" fill="#b8966f"/><rect x="${x - 38}" y="${BY - 21}" width="76" height="17" rx="2" fill="#fbfaf6"/>
     ${rpT(x - 4, BY - 9, lab, { s: 7.8, w: 800 })}<circle cx="${x + 28}" cy="${BY - 12.5}" r="5.6" fill="${id === 'l' ? '#a33a2e' : '#2f6b47'}"/>${rpT(x + 28, BY - 10, mk, { s: 7, c: '#fff', w: 800 })}</g>`;
-  const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, boardText: '학생회실 · 들은 말 모으기' })}
+  const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, boardText: ' ' })}
       <g class="rps-who"></g>
-      <rect x="40" y="${BY}" width="320" height="8" rx="1.5" fill="#a98562"/><rect x="48" y="${BY + 8}" width="304" height="46" fill="#8a6a4e"/><rect x="48" y="${BY + 8}" width="304" height="4" fill="#5f4634" opacity=".5"/>
+      <rect x="40" y="${BY}" width="320" height="8" rx="1.5" fill="#a98562"/><rect x="48" y="${BY + 8}" width="304" height="30" fill="#8a6a4e"/><rect x="48" y="${BY + 8}" width="304" height="4" fill="#5f4634" opacity=".5"/>
       ${box(BL, G.bins[0], '!', 'l')}${box(BR, G.bins[1], '✓', 'r')}<g class="rps-fx"></g></g>`, '', 'rp-sort');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '학생회실. 뒤쪽에 선 사람이 말하고, 앞 책상에 "권리 침해" 상자와 "괜찮아요" 상자가 놓여 있어요');
@@ -181,7 +181,7 @@ function rpSortRound(el, done, ctx, G) {
   const P = gpPanel(F, `<p class="rps-ix"><span id="ix"></span><span>들은 말을 알맞은 상자로 보내요</span></p><div class="rp-sr" id="cd" aria-live="polite"></div>
     <div class="rps-btns"><button type="button" class="rps-b l" id="bl" disabled><i aria-hidden="true">←</i><b>${esc(G.btns[0])}</b><em id="nl">0</em></button><button type="button" class="rps-b r" id="br" disabled><b>${esc(G.btns[1])}</b><em id="nr">0</em><i aria-hidden="true">→</i></button></div>`, 'rps-pn');
   const bL = P.querySelector('#bl'), bR = P.querySelector('#br'), cd = P.querySelector('#cd');
-  const SX = PV.floorX(.5, .5), SY = PV.floorY(.5), SS = PV.scaleAt(.5);
+  const SX = PV.floorX(.5, .6), SY = PV.floorY(.6), SS = PV.scaleAt(.6);
   let who = null, fly = null, bub = '', last = 0;
   const card = (x, y, r = 0, o = 1) => `<g transform="translate(${rpF(x)} ${rpF(y)}) rotate(${rpF(r)})" opacity="${rpF(o)}"><rect x="-13" y="-9" width="26" height="18" rx="1.5" fill="#fffdf6" stroke="#d6cfc2" stroke-width=".6"/><path d="M-8 -3 h14 M-8 1 h16 M-8 5 h9" stroke="#8d8578" stroke-width="1"/></g>`;
   const stack = (id, n) => { const x = id === 'l' ? BL : BR; $(`.rps-stk[data-b="${id}"]`).innerHTML = Array.from({ length: Math.min(n, 7) }, (_, j) => `<rect x="${x - 34 + (j % 2) * 2}" y="${BY - 28 - j * 3}" width="68" height="6" rx="1" fill="${j % 2 ? '#f4efe4' : '#fffdf6'}" stroke="#d6cfc2" stroke-width=".5" transform="rotate(${(j % 3 - 1) * 3} ${x} ${BY - 25 - j * 3})"/>`).join(''); };
@@ -203,9 +203,9 @@ function rpSortRound(el, done, ctx, G) {
     const it = items[i]; lock = false; bL.disabled = bR.disabled = false;
     const fr = byLv(it.from) || '', txt = byLv(it.t);
     who = PV.actor({ x: SX - 30, y: SY, s: SS, pose: 'idle', look: look(fr, i) });
-    Object.assign(who, { gx: SX, sp: 60, then: a => { a.pose = /선생님|회장|학생회/.test(fr) ? 'point' : 'shout'; } });
+    Object.assign(who, { gx: SX, sp: 60, then: a => { a.pose = Object.assign({}, PV.POSE.idle, { nh: [28, -112], head: -4 }); } });
     const L = rpWrap(txt, 13);
-    bub = rpBub(302, 60, [fr ? fr + ':' : '', ...L].filter(Boolean), { s: 8.2, tx: SX + 8, ty: SY - 150 * SS });
+    bub = rpBub(304, 54, [fr ? fr + ':' : '', ...L].filter(Boolean), { s: 8.2, tx: SX + 10, ty: SY - 152 * SS });
     cd.textContent = `${fr ? fr + ': ' : ''}${txt}`;
     P.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
     SFX.mid(); F.say(byLv(G.say) || '시간 안에 골라요');
@@ -214,7 +214,7 @@ function rpSortRound(el, done, ctx, G) {
   const pick = left => {
     if (lock || over) return; lock = true; A.stop(); bL.disabled = bR.disabled = true;
     const it = items[i], ok = left !== null && !!it.left === left, to = left === null ? (it.left ? 'l' : 'r') : (left ? 'l' : 'r');
-    fly = { sx: 302, sy: 80, tx: to === 'l' ? BL : BR, ty: BY - 44, ok }; bub = '';
+    fly = { sx: 304, sy: 74, tx: to === 'l' ? BL : BR, ty: BY - 38, ok }; bub = '';
     if (ok) {
       score++; A.hit(); buzz(true);
       if (left) { P.querySelector('#nl').textContent = ++nl; later(el, 600, () => stack('l', nl)); } else { P.querySelector('#nr').textContent = ++nr; later(el, 600, () => stack('r', nr)); }
