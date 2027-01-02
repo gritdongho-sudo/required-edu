@@ -475,7 +475,7 @@ const CY_COPY_CASES = [
 function cyShoot(el, done, ctx) {
   shooter(el, done, ctx, {
     cls: 'sh-cyber', labs: ['막은 사기 문자', '받은 문자'], pop: '차단!', gun: '차단',
-    deco: `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cysg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#164e63"/></linearGradient></defs><rect width="400" height="250" fill="url(#cysg)"/><g fill="#a5f3fc" opacity=".25"><rect x="20" y="30" width="60" height="10" rx="5"/><rect x="300" y="60" width="80" height="10" rx="5"/><rect x="160" y="110" width="70" height="10" rx="5"/><rect x="40" y="160" width="90" height="10" rx="5"/><rect x="280" y="180" width="60" height="10" rx="5"/></g></svg>`,
+    deco: typeof cpOn === 'function' && cpOn() && typeof cpShootDeco === 'function' ? cpShootDeco() : `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cysg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#164e63"/></linearGradient></defs><rect width="400" height="250" fill="url(#cysg)"/><g fill="#a5f3fc" opacity=".25"><rect x="20" y="30" width="60" height="10" rx="5"/><rect x="300" y="60" width="80" height="10" rx="5"/><rect x="160" y="110" width="70" height="10" rx="5"/><rect x="40" y="160" width="90" height="10" rx="5"/><rect x="280" y="180" width="60" height="10" rx="5"/></g></svg>`,
     items: [
       { who: '모르는 번호', t: '[택배] 주소 오류! 링크로 다시 입력', hit: true, tag: 'link', why: '모르는 번호의 링크는 누르지 않고 지워요' },
       { who: '모르는 번호', t: '[게임] 비밀번호 보내면 무료 아이템', hit: true, tag: 'pw', why: '비밀번호는 누구에게도 알려 주지 않아요' },
@@ -511,6 +511,7 @@ function cyShoot(el, done, ctx) {
     },
     next: '사건 정리로',
   });
+  if (typeof cpOn === 'function' && cpOn() && typeof cpShootFx === 'function') cpShootFx(el);
 }
 
 // ---- 4스테이지 수사대: 새 라운드 (계정 잠금, 딥페이크 판별소, AI 작업대) ----

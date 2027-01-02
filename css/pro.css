@@ -646,3 +646,32 @@ body.skin-pro .cpl-ev.ok b{background:#eef6f0;color:#2f6b47}body.skin-pro .cpl-e
 body.skin-pro .cpl-ev em{display:block;font-style:normal;font-weight:700;color:#1b1d22}
 body.skin-pro .cpp-pk{margin-top:4px}
 @media (max-width:620px){body.skin-pro .el-fit.hu.cp-hu .hu-cv{width:100%}body.skin-pro .el-fit.hu.cp-hu .hu-pic{overflow:hidden}}
+/* 떨어지기 게임(shooter) 새 디자인: 말풍선 카드, 장면 밖 차단 단추 줄 */
+body.skin-pro .el-fit.sh{border-radius:12px;overflow:hidden;background:#2f3440}
+body.skin-pro .sh-ln{border-left:1px dashed rgba(255,255,255,.22)}
+body.skin-pro .sh-it{border:1px solid #d6d2ca;border-radius:12px 12px 12px 4px;background:#fbfaf7;box-shadow:0 6px 16px rgba(0,0,0,.18);color:#23262c;padding:8px 10px}
+body.skin-pro .sh-it small{font-weight:700;color:#6b6f76}
+body.skin-pro .sh-it span{font-weight:600}
+body.skin-pro .sh-it.got{background:#eef5ef;border-color:#2f6b47;transform:scale(.9)}
+body.skin-pro .sh-it.got::after{content:'✓ 차단';position:absolute;right:6px;top:6px;padding:2px 6px;border-radius:4px;background:#2f6b47;color:#fff;font-size:11px;font-weight:800}
+body.skin-pro .sh-it.oops,body.skin-pro .sh-it.slip{background:#fbefec;border-color:#a33a2e}
+body.skin-pro .sh-it.slip::after{content:'! 받음';position:absolute;right:6px;top:6px;padding:2px 6px;border-radius:4px;background:#a33a2e;color:#fff;font-size:11px;font-weight:800}
+body.skin-pro .sh-shot{width:3px;margin-left:-1.5px;background:#eaf4ff;box-shadow:0 0 6px rgba(234,244,255,.8)}
+body.skin-pro .sh-guns{left:0;right:0;bottom:0;height:auto;min-height:0;padding:8px;gap:8px;background:#fbfaf7;border-top:1px solid #d6d2ca}
+body.skin-pro .sh-gun{min-height:44px;border:1px solid #1b1d22;border-radius:10px;background:#1b1d22;color:#fff;box-shadow:none;font-family:inherit;font-weight:700;font-size:14px}
+body.skin-pro .sh-gun i{width:14px;height:16px;min-width:0;min-height:0;border:0;border-radius:0;background:#fff;clip-path:path('M7 0 C9.5 1.4 12 1.6 14 2 C14 9 11 13.6 7 16 C3 13.6 0 9 0 2 C2 1.6 4.5 1.4 7 0 Z')}
+body.skin-pro .sh-gun:active,body.skin-pro .sh-gun.kick{transform:translateY(1px);box-shadow:none;background:#34373d}
+body.skin-pro .sh-gun:disabled{background:#c9c5bd;border-color:#c9c5bd}
+body.skin-pro .sh .pr-tally{position:absolute;left:8px;right:8px;top:8px;bottom:auto;display:flex;gap:12px;justify-content:flex-start;z-index:3}
+body.skin-pro .sh .pr-tally span{padding:2px 8px;border:0;border-radius:6px;background:rgba(251,250,247,.92);box-shadow:none;color:#3b3f46;font-size:12px;font-weight:600}
+body.skin-pro .sh .pr-tally b{font-weight:800;color:#1b1d22;font-variant-numeric:tabular-nums}
+body.skin-pro .sh-field{top:40px;bottom:64px}
+body.skin-pro .cp-shvig{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .2s}
+body.skin-pro .sh.cp-bad .cp-shvig{opacity:1;box-shadow:inset 0 0 60px rgba(201,80,63,.55)}
+body.skin-pro .sh.cp-ok .cp-shsh{animation:cpShield .7s ease-out}
+body.skin-pro .sh.cp-bad .cp-shbad{animation:cpBad .7s ease-out}
+body.skin-pro .cp-shglow{animation:cpGlow 3s ease-in-out infinite}
+@keyframes cpShield{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes cpBad{0%,100%{opacity:0}20%,60%{opacity:1}}
+@keyframes cpGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.skin-pro .cp-shglow{animation:none}}

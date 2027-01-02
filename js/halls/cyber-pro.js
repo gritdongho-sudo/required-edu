@@ -294,3 +294,38 @@ function cpHuntRound(el, done, ctx) {
     say: '멈춰야 할 게시물을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
   });
 }
+
+// ---- 사건 2-3. 사기 문자 격추: 저녁 방 책상 위. 막으면 휴대폰 둘레에 초록 방패, 놓치면 빨간 경고가 번져요 ----
+function cpShootDeco() {
+  const g = 'cpsh';
+  let lit = '';
+  [[34, 40], [58, 52], [82, 36], [262, 46], [290, 34], [318, 56], [346, 42], [112, 60], [236, 62]].forEach(([x, y], i) => {
+    lit += `<rect x="${x}" y="${y}" width="14" height="${40 + (i % 3) * 14}" fill="#243049"/>`;
+    for (let r = 0; r < 4; r++) if ((i + r) % 3) lit += `<rect x="${x + 3}" y="${y + 6 + r * 9}" width="3" height="3" fill="#f3d48a" opacity="${.5 + (r % 2) * .3}"/><rect x="${x + 8}" y="${y + 6 + r * 9}" width="3" height="3" fill="#f3d48a" opacity="${(i + r) % 2 ? .25 : .65}"/>`;
+  });
+  return `<svg class="sh-deco cp-shd" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+      <linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4c"/><stop offset="1" stop-color="#4c4a4c"/></linearGradient>
+      <linearGradient id="${g}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111a2e"/><stop offset="1" stop-color="#2f3b57"/></linearGradient>
+      <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a4e"/><stop offset="1" stop-color="#5f4634"/></linearGradient>
+      <radialGradient id="${g}l" cx=".86" cy=".58" r=".55"><stop offset="0" stop-color="#f6d79a" stop-opacity=".55"/><stop offset="1" stop-color="#f6d79a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${g}p" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="300" fill="url(#${g}w)"/>
+    <rect x="24" y="22" width="352" height="148" rx="3" fill="#5d5650"/><rect x="30" y="28" width="340" height="136" fill="url(#${g}n)"/>${lit}
+    <circle cx="200" cy="56" r="9" fill="#ece6cf" opacity=".9"/><path d="M200 28 V164 M30 96 H370" stroke="#5d5650" stroke-width="4"/>
+    <path d="M24 170 H376 V176 H24 Z" fill="#6e655c"/>
+    <path d="M0 222 H400 V300 H0 Z" fill="url(#${g}d)"/><path d="M0 222 H400" stroke="#a5845f" stroke-width="2"/>
+    <g transform="translate(336 222)"><path d="M-14 0 H14 L10 -6 H-10 Z" fill="#2d2d30"/><path d="M0 -6 L-4 -46" stroke="#2d2d30" stroke-width="3"/><path d="M-4 -46 L-26 -36 L-18 -28 Z" fill="#3b3b40"/><ellipse cx="-22" cy="-30" rx="9" ry="3" fill="#ffe7b0" opacity=".9"/></g>
+    <g transform="translate(56 222)"><rect x="-16" y="-34" width="10" height="34" fill="#7d5b4b"/><rect x="-5" y="-40" width="9" height="40" fill="#46627a"/><rect x="5" y="-30" width="11" height="30" fill="#8a7a52"/></g>
+    <rect width="400" height="300" fill="url(#${g}l)"/>
+    <g class="cp-shph" transform="translate(200 262)"><ellipse cx="0" cy="12" rx="40" ry="6" fill="#000" opacity=".25"/><ellipse class="cp-shglow" cx="0" cy="0" rx="70" ry="34" fill="url(#${g}p)"/>
+      <rect x="-30" y="-16" width="60" height="30" rx="6" fill="#16181c" transform="skewX(-14)"/><rect x="-26" y="-13" width="52" height="24" rx="4" fill="#cfd8e3" transform="skewX(-14)"/>
+      <g class="cp-shbad" opacity="0"><rect x="-26" y="-13" width="52" height="24" rx="4" fill="#c9503f" transform="skewX(-14)"/><text x="0" y="4" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Pretendard, system-ui, sans-serif">!</text></g>
+      <path class="cp-shsh" opacity="0" d="M0 -40 C12 -34 22 -34 30 -32 C30 -8 18 6 0 14 C-18 6 -30 -8 -30 -32 C-22 -34 -12 -34 0 -40 Z" fill="none" stroke="#5fb27e" stroke-width="3"/></g>
+  </svg><i class="cp-shvig" aria-hidden="true"></i>`;
+}
+function cpShootFx(el) {
+  const sf = el.querySelector('#sf'), fit = el.querySelector('.sh'); if (!sf || !fit || typeof MutationObserver !== 'function') return;
+  const fx = (c) => { fit.classList.remove('cp-ok', 'cp-bad'); void fit.offsetWidth; fit.classList.add(c); later(fit, 700, () => fit.classList.remove(c)); };
+  new MutationObserver(ms => ms.forEach(m => { const t = m.target; if (!t.classList || !t.classList.contains('sh-it')) return; if (t.classList.contains('got')) fx('cp-ok'); else if (t.classList.contains('slip')) fx('cp-bad'); }))
+    .observe(sf, { subtree: true, attributes: true, attributeFilter: ['class'] });
+}
