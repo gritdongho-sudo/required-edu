@@ -323,7 +323,7 @@ function cyHunt(el, done, ctx) {
 }
 
 function cyPop(el, done, ctx) {
-  popRush(el, done, ctx, {
+  (typeof cpOn === 'function' && cpOn() && typeof cpPopRound === 'function' ? cpPopRound : popRush)(el, done, ctx, {
     cls: 'pr-cyber', labs: ['가린 댓글', '남긴 좋은 댓글'], pop: '신고!',
     deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#cffafe"/><rect x="20" y="14" width="360" height="222" rx="14" fill="#f8fafc" stroke="#0e7490" stroke-width="3"/></svg>`,
     items: [

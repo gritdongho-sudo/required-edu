@@ -675,3 +675,4 @@ body.skin-pro .cp-shglow{animation:cpGlow 3s ease-in-out infinite}
 @keyframes cpBad{0%,100%{opacity:0}20%,60%{opacity:1}}
 @keyframes cpGlow{0%,100%{opacity:.6}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.skin-pro .cp-shglow{animation:none}}
+body.skin-pro .cp-shd{height:calc(100% - 60px)}

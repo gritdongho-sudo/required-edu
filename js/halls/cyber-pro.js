@@ -329,3 +329,94 @@ function cpShootFx(el) {
   new MutationObserver(ms => ms.forEach(m => { const t = m.target; if (!t.classList || !t.classList.contains('sh-it')) return; if (t.classList.contains('got')) fx('cp-ok'); else if (t.classList.contains('slip')) fx('cp-bad'); }))
     .observe(sf, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
+
+// ---- 사건 3-3. 댓글창 지키기: 두 손에 든 휴대폰에서 학교 소개 영상이 재생되고, 아래 댓글 칸에 댓글이 올라와요 ----
+// 나쁜 댓글을 가리면 휴대폰 속 댓글이 흐려지고 "가려짐"이 찍혀요. 놓치면 좋아요와 답글이 붙어 번져요.
+function cpPopRound(el, done, ctx, G) {
+  const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5, SL = 5;
+  const used = new Array(SL).fill(null), st = new Array(SL).fill(null);
+  let t = 0, k = 0, fin = 0, score = 0, over = false, n1 = 0, n2 = 0, next = 0; const wrong = [], live = [];
+  const { x: SX, y: SY, w: SW } = GP_SCR, VY = SY + 20, VH = 84, CY = VY + VH + 22, RH = 25;
+  const scr = `<rect x="${SX}" y="${SY}" width="${SW}" height="${GP_SCR.h}" fill="#f4f5f7"/>
+    <svg x="${SX + 6}" y="${VY}" width="${SW - 12}" height="${VH}" viewBox="0 0 148 84" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="cppsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8cbe0"/><stop offset="1" stop-color="#e9ecdf"/></linearGradient></defs>
+      <rect width="148" height="84" fill="url(#cppsk)"/><path d="M0 56 Q40 48 80 52 T148 50 V84 H0 Z" fill="#8fb27a"/>
+      <rect x="66" y="22" width="76" height="34" fill="#ddd2c3"/><rect x="62" y="18" width="84" height="5" fill="#a99884"/>${[0, 1, 2, 3].map(i => `<rect x="${71 + i * 18}" y="28" width="10" height="9" fill="#9fb6c2"/><rect x="${71 + i * 18}" y="42" width="10" height="9" fill="#9fb6c2"/>`).join('')}
+      <g class="cpp-host"></g><rect class="cpp-vfade" width="148" height="84" fill="#000" opacity="0"/></svg>
+    <rect x="${SX + 6}" y="${VY + VH - 3}" width="${SW - 12}" height="3" fill="#000" opacity=".3"/><rect class="cpp-prog" x="${SX + 6}" y="${VY + VH - 3}" width="0" height="3" fill="#c9503f"/>
+    ${cpT(SX + 8, VY + VH + 12, '우리 학교를 소개합니다', { s: 7.4, w: 800, a: 'start' })}${cpT(SX + SW - 8, VY + VH + 12, '댓글', { s: 6.4, c: '#6b7280', a: 'end' })}
+    <path d="M${SX} ${CY - 4} H${SX + SW}" stroke="#e1e3e7"/><g class="cpp-cm"></g>`;
+  const F = gpFrame(el, gpPhoneScene('cppo', scr, { bg: '#f4f5f7' }), '', 'gp-phn cp-pop');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '두 손에 든 휴대폰에서 학교 소개 영상이 재생되고, 아래에 댓글이 올라와요');
+  const A = arcade(F, { lives: 3 });
+  const bar = el.querySelector('.ar-time i'), barBox = el.querySelector('.ar-time');
+  const P = gpPanel(F, `<p class="dp-ptal"><span><b id="p1">0</b> ${esc(G.labs[0])}</span><span><b id="p2">0</b> ${esc(G.labs[1])}</span><span id="pk">0 / ${N}</span></p><div class="dp-pl" id="pf" aria-live="polite"></div>`, 'dp-ppn');
+  const pf = P.querySelector('#pf');
+  const host = PV.actor({ x: 40, y: 80, s: .34, pose: PV.POSE.wave, look: CPV.me });
+  const AV = ['#c9675c', '#4d7fa8', '#d49a3a', '#6f7d5b', '#8a5a72'];
+  const short = s => (s.length > 15 ? s.slice(0, 14) + '…' : s);
+  let last = 0;
+  PV.loop(svg, tt => {
+    const dt = Math.min(.05, tt - last); last = tt; PV.stepActor(host, dt);
+    host.x = 40 + Math.sin(tt * .6) * 6; host.pose = Math.sin(tt * 1.4) > 0 ? PV.POSE.wave : PV.POSE.point;
+    $('.cpp-host').innerHTML = PV.drawActor(host, tt);
+    const pr = $('.cpp-prog'); if (pr) pr.setAttribute('width', gpF((SW - 12) * ((tt * .03) % 1)));
+    $('.cpp-cm').innerHTML = st.map((c, s) => {
+      if (!c) return '';
+      const y = CY + s * RH, bad = c.state === 'hid', sp = c.state === 'spread', ok = c.state === 'got';
+      const body = `<circle cx="${SX + 14}" cy="${y + 8}" r="5.5" fill="${AV[s % 5]}"/>${cpT(SX + 14, y + 10.4, String(s + 1), { s: 6.4, c: '#fff', w: 800 })}
+        ${cpT(SX + 24, y + 6.6, c.who, { s: 5.8, c: '#6b7280', w: 700, a: 'start' })}${cpT(SX + 24, y + 15.4, short(c.t), { s: 6.6, w: 600, a: 'start' })}`;
+      let extra = '';
+      if (bad || ok) extra = `<rect x="${SX + 20}" y="${y + 1}" width="${SW - 26}" height="19" rx="3" fill="#e9ebee" opacity=".94"/>${cpT(SX + SW / 2 + 8, y + 13.6, ok ? '가려짐 · 신고 접수' : '좋은 댓글을 가렸어요', { s: 6.8, c: ok ? '#2f6b47' : '#a33a2e', w: 800 })}`;
+      if (sp) { if (c.at == null) c.at = tt; const n = Math.min(99, Math.floor((tt - c.at) * 18) + 3); extra = `<rect x="${SX + SW - 44}" y="${y + 2}" width="38" height="11" rx="3" fill="#c9503f"/>${cpT(SX + SW - 25, y + 10, `♥ ${n} 퍼짐`, { s: 6.2, c: '#fff', w: 800 })}`; }
+      if (c.state === 'on') { const r = Math.max(0, 1 - (t - c.born) / LIFE); extra = `<rect x="${SX + 24}" y="${y + 19}" width="${gpF((SW - 32) * r)}" height="1.6" fill="#c9852c"/>`; }
+      return `<g>${body}${extra}</g>`;
+    }).join('');
+  });
+  const settle = (L, how) => {
+    if (L.done) return; L.done = true; fin++;
+    P.querySelector('#pk').textContent = `${fin} / ${N}`;
+    const it = L.it, b = L.b, s = L.slot, c = st[s];
+    if (how === 'tap' && it.hit) { score++; A.hit(); buzz(true); FX.pop(true, byLv(G.pop) || '가렸다!'); P.querySelector('#p1').textContent = ++n1; b.className = 'dp-pit got'; c.state = 'got'; F.say(byLv(it.why), true); }
+    else if (how === 'tap') { wrong.push(it.tag || 'x'); buzz(false); A.miss(); b.className = 'dp-pit oops'; c.state = 'hid'; F.say(byLv(it.why), false); }
+    else if (it.hit) { wrong.push(it.tag || 'slip'); buzz(false); A.miss(); b.className = 'dp-pit slip'; c.state = 'spread'; c.at = null; F.say('놓쳤어요. ' + byLv(it.why), false); }
+    else { score++; P.querySelector('#p2').textContent = ++n2; b.className = 'dp-pit pass'; c.state = 'kept'; }
+    b.disabled = true;
+    later(b, 1100, () => { b.remove(); if (used[s] === L) { used[s] = null; st[s] = null; } });
+    if (!A.lives || fin >= N) end();
+  };
+  const spawn = () => {
+    const free = used.map((u, s) => (u ? -1 : s)).filter(s => s >= 0);
+    if (!free.length) return false;
+    const slot = free[0], it = items[k++], who = byLv(it.who || ''), tx = byLv(it.t);
+    const b = document.createElement('button'); b.className = 'dp-pit in'; b.dataset.s = slot;
+    b.innerHTML = `<em>${slot + 1}</em><span><small>${esc(who)}</small>${esc(tx)}</span><i class="pr-ttl"><b></b></i>`;
+    const L = { it, b, slot, born: t, done: false }; used[slot] = L; live.push(L);
+    st[slot] = { who, t: tx, state: 'on', born: t };
+    b.onclick = () => { if (!over) settle(L, 'tap'); };
+    pf.appendChild(b); SFX.mid();
+    return true;
+  };
+  const TOTAL = (N - 1) * GAP + LIFE + .5;
+  const tick = () => {
+    if (over || !svg.isConnected) return;
+    t = +(t + .1).toFixed(1);
+    if (k < N && t >= next) { if (spawn()) next = t + GAP; }
+    live.forEach(L => { if (L.done) return; const r = Math.max(0, 1 - (t - L.born) / LIFE); const lb = L.b.querySelector('.pr-ttl b'); if (lb) lb.style.transform = `scaleX(${r})`; if (r <= 0) settle(L, 'gone'); });
+    if (bar) { const r = Math.max(0, 1 - t / TOTAL); bar.style.transform = `scaleX(${r})`; barBox.classList.toggle('low', r < .3); }
+    if (!over) later(svg, 100, tick);
+  };
+  const end = () => {
+    if (over) return; over = true;
+    live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
+    for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
+    F.say(A.lives ? '끝까지 지켜 냈어요!' : '기회를 다 썼어요');
+    later(el, 700, () => keyCard(F, {
+      title: byLv(G.key.title),
+      points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
+      note: `점수 ${score} / ${N} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+    }, () => done({ score, max: N, wrong, skipEnd: true })));
+  };
+  F.say(byLv(G.say) || '');
+  startPad(F, byLv(G.title), byLv(G.intro) + ' 댓글은 휴대폰 아래 칸과 장면 밑 목록에 같은 번호로 떠요.', () => { barBox.hidden = false; tick(); });
+}
