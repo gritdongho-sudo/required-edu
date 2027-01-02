@@ -63,22 +63,28 @@ const vpThermo = (x, y, h, t, g) => {
   return `<g class="vp-th"><rect x="${x - 9}" y="${y - 6}" width="18" height="${h + 26}" rx="9" fill="#fbfaf6"/><rect x="${x - 3}" y="${y}" width="6" height="${h}" rx="3" fill="#e6e1d8"/>
     <rect class="vp-thl" x="${x - 3}" y="${vpF(y + h - lv)}" width="6" height="${vpF(lv + 4)}" rx="3" fill="${col}"/><circle cx="${x}" cy="${y + h + 8}" r="7" fill="${col}"/>
     ${[0, 1, 2, 3].map(i => `<path d="M${x + 4} ${vpF(y + h * i / 4 + 4)} h4" stroke="#a09a90" stroke-width="1"/>`).join('')}
-    <rect x="${x + 11}" y="${y + h - 4}" width="30" height="15" rx="3" fill="#2d333b"/>${vpT(x + 26, y + h + 6.5, t + '도', { s: 8, c: '#fff', w: 800 })}</g>`;
+    <rect x="${x - 43}" y="${y + h - 4}" width="30" height="15" rx="3" fill="#2d333b"/>${vpT(x - 28, y + h + 6.5, t + '도', { s: 8, c: '#fff', w: 800 })}</g>`;
 };
 
 // ---- 1-2. 유형 분류함: 교실 뒤 선반의 분류 상자 다섯 개. 카드를 고른 상자로 던지면 쌓이고, 틀리면 튕겨 나와요 ----
 function vpSortRound(el, done, ctx, BINS, items, SEC) {
   let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set(), cnt = {};
-  const g = 'vps', BX = b => 118 + b * 38, BY = 168, BW = 32, BH = 40;
+  const g = 'vps', BX = b => 112 + b * 56, BY = 198, BW = 48, BH = 52;
+  const CAL = { body: '#b5544a', word: '#c9852c', lone: '#7a6b94', cyber: '#3f7f9a', take: '#5a8a6e' };
+  BINS = BINS.map(b => Object.assign({}, b, { c: CAL[b.id] || b.c }));
   const box = (b, k) => `<g class="vps-box" data-b="${b.id}"><rect x="${BX(k)}" y="${BY - BH}" width="${BW}" height="${BH}" rx="2" fill="#c7a883"/><rect x="${BX(k)}" y="${BY - BH}" width="${BW}" height="5" fill="#a9865f"/>
       <g class="vps-stack" data-b="${b.id}"></g><rect x="${BX(k)}" y="${BY - 22}" width="${BW}" height="22" fill="#b8966f"/>
-      <rect x="${BX(k) + 3}" y="${BY - 19}" width="${BW - 6}" height="11" rx="1.5" fill="#fbfaf6"/><rect x="${BX(k) + 3}" y="${BY - 19}" width="3" height="11" fill="${b.c}"/>${vpT(BX(k) + BW / 2 + 1.5, BY - 11, String(k + 1) + ' ' + b.n.slice(0, 5), { s: 5.4, w: 700 })}
+      <rect x="${BX(k) + 3}" y="${BY - 19}" width="${BW - 6}" height="14" rx="1.5" fill="#fbfaf6"/><rect x="${BX(k) + 3}" y="${BY - 19}" width="3.5" height="14" fill="${b.c}"/>${vpT(BX(k) + BW / 2 + 2, BY - 9, String(k + 1) + ' ' + b.n, { s: b.n.length > 4 ? 6.2 : 7.2, w: 700 })}
       <rect class="vps-hl" x="${BX(k) - 2}" y="${BY - BH - 2}" width="${BW + 4}" height="${BH + 4}" rx="3" fill="none" stroke="#2d333b" stroke-width="1.6" stroke-dasharray="3 2" opacity="0"/></g>`;
   const F = gpFrame(el, `<g class="pv-world">${PV.room({ board: false, cab: false, door: false })}
-      <rect x="112" y="${BY - 2}" width="194" height="4" fill="#8d6a4e"/>
-      <rect x="150" y="60" width="118" height="22" rx="2" fill="#fbfaf6"/>${vpT(209, 75, '우리 반 사건 분류함', { s: 8.4, w: 800 })}
+      <rect x="104" y="${BY}" width="292" height="7" rx="1.5" fill="#8d6a4e"/><rect x="104" y="${BY + 6}" width="292" height="2" fill="#6f523c"/><path d="M112 ${BY + 7} V240 M388 ${BY + 7} V240" stroke="#6f523c" stroke-width="4"/><ellipse cx="250" cy="242" rx="150" ry="5" fill="#2f2a24" opacity=".16"/>
+      <rect x="170" y="62" width="118" height="22" rx="2" fill="#fbfaf6"/>${vpT(229, 77, '우리 반 사건 분류함', { s: 8.4, w: 800 })}
+      <rect x="192" y="92" width="96" height="44" rx="2" fill="#b9946b"/><rect x="195" y="95" width="90" height="38" fill="#c9a77c"/>
+      <g transform="rotate(-3 214 113)"><rect x="199" y="99" width="30" height="28" fill="#fbfaf6"/>${vpT(214, 110, '장난?', { s: 6.4, w: 800 })}${vpT(214, 120, '받는 사람이', { s: 4.8, c: '#5b6270' })}</g><circle cx="214" cy="99" r="1.6" fill="#c9503f"/>
+      <g transform="rotate(4 252 112)"><rect x="236" y="100" width="32" height="24" fill="#f4e7b8"/>${vpT(252, 111, '117', { s: 7.4, w: 800, c: '#2f6b47' })}${vpT(252, 120, '문자 #0117', { s: 4.8, c: '#5b6270' })}</g><circle cx="252" cy="100" r="1.6" fill="#3f7f9a"/>
+      <rect x="272" y="102" width="10" height="16" fill="#e1ecef"/>
       ${BINS.map(box).join('')}
-      <g class="vps-th">${vpThermo(104, 62, 70, vqTemp(ctx), g)}</g>
+      <g class="vps-th">${vpThermo(140, 56, 66, vqTemp(ctx), g)}</g>
       <g class="vps-me"></g><g class="vps-fly"></g></g>`, '', 'vp-sort');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '교실 뒤 선반에 유형 이름표가 붙은 분류 상자 다섯 개가 있고, 벽에 반 온도계가 걸려 있어요. 내가 사건 카드를 들고 서 있어요');
@@ -86,7 +92,7 @@ function vpSortRound(el, done, ctx, BINS, items, SEC) {
   const P = gpPanel(F, `<div class="vps-card" id="sc" aria-live="polite"></div><p class="vps-ix"><span id="ix"></span><span>고른 칸으로 카드를 넣어요</span></p>
     <div class="vps-bins">${BINS.map((b, k) => `<button type="button" class="vps-bin" data-b="${b.id}" disabled><i style="background:${b.c}" aria-hidden="true"></i><b>${esc(b.n)}</b><small>${esc(b.s)}</small><em id="vc-${b.id}">0</em>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>`, 'vps-pn');
   const sc = P.querySelector('#sc'), bins = [...P.querySelectorAll('.vps-bin')];
-  const me = PV.actor({ x: 66, y: 238, s: .86, pose: 'carry', look: VPV.me });
+  const me = PV.actor({ x: 58, y: 240, s: .9, pose: 'carry', look: VPV.me });
   let fly = null, lastT = 0;
   const cardAt = (x, y, r = 0, o = 1) => `<g transform="translate(${vpF(x)} ${vpF(y)}) rotate(${vpF(r)})" opacity="${vpF(o)}"><rect x="-11" y="-8" width="22" height="16" rx="1.5" fill="#fffdf6" stroke="#d6cfc2" stroke-width=".6"/><path d="M-7 -3 h12 M-7 1 h14 M-7 5 h8" stroke="#8d8578" stroke-width="1"/></g>`;
   PV.loop(svg, t => {
@@ -104,7 +110,7 @@ function vpSortRound(el, done, ctx, BINS, items, SEC) {
     $('.vps-fly').innerHTML = card;
   });
   const stack = id => { const k = BINS.findIndex(b => b.id === id), n = cnt[id] || 0; $(`.vps-stack[data-b="${id}"]`).innerHTML = Array.from({ length: Math.min(n, 6) }, (_, j) => `<rect x="${BX(k) + 4 + (j % 2)}" y="${BY - 24 - j * 3}" width="${BW - 8}" height="6" rx="1" fill="${j % 2 ? '#f4efe4' : '#fffdf6'}" stroke="#d6cfc2" stroke-width=".5" transform="rotate(${(j % 3 - 1) * 4} ${BX(k) + BW / 2} ${BY - 21 - j * 3})"/>`).join(''); };
-  const temp = d => { $('.vps-th').innerHTML = vpThermo(104, 62, 70, vqTemp(ctx, d), g); };
+  const temp = d => { $('.vps-th').innerHTML = vpThermo(140, 56, 66, vqTemp(ctx, d), g); };
   const show = () => {
     const it = items[i]; lock = false; bins.forEach(b => b.disabled = false); me.pose = 'carry';
     sc.innerHTML = `<p>${esc(byLv(it.t))}</p>${it.ex ? `<span>"${esc(it.ex)}"</span>` : ''}`;
