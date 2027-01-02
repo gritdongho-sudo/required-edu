@@ -194,10 +194,12 @@ if (typeof HERO === 'object') HERO.election = cover => {
       const px = 240;
       who = elP(PV.reachTo('stand', { x: px, y: 238, s: .84, flip: true }, hx + 6, hy - 12), { x: px, y: 238, scale: .84, flip: true, ...ELV.me }) + `<g transform="translate(${elF(hx)} ${elF(hy)})"><rect x="-8" y="-4" width="16" height="6" rx="1.5" fill="${EL_PR[ids[cur]][1]}"/><rect x="-3.5" y="-15" width="7" height="11" rx="2" fill="#8a6a4e"/></g>`;
     } else if (zi === 1) {
-      const peel = Math.min(1, Math.max(0, (ph - .35) / .5));
-      fx = `${elCork(24, 34, 256, 140)}${elPoster(38, 46, 0, '도서실 점심 개방')}${elPoster(110, 50, 1, '급식 의견함 만들기', { rot: 2 })}${elPoster(182, 46, 2, '체육대회 종목 투표', { rot: -2 })}
-        <g transform="translate(${elF(212 + peel * 50)} ${elF(120 + peel * 60)}) rotate(${elF(-4 + peel * 40)})" opacity="${elF(1 - peel * .7)}"><rect x="2" y="3" width="58" height="40" fill="#1f160e" opacity=".18"/><rect width="58" height="40" fill="#f4e7b8"/>${elT(29, 14, '[긴급 공지]', { s: 7, c: '#8a2f24', w: 800 })}${elT(29, 25, '3번 사퇴함', { s: 7 })}${elT(29, 35, '붙인 사람 없음', { s: 5.6, c: '#6b7280' })}</g>`;
-      who = elP(PV.reachTo('stand', { x: 266, y: 238, s: .84, flip: true }, 232 + peel * 40, 140 + peel * 40), { x: 266, y: 238, scale: .84, flip: true, ...ELV.me }) + elP('idle', { x: 60, y: 242, scale: .8, ...ELV.kids[3] });
+      const peel = PV.ease(Math.min(1, Math.max(0, (ph - .3) / .45)));
+      fx = `${elCork(24, 34, 256, 140)}${elPoster(38, 46, 0, '도서실 점심 개방')}${elPoster(110, 50, 1, '급식 의견함 만들기', { rot: 2 })}${elPoster(182, 46, 2, '체육대회 종목 투표', { rot: -2 })}`;
+      const nx = 206 + peel * 30, ny = 112 + peel * 34;
+      who = elP(PV.reachTo('stand', { x: 272, y: 238, s: .84, flip: true }, nx + 8, ny + 6), { x: 272, y: 238, scale: .84, flip: true, ...ELV.me })
+        + `<g transform="translate(${elF(nx)} ${elF(ny)}) rotate(${elF(-4 + peel * 16)})"><rect x="2" y="3" width="58" height="40" fill="#1f160e" opacity=".18"/><rect width="58" height="40" fill="#f4e7b8"/>${elT(29, 14, '[긴급 공지]', { s: 7, c: '#8a2f24', w: 800 })}${elT(29, 25, '3번 사퇴함', { s: 7 })}${elT(29, 35, '붙인 사람 없음', { s: 5.6, c: '#6b7280' })}${peel < .05 ? '<circle cx="29" cy="3" r="2.4" fill="#a33a2e"/>' : ''}</g>`
+        + (peel > .6 ? elTag(120, 186, '붙인 사람이 없는 공지는 떼요', { s: 6.6, c: '#8a2f24' }) : '');
     } else if (zi === 2) {
       const q = Math.min(1, ph * 1.6);
       fx = `${elBooth(70, 196, .9, { feet: true })}${elBooth(136, 196, .9)}${elBox(236, 200, 1.1)}<g transform="translate(${elF(226 - 10 * (1 - q))} ${elF(130 + q * 14)})" opacity="${elF(q > .96 ? 0 : 1)}"><path d="M-9 -5 L9 -5 L7 5 L-7 5 Z" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".6"/><path d="M-8 0 H8" stroke="#c9c2b4" stroke-width=".6"/></g>`;
