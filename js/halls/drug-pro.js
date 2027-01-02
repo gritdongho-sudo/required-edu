@@ -379,7 +379,7 @@ function dpTimeScene(fit) {
 function dpHuntArt() {
   const T = (x, y, t, s = 7, c = '#23262c', w = 700, a = 'middle') => dpT(x, y, t, { s, c, w, a });
   const can = (x, y, c, c2 = '#fff') => `<rect x="${x}" y="${y}" width="9" height="15" rx="2" fill="${c}"/><rect x="${x}" y="${y + 4}" width="9" height="4" fill="${c2}" opacity=".8"/><rect x="${x + 1}" y="${y}" width="2" height="15" fill="#fff" opacity=".25"/>`;
-  const clerk = PV.person('reach', Object.assign({ x: 244, y: 206, scale: .62, flip: true }, DPV.clerk));
+  const clerk = PV.person('reach', Object.assign({ x: 244, y: 206, scale: .62, flip: true, noShadow: true }, DPV.clerk));
   const bg = `<defs><linearGradient id="dphw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ec"/><stop offset="1" stop-color="#e4e0d6"/></linearGradient>
       <linearGradient id="dphg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f1f5"/><stop offset="1" stop-color="#b9ccd6"/></linearGradient></defs>
     <rect width="400" height="250" fill="url(#dphw)"/>
@@ -398,7 +398,7 @@ function dpHuntArt() {
       <path d="M298 44 L312 44 L300 120 Z M346 44 L360 44 L348 120 Z" fill="#fff" opacity=".18"/>
       <rect x="338" y="100" width="3" height="28" rx="1.5" fill="#d5dade"/><rect x="343" y="100" width="3" height="28" rx="1.5" fill="#d5dade"/></g>
     ${clerk}<g class="dp-counter"><rect x="148" y="150" width="142" height="56" fill="#7e6653"/><rect x="144" y="146" width="150" height="8" rx="2" fill="#a68a72"/><rect x="152" y="160" width="134" height="40" fill="#8a705b"/></g>`;
-  const kid = PV.person({ hip: [0, -84], tilt: 2, head: -4, nf: [8, -4], ff: [-6, -4], nh: [42, -112], fh: [-2, -78] }, Object.assign({ x: 200, y: 238, scale: .64 }, DPV.kids[1]));
+  const kid = PV.person({ hip: [0, -84], tilt: 2, head: -4, nf: [8, -4], ff: [-6, -4], nh: [40, -132], fh: [-2, -78] }, Object.assign({ x: 200, y: 238, scale: .64 }, DPV.kids[3]));
   const O = [
     { id: 'energy', x: 16, y: 90, w: 94, h: 38, label: '캔 음료 진열', art: `<g>${[20, 32, 44, 56, 68, 80].map(x => can(x, 110, '#1f2a36', '#e8ff5c')).join('')}<rect x="20" y="92" width="80" height="14" rx="2" fill="#f2e34f"/>${T(60, 102, '공부 필수템! 밤샘 OK', 6.4, '#2b2f36', 800)}</g>` },
     { id: 'ramen', x: 16, y: 132, w: 124, h: 38, label: '컵라면', art: `<g>${[20, 44, 68, 92, 116].map((x, i) => `<path d="M${x} 150 h18 l-2.5 18 h-13 z" fill="${i % 2 ? '#d9583f' : '#e9a23b'}"/><rect x="${x - 1}" y="147" width="20" height="4" rx="1" fill="#f3efe6"/>`).join('')}</g>` },
