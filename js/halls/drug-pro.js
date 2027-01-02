@@ -761,3 +761,110 @@ function dpScratchRound(el, done, ctx) {
   };
   show(false);
 }
+
+// ---- 미션 C. 거절 회로: 거실에서 권하는 사람이 점점 다가와요. 칩으로 만든 거절이 내 말풍선으로 나가요 ----
+function dpBubble(x, y, w, lines, tail, o = {}) {
+  const h = 12 + lines.length * 12, tx = Math.max(x + 12, Math.min(x + w - 12, tail));
+  return `<g class="${o.cls || ''}"><path d="M${x + 6} ${y} H${x + w - 6} Q${x + w} ${y} ${x + w} ${y + 6} V${y + h - 6} Q${x + w} ${y + h} ${x + w - 6} ${y + h} H${tx + 6} L${tx} ${y + h + 8} L${tx - 4} ${y + h} H${x + 6} Q${x} ${y + h} ${x} ${y + h - 6} V${y + 6} Q${x} ${y} ${x + 6} ${y} Z" fill="${o.bg || '#fff'}" stroke="${o.st || '#d6d0c4'}" stroke-width="1"/>
+    ${lines.map((l, i) => dpT(x + w / 2, y + 16 + i * 12, l, { s: 8.6, c: o.c || '#23262c', w: 700 })).join('')}</g>`;
+}
+function dpLineRound(el, done, ctx, T, SL, E) {
+  const SEC = { e: 24, m: 20, h: 16 }[lv()] || 20;
+  let k = 0, score = 0, live = false, pr = 20; const wrong = [], pick = {};
+  const F = gpFrame(el, `<defs><linearGradient id="dplw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7da"/><stop offset="1" stop-color="#e3d8c6"/></linearGradient>
+      <radialGradient id="dpll" cx=".5" cy=".1" r=".8"><stop offset="0" stop-color="#fff3d6" stop-opacity=".6"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="dplv" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#5a2a22" stop-opacity="0"/><stop offset="1" stop-color="#5a2a22" stop-opacity=".5"/></radialGradient></defs>
+    <rect width="400" height="250" fill="url(#dplw)"/>
+    <rect x="240" y="22" width="90" height="70" rx="2" fill="#6b5846"/><rect x="244" y="26" width="82" height="62" fill="#2b3650"/><path d="M285 26 V88 M244 57 H326" stroke="#6b5846" stroke-width="3"/><circle cx="306" cy="42" r="6" fill="#f1ecd8" opacity=".9"/>
+    <rect x="30" y="96" width="120" height="6" rx="2" fill="#a68a72"/>${[40, 58, 76, 96, 116].map((x, i) => `<rect x="${x}" y="${78 + (i % 2) * 4}" width="12" height="${18 - (i % 2) * 4}" rx="1.5" fill="${['#c9a45c', '#7fa3c2', '#d98b6a', '#9cb88a', '#b98fb0'][i]}"/>`).join('')}
+    <path d="M0 196 H400 V250 H0 Z" fill="#b89c80"/><path d="M0 196 H400" stroke="#9e8368" stroke-width="2"/>
+    <g class="dpl-sofa"><rect x="8" y="142" width="110" height="40" rx="8" fill="#7d8f8a"/><rect x="4" y="128" width="118" height="26" rx="10" fill="#8ea19b"/><rect x="12" y="180" width="6" height="14" fill="#5d4a3a"/><rect x="108" y="180" width="6" height="14" fill="#5d4a3a"/></g>
+    <g class="dpl-tab"><ellipse cx="196" cy="214" rx="58" ry="10" fill="#000" opacity=".1"/><rect x="142" y="186" width="108" height="8" rx="3" fill="#8d6a4e"/><rect x="150" y="194" width="5" height="22" fill="#6f523c"/><rect x="237" y="194" width="5" height="22" fill="#6f523c"/>
+      <path d="M160 186 q10 -10 20 0 z" fill="#e9b04a"/><rect x="196" y="172" width="9" height="14" rx="1.5" fill="#f4f2ee" opacity=".8"/><rect x="212" y="170" width="10" height="16" rx="1.5" fill="#c8953a"/><rect x="212" y="174" width="10" height="4" fill="#fff6dc"/><rect x="228" y="174" width="8" height="12" rx="1.5" fill="#e06b4f"/></g>
+    <g class="dpl-ppl"></g><rect class="dpl-vig" width="400" height="250" fill="url(#dplv)" opacity="0" pointer-events="none"/><g class="dpl-bub"></g>
+    <rect width="400" height="250" fill="url(#dpll)" pointer-events="none"/>`, elDots(T.length), 'dp-line');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '거실. 권하는 사람이 컵을 들고 나에게 다가와요');
+  const A = arcadeTimerOnly(F);
+  const P = gpPanel(F, `<div class="dp-prs"><small>압박</small><i><b id="pb"></b></i><em id="pn">20</em></div><p class="dp-who" id="wn"></p><div class="bq-slots dp-slots" id="sl"></div>`, 'dp-lnp');
+  const sl = P.querySelector('#sl');
+  const lookOf = who => /어른/.test(who) ? DPV.man : DPV.kids[4];
+  const pu = PV.actor({ x: 150, y: 236, s: .8, pose: 'reach', look: DPV.kids[4], sp: 60 });
+  const me = PV.actor({ x: 300, y: 236, s: .8, flip: true, pose: 'idle', look: DPV.me, sp: 110 });
+  let pushLines = [], myLines = [], mood = 'idle', vig = 0, last = 0;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    PV.stepActor(pu, dt); PV.stepActor(me, dt);
+    if (!pu._mv) pu.pose = PV.reachTo('reach', pu, pu.x + 44, pu.y - 92);
+    if (!me._mv) me.pose = mood === 'no' ? PV.reachTo('stand', me, me.x - 30, me.y - 96) : mood === 'sad' ? 'sad' : mood === 'cheer' ? 'cheer' : 'idle';
+    const cup = pu.op > .1 ? `<g transform="translate(${gpF(pu.x + 44 * pu.s / .8)} ${gpF(pu.y - 92 * pu.s / .8)})"><path d="M-5 -10 h10 l-1.5 12 h-7 z" fill="#f4f2ee" opacity=".92"/><path d="M-4.6 -5 h9.2 l-1 7 h-7.2 z" fill="#d9a23a"/></g>` : '';
+    $('.dpl-ppl').innerHTML = PV.drawActor(pu, t) + cup + PV.drawActor(me, t);
+    const tv = Math.max(0, (pr - 45) / 55) * .9; vig += (tv - vig) * .05; $('.dpl-vig').setAttribute('opacity', gpF(vig));
+    $('.dpl-bub').innerHTML = (pushLines.length ? dpBubble(16, 14, 170, pushLines, pu.x + 6) : '') + (myLines.length ? dpBubble(206, 14, 178, myLines, me.x - 6, { bg: '#eef5ef', st: '#b9d3bf', c: '#1f4d33' }) : '');
+  });
+  const press = () => {
+    const b = P.querySelector('#pb'); b.style.width = Math.min(100, pr) + '%'; b.classList.toggle('hi', pr > 70);
+    P.querySelector('#pn').textContent = Math.round(Math.min(100, pr));
+    pu.gx = Math.min(236, 130 + pr * .9); pu.gy = 236;
+  };
+  let sayB = null;
+  const turn = () => {
+    if (k >= T.length) return end();
+    const r = T[k]; live = true; SL.forEach(s => { pick[s.k] = null; });
+    pu.look = lookOf(r.who);
+    if (me.x > 330) Object.assign(me, { x: 300, gx: null, op: 1, gop: 1, flip: true });
+    mood = 'idle'; myLines = []; pr = Math.min(100, Math.max(pr, 20 + r.p * 15)); press();
+    P.querySelector('#wn').innerHTML = `<b>${esc(r.who)}</b> 권유 ${k + 1} / ${T.length}`;
+    pushLines = dpWrap(`"${r.s}"`, 17).slice(0, 3);
+    sl.innerHTML = SL.map(s => `<div class="bq-slot" role="group" aria-label="${s.t}"><b>${s.t}</b><div class="bq-chips">${shuffle(r[s.k].map((c, i) => ({ c, i }))).map(({ c, i }) => `<button class="bq-chip" data-s="${s.k}" data-i="${i}" aria-pressed="false">${esc(c[0])}</button>`).join('')}</div></div>`).join('');
+    sl.querySelectorAll('.bq-chip').forEach(b => b.onclick = () => {
+      if (!live) return;
+      sl.querySelectorAll(`.bq-chip[data-s="${b.dataset.s}"]`).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+      b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); pick[b.dataset.s] = +b.dataset.i; SFX.card && SFX.card();
+      const words = SL.map(s => pick[s.k] == null ? '' : r[s.k][pick[s.k]][0]).filter(w => w && !/^…/.test(w));
+      myLines = dpWrap(words.slice(0, 2).join(' '), 17).slice(0, 3);
+      sayB.disabled = SL.some(s => pick[s.k] == null);
+    });
+    F.say(`칸마다 칩 하나씩 골라 ${SEC}초 안에 말해요`);
+    sayB = F.button('이렇게 말하기', () => speak(false)); sayB.disabled = true;
+    A.timer(SEC, () => speak(true));
+  };
+  const speak = late => {
+    if (!live) return; live = false; A.stop(); F.act.innerHTML = '';
+    const r = T[k]; let good = 0, why = '';
+    SL.forEach(s => {
+      const i = pick[s.k], c = i == null ? null : r[s.k][i];
+      sl.querySelectorAll(`.bq-chip[data-s="${s.k}"]`).forEach(b => { b.disabled = true; const cc = r[s.k][+b.dataset.i]; if (cc[1]) b.classList.add('right'); else if (+b.dataset.i === i) b.classList.add('miss'); });
+      if (c && c[1]) good++; else { wrong.push(`t${k + 1}-${s.k}`); if (!why) why = c ? c[2] : `${s.t} 칸을 고르지 못했어요`; }
+    });
+    score += good;
+    const all = good === SL.length;
+    pr = Math.max(5, pr + (all ? -35 : 15 - good * 5)); press();
+    const act = pick.c == null ? '' : r.c[pick.c][0];
+    if (all) {
+      mood = 'no';
+      if (/나간다|간다|떠나|일어난다/.test(act)) later(svg, 900, () => { mood = 'idle'; Object.assign(me, { gx: 440, sp: 110 }); });
+      else later(svg, 1100, () => { mood = 'cheer'; });
+    } else mood = 'sad';
+    buzz(all);
+    F.say(all ? (r.p >= 3 ? '압박이 세져도 거절 회로가 버텼어요!' : '분명한 거절! 압박이 줄었어요') : `${late ? '시간이 다 됐어요. ' : ''}${why}`, all);
+    k++; elFill(F, k);
+    F.button(k < T.length ? '다음 권유' : '정리하기', turn);
+  };
+  const end = () => {
+    const miss = s => wrong.some(w => w.endsWith('-' + s));
+    F.say(''); pushLines = []; myLines = [];
+    keyCard(F, {
+      title: E ? '거절 두 단계' : '거절 3단 콤보',
+      points: [
+        { i: '분명한 한마디', t: E ? '"싫어요, 안 마셔요." 짧고 분명하게' : '"아니, 안 마셔." 애매하게 미루지 않아요', miss: miss('a') },
+        ...(E ? [] : [{ i: '이유·대안', t: '"내일 경기 있어", "대신 떡볶이 먹자"처럼 다른 길을 내밀어요', miss: miss('b') }]),
+        { i: '행동', t: '잔을 받지 않고, 압박이 세지면 자리를 떠나요', miss: miss('c') },
+        { i: '도움', t: E ? '계속 권하면 어른에게 알려요' : '협박하거나 괴롭히면 선생님께 알려요. 청소년상담 1388', miss: false },
+      ],
+      note: `점수 ${score} / ${T.length * SL.length}`, next: '캠프의 밤으로', four: true,
+    }, () => done({ score, max: T.length * SL.length, wrong, skipEnd: true }));
+  };
+  press();
+  startPad(F, '거절 회로 조립', `권유 ${T.length}번, 점점 세져요. 칸마다 칩 하나씩 골라 ${SEC}초 안에 "이렇게 말하기"를 눌러요.`, turn);
+}

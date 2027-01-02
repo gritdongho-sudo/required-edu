@@ -713,11 +713,8 @@ function bqLung(el, done, ctx) {
 }
 
 // ---- 미션 C. 거절 회로 조립: 권유가 점점 세져요. 칸마다 칩 하나씩 골라 거절 대사를 만들어 말해요. ----
-function bqLine(el, done, ctx) {
-  const E = lv() === 'e';
-  const SL = E ? [{ k: 'a', t: '거절 한마디' }, { k: 'c', t: '행동' }] : [{ k: 'a', t: '거절 한마디' }, { k: 'b', t: '이유·대안' }, { k: 'c', t: '행동' }];
-  // 칩: [글, 맞음, 까닭]
-  const T = E ? [
+function bqLineT(E) {
+  return E ? [
     { who: '동네 형', p: 1, s: '이거 어른 음료야. 한 번 마셔 봐.',
       a: [['싫어요, 안 마셔요.', 1], ['조금만 줘.', 0, '조금도 마시지 않아요'], ['…(가만히 있는다)', 0, '말하지 않으면 좋다는 뜻으로 알 수 있어요']],
       c: [['자리를 떠나 어른에게 말한다', 1], ['컵을 받아 든다', 0, '받아 들면 마시게 되기 쉬워요'], ['몰래 한 입 마셔 본다', 0, '한 입도 자라는 몸에 해로워요']] },
@@ -749,6 +746,13 @@ function bqLine(el, done, ctx) {
       b: [['뇌가 자라는 지금은 더 해로워.', 1], ['성인이 돼도 마실지는 내가 정해.', 1], ['취해도 금방 깨니까 괜찮아.', 0, '술은 기억을 맡는 뇌에 해로워요']],
       c: [['먼저 집에 간다고 일어난다', 1], ['화제를 바꿔 다른 놀이를 제안한다', 1], ['선배 잔을 채워 준다', 0, '권하는 자리에 함께하지 않아요']] },
   ]);
+}
+function bqLine(el, done, ctx) {
+  const E = lv() === 'e';
+  const SL = E ? [{ k: 'a', t: '거절 한마디' }, { k: 'c', t: '행동' }] : [{ k: 'a', t: '거절 한마디' }, { k: 'b', t: '이유·대안' }, { k: 'c', t: '행동' }];
+  // 칩: [글, 맞음, 까닭]
+  const T = bqLineT(E);
+  if (typeof dpOn === 'function' && dpOn() && typeof dpLineRound === 'function') return dpLineRound(el, done, ctx, T, SL, E);
   const SEC = { e: 24, m: 20, h: 16 }[lv()] || 20;
   let k = 0, score = 0, live = false, pr = 20; const wrong = [], pick = {};
   const F = elFrame(el, `<div class="el-fit bq-line">
