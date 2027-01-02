@@ -379,6 +379,7 @@ function dpTimeScene(fit) {
 function dpHuntArt() {
   const T = (x, y, t, s = 7, c = '#23262c', w = 700, a = 'middle') => dpT(x, y, t, { s, c, w, a });
   const can = (x, y, c, c2 = '#fff') => `<rect x="${x}" y="${y}" width="9" height="15" rx="2" fill="${c}"/><rect x="${x}" y="${y + 4}" width="9" height="4" fill="${c2}" opacity=".8"/><rect x="${x + 1}" y="${y}" width="2" height="15" fill="#fff" opacity=".25"/>`;
+  const clerk = PV.person('reach', Object.assign({ x: 244, y: 206, scale: .62, flip: true }, DPV.clerk));
   const bg = `<defs><linearGradient id="dphw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ec"/><stop offset="1" stop-color="#e4e0d6"/></linearGradient>
       <linearGradient id="dphg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f1f5"/><stop offset="1" stop-color="#b9ccd6"/></linearGradient></defs>
     <rect width="400" height="250" fill="url(#dphw)"/>
@@ -396,17 +397,16 @@ function dpHuntArt() {
       ${[300, 316].map(x => `<rect x="${x}" y="138" width="12" height="18" rx="1.5" fill="#f1c95a"/>`).join('')}
       <path d="M298 44 L312 44 L300 120 Z M346 44 L360 44 L348 120 Z" fill="#fff" opacity=".18"/>
       <rect x="338" y="100" width="3" height="28" rx="1.5" fill="#d5dade"/><rect x="343" y="100" width="3" height="28" rx="1.5" fill="#d5dade"/></g>
-    <g class="dp-counter"><rect x="148" y="150" width="142" height="56" fill="#7e6653"/><rect x="144" y="146" width="150" height="8" rx="2" fill="#a68a72"/><rect x="152" y="160" width="134" height="40" fill="#8a705b"/></g>`;
-  const clerk = PV.person('reach', Object.assign({ x: 246, y: 178, scale: .62, flip: true }, DPV.clerk));
-  const kid = PV.person({ hip: [0, -84], tilt: 2, head: -4, nf: [8, -4], ff: [-6, -4], nh: [42, -112], fh: [-2, -78] }, Object.assign({ x: 190, y: 232, scale: .68 }, DPV.kids[1]));
+    ${clerk}<g class="dp-counter"><rect x="148" y="150" width="142" height="56" fill="#7e6653"/><rect x="144" y="146" width="150" height="8" rx="2" fill="#a68a72"/><rect x="152" y="160" width="134" height="40" fill="#8a705b"/></g>`;
+  const kid = PV.person({ hip: [0, -84], tilt: 2, head: -4, nf: [8, -4], ff: [-6, -4], nh: [42, -112], fh: [-2, -78] }, Object.assign({ x: 200, y: 238, scale: .64 }, DPV.kids[1]));
   const O = [
     { id: 'energy', x: 16, y: 90, w: 94, h: 38, label: '캔 음료 진열', art: `<g>${[20, 32, 44, 56, 68, 80].map(x => can(x, 110, '#1f2a36', '#e8ff5c')).join('')}<rect x="20" y="92" width="80" height="14" rx="2" fill="#f2e34f"/>${T(60, 102, '공부 필수템! 밤샘 OK', 6.4, '#2b2f36', 800)}</g>` },
     { id: 'ramen', x: 16, y: 132, w: 124, h: 38, label: '컵라면', art: `<g>${[20, 44, 68, 92, 116].map((x, i) => `<path d="M${x} 150 h18 l-2.5 18 h-13 z" fill="${i % 2 ? '#d9583f' : '#e9a23b'}"/><rect x="${x - 1}" y="147" width="20" height="4" rx="1" fill="#f3efe6"/>`).join('')}</g>` },
     { id: 'beer', x: 172, y: 32, w: 84, h: 56, label: '맥주 광고', art: `<g><rect x="172" y="32" width="84" height="56" rx="3" fill="#f7e6b5"/><rect x="172" y="32" width="84" height="56" rx="3" fill="none" stroke="#d9bf7c" stroke-width="1"/>
         <g transform="translate(196 74)"><circle cx="0" cy="-18" r="11" fill="#b98a5c"/><circle cx="-8" cy="-27" r="4" fill="#b98a5c"/><circle cx="8" cy="-27" r="4" fill="#b98a5c"/><ellipse cx="0" cy="-15" rx="5" ry="4" fill="#e8d2b4"/><circle cx="-4" cy="-20" r="1.3" fill="#2b2f36"/><circle cx="4" cy="-20" r="1.3" fill="#2b2f36"/><path d="M-9 -6 Q0 4 9 -6 V8 H-9 Z" fill="#b98a5c"/></g>
-        <rect x="216" y="50" width="12" height="22" rx="2" fill="#d9a23a"/><rect x="216" y="46" width="12" height="6" rx="1.5" fill="#fff8e6"/>${T(236, 44, '시원한', 6.4, '#8a5a0b', 700, 'start')}${T(230, 84, '곰돌이 맥주 한 캔!', 6.4, '#8a5a0b', 800)}</g>` },
+        <rect x="216" y="50" width="12" height="22" rx="2" fill="#d9a23a"/><rect x="216" y="46" width="12" height="6" rx="1.5" fill="#fff8e6"/>${T(240, 44, '시원한', 6.4, '#8a5a0b', 700)}${T(230, 84, '곰돌이 맥주 한 캔!', 6.4, '#8a5a0b', 800)}</g>` },
     { id: 'candy', x: 150, y: 124, w: 40, h: 26, label: '알록달록 과일 상자', art: `<g><path d="M152 146 V132 H188 V146 Z" fill="#f4eee4"/><path d="M152 132 L158 126 H194 L188 132 Z" fill="#fbf7ef"/>${[[156, '#f07fa6'], [163, '#f2c14e'], [170, '#7fcf9a'], [177, '#8fb4f2'], [184, '#c99af0']].map(([x, c]) => `<rect x="${x}" y="128" width="5" height="12" rx="2.4" fill="${c}"/><rect x="${x + 1}" y="129" width="1.4" height="9" fill="#fff" opacity=".5"/>`).join('')}${T(170, 144, '과일향', 5.4, '#8a4a63', 800)}</g>` },
-    { id: 'id', x: 168, y: 92, w: 92, h: 56, label: '계산대', art: `<g>${clerk}${kid}<g transform="translate(212 112)"><rect x="-4" y="-8" width="9" height="15" rx="2" fill="#c8953a"/><rect x="-4" y="-4" width="9" height="4" fill="#fff6dc"/></g></g>` },
+    { id: 'id', x: 168, y: 92, w: 92, h: 56, label: '계산대', art: `<g>${kid}<g transform="translate(226 139)"><rect x="-4" y="-8" width="9" height="15" rx="2" fill="#c8953a"/><rect x="-4" y="-4" width="9" height="4" fill="#fff6dc"/></g></g>` },
     { id: 'receipt', x: 258, y: 126, w: 32, h: 22, label: '영수증 출력기', art: `<g><rect x="262" y="134" width="26" height="12" rx="2" fill="#5d6168"/><rect x="266" y="126" width="18" height="10" fill="#fbfaf7"/><path d="M266 128 h18 M266 131 h14" stroke="#c9c5bd" stroke-width=".8"/></g>` },
     { id: 'sign', x: 240, y: 158, w: 50, h: 40, label: '계산대 뒤 표지', art: `<g><rect x="244" y="162" width="42" height="30" rx="2" fill="#fbe9e7"/><circle cx="255" cy="177" r="8" fill="none" stroke="#c23b3b" stroke-width="2"/>${T(255, 180, '19', 7, '#c23b3b', 800)}${T(272, 174, '미만', 5.6, '#c23b3b', 800)}${T(272, 182, '판매 금지', 5, '#c23b3b', 800)}
         <path d="M258 158 L292 160 L290 196 L262 194 Z" fill="#f4d46a"/>${T(275, 176, '1+1', 9, '#8a5a0b', 800)}${T(275, 186, '행사', 6.4, '#8a5a0b', 800)}</g>` },
