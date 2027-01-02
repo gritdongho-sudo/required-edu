@@ -511,7 +511,7 @@ function rdcScene(kind) {
     n4: { bg: 'shopN', aria: '밤 9시 반 달빛분식. 사장님이 다음 달부터 밤 11시 마감까지 해 달라고 해요', a: { bs: { x: 272, y: 184, s: .62, flip: true, pose: 'point', look: RPV.boss }, me: { x: 150, y: 244, s: .86, pose: 'think', look: RPV.me } }, ctr: 200 },
     n5: { bg: 'home', aria: '집 거실. 마지막 월급이 일한 시간보다 적게 들어온 것을 보고, 부모님과 이야기해요', a: { pa: { x: 250, y: 238, s: .84, flip: true, pose: 'idle', look: RPV.parent }, me: { x: 160, y: 240, s: .84, pose: 'phone', look: RPV.me } } },
   };
-  const talk = (a, txt, col = '#2f6b47') => () => rpBub(Math.min(310, Math.max(100, a.x + (a.x < 200 ? 70 : 20))), Math.max(36, a.y - 178 * a.s - 20), rpWrap(txt, 16), { s: 7.8, c: col, tx: a.x, ty: a.y - 158 * a.s });
+  const talk = (a, txt, col = '#2f6b47') => () => rpBub(Math.min(310, Math.max(100, a.x + (S && S.st && S.st.ctr && a.y > 200 ? -10 : a.x < 200 ? 70 : 20))), Math.max(36, a.y - 178 * a.s - 20), rpWrap(txt, 16), { s: 7.8, c: col, tx: a.x, ty: a.y - 158 * a.s });
   const build = id => {
     const st = SETS[id] || SETS.n1;
     svg.innerHTML = `<g class="pv-world">${BG[st.bg]()}<g class="rdc-act"></g>${st.ctr ? rpCounter(g, st.ctr, true) : ''}<g class="rdc-front"></g><g class="rdc-over"></g><g class="rdc-fx"></g></g><rect class="rdc-dim" width="400" height="250" fill="#0d0f12" opacity="0" pointer-events="none"/>`;
@@ -556,7 +556,7 @@ function rdcScene(kind) {
     n4: { good: '"그렇구나, 10시 전까지만 하자"', mid: '"고맙다, 잘 부탁해"', bad: '"그래, 조금 더 줄게"' },
     n5: { good: '"같이 가 보자"', mid: '"어른께도 꼭 말하자"', bad: '"올리기 전에 먼저 확인하자"' },
   };
-  const paper = () => `<g><path d="M204 139 L238 139 L244 133 L210 133 Z" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/><path d="M212 135.5 H236 M210 137.2 H230" stroke="#9aa0a8" stroke-width=".7"/><path d="M246 137 l12 -2" stroke="#3a3f46" stroke-width="1.6" stroke-linecap="round"/><path d="M222 130 V118" stroke="#8d949c" stroke-width=".8"/><rect x="196" y="100" width="52" height="19" rx="3" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(222, 108, '월급 약속', { s: 5.6, w: 800, c: '#23262c' })}${rpT(222, 116, '사흘 안에', { s: 5.2, c: '#2f6b47', w: 700 })}</g>`;
+  const paper = () => `<g><path d="M204 139 L238 139 L244 133 L210 133 Z" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/><path d="M212 135.5 H236 M210 137.2 H230" stroke="#9aa0a8" stroke-width=".7"/><path d="M246 137 l12 -2" stroke="#3a3f46" stroke-width="1.6" stroke-linecap="round"/><path d="M224 140 V150" stroke="#e9dcc4" stroke-width=".8"/><rect x="198" y="150" width="52" height="19" rx="3" fill="#fbfaf6" stroke="#cfc6b6" stroke-width=".6"/>${rpT(224, 158, '월급 약속', { s: 5.6, w: 800, c: '#23262c' })}${rpT(224, 166, '사흘 안에', { s: 5.2, c: '#2f6b47', w: 700 })}</g>`;
   return {
     mount(el) { svg = el; },
     show(id) { if (LP) LP.stop(); build(id); last = 0; LP = PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; render(t, dt); }); },
