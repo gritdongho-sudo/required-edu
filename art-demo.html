@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>art demo</title>
+<style>body{margin:0;background:#12151a;color:#ddd;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:16px;padding:16px}
+.b{background:#1a1e25;border:1px solid #2a2f37;border-radius:12px;padding:8px}.l{background:#e9e6e0}svg{display:block}.cpro-ic{width:40px;height:40px;color:#e6e3dd}</style></head><body>
+<script src="js/cpr-pro.js"></script>
+<script>
+const add=(h,cls='b')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=h;document.body.appendChild(d)};
+add(`<svg viewBox="0 0 100 100" width="300" height="300">${CPRO.torsoTop({})}</svg>`);
+add(`<svg viewBox="0 0 100 100" width="300" height="300">${CPRO.torsoTop({cloth:'shirt',tone:1})}</svg>`);
+add(`<svg viewBox="0 0 100 100" width="300" height="300">${CPRO.torsoTop({cloth:'open',tone:2,wet:1})}</svg>`);
+add(`<svg viewBox="${CPRO.H_VB.join(' ')}" width="420" height="252">${CPRO.torsoSide({})}</svg>`);
+add(`<div style="width:200px">${CPRO.standing({pose:'throat',color:'#6b5b8a'})}</div>`);
+add(`<div style="width:200px">${CPRO.standing({view:'back',color:'#6b5b8a'})}</div>`);
+add(['#b8433b','#4b6a93','#2f7d57'].map((c,i)=>`<div style="width:120px;display:inline-block">${CPRO.bust(c,i==0?{cap:'#a63a33'}:i==2?{bag:'#2f7d57'}:{})}</div>`).join(''),'b l');
+add(['press','cool','still','nose','choke','cpr','clear','shock','push','speaker'].map(n=>CPRO.icon(n)).join(''));
+</script></body></html>

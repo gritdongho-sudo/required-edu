@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anat demo (PREVIEW ONLY)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>html,body{margin:0;height:100%;background:#12151a}#h{position:absolute;inset:0}</style>
+<div id="h"></div>
+<script src="js/anat.js"></script>
+<script>
+// ?bpm=110&d=5.2&hold=0 : 자동으로 누르기. freeze=ms 이면 그 시각에 그림 멈춤(캡처용)
+const q=new URLSearchParams(location.search), bpm=+(q.get('bpm')||110), dep=+(q.get('d')||5.2), hold=q.get('hold')==='1';
+const a=ANAT.make(document.getElementById('h'));
+const B=60000/bpm; let t0=performance.now();
+function tick(){const t=(performance.now()-t0)%B; a.depth(hold?dep:(t<B*0.45?dep:0)); requestAnimationFrame(tick);}
+if(bpm>0) tick();
+if(q.get('freeze')) setTimeout(()=>a.pause(true), +q.get('freeze'));
+</script>

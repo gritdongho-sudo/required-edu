@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>PREVIEW ONLY: election vignettes</title>
+<style>body{font-family:Pretendard,system-ui,sans-serif;background:#f4f2ee;margin:12px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.c{background:#fff;border:1px solid #ddd;border-radius:8px;padding:6px}.c b{font-size:12px}svg{width:100%;display:block}</style></head><body>
+<script>const HALLS=[];const S={level:(new URLSearchParams(location.search).get('lv')||'m')};const HERO={mount(c,o){c.innerHTML=o.svg;o.tick(c.querySelector('svg'),+c.dataset.k);}};</script>
+<script src="js/halls/election.js"></script><script src="js/pro-scene.js"></script><script src="js/games.js"></script><script src="js/play.js"></script>
+<script src="js/halls/rights-pro.js"></script><script src="js/halls/disability-pro.js"></script><script src="js/halls/election-pro.js"></script>
+<div class="g" id="ts"></div><div class="g" id="h"></div><div class="g" id="g"></div>
+<script>
+document.getElementById('h').innerHTML=[.2,.42,.62,.88].map(k=>`<div class="c"><b>cover ${k}</b><div data-k="${k}"></div></div>`).join('');
+document.querySelectorAll('#h [data-k]').forEach(d=>HERO.election(d));
+const W=['new','all','help','one','sign','self','card','booth','fold','shh','cam'];
+document.getElementById('g').innerHTML=W.map(ic=>`<div class="c"><b>${ic}</b><svg viewBox="0 0 272 100">${elVig(ic,0.4)}</svg></div>`).join('')+['q1','q2','q3','q4'].map(q=>`<div class="c"><b>${q}</b>${elQuestPro(q)}</div>`).join('');
+
+const TS=[['cand',[['reg','후보 등록'],['camp','선거운동']],[[0,'register'],[1,'poster'],[1,'speech']]],['voter',[['camp','선거운동'],['day','투표일']],[[0,'ask'],[1,'vote']]],['count',[['day','투표 중'],['count','개표 중'],['result','결과 발표']],[[1,'open'],[1,'tally'],[2,'announce']]],['after',[['result','결과 발표'],['term','임기 중']],[[0,'accept'],[1,'check']]]];
+const sp=+(new URLSearchParams(location.search).get('sp')||2200);
+TS.forEach(([tag,segs,steps])=>{const d=document.createElement('div');d.className='c';d.innerHTML='<b>time '+tag+'</b><div class="fit" style="position:relative"></div>';document.getElementById('ts').appendChild(d);const f=d.querySelector('.fit');const SC=elTimeScene(f);SC.start({tag});SC.tick(0,{id:segs[0][0],t:segs[0][1]});steps.forEach(([si,id],k)=>setTimeout(()=>{SC.tick(0,{id:segs[si][0],t:segs[si][1]});SC.step(k+1,id);},600+k*sp));});
+</script></body></html>
