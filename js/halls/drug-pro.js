@@ -432,3 +432,194 @@ function dpHuntRound(el, done, ctx) {
     say: '건강을 해치는 것을 찾아요', sec: { e: 100, m: 80, h: 65 }, next: '연기 피해 가기로',
   });
 }
+
+// ---- 미션 B-2. 연기 피해 가기: 동네 길을 비스듬히 본 장면. 피우는 사람 둘레에 연기가 피었다 걷혀요 ----
+const DP_GOAL = { bus: { e: '학교', m: '버스 정류장' }, park: { e: '놀이터', m: '놀이터' }, alley: { e: '학원', m: '학원' } };
+function dpLungRound(el, done, ctx) {
+  const maps = pickLv(BQ_MAPS), lvK = lv() === 'e' ? 'e' : 'm';
+  const SEC = { e: 40, m: 32, h: 26 }[lv()] || 32;
+  const CYC = lv() === 'e' ? { pre: 1, on: 2, off: 3 } : lv() === 'h' ? { pre: 1, on: 3, off: 2 } : { pre: 1, on: 3, off: 3 };
+  const LEN = CYC.pre + CYC.on + CYC.off;
+  let mi = 0, score = 0, lung = 100, live = false, tok = 0; const wrong = [], hitKinds = new Set();
+  let g, me, goal, emit, t, puffs, factN = 0, cough = 0, curM = null;
+  const yB = r => 78 + r * 34, wB = r => 44 + r * 4;
+  const X = (c, r) => 200 + (c - 2.5) * wB(r);
+  const cx = (c, r) => 200 + (c - 2) * wB(r + .5), cy = r => yB(r) + 17, sAt = r => .3 + r * .045;
+  const quad = (r, c, d = 0) => `M${gpF(X(c, r) + d)} ${gpF(yB(r) + d * .6)} L${gpF(X(c + 1, r) - d)} ${gpF(yB(r) + d * .6)} L${gpF(X(c + 1, r + 1) - d)} ${gpF(yB(r + 1) - d * .6)} L${gpF(X(c, r + 1) + d)} ${gpF(yB(r + 1) - d * .6)} Z`;
+  const F = gpFrame(el, `<defs>${PV.smokeDefs()}<linearGradient id="dplsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ea"/><stop offset="1" stop-color="#eef1ee"/></linearGradient>
+      <filter id="dplbl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
+    <rect width="400" height="250" fill="url(#dplsk)"/>
+    <g class="dpl-far"></g><g class="dpl-ground"></g><g class="dpl-cells"></g><g class="dpl-fx"></g><g class="dpl-rows"></g><g class="dpl-smk"></g><g class="dpl-top"></g>`, '', 'dp-lung');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '비스듬히 내려다본 동네 길. 건물과 나무 사이로 도착 지점까지 가요');
+  const A = arcadeTimerOnly(F);
+  F.left.innerHTML = `<span class="bq-route" aria-label="길 ${maps.length}개">${maps.map(() => '<i></i>').join('')}</span>`;
+  const P = gpPanel(F, `<div class="dp-lp"><div class="dp-lg" id="lg" aria-label="폐 건강 100"><svg viewBox="0 0 80 66" aria-hidden="true"><path d="M40 4 V24 M40 22 Q34 26 30 30 M40 22 Q46 26 50 30" stroke="#8a7f76" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path class="lf" d="M34 26 C18 22 8 38 8 52 C8 60 16 63 26 60 C33 58 35 50 35 40 Z M46 26 C62 22 72 38 72 52 C72 60 64 63 54 60 C47 58 45 50 45 40 Z" fill="#e7a7a4"/>
+      <path d="M16 46 Q22 40 28 44 M64 46 Q58 40 52 44" stroke="#fff" stroke-opacity=".5" fill="none"/></svg><p><b id="lv">100</b><small>내 폐</small></p></div>
+      <div class="dp-lmeta"><p class="dp-lmap" id="mn"></p><ul class="dp-lleg"><li><i class="k-s"></i>담배 연기</li><li><i class="k-v"></i>전자담배 연기 (잘 안 보여요)</li><li><i class="k-p"></i>곧 연기가 피어요</li></ul></div>
+      <div class="dp-pad"><button class="bq-mv" data-d="up" aria-label="위로">▲</button><button class="bq-mv" data-d="left" aria-label="왼쪽으로">◀</button><button class="bq-mv" data-d="down" aria-label="아래로">▼</button><button class="bq-mv" data-d="right" aria-label="오른쪽으로">▶</button></div></div>`, 'dp-lpn');
+  const setLung = () => {
+    const lb = P.querySelector('#lg'); P.querySelector('#lv').textContent = lung; lb.setAttribute('aria-label', '폐 건강 ' + lung);
+    const k = lung / 100, mix = (a, b) => Math.round(a + (b - a) * (1 - k));
+    P.querySelector('.lf').setAttribute('fill', `rgb(${mix(231, 122)},${mix(167, 116)},${mix(164, 112)})`);
+  };
+  const phaseOf = e => (t + e.ph) % LEN;
+  const smoky = (r, c) => {
+    let kind = '', pre = false;
+    emit.forEach(e => {
+      if (Math.abs(e.r - r) + Math.abs(e.c - c) !== 1) return;
+      const p = phaseOf(e);
+      if (p < CYC.pre) pre = true; else if (p < CYC.pre + CYC.on) kind = kind || e.k;
+    });
+    return { kind, pre };
+  };
+  const smoker = (e, tt) => {
+    const r = e.r, c = e.c, s = sAt(r), x = cx(c, r), y = cy(r) + 12, V = e.k === 'V';
+    const a = { x, y, s, flip: c > 2 };
+    const hx = x + (a.flip ? -1 : 1) * 14 * s / .5, hy = y - 76 * s;
+    const p = phaseOf(e), puffing = p >= CYC.pre && p < CYC.pre + CYC.on;
+    const pose = PV.reachTo(puffing ? 'idle' : 'stand', a, puffing ? x + (a.flip ? -4 : 4) * s : hx, puffing ? y - 96 * s : hy);
+    const look = V ? DPV.man2 : DPV.man;
+    const hand = puffing ? [x + (a.flip ? -4 : 4) * s, y - 96 * s] : [hx, hy];
+    const stick = V ? `<rect x="${gpF(hand[0] - 2)}" y="${gpF(hand[1] - 6)}" width="4" height="9" rx="1.5" fill="#4b5563"/>` : `<path d="M${gpF(hand[0])} ${gpF(hand[1])} l${a.flip ? -6 : 6} -1.5" stroke="#f3efe6" stroke-width="1.6" stroke-linecap="round"/><circle cx="${gpF(hand[0] + (a.flip ? -6 : 6))}" cy="${gpF(hand[1] - 1.5)}" r="1.1" fill="#e2683c"/>`;
+    const wisp = V ? '' : `<path d="M${gpF(hand[0] + (a.flip ? -6 : 6))} ${gpF(hand[1] - 3)} q${gpF(3 * Math.sin(tt * 3))} -6 0 -12 q${gpF(-3 * Math.sin(tt * 3))} -6 0 -12" stroke="#9aa0a7" stroke-width="1.2" fill="none" opacity=".6"/>`;
+    return PV.person(pose, Object.assign({ x, y, scale: s, flip: a.flip }, look)) + stick + wisp;
+  };
+  const tree = (r, c) => { const x = cx(c, r), y = cy(r) + 10, s = sAt(r) / .5; return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})"><ellipse cx="0" cy="0" rx="18" ry="5" fill="#000" opacity=".12"/><rect x="-3" y="-30" width="6" height="30" rx="2" fill="#7a5a40"/><circle cx="-10" cy="-38" r="13" fill="#5f8f5c"/><circle cx="10" cy="-40" r="14" fill="#6b9b62"/><circle cx="0" cy="-54" r="15" fill="#7aa86d"/><circle cx="6" cy="-58" r="6" fill="#9cc48a" opacity=".6"/></g>`; };
+  const building = (r, c) => {
+    const h = 30 + r * 4, x0 = X(c, r) + 2, x1 = X(c + 1, r) - 2, x2 = X(c + 1, r + 1) - 2, x3 = X(c, r + 1) + 2, y0 = yB(r), y1 = yB(r + 1);
+    const win = [.25, .6].map(k => `<rect x="${gpF(x3 + (x2 - x3) * k)}" y="${gpF(y1 - h + 8)}" width="${gpF((x2 - x3) * .2)}" height="${gpF(h * .3)}" rx="1" fill="#cfe0ea"/>`).join('');
+    return `<path d="M${gpF(x0)} ${gpF(y0 - h)} L${gpF(x1)} ${gpF(y0 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x3)} ${gpF(y1 - h)} Z" fill="#c9bfb2"/><path d="M${gpF(x3)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1)} L${gpF(x3)} ${gpF(y1)} Z" fill="#a9998a"/>${win}<rect x="${gpF((x2 + x3) / 2 - 5)}" y="${gpF(y1 - 14)}" width="10" height="14" rx="1.5" fill="#6f5f52"/>`;
+  };
+  const goalArt = (r, c, m) => {
+    const x = cx(c, r) + 8, y = cy(r) + 8, s = sAt(r) / .5, lab = byLv(DP_GOAL[m.id] || { e: '도착', m: '도착' });
+    return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})"><rect x="-1.5" y="-44" width="3" height="44" fill="#5d6168"/><rect x="-24" y="-58" width="48" height="16" rx="3" fill="#2f6b47"/>${dpT(0, -47, lab, { s: 8, c: '#fff', w: 800 })}<path d="M-10 -2 h20" stroke="#000" stroke-opacity=".15" stroke-width="3"/></g>`;
+  };
+  const meA = PV.actor({ s: .4, pose: 'idle', look: DPV.me, sp: 150 });
+  const putMe = (jump) => { const [r, c] = me; const o = { gx: cx(c, r), gy: cy(r) + 12, gs: sAt(r) }; if (jump) Object.assign(meA, { x: o.gx, y: o.gy, s: o.gs, gx: null, gy: null, gs: null }); else Object.assign(meA, o); };
+  const drawStatic = () => {
+    $('.dpl-far').innerHTML = `<path d="M0 78 V44 h40 v-14 h30 v22 h36 v-30 h44 v26 h34 v-18 h40 v30 h46 v-20 h40 v14 h30 v-8 h60 V78 Z" fill="#d9d4ca"/><path d="M0 78 H400" stroke="#bdb5a8" stroke-width="2"/>`;
+    let gr = `<path d="M${X(0, 0) - 30} 78 L${X(5, 0) + 30} 78 L${X(5, 5) + 40} 250 L${X(0, 5) - 40} 250 Z" fill="#ddd6c8"/>`;
+    $('.dpl-ground').innerHTML = gr;
+    let cells = '';
+    g.forEach((row, r) => [...row].forEach((ch, c) => {
+      const walk = !/[#T]/.test(ch), lab = { '#': '건물(못 지나가요)', T: '나무(못 지나가요)', S: '담배 피우는 사람', V: '전자담배 피우는 사람', H: '출발', G: '도착' }[ch] || '길';
+      cells += `<path class="dpl-c" data-r="${r}" data-c="${c}" role="button" aria-label="${r + 1}줄 ${c + 1}칸 ${lab}" d="${quad(r, c)}" fill="${walk ? ((r + c) % 2 ? '#e9e4da' : '#e2dccf') : '#d6cfc2'}" stroke="#cbc3b5" stroke-width=".8"/>`;
+    }));
+    $('.dpl-cells').innerHTML = cells;
+  };
+  const rowArt = (tt) => {
+    let out = '';
+    g.forEach((row, r) => {
+      [...row].forEach((ch, c) => {
+        if (ch === '#') out += building(r, c);
+        else if (ch === 'T') out += tree(r, c);
+        else if (ch === 'G') out += goalArt(r, c, curM);
+        else if (ch === 'H') out += `<path d="${quad(r, c, 8)}" fill="#f4e6b8" opacity=".9"/>`;
+      });
+      emit.filter(e => e.r === r).forEach(e => { out += smoker(e, tt); });
+      if (Math.round((meA.y - 12 - 17 - 78) / 34) === r) out += PV.drawActor(meA, tt) + (cough > 0 ? dpT(meA.x + 12, meA.y - 92 * meA.s, '콜록', { s: 8, c: '#7a4a3a', w: 800 }) : '');
+    });
+    return out;
+  };
+  const cur = {};
+  const drawFx = () => {
+    let fx = '';
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      const s = smoky(r, c), k = r + ',' + c; cur[k] = s;
+      if (!s.kind && s.pre && !/[#TSV]/.test(g[r][c])) fx += `<ellipse cx="${gpF(cx(c, r))}" cy="${gpF(cy(r))}" rx="${gpF(wB(r) * .36)}" ry="${gpF(9 + r)}" fill="none" stroke="#c9852c" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+      if (live && Math.abs(me[0] - r) + Math.abs(me[1] - c) === 1 && !/[#TSV]/.test(g[r][c])) fx += `<path d="${quad(r, c, 3)}" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="1.4"/>`;
+    }
+    $('.dpl-fx').innerHTML = fx;
+  };
+  const op = {};
+  const drawSmoke = tt => {
+    let out = '';
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      const k = r + ',' + c, s = cur[k] || {}, tgt = s.kind ? 1 : 0;
+      op[k] = (op[k] || 0) + (tgt - (op[k] || 0)) * .12;
+      if (op[k] < .03) continue;
+      const V = s.kind ? s.kind === 'V' : op['k' + k] === 'V'; if (s.kind) op['k' + k] = s.kind;
+      const x = cx(c, r), y = cy(r) - 10, w = wB(r);
+      const blobs = [[-.22, 0, .3], [.18, -4, .28], [0, -12, .32], [-.1, -20, .22]].map(([dx, dy, rr], i) => `<circle cx="${gpF(x + dx * w + Math.sin(tt * 1.3 + i + r) * 3)}" cy="${gpF(y + dy - (tt * 6 + i * 3) % 6)}" r="${gpF(rr * w)}"/>`).join('');
+      out += `<g filter="url(#dplbl)" fill="${V ? '#f2f4f6' : '#6b7078'}" opacity="${gpF(op[k] * (V ? .45 : .78))}">${blobs}</g>`;
+    }
+    $('.dpl-smk').innerHTML = out;
+  };
+  let last = 0;
+  PV.loop(svg, tt => {
+    const dt = Math.min(.05, tt - last); last = tt;
+    if (cough > 0) { cough -= dt; meA.pose = 'bend'; } else meA.pose = 'idle';
+    PV.stepActor(meA, dt);
+    if (g) { $('.dpl-rows').innerHTML = rowArt(tt); drawSmoke(tt); }
+  });
+  const load = () => {
+    const m = maps[mi]; curM = m; g = m.g; emit = []; t = 0; puffs = 0;
+    g.forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch === 'H') me = [r, c]; if (ch === 'G') goal = [r, c];
+      if (ch === 'S' || ch === 'V') emit.push({ r, c, k: ch, ph: emit.length * 2 + 1 });
+    }));
+    Object.keys(op).forEach(k => delete op[k]);
+    putMe(true); drawStatic(); drawFx();
+    P.querySelector('#mn').textContent = `길 ${mi + 1} / ${maps.length} · ${byLv(m.name)}`;
+    startPad(F, `길 ${mi + 1}: ${byLv(m.name)}`, `${SEC}초 안에 도착 표지판까지 가요. 옆 칸을 누르거나 화살표로 한 칸씩 움직여요. 연기가 피어오르는 칸에 서 있으면 폐 점수가 줄어요.`, play);
+  };
+  const play = () => {
+    live = true; const me2 = ++tok; drawFx();
+    F.say('연기가 걷힌 틈에 지나가요');
+    A.timer(SEC, () => finish(false));
+    const tick = () => {
+      if (me2 !== tok || !live) return;
+      t++;
+      const s = smoky(me[0], me[1]);
+      if (s.kind) {
+        puffs++; hitKinds.add(s.kind); lung = Math.max(0, lung - 8); setLung(); cough = .8;
+        const L = BQ_FACT[s.kind][lvK]; F.say(L[factN++ % L.length], false); buzz(false);
+      }
+      drawFx();
+      later(svg, 500, tick);
+    };
+    later(svg, 500, tick);
+  };
+  const go = (r, c) => {
+    if (!live) return;
+    if (Math.abs(me[0] - r) + Math.abs(me[1] - c) !== 1) { F.say('바로 옆 칸(위, 아래, 왼쪽, 오른쪽)으로 한 칸씩 가요'); return; }
+    const ch = g[r][c];
+    if (ch === '#' || ch === 'T') { F.say(ch === 'T' ? '나무가 있어 지나갈 수 없어요' : '건물이라 지나갈 수 없어요'); return; }
+    if (ch === 'S' || ch === 'V') { F.say('피우는 사람 쪽으로 가지 말고 돌아가요', false); return; }
+    me = [r, c]; SFX.card && SFX.card(); putMe(false); drawFx();
+    if (r === goal[0] && c === goal[1]) finish(true);
+  };
+  const move = d => { const [r, c] = me, D = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[d]; const nr = r + D[0], nc = c + D[1]; if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) go(nr, nc); };
+  svg.addEventListener('click', e => { const p = e.target.closest && e.target.closest('.dpl-c'); if (p) go(+p.dataset.r, +p.dataset.c); });
+  P.querySelectorAll('.bq-mv').forEach(b => b.onclick = () => move(b.dataset.d));
+  arKeys(el, e => { const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (d && live) { e.preventDefault(); move(d); } });
+  const finish = arrived => {
+    if (!live) return; live = false; tok++; A.stop(); drawFx();
+    const pts = arrived ? Math.max(0, 3 - puffs) : 0;
+    score += pts; if (pts < 3) wrong.push(maps[mi].id);
+    F.left.querySelectorAll('.bq-route i')[mi].className = pts === 3 ? 'ok' : pts ? 'mid' : 'no';
+    buzz(pts >= 2);
+    F.say(arrived ? (puffs ? `도착! 연기를 ${puffs}번 마셨어요. +${pts}점` : '연기 한 번 안 마시고 도착! +3점') : '시간이 다 됐어요. 연기 틈을 노려 빨리 지나가요', pts >= 2);
+    if (arrived) meA.pose = 'cheer';
+    mi++;
+    later(el, 1600, () => (mi < maps.length ? load() : end()));
+  };
+  const end = () => {
+    if (hitKinds.has('S')) wrong.push('smk'); if (hitKinds.has('V')) wrong.push('vap');
+    F.say('');
+    keyCard(F, {
+      title: '내 숨을 지키는 법',
+      points: [
+        { i: '피하기', t: '담배 연기가 오면 자리를 옮겨요. 옆 사람 연기도 내 폐로 들어와요', miss: wrong.some(w => maps.some(m => m.id === w)) },
+        { i: '담배 연기', t: lv() === 'e' ? '니코틴은 끊기 어렵게, 일산화탄소는 산소를 덜 가게 해요' : '니코틴(중독), 일산화탄소(산소 부족), 타르·발암물질(온몸)', miss: hitKinds.has('S') },
+        { i: '전자담배', t: lv() === 'e' ? '잘 안 보여도 해로운 물질이 있어요' : '에어로졸에 니코틴, 포름알데히드, 중금속, 초미세먼지', miss: hitKinds.has('V') },
+        { i: '도움', t: '가족이 끊고 싶어 하면 금연상담전화 1544-9030', miss: false },
+      ],
+      note: `점수 ${score} / ${maps.length * 3} · 남은 폐 점수 ${lung}`, next: '광고 속 진실로', four: true,
+    }, () => done({ score, max: maps.length * 3, wrong, skipEnd: true }));
+  };
+  setLung();
+  load();
+}

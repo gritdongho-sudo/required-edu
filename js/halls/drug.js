@@ -597,6 +597,7 @@ const BQ_FACT = {
     m: ['전자담배 에어로졸: 니코틴, 포름알데히드가 들어 있어요', '전자담배 에어로졸: 중금속과 초미세먼지도 섞여 있어요', '냄새가 덜하고 잘 안 보여도 전자담배 연기는 해로워요'] },
 };
 function bqLung(el, done, ctx) {
+  if (typeof dpOn === 'function' && dpOn() && typeof dpLungRound === 'function') return dpLungRound(el, done, ctx);
   const maps = pickLv(BQ_MAPS), lvK = lv() === 'e' ? 'e' : 'm';
   const SEC = { e: 40, m: 32, h: 26 }[lv()] || 32;
   // 박자(0.5초) 주기: 피어오름 예고 1, 연기 ON, 걷힘. 초등은 연기가 짧아요.

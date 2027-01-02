@@ -514,3 +514,22 @@ body.skin-pro .dp-it:hover{filter:brightness(1.06)}
 body.skin-pro .found-dots{gap:4px;align-items:center}
 body.skin-pro .found-dots i{width:10px;height:10px;border:1.5px solid #b9b4ab;background:transparent}
 body.skin-pro .found-dots i.on{border-color:#2f6b47;background:#2f6b47}
+/* 약물관 연기 피해 가기 */
+body.skin-pro .gp-pn.dp-lpn{padding:12px}
+body.skin-pro .dp-lp{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+body.skin-pro .dp-lg{display:flex;align-items:center;gap:8px}
+body.skin-pro .dp-lg svg{width:52px;height:auto}
+body.skin-pro .dp-lg p{margin:0;display:grid;line-height:1.1}
+body.skin-pro .dp-lg b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#1b1d22}
+body.skin-pro .dp-lg small{font-size:var(--fs-xs,12px);color:#6b6f76}
+body.skin-pro .dp-lmap{margin:0 0 4px;font-size:var(--fs-sm);font-weight:700;color:#1b1d22}
+body.skin-pro .dp-lleg{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#4b4f57}
+body.skin-pro .dp-lleg li{display:flex;align-items:center;gap:4px}
+body.skin-pro .dp-lleg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+body.skin-pro .dp-lleg .k-s{background:#6b7078}
+body.skin-pro .dp-lleg .k-v{background:#f2f4f6;border:1px solid #b8bcc2}
+body.skin-pro .dp-lleg .k-p{border:1.6px dashed #c9852c}
+body.skin-pro .dp-pad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px}
+body.skin-pro .dp-pad .bq-mv{border:1px solid #d6d2ca;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:13px;color:#2b2f36}
+body.skin-pro .dp-lung .dpl-c{cursor:pointer}
+@media (max-width:620px){body.skin-pro .dp-lp{grid-template-columns:auto 1fr;}body.skin-pro .dp-pad{grid-column:1/-1;justify-self:center}}
