@@ -510,7 +510,7 @@ const EL_BOOTH_CASES = [
 function electionTime(el, done, ctx) {
   const SNACK = { id: 'snack', t: '과자 나눠 주며 "나 뽑아 줘"', why: '어느 때라도 먹을 것이나 물건으로 표를 얻으면 안 돼요. 공약으로 겨뤄요' };
   timeRush(el, done, ctx, {
-    pop: '때 맞춤!',
+    pop: '때 맞춤!', scene: (typeof elOn === 'function' && elOn()) ? elTimeScene : null,
     rounds: [
       { tag: 'cand', who: { e: '어린이회장 후보 하윤', m: '학생회장 후보 하윤' }, q: { e: '하윤이가 어린이회장 후보로 나가요. 선거 일정에 맞춰 준비해요.', m: '하윤이가 학생회장 후보로 나가요. 선거관리위원회 일정에 맞춰 준비해요.' },
         sec: { e: 13.5, m: 11, h: 9.5 },
