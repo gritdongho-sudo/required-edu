@@ -987,7 +987,7 @@ function dpLureRound(el, done, ctx) {
   let penAt = [330, 196], penTw = 0;
   const movePen = (b) => {
     const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m || !b.getBoundingClientRect) return;
-    const r = b.getBoundingClientRect(), p = svg.createSVGPoint(); p.x = r.right - 2; p.y = r.bottom; const q = p.matrixTransform(m.inverse());
+    const rs = b.getClientRects ? b.getClientRects() : [], r = rs.length ? rs[rs.length - 1] : b.getBoundingClientRect(), p = svg.createSVGPoint(); p.x = r.right - 2; p.y = r.bottom; const q = p.matrixTransform(m.inverse());
     const from = penAt.slice(), to = [q.x + 4, q.y + 4], me = ++penTw;
     PV.tween(svg, 320, t => { if (me !== penTw) return; const e = PV.ease(t); penAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e - Math.sin(t * Math.PI) * 8]; penG.setAttribute('transform', `translate(${gpF(penAt[0])} ${gpF(penAt[1])}) rotate(28)`); });
   };
@@ -995,8 +995,11 @@ function dpLureRound(el, done, ctx) {
     if (k >= M.length) return cases();
     const m = M[k]; live = true; wy.hidden = true; wy.innerHTML = '';
     mg.innerHTML = `<div class="dp-luhd"><i></i><span><b>${esc(byLv(m.from))}</b><small>메시지 ${k + 1} / ${M.length}</small></span></div>
-      <div class="dp-lub">${m.seg.map((s, i) => `<button class="bq-seg" data-i="${i}" aria-pressed="false">${esc(byLv(s[0]))}</button>`).join(' ')}</div><p class="dp-lut">오후 11:42</p>`;
-    mg.querySelectorAll('.bq-seg').forEach(b => b.onclick = () => { if (!live) return; const on = b.classList.toggle('hl'); b.setAttribute('aria-pressed', on); SFX.card && SFX.card(); movePen(b); });
+      <div class="dp-lub">${m.seg.map((s, i) => `<span class="bq-seg" role="button" tabindex="0" data-i="${i}" aria-pressed="false">${esc(byLv(s[0]))}</span>`).join(' ')}</div><p class="dp-lut">오후 11:42</p>`;
+    mg.querySelectorAll('.bq-seg').forEach(b => {
+      b.onclick = () => { if (!live) return; const on = b.classList.toggle('hl'); b.setAttribute('aria-pressed', on); SFX.card && SFX.card(); movePen(b); };
+      b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } };
+    });
     P.querySelector('#lh').textContent = '휴대폰 속 메시지에서 마음을 흔드는 미끼 문구만 눌러 칠해요. 다시 누르면 지워져요.';
     F.say('미끼 문구만 눌러 칠해요');
     F.button('다 칠했어요', check);
@@ -1005,7 +1008,7 @@ function dpLureRound(el, done, ctx) {
     if (!live) return; live = false; F.act.innerHTML = '';
     const m = M[k]; let hit = 0, fa = 0, n = 0; const notes = [];
     mg.querySelectorAll('.bq-seg').forEach(b => {
-      const s = m.seg[+b.dataset.i], hl = b.classList.contains('hl'); b.disabled = true;
+      const s = m.seg[+b.dataset.i], hl = b.classList.contains('hl'); b.disabled = true; b.setAttribute('aria-disabled', 'true'); b.removeAttribute('tabindex');
       if (s[1]) { n++; if (hl) { hit++; b.classList.add('right'); } else { b.classList.add('missed'); wrong.push(s[1]); } notes.push([hl, s[2]]); }
       else if (hl) { fa++; b.classList.add('miss'); }
     });
