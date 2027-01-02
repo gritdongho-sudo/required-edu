@@ -982,7 +982,7 @@ body.skin-pro .rp-hu .hu-note{position:relative}body.skin-pro .rp-hu .hu-note .h
 @media (max-width:620px){body.skin-pro .el-fit.hu.rp-hu .hu-cv{width:100%}body.skin-pro .el-fit.hu.rp-hu .hu-pic{overflow:hidden}body.skin-pro .el-fit.hu.rp-hu .hu-swipe{display:none}}
 body.skin-pro .rpm-pick{display:grid;gap:6px}body.skin-pro .rpm-pick .r-note{text-align:left}
 body.skin-pro .rpb-tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;padding:0;border:0;background:none}
-body.skin-pro .rpb-tray .r-tk{grid-column:1/-1;margin:0;font-size:12px;font-weight:700;color:#6b7280}
+body.skin-pro .rpb-tray .r-tk{grid-column:1/-1;justify-self:start;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-family:inherit!important;font-size:12px!important;font-weight:700!important;color:#6b7280!important}
 body.skin-pro .rpb-tray .r-piece.miss{border-color:#a33a2e;background:#fbefed;color:#7a2a20;text-decoration:line-through}
 body.skin-pro .rpb-tray .r-piece.miss::before{content:"! ";text-decoration:none;display:inline-block}
 body.skin-pro .rpb-tray .r-piece:disabled{cursor:default;opacity:.75}

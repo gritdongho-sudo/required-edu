@@ -350,7 +350,7 @@ function rpBuildFrame(el, E, slots, left) {
       <g class="rpb-me"></g></g>`, left, 'rp-build');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', E ? '교실. 우리 반 규칙판을 사이에 두고 선생님과 내가 서 있어요' : '달빛분식. 근로계약서를 사이에 두고 사장님과 내가 서 있어요');
-  const P = gpPanel(F, `<div class="rp-sr">${doc}</div><div class="r-tray rpb-tray" id="tray" aria-live="polite"></div>`, 'rpb-pn');
+  const P = gpPanel(F, `<div class="rp-sr" aria-hidden="true">${doc}</div><div class="r-tray rpb-tray" id="tray" aria-live="polite"></div>`, 'rpb-pn');
   const me = PV.actor({ x: 52, y: 248, s: .84, pose: 'idle', look: RPV.me });
   const shake = {}; let last = 0, stampAt = 0, seen = '';
   const rows = t => [...P.querySelectorAll('.r-slot')].map((s, k) => {
