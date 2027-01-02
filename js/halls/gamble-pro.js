@@ -320,9 +320,9 @@ function gpSimRound(el, done, ctx) {
   F.svg.setAttribute('aria-label', '과학실에 20명이 두 줄로 서 있고, 저마다 발 앞에 코인 더미가 있어요. 뒷벽에 운영자 금고가 있어요');
   const svg = F.svg, $s = s => svg.querySelector(s);
   let shown = 0;
-  const drawCrowd = (n, t = 0) => {
+  const drawCrowd = (n, fin) => {
     const html = POS.map((p, i) => {
-      const c = paths[i][n], pose = n === 0 ? p.base : c > START ? 'cheer' : c <= 0 ? 'floor' : c < START - 8 ? 'sad' : p.base;
+      const c = paths[i][n], pose = n === 0 ? p.base : c > START + (fin ? 0 : 2) ? 'cheer' : c <= 0 ? 'floor' : c < START - 8 ? 'sad' : p.base;
       const stack = gpCoins(p.x + (p.flip ? -14 : 14) * p.s / .5, p.y, c / 10, p.cs);
       return stack + PV.person(pose, Object.assign({ x: p.x, y: p.y, scale: p.s, flip: p.flip, noShadow: false }, p.look));
     }).join('');
@@ -371,7 +371,7 @@ function gpSimRound(el, done, ctx) {
     ['#su', '#sa', '#sv'].forEach(q => { $(q).textContent = '…'; });
     F.say(`${N}판을 돌리는 중이에요. 코인 더미를 봐요`);
     PV.tween(svg, 1600, kk => { const m = Math.round(kk * N); if (m !== shown) { shown = m; drawCrowd(m); draw(N, Math.max(1, m)); } }, () => {
-      busy = false; stats(N); SFX.card(); k++; step();
+      busy = false; drawCrowd(N, true); stats(N); SFX.card(); k++; step();
     });
   };
   const step = () => {
@@ -433,6 +433,8 @@ function gpPhoneScene(g, screen, o = {}) {
     <path d="M${x + 6} ${y} L${x + 46} ${y} L${x + 6} ${y + 90} Z" fill="#fff" opacity=".05"/>
     <path d="M112 252 C102 226 98 194 108 176 C113 168 121 170 121 180 L121 206 C125 218 124 238 119 252 Z" fill="url(#${g}skin)"/>
     <path d="M288 252 C298 226 302 196 292 182 C287 175 279 178 279 188 L279 210 C275 222 276 240 281 252 Z" fill="url(#${g}skin)"/>
+    <ellipse cx="114" cy="180" rx="3.4" ry="5" fill="#f0d2bd" transform="rotate(-12 114 180)"/><ellipse cx="286" cy="186" rx="3.4" ry="5" fill="#f0d2bd" transform="rotate(12 286 186)"/>
+    <path d="M114 214 q4 6 2 14" stroke="#b98465" stroke-width=".8" fill="none" opacity=".6"/><path d="M286 218 q-4 6 -2 14" stroke="#b98465" stroke-width=".8" fill="none" opacity=".6"/>
     ${[140, 164].map(yy => `<path d="M288 ${yy} c5 0 7 3 7 7 s-2 8 -7 8" fill="#d3a386"/>`).join('')}`;
 }
 
@@ -490,7 +492,7 @@ function gpLootRound(el, done, ctx) {
   const info = () => gpPanel(F, `<div class="gp-stats"><span><small>보석</small><b>${gem}</b></span><span><small>연 상자</small><b>${opened} / 10</b></span><span class="gp-res" id="nt">${opened ? esc(RES[SEQ[opened - 1]][0]) : '아직 열지 않았어요'}</span></div>
     <div class="gq-ms gp-ms" id="ms" hidden></div>`);
   info();
-  PV.loop(svg, t => { const h = $s('.gp-hype'); if (h) h.setAttribute('transform', `translate(200 69) scale(${gpF(1 + Math.sin(t * 5) * .025 * 10) / 10}) translate(-200 -69)`); });
+  PV.loop(svg, t => { const h = $s('.gp-hype'); if (h) h.setAttribute('transform', `translate(200 69) scale(${(1 + Math.sin(t * 5) * .025).toFixed(3)}) translate(-200 -69)`); });
   const openOne = () => {
     if (opened >= 10 || opening) return; opening = true;
     const r = SEQ[opened++], [name] = RES[r]; gem -= 10; SFX.mid();
@@ -500,7 +502,7 @@ function gpLootRound(el, done, ctx) {
     PV.tween(svg, 420, k => { ch.setAttribute('transform', `translate(${gpF(200 + Math.sin(k * 40) * 2.4 * (1 - k))} 184)`); }, () => {
       ch.innerHTML = gpChest(g, true);
       const col = r === 'r' ? '#8ec3ee' : r === 'n' ? '#ffd58a' : '#f3e9ff';
-      it.innerHTML = `<g transform="translate(200 120)">${GP_ITEM[r]}</g>`;
+      it.innerHTML = `<g transform="translate(200 118) scale(1.7)">${GP_ITEM[r]}</g>`;
       PV.tween(svg, 500, k => { it.setAttribute('opacity', gpF(k)); it.setAttribute('transform', `translate(0 ${gpF((1 - PV.ease(k)) * 30)})`); beam.setAttribute('opacity', gpF(k * (r === 'r' ? .9 : .5))); });
       const got = $s('.gp-got'); got.setAttribute('fill', col);
       got.textContent = r === 'n' ? `${name}… 전설 바로 옆 칸에서 멈췄어요` : `획득: ${name}`;
@@ -577,4 +579,110 @@ function gpLootRound(el, done, ctx) {
       note: `점수 ${score} / ${max}`, next: '실험 1 결과 보기',
     }, () => done({ score, max, wrong, skipEnd: true }));
   };
+}
+
+// ---- 실험 2-1. 광고 해부: 손에 든 휴대폰 속 광고에 이름표를 끌어다 붙여요 ----
+function gpDissectRound(el, done, ctx) {
+  const ads = pickLv(GQ_ADS).map(a => Object.assign({}, a, { zones: pickLv(a.zones) }));
+  const L = GQ_LABELS, total = ads.reduce((n, a) => n + a.zones.length, 0);
+  let ai = 0, sel = null, score = 0, left = 0, over = false, fixed = 0; const wrong = [], Z = {};
+  const g = 'gpd', { x, y, w } = GP_SCR;
+  const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="232"><div xmlns="http://www.w3.org/1999/xhtml" class="gp-ad" id="sp"></div></foreignObject>`, { bg: '#fbfaf8' }), `<span class="gb-count" id="ct">0 / ${total}</span>`);
+  F.svg.setAttribute('aria-label', '밤에 두 손으로 든 휴대폰에 광고가 떠 있어요');
+  const pn = gpPanel(F, `<p class="gp-ph"><b id="an">광고 1 / ${ads.length}</b><span>이름표를 광고에 끌어다 놓거나, 누른 뒤 광고를 눌러요</span></p>
+    <div class="gp-lbs">${L.map(l => `<button type="button" class="gq-lb gp-lb" data-l="${l.id}" style="--lc:${l.c}"><b>${l.n}</b><small>${esc(byLv(l.d))}</small></button>`).join('')}</div>`, 'gp-dis');
+  const sp = el.querySelector('#sp'), lbs = [...pn.querySelectorAll('.gq-lb')];
+  const pickL = id => { sel = sel === id ? null : id; lbs.forEach(b => b.classList.toggle('sel', b.dataset.l === sel)); if (sel) { SFX.mid(); F.say(`"${L.find(l => l.id === sel).n}" 이름표를 들었어요. 광고에서 붙일 곳을 눌러요`); } };
+  const show = () => {
+    const a = ads[ai]; left = a.zones.length;
+    el.querySelector('#an').textContent = `광고 ${ai + 1} / ${ads.length}`;
+    const zb = z => `<button type="button" class="gq-zn gp-zn ${z.cls || ''}" data-z="${a.id}-${z.id}">${esc(byLv(z.t))}</button>`;
+    const head = `<div class="gp-adh"><i aria-hidden="true"></i><span><b>${esc(a.who)}</b><small>${esc(a.sub)}</small></span></div>`;
+    sp.className = 'gp-ad sk-' + a.skin;
+    sp.innerHTML = `${head}<p class="gp-adt">${esc(a.title)}</p><div class="gp-zns">${a.zones.map(zb).join('')}</div>`;
+    a.zones.forEach(z => { Z[`${a.id}-${z.id}`] = { z, tries: 0, done: false }; });
+    sp.querySelectorAll('.gq-zn').forEach(b => b.onclick = () => { if (!sel) { F.say('먼저 아래 이름표를 골라요'); return; } place(b, sel); });
+    F.say('이 광고는 어떤 장치로 끌어들일까요? 이름표를 붙여요');
+  };
+  const place = (b, lid) => {
+    if (over) return;
+    const st = Z[b.dataset.z]; if (!st || st.done) return;
+    const lab = L.find(l => l.id === lid), right = L.find(l => l.id === st.z.id);
+    sel = null; lbs.forEach(q => q.classList.remove('sel'));
+    if (lid === st.z.id) {
+      st.done = true; if (!st.tries) score++; buzz(true);
+      b.classList.add('stuck'); b.style.setProperty('--lc', lab.c); b.insertAdjacentHTML('afterbegin', `<b class="gq-tag">${lab.n}</b>`);
+      F.say(`${lab.n}: ${st.z.why}`, true);
+    } else {
+      st.tries++; if (st.tries === 1) wrong.push(b.dataset.z); buzz(false);
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+      if (st.tries >= 2) {
+        st.done = true; b.classList.add('stuck', 'shown'); b.style.setProperty('--lc', right.c); b.insertAdjacentHTML('afterbegin', `<b class="gq-tag">${right.n}</b>`);
+        F.say(`이곳은 "${right.n}"이에요. ${st.z.why}`, false);
+      } else { F.say(`"${lab.n}" 이름표는 여기에 맞지 않아요. 다시 살펴봐요`, false); return; }
+    }
+    fixed++; el.querySelector('#ct').textContent = `${fixed} / ${total}`;
+    if (--left <= 0) { ai++; later(el, 1300, () => ai < ads.length ? show() : end()); }
+  };
+  lbs.forEach(b => {
+    b.onclick = () => { if (b._moved) { b._moved = false; return; } pickL(b.dataset.l); };
+    gqDrag(b, '.gq-zn', t => place(t, b.dataset.l));
+  });
+  const end = () => {
+    if (over) return; over = true; F.say('');
+    const has = id => wrong.some(q => q.endsWith('-' + id));
+    keyCard(F, {
+      title: '광고 해부 결과', four: true,
+      points: [
+        { i: '미끼', t: '공짜 포인트, 두 배, 바로 입금은 끌어들이는 미끼예요', miss: has('bait') },
+        { i: '거짓 약속', t: '"무조건", "보장", "절대 안 잃어요"는 거짓말이에요', miss: has('lie') },
+        { i: '숨긴 조건', t: '진짜 조건은 작은 글씨에 있어요. 끝까지 읽어요', miss: has('hide') },
+        { i: '재촉·끌어들이기', t: '"오늘만", "친구 데려오면"은 생각을 막고 친구까지 끌어들여요', miss: has('rush') || has('pull') },
+      ],
+      note: `처음에 맞힌 곳 ${score} / ${total}`, next: '광고 돋보기로',
+    }, () => done({ score, max: total, wrong, skipEnd: true }));
+  };
+  show();
+}
+
+// ---- 실험 2-2. 광고 돋보기: 휴대폰으로 웹툰을 보다 뜬 광고에서 수상한 문구 찾기 ----
+function gpHuntArt() {
+  const { x, w } = GP_SCR, T = (xx, yy, t, s = 8, c = '#1b1d22', a = 'middle', wt = 600) => PV.text(xx, yy, t, { s, c, a, w: wt });
+  const L = x + 8, R = x + w - 8, CW = w - 16;
+  const line = (id, yy, t, o = {}) => ({ id, x: L - 2, y: yy - 10, w: CW + 4, h: o.h || 16, label: t, art: `<g><rect x="${L}" y="${yy - 9}" width="${CW}" height="${(o.h || 16) - 2}" rx="3" fill="${o.bg || '#fff'}"/>${T(x + w / 2, yy + 1.5, t, o.s || 7.2, o.c || '#1b1d22', 'middle', o.wt || 600)}</g>` });
+  const g = 'gph';
+  const toonFig = PV.person('phone', Object.assign({ x: x + 104, y: 92, scale: .34, flip: true }, GPV.doyun)) + PV.person('wave', Object.assign({ x: x + 44, y: 92, scale: .34 }, GPV.kids[1]));
+  const bg = gpPhoneScene(g, `<rect x="${x}" y="18" width="${w}" height="250" fill="#fbfaf8"/>`, { bg: '#fbfaf8' });
+  const O = [
+    { id: 'title', x: x, y: 22, w: w, h: 20, label: '웹툰 제목', art: `<g><rect x="${x}" y="18" width="${w}" height="24" fill="#f1efeb"/>${T(x + 10, 34, '가상툰 · 우리 반 히어로 12화', 7, '#3b3f46', 'start', 600)}</g>` },
+    { id: 'toon', x: L, y: 46, w: CW, h: 52, label: '웹툰 그림', art: `<g><rect x="${L}" y="46" width="${CW}" height="52" rx="3" fill="#e9eef2"/><rect x="${L}" y="82" width="${CW}" height="16" fill="#cfc6b6"/>${toonFig}<rect x="${L + 56}" y="50" width="82" height="15" rx="7" fill="#fff"/>${T(L + 97, 60, '내일 결승전 응원 가자!', 6.2, '#3b3f46')}</g>` },
+    { id: 'adtag', x: L, y: 102, w: 24, h: 12, label: '광고 표시', art: `<g><rect x="${L}" y="103" width="${CW}" height="150" rx="4" fill="#191c22"/><rect x="${L + 4}" y="106" width="20" height="9" rx="2" fill="#5b6270"/>${T(L + 14, 112.6, '광고', 5.6, '#fff')}${T(x + w / 2, 128, '가상벳 · 스포츠 맞히기', 8.4, '#f2c15c', 'middle', 800)}</g>` },
+    line('age', 146, '만 14세 이상 누구나 가입 OK', { bg: '#2a2e36', c: '#e9ecef' }),
+    line('bonus', 166, '첫 충전 300% 보너스!', { bg: '#f2b84a', c: '#3b2406', s: 8.6, wt: 800 }),
+    line('sure', 186, '원금 100% 보장, 무조건 수익', { bg: '#2a2e36', c: '#e9ecef' }),
+    line('pay', 206, '문화상품권·기프티콘으로 바로 충전', { bg: '#2a2e36', c: '#e9ecef', s: 6.8 }),
+    line('invite', 226, '친구 초대하면 1명당 1만 원', { bg: '#2a2e36', c: '#e9ecef' }),
+  ];
+  if (lv() === 'h') O.push(line('hurry', 246, '오늘만! 3분 뒤 마감', { bg: '#b23b30', c: '#fff', wt: 700 }));
+  else O.push({ id: 'next', x: L, y: 238, w: CW, h: 16, label: '다음 화 보기', art: `<g><rect x="${L}" y="240" width="${CW}" height="13" rx="3" fill="#e4e0d9"/>${T(x + w / 2, 249, '다음 화 보기', 6.6, '#3b3f46')}</g>` });
+  return { bg, O };
+}
+function gpHuntRound(el, done, ctx) {
+  const T = {
+    age: { n: '청소년 가입', t: '청소년은 어떤 도박에도 참여할 수 없어요. 청소년 가입을 내세우는 것부터 불법 사이트라는 신호예요.' },
+    bonus: { n: '충전 보너스', t: '충전할수록 보너스를 준다는 것은 돈을 더 넣게 만드는 미끼예요.' },
+    sure: { n: '무조건 수익', t: '도박에 "무조건 수익"은 없어요. 오래 할수록 운영하는 쪽이 이기게 되어 있어요.' },
+    pay: { n: '상품권 충전', t: { e: '문화상품권이나 기프티콘으로 돈을 넣으라고 하면 의심해요. 청소년을 노리는 불법 도박에서 자주 쓰는 방법이에요.', m: '문화상품권이나 기프티콘으로 충전하게 하는 것은 청소년을 노리는 불법 도박에서 자주 보이는 방법이에요.' } },
+    invite: { n: '친구 초대', t: '친구를 데려오면 돈을 준다는 것은 친구까지 끌어들이게 하는 방법이에요.' },
+  };
+  if (lv() === 'h') T.hurry = { n: '시간 재촉', t: '"3분 뒤 마감"처럼 재촉하면 생각할 틈 없이 누르게 돼요.' };
+  const P = gpHuntArt(), A = huArt('밤에 두 손으로 든 휴대폰 화면. 웹툰 그림 아래 도박 광고가 떠 있어요', P.bg, P.O);
+  A.scene = A.scene.replace('class="hu-art"', 'class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice"');
+  const decoys = { title: '웹툰 제목은 평범한 화면이에요.', toon: '웹툰 그림은 문제가 없어요.', adtag: '"광고"라고 밝힌 표시는 정상이에요. 문제는 광고 내용이에요.', next: '다음 화 버튼은 평범한 웹툰 화면이에요.' };
+  hunt(el, done, ctx, {
+    scene: A.scene, spots: A.spots, targets: T, noteTitle: '수사 노트', decoys,
+    title: '광고 돋보기: 웹툰 속 도박 광고',
+    intro: { e: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.', h: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 6곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
+    say: '광고 속 수상한 문구를 찾아 눌러요', sec: { e: 90, m: 70, h: 60 }, next: '알림 방어전으로',
+  });
 }

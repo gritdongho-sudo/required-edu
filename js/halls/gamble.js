@@ -453,6 +453,7 @@ const GAMBLE_DC = {
 
 // 광고 돋보기: 웹툰을 보다 뜬 불법 도박 광고에서 수상한 문구 찾기. 광고 밖 웹툰 화면과 "광고" 표시는 괜찮은 곳이에요.
 function gbHunt(el, done, ctx) {
+  if (typeof gpOn === 'function' && gpOn()) return gpHuntRound(el, done, ctx);
   const T = {
     age: { n: '청소년 가입', t: '청소년은 어떤 도박에도 참여할 수 없어요. 청소년 가입을 내세우는 것부터 불법 사이트라는 신호예요.' },
     bonus: { n: '충전 보너스', t: '충전할수록 보너스를 준다는 것은 돈을 더 넣게 만드는 미끼예요.' },
@@ -890,6 +891,7 @@ function gqDrag(btn, sel, onDrop) {
   btn.addEventListener('pointercancel', reset);
 }
 function gqDissect(el, done, ctx) {
+  if (typeof gpOn === 'function' && gpOn()) return gpDissectRound(el, done, ctx);
   const ads = pickLv(GQ_ADS).map(a => Object.assign({}, a, { zones: pickLv(a.zones) }));
   const L = GQ_LABELS, total = ads.reduce((n, a) => n + a.zones.length, 0);
   let ai = 0, sel = null, score = 0, left = 0, over = false; const wrong = [], Z = {};
