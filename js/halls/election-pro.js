@@ -166,8 +166,8 @@ function elCork(x, y, w, h) {
 }
 // 후보 포스터: 번호, 얼굴, 이름, 한 줄 공약
 function elPoster(x, y, k, line, o = {}) {
-  const c = ELC[k], C = ELX.cands[k], w = o.w || 64, h = o.h || 84;
-  return `<g transform="translate(${elF(x)} ${elF(y)}) rotate(${o.rot || 0} ${w / 2} ${h / 2})"><rect x="2" y="3" width="${w}" height="${h}" fill="#1f160e" opacity=".18"/><rect width="${w}" height="${h}" fill="#fbf8f0"/><rect width="${w}" height="16" fill="${c}"/>${elT(w / 2, 11.4, `기호 ${C.n}번`, { s: 7.4, c: '#fff', w: 800 })}
+  const c = ELC[k], C = ELX.cands[k], W0 = o.w || 64, H0 = o.h || 84, w = 64, h = 84;
+  return `<g transform="translate(${elF(x)} ${elF(y)}) rotate(${o.rot || 0} ${W0 / 2} ${H0 / 2}) scale(${elF(W0 / 64)} ${elF(H0 / 84)})"><rect x="2" y="3" width="${w}" height="${h}" fill="#1f160e" opacity=".18"/><rect width="${w}" height="${h}" fill="#fbf8f0"/><rect width="${w}" height="16" fill="${c}"/>${elT(w / 2, 11.4, `기호 ${C.n}번`, { s: 7.4, c: '#fff', w: 800 })}
     <svg x="${w / 2 - 17}" y="20" width="34" height="34" viewBox="${w / 2 - 17} 20 34 34" overflow="hidden"><rect x="${w / 2 - 17}" y="20" width="34" height="34" fill="#e9e2d4"/>${elP('stand', Object.assign({ x: w / 2 - 2, y: 104, scale: .42 }, ELV.cand[k]))}</svg>
     ${elT(w / 2, 66, C.name, { s: 10, w: 800, c })}${rpWrap(line, 8).slice(0, 2).map((l, i) => elT(w / 2, 76 + i * 8, l, { s: 6, c: '#3a3f46' })).join('')}<circle cx="${w / 2}" cy="3" r="2.6" fill="#a33a2e"/></g>`;
 }
@@ -347,12 +347,12 @@ function elHuntArt() {
 
 // ---- 2-2. 게시판 정리: 반칙 포스터를 떼어 구겨서 통에 넣고, 후보 포스터 아래 공약 쪽지를 판정해요 ----
 function elBoardFrame(el, inner, left, posters) {
-  const COL = [26, 94, 162, 230], ROW = [28, 118], W = 62, H = 80;
+  const COL = [50, 112, 174, 236], ROW = [32, 118], W = 56, H = 76;
   const pos = posters.map((p, i) => ({ x: COL[i % 4], y: ROW[Math.floor(i / 4)] }));
   const title = byLv({ e: '전교 어린이회 선거 게시판', m: '학생회장 선거 게시판' });
   const F = gpFrame(el, `<defs><linearGradient id="elbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#dcd4c6"/></linearGradient><radialGradient id="elbl" cx=".4" cy="0" r=".9"><stop offset="0" stop-color="#fff3d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world"><rect width="400" height="250" fill="url(#elbw)"/><path d="M0 214 H400 V250 H0 Z" fill="#a1805d"/><path d="M0 214 H400" stroke="#7c6a58" stroke-width="3" stroke-opacity=".4"/>
-      ${elCork(18, 20, 282, 188)}<rect x="104" y="207" width="110" height="15" rx="2" fill="#c39a52"/><rect x="106" y="209" width="106" height="11" rx="1.5" fill="#d9b874"/>${elT(159, 217.6, title, { s: 7.2, w: 800, c: '#3b2c20' })}
+      ${elCork(42, 22, 258, 184)}<rect x="116" y="205" width="110" height="15" rx="2" fill="#c39a52"/><rect x="118" y="207" width="106" height="11" rx="1.5" fill="#d9b874"/>${elT(171, 215.6, title, { s: 7.2, w: 800, c: '#3b2c20' })}
       <g class="elb-p"></g><g class="elb-me"></g><g class="elb-fx"></g><rect width="400" height="250" fill="url(#elbl)" pointer-events="none"/></g>`, left, 'elb');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '복도 선거 게시판 앞. 후보 포스터와 공지 사이에 규칙을 어긴 종이가 섞여 있고, 내가 옆에서 정리 통을 들고 있어요');
@@ -361,7 +361,7 @@ function elBoardFrame(el, inner, left, posters) {
   elTapTo(svg, P, 'data-elb', v => `.poster-c[data-id="${v}"]`);
   const S = {}; posters.forEach(p => { S[p.id] = {}; });
   let last = 0, curT = 0, hand = null;
-  const me = PV.actor({ x: 352, y: 246, s: .66, flip: true, pose: 'idle', look: ELV.me });
+  const me = PV.actor({ x: 346, y: 246, s: .64, flip: true, pose: 'idle', look: ELV.me });
   const art = (p, x, y) => {
     if (p.kind === 'cand') return elPoster(x, y, p.k, p.s, { w: W, h: H });
     if (p.kind === 'notice') return `<g>${rpPaper(x, y, W, H, '#e7ebee', [['투표 안내', 9.4, '#3f4650'], ...rpWrap(p.s, 8).map(l => [l, 7.4])], { pin: '#3f4650' })}<g transform="translate(${x + W - 14} ${y + H - 14}) rotate(-12)"><circle r="9" fill="none" stroke="#a33a2e" stroke-width="1.4"/>${elT(0, 2.4, '선관위', { s: 5.4, c: '#a33a2e', w: 800 })}</g></g>`;
@@ -388,7 +388,7 @@ function elBoardFrame(el, inner, left, posters) {
       if (s.torn) {
         const q = Math.min(1, (t - s.torn) / .9);
         out += `<g><circle cx="${x + W / 2}" cy="${y + 4}" r="1.4" fill="#5a4330"/><path d="M${x + 4} ${y} l6 3 l-5 2 Z M${x + W - 6} ${y + 1} l5 2 l-6 3 Z" fill="#f4efe4" opacity=".9"/></g>`;
-        if (q < 1) { const bx = 316, by = 222, px = x + W / 2 + (bx - x - W / 2) * PV.ease(q), py = y + H / 2 + (by - y - H / 2) * q * q - Math.sin(q * Math.PI) * 30, sc = 1 - q * .8; fx += `<g transform="translate(${elF(px)} ${elF(py)}) rotate(${elF(q * 200)}) scale(${elF(sc)})"><g transform="translate(${-W / 2} ${-H / 2})">${art(p, 0, 0)}</g></g>`; }
+        if (q < 1) { const bx = 322, by = 222, px = x + W / 2 + (bx - x - W / 2) * PV.ease(q), py = y + H / 2 + (by - y - H / 2) * q * q - Math.sin(q * Math.PI) * 30, sc = 1 - q * .8; fx += `<g transform="translate(${elF(px)} ${elF(py)}) rotate(${elF(q * 200)}) scale(${elF(sc)})"><g transform="translate(${-W / 2} ${-H / 2})">${art(p, 0, 0)}</g></g>`; }
         return;
       }
       const sh = s.nope && t - s.nope < .45 ? Math.sin((t - s.nope) * 40) * 3 : 0;
@@ -401,9 +401,9 @@ function elBoardFrame(el, inner, left, posters) {
       out += `<g transform="rotate(-3 ${x + W - 8} ${y + H - 6})"><rect x="${x + W - 34}" y="${y + H - 22}" width="42" height="28" fill="${r ? '#dcefdf' : m ? '#f3dcd8' : '#f6efc4'}" stroke="#d6cba5" stroke-width=".5"/>${L.map((l, j) => elT(x + W - 13, y + H - 11 + j * 8, l, { s: 6.2, w: 700 })).join('')}${mk ? `<circle cx="${x + W + 4}" cy="${y + H - 20}" r="6" fill="#fff" stroke="${mk === 'O' ? '#2f6b47' : '#a33a2e'}" stroke-width="1.2"/>${elT(x + W + 4, y + H - 17.4, mk, { s: 7.4, c: mk === 'O' ? '#2f6b47' : '#a33a2e', w: 800 })}` : ''}</g>`;
     });
     // 나: 정리 통을 들고 서 있다가, 뗄 때 손을 뻗어요
-    if (hand && t - hand.t0 < .6) me.pose = PV.reachTo('stand', me, 300, 120); else me.pose = PV.reachTo('stand', me, 322, 196);
+    if (hand && t - hand.t0 < .6) me.pose = PV.reachTo('stand', me, 296, 120); else me.pose = PV.reachTo('stand', me, 326, 198);
     $('.elb-p').innerHTML = out;
-    $('.elb-me').innerHTML = PV.drawActor(me, t) + `<g transform="translate(316 222)"><path d="M-14 -12 L14 -12 L11 14 L-11 14 Z" fill="#6f7f8c"/><rect x="-15" y="-14" width="30" height="4" rx="1" fill="#56646f"/>${elT(0, 4, '정리', { s: 6.4, c: '#fff', w: 800 })}</g>`;
+    $('.elb-me').innerHTML = PV.drawActor(me, t) + `<g transform="translate(322 224)"><path d="M-14 -12 L14 -12 L11 14 L-11 14 Z" fill="#6f7f8c"/><rect x="-15" y="-14" width="30" height="4" rx="1" fill="#56646f"/>${elT(0, 4, '정리', { s: 6.4, c: '#fff', w: 800 })}</g>`;
     $('.elb-fx').innerHTML = fx;
   });
   return F;
