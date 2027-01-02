@@ -77,9 +77,12 @@ function dsFest(g, o = {}) {
 const dsTable = (x0, x1, y) => `<g><rect x="${x0}" y="${y}" width="${x1 - x0}" height="9" rx="2" fill="#a98562"/><rect x="${x0}" y="${y}" width="${x1 - x0}" height="2.4" fill="#c4a27c"/><rect x="${x0 + 6}" y="${y + 9}" width="${x1 - x0 - 12}" height="30" fill="#8a6a4e"/><path d="M${x0 + 6} ${y + 24} H${x1 - 6}" stroke="#6f523c" stroke-opacity=".5"/></g>`;
 // SVG 안 그림을 눌러도 숨은 버튼이 눌리게 (키보드: Tab 으로 가서 Enter, Space)
 function dsTapTo(svg, P, attr, sel) {
-  const go = g => { const b = P.querySelector(sel(g.getAttribute(attr))); if (b && !b.disabled) b.click(); };
-  svg.addEventListener('click', e => { const g = e.target.closest && e.target.closest(`[${attr}]`); if (g) go(g); });
-  svg.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const g = e.target.closest && e.target.closest(`[${attr}]`); if (g) { e.preventDefault(); go(g); } });
+  let down = null;
+  const hit = e => { const g = e.target.closest && e.target.closest(`[${attr}]`); return g ? g.getAttribute(attr) : null; };
+  const go = v => { const b = P.querySelector(sel(v)); if (b && !b.disabled) b.click(); };
+  svg.addEventListener('pointerdown', e => { down = hit(e); });
+  svg.addEventListener('click', e => { const v = hit(e) || down; down = null; if (v) go(v); });
+  svg.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const v = hit(e); if (v) { e.preventDefault(); go(v); } });
 }
 
 // ======== 스테이지 1. 말 ========
@@ -145,7 +148,7 @@ function dsWordsFrame(el, left) {
 
 // ---- 1-2. 쉬운 안내문: 벽에 붙인 안내문 초안. 카드를 고르고 줄을 누르면 글이 바뀌고, 꾸미기를 켜면 안내문 모습이 바뀌어요 ----
 function dsPosterFrame(el, lines, inner, left) {
-  const g = 'dsp', X0 = 104, X1 = 300, Y0 = 12, N = lines.length, RH = Math.min(30, 170 / N), RY = 44;
+  const g = 'dsp', X0 = 92, X1 = 308, Y0 = 12, N = lines.length, RH = Math.min(30, 170 / N), RY = 44;
   const F = gpFrame(el, `<g class="pv-world">${PV.room({ cab: false, board: false, window: true, door: false })}
       <g class="dsp-paper"></g><g class="dsp-me"></g></g>`, left, 'ds-poster');
   const svg = F.svg, $ = s => svg.querySelector(s);
@@ -173,13 +176,12 @@ function dsPosterFrame(el, lines, inner, left) {
     const big = on('big'), pic = on('pic'), bold = on('bold'), more = on('more'), eng = on('eng'), gray = on('gray'), br = on('braille');
     const rows = [...P.querySelectorAll('.dq-line')].map((b, i) => {
       const y = RY + i * RH, fixed = b.classList.contains('fixed'), shake = b.classList.contains('dq-shake'), easy = b.querySelector('span').textContent, hard = b.querySelector('s').textContent;
-      const s = fixed ? (big ? 8.6 : 7.4) : 6.4, tx = fixed ? easy : hard, L = rpWrap(tx, big ? 17 : 21).slice(0, 2), col = gray ? '#a6a49e' : fixed ? '#1f2a36' : '#8a8f96';
+      const s = fixed ? (big ? 9.4 : 8.2) : 7.6, tx = fixed ? easy : hard, L = rpWrap(tx, big ? 19 : 23).slice(0, 2), col = gray ? '#a6a49e' : fixed ? '#1f2a36' : '#4b5058';
       const xl = X0 + (pic && fixed ? 26 : 14), dx = shake ? 2 : 0;
       return `<g${fixed ? '' : ` data-ln="${b.dataset.l}" role="button" tabindex="0" aria-label="${esc(hard)} 줄에 붙이기" class="dsp-ln"`} transform="translate(${dx} 0)">
         <rect x="${X0 + 6}" y="${dsF(y - 2)}" width="${X1 - X0 - 12}" height="${dsF(RH - 3)}" rx="3" fill="${fixed ? '#eef5ef' : sel ? '#f6efdc' : '#fff'}" ${fixed ? '' : sel ? 'stroke="#b08a4e" stroke-dasharray="3 2"' : 'stroke="#e6e0d4"'}/>
         ${pic && fixed ? ico(ICON[b.dataset.l], X0 + 16, y + RH / 2 - 2) : ''}
         ${L.map((l, j) => dsT(xl, dsF(y + (L.length === 1 ? RH / 2 + s * .34 - 1 : 9 + j * (s + 2.6))), l, { s, c: col, w: fixed && bold && j === 0 ? 800 : fixed ? 600 : 500, a: 'start' })).join('')}
-        ${fixed ? '' : `<path d="M${X0 + 14} ${dsF(y + RH / 2 - 1.6)} H${dsF(X0 + 14 + Math.min(150, [...hard].length * 5.6))}" stroke="#a33a2e" stroke-opacity=".35"/>`}
         ${fixed ? `<circle cx="${X1 - 14}" cy="${dsF(y + RH / 2 - 1.5)}" r="4.6" fill="#2f6b47"/>${dsT(X1 - 14, dsF(y + RH / 2 + 1), '✓', { s: 6.4, c: '#fff', w: 800 })}` : ''}</g>`;
     }).join('');
     const foot = RY + N * RH + 4;
@@ -258,7 +260,7 @@ function dsVig(id, fixed, t) {
     seat: () => `${[0, 1].map(r => [...Array(7).keys()].map(c => ok && r === 1 && (c === 3 || c === 4) ? '' : `<g transform="translate(${-36 + c * 12 + r * 2} ${-20 + r * 14})"><rect x="-4.6" y="-10" width="9" height="2.4" fill="#c9852c"/><rect x="-4.6" y="-18" width="2.4" height="9" fill="#b57628"/><path d="M-4 -8 V0 M4 -8 V0" stroke="#6d737b" stroke-width="1.2"/></g>`).join('')).join('')}
       ${ok ? `<g transform="translate(7 -8)"><rect x="-11" y="-9" width="22" height="16" rx="2" fill="#46627a"/><circle cx="1" cy="1" r="4.4" fill="none" stroke="#fff" stroke-width="1.3"/><circle cx="-1" cy="-5" r="1.5" fill="#fff"/><path d="M-1 -3 V1 H3 L4 4" stroke="#fff" stroke-width="1.3" fill="none"/></g>` : ''}${dsT(0, -38, '관람석', { s: 5.6, c: '#3b2c20', w: 800 })}`,
     rest: () => ok ? `<path d="M-30 0 L0 -40 L30 0 Z" fill="#6f9a6a"/><path d="M0 -40 V0" stroke="#4f7a4c"/><path d="M-8 0 Q0 -14 8 0 Z" fill="#3f5a3c"/>${dsT(0, -44, '조용한 쉼터', { s: 5.6, c: '#24523a', w: 800 })}`
-      : `${[-18, 0, 18].map((x, i) => rpP(PV.POSE.cheer, { x, y: 0, scale: .22, ...DSV.kids[i] })).join('')}${[0, 1, 2].map(i => `<path d="M${-34 + i * 4} ${-30 - i * 2} q${-6} ${8} 0 16 M${34 - i * 4} ${-30 - i * 2} q6 8 0 16" stroke="#c9675c" stroke-width="1.3" fill="none" opacity="${dsF(.5 + .5 * Math.sin(t * 8 + i))}"/>`).join('')}${dsT(0, -44, '시끄러운 한가운데', { s: 5.2, c: '#8a2f24', w: 700 })}`,
+      : `${[-18, 0, 18].map((x, i) => rpP(PV.POSE.cheer, { x, y: 0, scale: .22, ...DSV.kids[i] })).join('')}${t == null ? '' : [0, 1, 2].map(i => `<path d="M${-34 + i * 4} ${-30 - i * 2} q${-6} ${8} 0 16 M${34 - i * 4} ${-30 - i * 2} q6 8 0 16" stroke="#c9675c" stroke-width="1.3" fill="none" opacity="${dsF(.5 + .5 * Math.sin(t * 8 + i))}"/>`).join('')}${dsT(0, -44, '시끄러운 한가운데', { s: 5.2, c: '#8a2f24', w: 700 })}`,
     booth: () => `<path d="M-34 -42 L-28 -50 H28 L34 -42 Z" fill="#c9675c"/><path d="M-30 -42 V0 M30 -42 V0" stroke="#8a6a4e" stroke-width="2"/>${ok ? `<rect x="-30" y="-26" width="28" height="26" fill="${W}"/><rect x="-2" y="-14" width="32" height="14" fill="#b89672"/><path d="M-2 -14 V0" stroke="#6f523c"/>` : `<rect x="-30" y="-26" width="60" height="26" fill="${W}"/>`}${dsT(0, -31, '먹거리', { s: 5.6, c: '#fff', w: 800 })}`,
   };
   return (V[id] || (() => ''))();
@@ -267,7 +269,7 @@ function dsBuildFrame(el, SP, inner, left) {
   const g = 'dsb';
   const F = gpFrame(el, `<g class="pv-world">${dsFest(g, { gy: 76, bx: 110, bw: 180, flags: true })}
       <path d="M0 76 H400 V250 H0 Z" fill="#cdbb9b" opacity=".35"/><path d="M40 250 L160 80 M360 250 L240 80" stroke="#f2ece0" stroke-width="2" opacity=".5"/>
-      <g class="dsb-spots"></g><g class="dsb-walk"></g></g>`, left, 'ds-build');
+      <g class="dsb-spots"></g><g class="dsb-noise" pointer-events="none"></g><g class="dsb-walk"></g></g>`, left, 'ds-build');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '비스듬히 내려다본 학교 축제장. 무대, 관람석, 정문 길, 방송 화면처럼 고칠 곳이 흩어져 있어요');
   const P = gpPanel(F, `<div class="rp-sr">${inner.map}</div>${inner.box}`, 'dsb-pn');
@@ -286,7 +288,7 @@ function dsBuildFrame(el, SP, inner, left) {
       const nm = b.querySelector('b').textContent, put = b.querySelector('.dq-put').textContent;
       const tag = `<g transform="translate(0 12)"><rect x="${dsF(-[...nm].length * 3.6 - 6)}" y="-8" width="${dsF([...nm].length * 7.2 + 12)}" height="13" rx="3" fill="${fixed ? '#e4efe6' : '#fbfaf7'}"${!fixed && sel ? ' stroke="#b08a4e" stroke-dasharray="3 2"' : ''}/>${dsT(0, 1.6, nm, { s: 7, c: fixed ? '#24523a' : '#23262c', w: 700 })}</g>`;
       return `<g transform="translate(${dsF(x + dx)} ${y}) scale(${s})"${fixed ? '' : ` data-sp="${id}" role="button" tabindex="0" aria-label="${esc(nm)}: ${esc(b.querySelector('small').textContent)}" class="dsb-spot"`}>
-        <ellipse cx="0" cy="1" rx="46" ry="6" fill="#000" opacity=".1"/>${dsVig(id, fixed, t)}${tag}
+        <ellipse cx="0" cy="1" rx="46" ry="6" fill="#000" opacity=".1"/>${dsVig(id, fixed, null)}${tag}
         ${fixed ? `<g transform="translate(36 -46)"><circle r="7" fill="#2f6b47"/>${dsT(0, 2.6, '✓', { s: 8, c: '#fff', w: 800 })}</g>${put ? `<g transform="translate(0 28)"><rect x="${dsF(-[...put].length * 3 - 5)}" y="-7" width="${dsF([...put].length * 6 + 10)}" height="11" rx="2" fill="#2f6b47"/>${dsT(0, 1.2, put, { s: 6, c: '#fff', w: 700 })}</g>` : ''}` : ''}
         ${good ? `<circle r="52" fill="none" stroke="#2f6b47" stroke-width="1.4" opacity=".5"/>` : ''}</g>`;
     }).join('');
@@ -304,7 +306,9 @@ function dsBuildFrame(el, SP, inner, left) {
   PV.loop(svg, t => {
     const dt = Math.min(.05, t - last); last = t;
     const k = [...P.querySelectorAll('.dq-spot,.dq-tool')].map(b => b.className + b.textContent).join('|');
-    if (k !== seen || /rest/.test(k)) { seen = k; $('.dsb-spots').innerHTML = draw(t); }
+    if (k !== seen) { seen = k; $('.dsb-spots').innerHTML = draw(t); }
+    const rs = P.querySelector('.dq-spot[data-s="rest"]:not(.fixed)'), [rx, ry, rsc] = DS_SPOT.rest;
+    $('.dsb-noise').innerHTML = rs ? `<g transform="translate(${rx} ${ry}) scale(${rsc})">${[0, 1, 2].map(i => `<path d="M${-34 + i * 4} ${-30 - i * 2} q-6 8 0 16 M${34 - i * 4} ${-30 - i * 2} q6 8 0 16" stroke="#c9675c" stroke-width="1.3" fill="none" opacity="${dsF(.5 + .5 * Math.sin(t * 8 + i))}"/>`).join('')}</g>` : '';
     trio.forEach(a => PV.stepActor(a, dt));
     $('.dsb-walk').innerHTML = okN ? trio.slice().sort((p, q) => p.y - q.y).map(a => dsDrawA(a, t)).join('') : '';
   });
@@ -681,7 +685,7 @@ if (typeof HERO === 'object') HERO.disability = cover => {
     let who = '', fx = '';
     if (zi === 0) {
       fx = `<g transform="translate(74 74)"><rect width="120" height="92" fill="#fbfaf6"/>${dsT(60, 16, '모두의 축제', { s: 10, c: '#23262c', w: 800 })}${['토요일 10시', '운동장', '누구나 와요'].map((l, i) => `<g opacity="${ph > i * .25 ? 1 : .2}"><circle cx="14" cy="${34 + i * 18}" r="5" fill="#d9b24a"/>${dsT(26, 38 + i * 18, l, { s: 8.6, c: '#23262c', w: 700, a: 'start' })}</g>`).join('')}</g>`;
-      who = rpP(PV.reachTo('stand', { x: 222, y: 238, s: .86, flip: true }, 190, 140), { x: 222, y: 238, scale: .86, flip: true, ...DSV.me }) + dsChair(DS_SIT, { x: 300, y: 240, scale: .84, flip: true, ...DSV.seo });
+      who = rpP(PV.reachTo('stand', { x: 218, y: 238, s: .86, flip: true }, 190, 140), { x: 218, y: 238, scale: .86, flip: true, ...DSV.me }) + dsChair(DS_SIT, { x: 40, y: 240, scale: .84, ...DSV.seo });
     } else if (zi === 1) {
       const u = Math.min(1, ph * 1.4), x = 150 + 82 * u, y = 236 - 60 * Math.max(0, (u - .35) / .65) * (u > .35 ? 1 : 0);
       fx = `<rect x="232" y="128" width="168" height="10" fill="#b89672"/><rect x="232" y="138" width="168" height="62" fill="#8a6a4e"/><path d="M232 138 L150 200 H232 Z" fill="#aeb3b8"/><path d="M232 138 L150 200" stroke="#d9b24a" stroke-width="2.4"/>`;
@@ -690,7 +694,7 @@ if (typeof HERO === 'object') HERO.disability = cover => {
     } else if (zi === 2) {
       const bx = 160 + 60 * Math.min(1, ph * 1.6), by = 228 - 40 * Math.min(1, ph * 1.6);
       fx = `<ellipse cx="220" cy="190" rx="90" ry="14" fill="#cfa06e"/><circle cx="226" cy="186" r="4.4" fill="#fbfaf6"/><circle cx="${dsF(bx)}" cy="${dsF(by)}" r="5" fill="#a33a2e"/>`;
-      who = dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 120, y: 244, scale: .8, ...DSV.jian }) + rpP(ph > .7 ? 'cheer' : 'idle', { x: 340, y: 242, scale: .84, flip: true, ...DSV.me });
+      who = dsChair(Object.assign({}, DS_SIT, { nh: [40, -64] }), { x: 120, y: 244, scale: .8, ...DSV.jian }) + rpP(ph > .7 ? 'cheer' : 'idle', { x: 268, y: 242, scale: .84, flip: true, ...DSV.me });
     } else {
       fx = `<rect x="0" y="198" width="400" height="52" fill="#a98562"/><g transform="translate(150 96)"><rect x="-4" y="-4" width="86" height="36" rx="4" fill="#2f3540"/><rect width="78" height="28" rx="2" fill="#fbfaf6"/>${['떡꼬치', '주세요'].map((w, i) => `<g transform="translate(${i * 39 + 19} 0)" opacity="${ph > .2 + i * .3 ? 1 : .2}"><rect x="-17" y="2" width="34" height="24" rx="2" fill="#f3efe6"/>${dsFood(DS_WORDTXT[w], 0, 11, .9)}${dsT(0, 24, w, { s: 5, c: '#23262c', w: 700 })}</g>`).join('')}</g>`;
       who = rpP(PV.reachTo('stand', { x: 140, y: 236, s: .84 }, 168, 118), { x: 140, y: 236, scale: .84, ...DSV.jian }) + (ph > .7 ? dsFood('tk', 250, 190, 1.2) : '');
