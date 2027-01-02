@@ -792,7 +792,9 @@ function gpDebtRound(el, done, ctx) {
       <radialGradient id="${gg}ball" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3e9ee"/><stop offset="1" stop-color="#b9c4cd"/></radialGradient></defs>
     <g class="pv-world"><rect width="400" height="250" fill="url(#${gg}sky)"/>
       <path d="M0 96 L60 88 L110 96 L170 84 L230 98 L300 90 L400 100 V150 H0 Z" fill="#c8d2da"/>
-      ${[30, 80, 140, 200, 262, 330, 380].map((x, i) => `<rect x="${x}" y="${70 + (i * 13) % 24}" width="${28 + (i * 7) % 14}" height="${60 - (i * 13) % 24}" fill="#9aa8b4" opacity=".7"/>`).join('')}
+      <path d="M0 118 Q60 96 130 110 T260 100 T400 108 V170 H0 Z" fill="#c9d3db"/>
+      ${[24, 62, 108, 176, 214, 250, 300, 344, 382].map((x, i) => { const h = 30 + (i * 11) % 18, b = 124 + (i * 7) % 10; return `<g opacity="${i % 2 ? .62 : .78}"><rect x="${x - 1.5}" y="${b - 4}" width="3" height="8" fill="#5d5046"/><path d="M${x} ${b - h} L${x + h * .32} ${b} H${x - h * .32} Z" fill="#5f7a6c"/><path d="M${x} ${b - h} L${x + h * .16} ${b - h * .5} Q${x} ${b - h * .42} ${x - h * .16} ${b - h * .5} Z" fill="#f4f7f9"/><path d="M${x - h * .3} ${b - 2} Q${x} ${b - 7} ${x + h * .3} ${b - 2}" fill="none" stroke="#f4f7f9" stroke-width="2"/></g>`; }).join('')}
+      <g transform="translate(150 106)" opacity=".8"><rect x="0" y="0" width="34" height="22" fill="#b98f73"/><path d="M-4 1 L17 -14 L38 1 Z" fill="#f4f7f9"/><rect x="6" y="7" width="7" height="7" fill="#f3d58a"/><rect x="21" y="9" width="7" height="13" fill="#6e5546"/></g>
       <path d="M-10 70 C80 90 190 150 300 196 C340 212 370 222 410 226 V260 H-10 Z" fill="url(#${gg}snow)"/>
       <path d="M-10 70 C80 90 190 150 300 196 C340 212 370 222 410 226" fill="none" stroke="#fff" stroke-width="2"/>
       <path d="M0 236 H400 V250 H0 Z" fill="#cfd6dc"/>
@@ -918,7 +920,7 @@ function gpBrakeRound(el, done, ctx) {
       <path d="M0 236 H400 V250 H0 Z" fill="#5d6168"/><path d="M0 236 H400" stroke="#d8d4cc" stroke-width="3"/>
       <g class="gp-tiles"></g>
       <g class="gp-zone"><rect x="56" y="184" width="104" height="46" rx="4" fill="#f2b84a" opacity=".16"/><rect x="56" y="184" width="104" height="46" rx="4" fill="none" stroke="#c98a2c" stroke-width="1.2" stroke-dasharray="5 3"/>${PV.text(108, 226, '브레이크 칸', { s: 7, c: '#8a5a0b', w: 700 })}</g>
-      <g class="gp-sign"></g><g class="gp-dy"></g>
+      <g class="gp-dy"></g><g class="gp-sign"></g>
     </g>`);
   F.svg.setAttribute('aria-label', '도윤이가 길을 걸어가고, 오른쪽에서 하루하루 있었던 일이 적힌 표지판이 다가와요');
   const svg = F.svg, $s = s => svg.querySelector(s);
