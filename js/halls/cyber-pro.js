@@ -13,7 +13,7 @@ const CPV = {
   ],
 };
 const cpT = (x, y, t, o = {}) => PV.text(x, y, esc(String(t)), Object.assign({ c: '#23262c' }, o));
-const cpPick = P => { let pk = P.querySelector('.cp-pick'); if (!pk) { P.insertAdjacentHTML('beforeend', '<div class="cp-pick cpp-pk" hidden></div>'); pk = P.querySelector('.cp-pick'); } return pk; };
+const cpPick = P => { let pk = P.querySelector('.cpp-pk'); if (!pk) { P.insertAdjacentHTML('beforeend', '<div class="dp-pk cpp-pk" hidden></div>'); pk = P.querySelector('.cpp-pk'); } return pk; };
 // 모자이크로 가린 자리
 const cpMosaic = (x, y, w, h, lab) => {
   const n = Math.max(2, Math.round(w / 7)), m = Math.max(2, Math.round(h / 7)), cw = w / n, ch = h / m;
@@ -58,7 +58,7 @@ function cpPostRound(el, done, ctx) {
   };
   const F = gpFrame(el, `${cpPostArt(g, school)}<g class="cpp-kids"></g><g class="cpp-fix"></g>
     <g class="cpp-hot">${Object.entries(HOT).filter(([id]) => has(id) || id === 'sun' || id === 'cloud').map(([id, [x, y, w, h]]) => `<rect class="cpp-h" data-h="${id}" role="button" tabindex="0" aria-label="고칠 곳 후보" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" fill-opacity="0"/>`).join('')}</g>
-    <g class="cpp-crop" pointer-events="none">${[[12, 12, 1, 1], [388, 12, -1, 1], [12, 238, 1, -1], [388, 238, -1, -1]].map(([x, y, a, b]) => `<path d="M${x} ${y + b * 16} V${y} H${x + a * 16}" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85"/>`).join('')}</g>
+    <g class="cpp-crop" pointer-events="none">${[[46, 14, 1, 1], [354, 14, -1, 1], [46, 236, 1, -1], [354, 236, -1, -1]].map(([x, y, a, b]) => `<path d="M${x} ${y + b * 16} V${y} H${x + a * 16}" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85"/>`).join('')}</g>
     <g class="cpp-top" pointer-events="none"></g>`, elDots(N), 'cp-post');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', `${school} 앞 체험학습 단체 사진. 학생 세 명이 서 있고, 왼쪽 학생은 눈을 감고 있어요`);
