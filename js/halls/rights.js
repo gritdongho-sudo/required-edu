@@ -117,7 +117,7 @@ function rightsBuild(el, done, ctx) {
     { k: '서류', o: [{ t: '계약서 한 부는 내가, 보호자 동의서 제출', ok: true }, { t: '계약서는 사장님만, 보호자에겐 비밀', ok: false, why: '계약서는 근로자도 한 부 받고, 만 18세 미만은 보호자 동의서가 필요해요. 중학생은 취직인허증도 있어야 해요' }] },
   ];
   let i = 0, score = 0; const wrong = [], missK = new Set();
-  const F = elFrame(el, `<div class="el-fit r-desk">
+  const F = typeof rpOn === 'function' && rpOn() ? rpBuildFrame(el, E, slots, elDots(slots.length)) : elFrame(el, `<div class="el-fit r-desk">
       <div class="r-doc"><p class="r-dt">${E ? '우리 반 규칙판' : '근로계약서 <small>(학습용 가상 문서)</small>'}</p>
         <ol class="r-slots">${slots.map((s, k) => `<li class="r-slot" data-i="${k}"><b>${esc(s.k)}</b><span>?</span></li>`).join('')}</ol>
         <div class="r-sign"><span class="r-stamp" id="stp"></span><small>${E ? '우리 반 모두' : '근로자 서명'}</small></div></div>
@@ -181,7 +181,7 @@ function rightsMeeting(el, done, ctx) {
       { t: '다수가 정했으니 그냥 따라', good: false, fb: '소수의 목소리를 다시 들을 길을 남겨 두는 게 민주적이에요' } ] },
   ];
   let t = 0, score = 0; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit r-meet">
+  const F = typeof rpOn === 'function' && rpOn() ? rpMeetFrame(el, elDots(turns.length)) : elFrame(el, `<div class="el-fit r-meet">
       <div class="r-wb"><p class="r-wbt">학급 회의: 휴대폰 규칙</p><p class="r-q" id="q"></p><div class="r-notes" id="nt"></div></div>
       <div class="r-class">${['#f97316', '#22c55e', '#a855f7', '#0ea5e9'].map(c => person(c)).join('')}<span class="r-me">${person('#3d7bff', 'paper')}<b>나 (진행자)</b></span></div>
     </div>`, elDots(turns.length));
@@ -222,7 +222,7 @@ function rightsMeeting(el, done, ctx) {
 
 // ---- 라운드를 늘린 부분: 권리 가르기, 게시판 돋보기, 결정의 순간 ----
 function rightsSort(el, done, ctx) {
-  sortRush(el, done, ctx, {
+  (typeof rpOn === 'function' && rpOn() ? rpSortRound : sortRush)(el, done, ctx, {
     cls: 'sr-rights', bins: ['권리 침해', '괜찮아요'], btns: ['권리 침해', '괜찮아요'],
     head: { e: '우리 반에서 들은 말', m: '학교에서 들은 말' },
     items: [
@@ -310,14 +310,14 @@ function rightsHunt(el, done, ctx) {
     night: { n: '밤일 제한', t: '18세 미만은 밤 10시 넘어 일할 때 본인 동의와 고용노동부 인가가 필요해요.' },
     contract: { n: '근로계약서', t: '근로계약서는 꼭 써서 한 부를 받아요. 말로만 하면 안 돼요.' },
   };
-  hunt(el, done, ctx, {
+  hunt(el, done, ctx, Object.assign({
     scene: A.scene, spots: A.spots, targets: T, noteTitle: '권리 노트',
     decoys: e ? { lunch: '급식 차림표는 평범한 안내예요.', time: '시간표는 문제가 없어요.', book: '누구나 참여하는 행사 안내예요.' }
       : { menu: '메뉴판은 문제가 없어요.', clean: '위생 점검은 꼭 필요한 일이에요.', hand: '손 씻기 안내는 좋은 안내예요.' },
     title: { e: '게시판 돋보기: 권리를 해치는 종이 찾기', m: '게시판 돋보기: 권리를 해치는 공지 찾기' },
     intro: { e: '우리 반 게시판에 권리를 해치는 종이 5장이 숨어 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.', m: '달빛분식 직원 게시판에 일하는 사람의 권리를 해치는 공지 5개가 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳은 기회가 줄어요.' },
     say: '권리를 해치는 종이를 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
-  });
+  }, typeof rpOn === 'function' && rpOn() ? Object.assign({ cls: 'rp-hu', popNote: true }, rpHuntRound(e)) : {}));
 }
 
 const RIGHTS_DC = {
@@ -451,7 +451,7 @@ const RIGHTS_MEET_CASES = [
 function rightsShoot(el, done, ctx) {
   shooter(el, done, ctx, {
     cls: 'sh-rights', labs: ['격추한 불공정', '통과한 공정'], pop: '격추!', gun: '격추',
-    deco: `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rtsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect width="400" height="250" fill="url(#rtsg)"/><g fill="none" stroke="#bfdbfe" stroke-width="2" opacity=".25"><circle cx="200" cy="125" r="70"/><path d="M200 45v160M120 125h160"/><path d="M200 70l14 55-14 55-14-55z" fill="#bfdbfe"/></g></svg>`,
+    deco: typeof rpOn === 'function' && rpOn() ? rpShootDeco(lv() === 'e') : `<svg class="sh-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rtsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect width="400" height="250" fill="url(#rtsg)"/><g fill="none" stroke="#bfdbfe" stroke-width="2" opacity=".25"><circle cx="200" cy="125" r="70"/><path d="M200 45v160M120 125h160"/><path d="M200 70l14 55-14 55-14-55z" fill="#bfdbfe"/></g></svg>`,
     items: [
       // 초등: 우리 반 규칙 후보
       { lv: 'e', who: '규칙 후보', t: '받아쓰기 틀린 개수 모두 앞에서 발표', hit: true, tag: 'priv', why: '점수는 나의 정보예요. 모두 앞에서 알리면 상처가 돼요' },
@@ -547,7 +547,7 @@ function rightsDial(el, done, ctx) {
   ]));
   const SEC = byLv({ e: 20, m: 15, h: 12 });
   let i = 0, at = 0, score = 0, lock = true, over = false; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit rq-dial">
+  const F = typeof rpOn === 'function' && rpOn() ? rpDialFrame(el, R) : elFrame(el, `<div class="el-fit rq-dial">
       <div class="rq-card"><p class="rq-cno" id="cno"></p><p class="rq-ctx" id="ctx" aria-live="polite"></p><p class="rq-chint">어떤 권리와 관련 있나요?</p></div>
       <div class="rq-roseb"><div class="rq-rose" id="rose">${R.map((r, k) => { const a = (k * 45 - 90) * Math.PI / 180; return `<button class="rq-rl" data-k="${k}" style="left:${(50 + 39 * Math.cos(a)).toFixed(1)}%;top:${(50 + 39 * Math.sin(a)).toFixed(1)}%">${esc(r.n)}</button>`; }).join('')}
           <i class="rq-ndl" id="ndl" aria-hidden="true"></i><i class="rq-hub" aria-hidden="true"></i></div>
@@ -630,6 +630,7 @@ function rightsPair(el, done, ctx) {
   const seen = new Set(); let open = [], busy = false, got = 0, err = 0, flips = 0; const wrong = [];
   const F = elFrame(el, `<div class="el-fit rq-pair" style="--cols:${E ? 5 : 4}">${cards.map((c, n) => `<button class="rq-pc k-${c.k}" data-n="${n}" aria-label="카드 ${n + 1}, 뒤집기"><span class="rq-pf" aria-hidden="true"><i>${n + 1}</i></span><span class="rq-pb"><small>${c.k === 'r' ? '권리' : '책임'}</small><b>${esc(c.t)}</b></span></button>`).join('')}</div>`,
     `${elDots(P.length)}<span class="rq-fl" id="fl">뒤집기 0번</span>`);
+  if (typeof rpOn === 'function' && rpOn()) rpPairDress(el);
   F.say('카드 두 장을 뒤집어 권리와 책임의 짝을 찾아요');
   const btns = [...el.querySelectorAll('.rq-pc')];
   const faceUp = (b, on) => { b.classList.toggle('up', on); b.setAttribute('aria-label', on ? `${cards[+b.dataset.n].k === 'r' ? '권리' : '책임'}: ${cards[+b.dataset.n].t}` : `카드 ${+b.dataset.n + 1}, 뒤집기`); };
@@ -697,9 +698,10 @@ function rightsShift(el, done, ctx) {
   const fix = c => { const f = { s: c.s, e: Math.min(c.e, 22), b: c.b }; if (work(f) >= 4 && f.b < 30) f.b = 30; while (work(f) > 7) f.e -= .5; if (work(f) >= 4 && f.b < 30) f.b = 30; return f; };
   let i = 0, score = 0, tries = 0, cur = null, busy = false; const wrong = [];
   const pct = h => ((h - 6) / 18 * 100).toFixed(2);
-  const F = elFrame(el, `<div class="el-fit rq-shift">
+  const RULE = `<b>18세 미만 근무 규칙</b><ol><li>쉬는 시간 빼고 <u>하루 7시간</u>까지${byLv({ m: '', h: ' (이 가게는 연장 합의 없음)' })}</li><li><u>밤 10시 전</u>에 끝나요${byLv({ m: '', h: ' (본인 동의·노동부 인가 없음)' })}</li><li>4시간 일하면 <u>30분</u>, 8시간이면 1시간 쉬어요</li></ol><small>나: 하루 3시간 이상은 일하고 싶어요</small>`;
+  const F = typeof rpOn === 'function' && rpOn() ? rpShiftFrame(el, RULE, elDots(reqs.length)) : elFrame(el, `<div class="el-fit rq-shift">
       <div class="rq-req"><div class="rq-boss">${person('#0ea5e9', 'apron')}</div><div><p class="rq-day" id="dy"></p><p class="rq-bub" id="rb"></p></div></div>
-      <div class="rq-rule"><b>18세 미만 근무 규칙</b><ol><li>쉬는 시간 빼고 <u>하루 7시간</u>까지${byLv({ m: '', h: ' (이 가게는 연장 합의 없음)' })}</li><li><u>밤 10시 전</u>에 끝나요${byLv({ m: '', h: ' (본인 동의·노동부 인가 없음)' })}</li><li>4시간 일하면 <u>30분</u>, 8시간이면 1시간 쉬어요</li></ol><small>나: 하루 3시간 이상은 일하고 싶어요</small></div>
+      <div class="rq-rule">${RULE}</div>
       <div class="rq-tl" aria-hidden="true"><div class="rq-night"></div><div class="rq-blk" id="blk"><i class="rq-brk" id="brk"></i></div>
         ${[6, 10, 14, 18, 22, 24].map(h => `<span class="rq-tick" style="left:${pct(h)}%">${h}</span>`).join('')}</div>
       <div class="rq-ctls">
@@ -780,7 +782,7 @@ function rightsOrder(el, done, ctx) {
   ];
   const max = cases.reduce((a, c) => a + c.steps.length, 0);
   let ci = 0, score = 0, list = [], sel = -1, checked = false; const wrong = [];
-  const F = elFrame(el, `<div class="el-fit rq-order">
+  const F = typeof rpOn === 'function' && rpOn() ? rpOrderFrame(el) : elFrame(el, `<div class="el-fit rq-order">
       <div class="rq-guest"><p class="rq-gno" id="gno"></p><div class="rq-gfig" id="gf"></div><b id="gw"></b><p class="rq-bub" id="gq"></p></div>
       <div class="rq-desk"><p class="rq-dh">상담소 순서 카드 <small>먼저 할 일이 위로</small></p><ol class="rq-list" id="ls"></ol></div>
     </div>`, '<span class="el-chip" id="oc"></span>');
