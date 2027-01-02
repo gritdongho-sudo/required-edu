@@ -916,7 +916,7 @@ function violenceDM(el, done, ctx) {
   MSG.forEach(m => m.slots.forEach(s => { SN[s.k] = s.n; }));
   let mi = 0, score = 0, max = 0, over = false, sel = null, lock = true; const wrong = [], missSlot = new Set();
   let badHit = 0;
-  const F = elFrame(el, `<div class="el-fit vq-dm">
+  const F = typeof vpOn === 'function' && vpOn() ? vpDmFrame(el) : elFrame(el, `<div class="el-fit vq-dm">
       <div class="vq-chat"><div class="vq-ctop"><span class="vq-cfig" id="cf"></span><b id="ct"></b><small id="cn"></small></div>
         <div class="vq-cbody" id="cb"></div></div>
       <div class="vq-tray"><p class="vq-tt">말 조각 <small>누르고 칸을 누르거나 끌어다 놓아요</small></p><div class="vq-chips" id="cp"></div></div>
@@ -952,7 +952,7 @@ function violenceDM(el, done, ctx) {
     M = MSG[mi]; filled = {}; sel = null; lock = false;
     M.all = shuffle([...M.good, ...M.bad]);
     max += M.slots.length + M.bad.length;
-    el.querySelector('#cf').innerHTML = person(M.c, M.item);
+    if (!(typeof vpOn === 'function' && vpOn())) el.querySelector('#cf').innerHTML = person(M.c, M.item);
     el.querySelector('#ct').textContent = M.to;
     el.querySelector('#cn').textContent = `메시지 ${mi + 1} / ${MSG.length}`;
     cb.innerHTML = `<div class="vq-msgd">${M.slots.map(s => `<button class="vq-dslot" data-k="${s.k}"><b>${s.n}</b><span>여기에 말 조각</span></button>`).join('')}</div>`;

@@ -380,3 +380,16 @@ function vpChatFrame(el, room, temp) {
   });
   return F;
 }
+
+// ---- 3-2. 힘이 되는 메시지: 내 휴대폰 개인 메시지 창. 칸을 채워 보내면 상대가 입력 중이다가 답을 보내요 ----
+function vpDmFrame(el) {
+  const { x, y, w } = GP_SCR, g = 'vpdm';
+  const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="236"><div xmlns="http://www.w3.org/1999/xhtml" class="vpd-app"><div class="vpd-top"><span class="vpd-av" id="vav"></span><div><b id="ct"></b><small id="cn"></small></div><span id="cf" hidden></span></div><div class="vq-cbody vpd-body" id="cb"></div></div></foreignObject>`, { bg: '#f4f5f7' }), '', 'gp-phn vp-dm');
+  F.svg.setAttribute('aria-label', '두 손에 든 휴대폰. 개인 메시지 창에 보낼 말을 채울 칸이 있어요');
+  gpPanel(F, `<p class="vpd-tt"><b>말 조각</b><small>조각을 누르고 휴대폰 속 칸을 눌러요</small></p><div class="vq-chips vpd-chips" id="cp"></div>`, 'vpd-pn');
+  const av = el.querySelector('#vav'), ct = el.querySelector('#ct');
+  const face = look => `<svg viewBox="-34 -196 68 68" aria-hidden="true">${PV.person(PV.POSE.stand, Object.assign({ x: 0, y: 0, scale: 1, noShadow: true }, look))}</svg>`;
+  const sync = () => { av.innerHTML = face(/준서/.test(ct.textContent) ? VPV.junseo : VPV.jiho); };
+  if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(ct, { childList: true, characterData: true, subtree: true });
+  return F;
+}
