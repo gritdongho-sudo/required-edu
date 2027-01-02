@@ -85,6 +85,7 @@ HALLS.push({
 });
 
 function safetyAlarm(el, done, ctx) {
+  if (typeof PV === "object" && typeof CPRO === "object" && CPRO.on()) return safetyAlarmPro(el, done, ctx);
   const acts = [
     { id: 'shout', n: '"불이야!" 외치기', ok: true, x: 18, y: 70, why: '큰 소리로 다른 사람에게 알려요' },
     { id: 'bell', n: '비상벨', ok: true, x: 20, y: 34, why: '화재경보 비상벨을 눌러 건물 전체에 알려요' },
@@ -1186,4 +1187,140 @@ function sqStreet(el, done, ctx) {
   arKeys(el, e => { const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (d && !over) { e.preventDefault(); move(pr + d[0], pc + d[1]); } });
   paint();
   F.say('하굣길에 땅이 흔들렸다가 멈췄어요. 먼저 머리를 보호하고, 위험한 곳을 피해 공원까지 가요');
+}
+
+// ---- 새 디자인(skin-pro): 원근 교실, 온몸 사람, 장면 밖 고르기 ----
+const SFP = {
+  me: { shirt: '#b98a4e', pants: '#2f3540', tone: 0, style: 'short' },
+  kids: [{ shirt: '#6b7f9e', tone: 1, style: 'bob' }, { shirt: '#5d7d68', tone: 2, style: 'tail', hair: 1 }, { shirt: '#8a5a64', tone: 0, style: 'short', hair: 2 }, { shirt: '#7a6b94', tone: 1, style: 'long', hair: 3 }],
+  teacher: { shirt: '#44506a', pants: '#2b2f36', tone: 2, style: 'short', hair: 2, sleeve: 'long' },
+};
+function sfpFrame(el, inner, left, cls = '') {
+  const F = elFrame(el, `<div class="el-fit pv-fit ${cls}"><svg class="pv-svg" data-calm="1" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img">${inner}</svg></div>`, left);
+  F.svg = el.querySelector('.pv-svg');
+  return F;
+}
+
+function safetyAlarmPro(el, done, ctx) {
+  const acts = [
+    { id: 'shout', n: '"불이야!" 크게 외치기', ok: true, why: '큰 소리로 다른 사람에게 알려요' },
+    { id: 'bell', n: '비상벨 누르기', ok: true, why: '비상벨을 눌러 건물 전체에 알려요' },
+    { id: 'tell', n: '선생님께 알리기', ok: true, why: '가까운 선생님께 바로 알려 함께 대피해요' },
+    { id: 'bag', n: '가방부터 챙기기', ok: false, why: '물건보다 몸이 먼저예요. 그대로 두고 나가요' },
+    { id: 'look', n: '복도에 나가 구경하기', ok: false, why: '연기 쪽으로 가면 위험해요' },
+  ];
+  const poses = [
+    { id: 'low', n: '낮은 자세로', ok: true },
+    { id: 'towel', n: '젖은 수건으로 코와 입 막기', ok: true },
+    { id: 'run', n: '고개 들고 빨리 뛰기', ok: false },
+    { id: 'push', n: '앞사람 밀며 먼저 나가기', ok: false },
+  ];
+  let got = 0, score = 0, phase = 1; const wrong = [], miss = new Set();
+  const S = { smoke: .15, alarm: 0, shout: 0, teacher: -1, me: 'idle', meX: 206, walk: 0, look: 0, kidsUp: 0 };
+  const kidAt = [[.24, .36], [.5, .36], [.76, .36]];
+  const F = sfpFrame(el, `<defs>${PV.smokeDefs()}<radialGradient id="sfa-glow"><stop offset="0" stop-color="#ff5a45" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a45" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world">${PV.room({ boardText: '과학' })}
+      <g class="sfa-bell"><path d="M80 104 L92 101 V117 L80 120 Z" fill="#b8322b"/><circle cx="86" cy="110.5" r="3.6" fill="#e9e3da"/><circle class="sfa-lamp" cx="86" cy="96" r="3" fill="#ff8a6b"/><circle class="sfa-halo" cx="86" cy="100" r="40" fill="url(#sfa-glow)" opacity="0"/></g>
+      ${kidAt.map(([u, d]) => PV.desk(u, d)).join('')}
+      <g class="sfa-kids"></g>
+      ${PV.desk(.5, .74)}
+      <g class="sfa-bag"><path d="M-14 0 C-15 -16 -12 -24 0 -25 C12 -24 15 -16 14 0 Z" fill="#3f5874"/><path d="M-9 -12 h18 v9 h-18 z" fill="#33495f"/><path d="M-6 -25 C-6 -31 6 -31 6 -25" fill="none" stroke="#2c3e52" stroke-width="2.4"/></g>
+      <g class="sfa-who"></g><g class="sfa-tea"></g>
+      ${PV.smoke(18)}
+      <text class="sfa-clear" x="206" y="150" text-anchor="middle" font-size="9" font-weight="600" fill="#f6f3ee" opacity="0" font-family="Pretendard, system-ui, sans-serif">연기층 아래에 맑은 공기</text>
+    </g>
+    <rect class="sfa-red" width="400" height="250" fill="#ff3b2f" opacity="0" pointer-events="none"/>
+    <g class="sfa-shout" opacity="0"><path d="M240 118 l14 -8 M242 128 l16 -2 M240 138 l14 6" stroke="#f3efe8" stroke-width="2.4" stroke-linecap="round"/></g>`, elDots(3));
+  F.svg.setAttribute('aria-label', '연기가 문 위로 들어오는 과학실. 나와 친구들, 벽의 비상벨이 보여요');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  // 가방은 앞 책상 위에
+  $('.sfa-bag').setAttribute('transform', `translate(${PV.floorX(.56, .74)} ${PV.floorY(.74) - 34 * PV.scaleAt(.74) - 2}) scale(${(PV.scaleAt(.74) * .9).toFixed(2)})`);
+  const drawKids = t => {
+    $('.sfa-kids').innerHTML = kidAt.map(([u, d], i) => {
+      const x = PV.floorX(u, d) + 14 * PV.scaleAt(d), y = PV.floorY(d) + 4, s = PV.scaleAt(d) * .62;
+      const up = S.kidsUp > i * .3;
+      const pose = up ? (S.me === 'crouch' ? PV.walkPose(t * 7 + i, true) : 'idle') : 'sit';
+      return PV.person(pose, Object.assign({ x: up ? x - 24 * s : x, y, scale: s, flip: true }, SFP.kids[i]));
+    }).join('');
+  };
+  const drawMe = t => {
+    let pose = S.me;
+    if (S.me === 'crouch' && S.walk) pose = PV.walkPose(t * 8, true);
+    else if (S.me === 'shout') pose = 'shout';
+    else if (S.me === 'reach') pose = { hip: [0, -84], tilt: 4, head: -14, nf: [6, -4], ff: [-6, -4], nh: [-64, -120], fh: [-4, -78] };
+    const flip = S.me === 'reach' || S.look || (S.me === 'crouch' && S.walk);
+    $('.sfa-who').innerHTML = PV.person(pose, Object.assign({ x: S.meX, y: 240, scale: .74, flip: S.me === 'reach' ? false : flip }, SFP.me));
+  };
+  const drawTea = t => {
+    if (S.teacher < 0) { $('.sfa-tea').innerHTML = ''; return; }
+    const k = Math.min(1, S.teacher), x = PV.lerp(440, 336, PV.ease(k));
+    const pose = k < 1 ? PV.walkPose(t * 7) : 'point';
+    $('.sfa-tea').innerHTML = PV.person(pose, Object.assign({ x, y: 238, scale: .78, flip: true }, SFP.teacher));
+  };
+  let last = 0;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    if (phase < 3) S.smoke = Math.min(phase === 1 ? .55 : .75, S.smoke + dt * .02);
+    PV.smokeTo(svg, S.smoke * 110, t);
+    if (S.alarm) { const f = (Math.sin(t * 9) + 1) / 2; $('.sfa-red').setAttribute('opacity', (f * .12).toFixed(3)); $('.sfa-halo').setAttribute('opacity', f.toFixed(2)); $('.sfa-lamp').setAttribute('fill', f > .5 ? '#ff3b2f' : '#ff9a7e'); }
+    if (S.shout > 0) { S.shout = Math.max(0, S.shout - dt * .6); $('.sfa-shout').setAttribute('opacity', Math.min(1, S.shout * 2).toFixed(2)); $('.sfa-shout').setAttribute('transform', `translate(${S.meX - 206} 0)`); }
+    if (S.teacher >= 0 && S.teacher < 1) S.teacher = Math.min(1, S.teacher + dt * .7);
+    if (S.me === 'crouch' && S.walk) S.meX = Math.max(60, S.meX - dt * 26);
+    drawKids(t); drawMe(t); drawTea(t);
+  });
+  F.say('연기가 들어와요! 불을 알리는 행동 세 가지를 골라요');
+  const box = PV.pick(F, acts.map(a => ({ k: a.id, t: esc(a.n) })));
+  box.querySelectorAll('.pv-op').forEach(b => b.onclick = () => {
+    if (phase !== 1 || b.disabled) return;
+    const a = acts.find(x => x.id === b.dataset.k); b.disabled = true; b.classList.add(a.ok ? 'right' : 'miss'); buzz(a.ok);
+    F.say(a.why, a.ok);
+    if (a.id === 'shout') { S.me = 'shout'; S.shout = 1.4; S.kidsUp = 1; later(el, 1500, () => { if (S.me === 'shout') S.me = 'idle'; }); }
+    if (a.id === 'bell') { S.me = 'reach'; S.meX = 150; later(el, 700, () => { S.alarm = 1; }); later(el, 1500, () => { if (S.me === 'reach') S.me = 'idle'; }); }
+    if (a.id === 'tell') S.teacher = 0;
+    if (a.id === 'bag') { const bg = $('.sfa-bag'); bg.style.transition = 'opacity .4s'; bg.style.opacity = '.45'; S.smoke += .1; }
+    if (a.id === 'look') { S.look = 1; S.smoke += .12; later(el, 1400, () => { S.look = 0; }); }
+    if (a.ok) { got++; elFill(F, got); } else { wrong.push(a.id); miss.add('act'); }
+    if (got >= 3) {
+      score += Math.max(0, 3 - wrong.length);
+      phase = 2;
+      later(el, 1200, () => {
+        const tb = PV.pick(F, poses.map(p => ({ k: p.id, t: esc(p.n) })), { toggle: true, title: '몸을 지키는 자세 두 가지', cols: 2 });
+        tb.querySelectorAll('.pv-op').forEach(x => x.onclick = () => { if (phase === 2) x.setAttribute('aria-pressed', x.getAttribute('aria-pressed') !== 'true'); });
+        F.say('이제 복도로 나가요. 몸을 지키는 자세 두 가지를 골라 켜요');
+        F.button('이 자세로 나가기', check);
+      });
+    }
+  });
+  const check = () => {
+    let good = 0, bad = 0;
+    F.st.querySelectorAll('.pv-op').forEach(b => {
+      const p = poses.find(x => x.id === b.dataset.k), on = b.getAttribute('aria-pressed') === 'true';
+      if (!p) return; if (p.ok && on) good++; if (!p.ok && on) bad++;
+    });
+    if (good < 2 || bad) {
+      buzz(false); if (!miss.has('pose')) wrong.push('pose'); miss.add('pose');
+      F.say(bad ? '뛰거나 밀면 넘어지고 연기를 더 마셔요. 다시 골라요' : '두 가지를 모두 켜요', false);
+      return;
+    }
+    phase = 3; F.act.innerHTML = ''; PV.clearPick(F);
+    if (!miss.has('pose')) score++;
+    S.me = 'crouch'; S.walk = 1; S.kidsUp = 1; buzz(true);
+    $('.sfa-clear').setAttribute('opacity', '1');
+    F.say('연기층 아래에는 맑은 공기가 있어요. 낮게, 코와 입을 막고!', true);
+    later(el, 2600, () => caseWave(F, { title: '119 신고 연습', skin: 'call', sub: '운동장처럼 안전한 곳에 나온 뒤 119에 신고해요. 상담 요원이 묻는 말에 답하고, 불 앞에서 할 일도 골라요.', say: '상담 요원의 질문에 알맞은 답을 골라요', cases: SAFETY_FIRE_CASES }, w => {
+      wrong.push(...w.wrong); score += w.score;
+      const max = 4 + w.max;
+      F.say('');
+      keyCard(F, {
+        title: '불이 나면 먼저',
+        points: [
+          { i: '알리기', t: '"불이야!" 외치고 비상벨을 누르고 선생님께 알려요', miss: miss.has('act') },
+          { i: '119', t: byLv({ e: '밖으로 나온 뒤 무슨 일인지, 어디인지, 갇힌 사람이 있는지 말해요. 119가 끊어도 된다고 할 때까지 기다려요', m: '대피한 뒤 안전한 곳에서 무슨 일, 정확한 위치, 갇힌 사람을 말하고 상담 요원이 끊으라 할 때까지 기다려요' }), miss: w.wrong.some(x => /^c/.test(x)) },
+          { i: '몸 먼저', t: '가방과 물건은 두고 나가요', miss: wrong.includes('bag') },
+          { i: '자세', t: '낮은 자세로, 젖은 수건 등으로 코와 입을 막아요', miss: miss.has('pose') },
+        ],
+        note: `점수 ${score} / ${max}`, next: '대피 지도로',
+      }, () => done({ score, max, wrong, skipEnd: true }));
+    }));
+  };
 }

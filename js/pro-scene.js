@@ -53,8 +53,8 @@ const PV = (() => {
     reach: { hip: [0, -84], tilt: 6, head: -8, nf: [10, -4], ff: [-6, -4], nh: [46, -128], fh: [-2, -80] },
     phone: { hip: [0, -84], tilt: 4, head: 12, nf: [6, -4], ff: [-6, -4], nh: [12, -134], fh: [-4, -80], item: 'phone' },
     crouch: { hip: [-2, -62], tilt: 44, head: -34, nf: [24, -4], ff: [-18, -4], nh: 'mouth', fh: [40, -64], cloth: true },
-    duck: { hip: [-10, -40], tilt: 64, head: 10, nf: [-30, -3], ff: [-34, -3], nh: 'back', fh: [44, -40], kneel: true },
-    sit: { hip: [0, -48], tilt: 6, head: 2, nf: [40, -4], ff: [36, -4], nh: [34, -76], fh: [30, -78] },
+    duck: { hip: [-14, -46], tilt: 56, head: 22, nf: [-36, -3], ff: [-40, -3], nh: 'back', fh: [42, -30], kneel: true },
+    sit: { hip: [0, -48], tilt: 6, head: 2, nf: [40, -4], ff: [36, -4], nh: [34, -76], fh: [30, -78], chair: true },
     bend: { hip: [-6, -80], tilt: 58, head: -20, nf: [10, -4], ff: [-10, -4], nh: [40, -24], fh: [30, -30] },
     carry: { hip: [0, -84], tilt: 8, head: -2, nf: [10, -4], ff: [-6, -4], nh: [18, -96], fh: [14, -98] },
   };
@@ -86,7 +86,7 @@ const PV = (() => {
     };
     const sf = add(sho, [-2, 0]), sn = add(sho, [1, 0]);
     const [fe, fw] = ik(sf, hand(p.fh, 1), L.ua, L.fa, 1), [ne, nw] = ik(sn, hand(p.nh), L.ua, L.fa, 1);
-    const hipN = add(H, [1.5, 0]), hipF = add(H, [-1.5, 0]);
+    const hipN = add(H, mul(U, -2)), hipF = add(add(H, mul(U, -2)), [-2, 0]);
     const [fk, fa] = ik(hipF, p.ff, L.th, L.sh, -1), [nk, na] = ik(hipN, p.nf, L.th, L.sh, -1);
     const sleeveLong = o.sleeve === 'long';
     const arm = (S, E, W, isFar) => {
@@ -103,13 +103,13 @@ const PV = (() => {
       const up = kneel ? [-dir[1] * 5, dir[0] * 5] : [0, -6.5];
       const shoeP = kneel ? `<path d="${smooth([add(heel, mul(up, -.2)), add(toe, mul(up, .2)), add(toe, up), add(heel, mul(up, 1.1))])}" fill="${sc}"/>`
         : `<path d="M${f1(heel[0])} ${f1(A[1] + 4)} L${f1(toe[0] - 2)} ${f1(A[1] + 4)} C${f1(toe[0] + 1)} ${f1(A[1] + 4)} ${f1(toe[0] + 1)} ${f1(A[1] - 2)} ${f1(toe[0] - 4)} ${f1(A[1] - 3.5)} L${f1(A[0] + 2)} ${f1(A[1] - 6)} L${f1(heel[0])} ${f1(A[1] - 5)} Z" fill="${sc}"/>`;
-      return seg(Hp, K, 9.6, 7, pc) + seg(K, A, 7, 5.2, pc) + shoeP;
+      return seg(Hp, K, 8.8, 6.8, pc) + seg(K, A, 6.8, 5.2, pc) + shoeP;
     };
     // 몸통: 등은 곧게, 가슴과 배는 살짝 나와요
     const n = [-U[1], U[0]], P = (k, f) => add(add(H, mul(U, k)), mul(n, f));
-    const torsoPts = [P(-4, -9.5), P(14, -10.5), P(34, -10), P(46, -7.5), P(L.tor - 1, -3), P(L.tor - 2, 4), P(44, 9.5), P(32, 11.5), P(18, 10.5), P(4, 10), P(-5, 7)];
+    const torsoPts = [P(-5, -10.5), P(14, -11.5), P(34, -11), P(46, -8), P(L.tor - 1, -3), P(L.tor - 2, 4), P(44, 10.5), P(32, 12.5), P(18, 11.5), P(4, 11.5), P(-6, 8.5)];
     const trunk = `<path d="${smooth(torsoPts)}" fill="url(#${o._g || 'x'})"/>`;
-    const belt = `<path d="${smooth([P(-5, -10), P(3, -10.2), P(3, 10.6), P(-5, 7.4)])}" fill="${pants}"/>`;
+    const belt = `<path d="${smooth([P(-8, -10.6), P(4, -11.4), P(4.6, 11.6), P(-6, 10.8), P(-10, 2)])}" fill="${pants}"/><path d="M${f1(P(4, -11.4)[0])} ${f1(P(4, -11.4)[1])} L${f1(P(4.6, 11.6)[0])} ${f1(P(4.6, 11.6)[1])}" stroke="${shade(pants, .7)}" stroke-width="1.4"/>`;
     // 머리(옆얼굴)
     const face = [[-12, 3], [-12.6, -5], [-8, -11.6], [0, -13.4], [8, -10.4], [11, -4.8], [11.6, -1.2], [14.2, 2.2], [11.8, 3.8], [12.2, 6.6], [10.8, 8], [10.6, 10.6], [6.4, 12.6], [1, 12.4], [-4, 10.8], [-9.6, 7.6]].map(at);
     const style = o.style || 'short';
@@ -138,7 +138,8 @@ const PV = (() => {
     const trunk2 = `<path d="${smooth(torsoPts)}" fill="url(#${g})"/>`;
     const headSvg2 = headSvg.replace(`url(#x)`, `url(#${sk})`);
     const shadow = o.noShadow ? '' : `<ellipse cx="${f1(H[0] + 4)}" cy="1" rx="${p.kneel ? 40 : 26}" ry="4.5" fill="#000" opacity=".16"/>`;
-    return `${defs}${shadow}${arm(sf, fe, fw, 1)}${legs(hipF, fk, fa, 1)}${trunk2}${belt}${legs(hipN, nk, na, 0)}${headSvg2}${arm(sn, ne, nw, 0)}${itemSvg}`;
+    const chair = p.chair ? `<g class="pv-chair"><path d="M${f1(H[0] - 14)} 0 V${f1(H[1] + 8)} M${f1(H[0] + 16)} 0 V${f1(H[1] + 8)}" stroke="#7d848d" stroke-width="3"/><rect x="${f1(H[0] - 18)}" y="${f1(H[1] + 4)}" width="38" height="6" rx="2" fill="#b58f64"/><path d="M${f1(H[0] - 16)} ${f1(H[1] + 6)} V${f1(H[1] - 36)}" stroke="#7d848d" stroke-width="3"/><rect x="${f1(H[0] - 21)}" y="${f1(H[1] - 40)}" width="8" height="26" rx="2" fill="#b58f64"/></g>` : '';
+    return `${defs}${shadow}${chair}${arm(sf, fe, fw, 1)}${legs(hipF, fk, fa, 1)}${trunk2}${belt}${legs(hipN, nk, na, 0)}${headSvg2}${arm(sn, ne, nw, 0)}${itemSvg}`;
   }
   // 놓는 자리와 크기, 방향을 붙인 사람
   function person(pose, o = {}) {
@@ -178,7 +179,7 @@ const PV = (() => {
       <path d="M${bx0 + 44} ${by0 + 40} h40 M${bx0 + 44} ${by0 + 50} h62 M${bx0 + 44} ${by0 + 60} h30" stroke="#d9e2dc" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>
       ${o.boardText ? `<text x="${bx1 - 48}" y="${by0 + 44}" text-anchor="end" font-size="9" fill="#dfe8e2" fill-opacity=".8" font-family="Pretendard, system-ui, sans-serif">${o.boardText}</text>` : ''}`;
     const lamps = [[150, 18, 1], [250, 18, 1], [128, 34, .7], [272, 34, .7]].map(([x, y, s], i) => `<g class="pv-lamp" data-i="${i}" style="transform-origin:${x}px ${f1(y - 14 * s)}px"><path d="M${x} ${f1(y - 14 * s)} V${y}" stroke="#8d8a84" stroke-width="1"/><rect x="${f1(x - 26 * s)}" y="${y}" width="${f1(52 * s)}" height="${f1(5 * s)}" rx="2" fill="#f4f2ec"/><rect x="${f1(x - 24 * s)}" y="${f1(y + 4 * s)}" width="${f1(48 * s)}" height="${f1(2 * s)}" fill="#fffbe9"/></g>`).join('');
-    const lockers = o.lockers !== false ? `<g class="pv-lockers"><path d="M${bx0 - 2} ${by1} L${bx0 - 2} ${by1 - 64} L${bx0 - 30} ${by1 - 74} L${bx0 - 30} ${by1 + 10} Z" fill="#8c96a0"/>
+    const lockers = o.lockers ? `<g class="pv-lockers"><path d="M${bx0 - 2} ${by1} L${bx0 - 2} ${by1 - 64} L${bx0 - 30} ${by1 - 74} L${bx0 - 30} ${by1 + 10} Z" fill="#8c96a0"/>
       <path d="M${bx0 - 16} ${by1 - 69} V${by1 + 5} M${bx0 - 30} ${by1 - 38} L${bx0 - 2} ${by1 - 32}" stroke="#6d7680" stroke-width="1.2"/></g>` : '';
     return `<defs>
         <linearGradient id="${g}back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebe6dd"/><stop offset="1" stop-color="#ddd6ca"/></linearGradient>
@@ -196,6 +197,7 @@ const PV = (() => {
       <path d="M${W} 0 L${bx1} ${by0} V${by1} L${W} ${H} Z" fill="url(#${g}right)"/>
       <path d="M0 ${H} L${bx0} ${by1} H${bx1} L${W} ${H} Z" fill="url(#${g}floor)"/>${floorLines}
       <path d="M0 ${H - 2} L${bx0} ${by1 - 1} H${bx1} L${W} ${H - 2}" fill="none" stroke="#7c6a58" stroke-opacity=".35" stroke-width="3"/>
+      <g class="pv-cab"><rect x="${bx1 - 30}" y="${by1 - 56}" width="26" height="56" fill="#a9aeb3"/><rect x="${bx1 - 30}" y="${by1 - 56}" width="26" height="3" fill="#c3c7cb"/><path d="M${bx1 - 17} ${by1 - 52} V${by1 - 2}" stroke="#8b9096" stroke-width="1"/><rect class="pv-cabtop" x="${bx1 - 28}" y="${by1 - 66}" width="8" height="10" fill="#a9483d"/><rect x="${bx1 - 19}" y="${by1 - 64}" width="12" height="8" fill="#4f6f95"/></g>
       ${board}${win}${door}${lockers}${lamps}`;
   }
   const vignette = () => `<rect class="pv-vig" width="${RM.W}" height="${RM.H}" fill="url(#${'pvvig'})" pointer-events="none"/>`;

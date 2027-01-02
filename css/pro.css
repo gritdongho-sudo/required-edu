@@ -211,3 +211,22 @@ body.skin-pro .hall-hero figcaption span{font-size:var(--fs-xs);color:#5b6270;li
 body.skin-pro .hall-hero.hh-dark{background:#15181d;border-color:#15181d;color:#e8e5df}
 body.skin-pro .hall-hero.hh-dark figcaption{border-top-color:#2c323b}body.skin-pro .hall-hero.hh-dark figcaption span{color:#a3a9b3}
 body.skin-pro .game:not(.play-cpr) .el-scene>.el-fit{box-shadow:0 2px 10px rgba(20,22,26,.08)!important}
+/* 장면 도구(PV): 원근 장면과 장면 밖 고르기 목록 */
+body.skin-pro .game .el-scene>.el-fit.pv-fit{filter:none;border:0!important;border-radius:14px;overflow:hidden;background:#d9d3c8;box-shadow:0 2px 12px rgba(20,22,26,.12)!important}
+body.skin-pro .pv-fit .pv-svg{display:block;width:100%;height:100%}
+body.skin-pro .pv-fit .pv-lamp{transform-box:view-box}
+body.skin-pro .pv-pick{display:grid;gap:6px;margin:0 0 8px}
+body.skin-pro .pv-pick.pv-c2{grid-template-columns:1fr 1fr}
+body.skin-pro .pv-pick .pv-pt{grid-column:1/-1;margin:0;font-size:var(--fs-xs);font-weight:600;color:#5b6270}
+body.skin-pro .pv-op{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid #dedad3;border-radius:10px;background:#fff;color:#1b1d22;font:inherit;font-size:var(--fs-sm);font-weight:500;text-align:left;cursor:pointer}
+body.skin-pro .pv-op:hover:not(:disabled){background:#f6f4f0}
+body.skin-pro .pv-op small{margin-left:auto;color:#6b7280;font-size:var(--fs-xs)}
+body.skin-pro .pv-op .pv-ico{display:grid;place-items:center;width:32px;height:32px;flex:none}
+body.skin-pro .pv-op .pv-ico svg{width:32px;height:32px}
+body.skin-pro .pv-op.right{border-color:#5a9b72;background:#eef6f0}
+body.skin-pro .pv-op.right::after{content:'맞아요';margin-left:auto;font-size:var(--fs-xs);color:#2f6b47;font-weight:600}
+body.skin-pro .pv-op.miss{border-color:#c9675c;background:#fbefed}
+body.skin-pro .pv-op.miss::after{content:'아니에요';margin-left:auto;font-size:var(--fs-xs);color:#a3463b;font-weight:600}
+body.skin-pro .pv-op[aria-pressed=true]{border-color:#2b2f36;background:#f1efeb;font-weight:600}
+body.skin-pro .pv-op[aria-pressed=true]::before{content:'';width:14px;height:14px;flex:none;border-radius:4px;background:#2b2f36 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.4l2.6 2.6L11 4.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/100%}
+body.skin-pro .pv-op[aria-pressed=false]::before{content:'';width:14px;height:14px;flex:none;border-radius:4px;border:1.5px solid #a6a29b}
