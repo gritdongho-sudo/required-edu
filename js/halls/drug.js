@@ -259,7 +259,7 @@ function drHunt(el, done, ctx) {
 }
 
 function drPop(el, done, ctx) {
-  popRush(el, done, ctx, {
+  (typeof dpOn === 'function' && dpOn() && typeof dpPopRound === 'function' ? dpPopRound : popRush)(el, done, ctx, {
     cls: 'pr-drug', labs: ['막은 권유', '받은 좋은 제안'], pop: '거절!',
     deco: `<svg class="pr-deco" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="250" fill="#1e293b"/><g fill="#fde68a"><circle cx="40" cy="30" r="2"/><circle cx="120" cy="50" r="1.6"/><circle cx="300" cy="24" r="2"/><circle cx="360" cy="60" r="1.6"/></g><path d="M0 210h400v40H0z" fill="#365314"/><path d="M170 210l30-40 30 40z" fill="#f97316" opacity=".7"/></svg>`,
     items: [

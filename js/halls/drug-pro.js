@@ -868,3 +868,106 @@ function dpLineRound(el, done, ctx, T, SL, E) {
   press();
   startPad(F, '거절 회로 조립', `권유 ${T.length}번, 점점 세져요. 칸마다 칩 하나씩 골라 ${SEC}초 안에 "이렇게 말하기"를 눌러요.`, turn);
 }
+
+// ---- 미션 C-2. 캠프의 밤: 모닥불 둘레에서 사람들이 말을 걸어요. 말은 장면 밖 목록에 뜨고, 위험한 권유만 눌러 거절해요 ----
+const DP_SEAT = [[66, 226, .64, false], [112, 182, .5, false], [168, 164, .44, false], [232, 164, .44, true], [288, 182, .5, true], [334, 226, .64, true]];
+function dpPopLook(who, s) {
+  if (/선배/.test(who)) return DPV.senior;
+  if (/형/.test(who)) return DPV.senior2;
+  if (/모르는/.test(who)) return DPV.man;
+  if (/선생님/.test(who)) return DPV.man2;
+  return DPV.kids[s % DPV.kids.length];
+}
+function dpPopRound(el, done, ctx, G) {
+  const items = shuffle(pickLv(G.items)), N = items.length, LIFE = byLv(G.life) || 4.5, GAP = byLv(G.gap) || 1.5;
+  const used = new Array(6).fill(null);
+  let t = 0, k = 0, fin = 0, score = 0, over = false, n1 = 0, n2 = 0; const wrong = [], live = [];
+  const F = gpFrame(el, `<defs><linearGradient id="dppk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a2e"/><stop offset=".7" stop-color="#27324a"/><stop offset="1" stop-color="#3a3a3e"/></linearGradient>
+      <radialGradient id="dppf" cx=".5" cy=".78" r=".55"><stop offset="0" stop-color="#f4b860" stop-opacity=".55"/><stop offset=".5" stop-color="#c46a2c" stop-opacity=".18"/><stop offset="1" stop-color="#c46a2c" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="250" fill="url(#dppk)"/>
+    ${[[30, 24, 1.2], [84, 44, .9], [150, 18, 1.1], [214, 36, .8], [262, 14, 1.2], [318, 40, .9], [372, 22, 1.1], [120, 60, .7], [350, 70, .7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f4efd8" opacity=".8"/>`).join('')}
+    <circle cx="334" cy="34" r="10" fill="#efe9d2"/><circle cx="339" cy="31" r="9" fill="#1a2238"/>
+    <path d="M0 132 L20 96 L34 132 L46 88 L64 132 L80 100 L96 132 Z M300 132 L318 92 L334 132 L350 84 L370 132 L384 98 L400 132 Z" fill="#17211f"/>
+    <g transform="translate(70 132)"><path d="M0 0 L22 -30 L44 0 Z" fill="#5f6f8a"/><path d="M22 -30 L22 0" stroke="#3e4b62" stroke-width="1.4"/><path d="M16 0 L22 -10 L28 0 Z" fill="#2a3346"/></g>
+    <g transform="translate(286 132)"><path d="M0 0 L20 -26 L40 0 Z" fill="#7a6a58"/><path d="M14 0 L20 -9 L26 0 Z" fill="#3b3128"/></g>
+    <path d="M0 132 H400 V250 H0 Z" fill="#3b3a37"/><ellipse cx="200" cy="206" rx="170" ry="46" fill="#4a4843"/>
+    <rect width="400" height="250" fill="url(#dppf)" pointer-events="none"/>
+    <g class="dpp-logs">${DP_SEAT.map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s / .5})"><ellipse cx="0" cy="2" rx="22" ry="4" fill="#000" opacity=".22"/><rect x="-20" y="-10" width="40" height="11" rx="5.5" fill="#6f4f36"/><ellipse cx="20" cy="-4.5" rx="3" ry="5.5" fill="#b08a64"/></g>`).join('')}</g>
+    <g class="dpp-back"></g>
+    <g class="dpp-fire" transform="translate(200 206)"></g>
+    <g class="dpp-front"></g><g class="dpp-tags"></g>`, '', 'dp-pop');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '수련회 밤, 모닥불 둘레 통나무 의자에 사람들이 앉아 있어요');
+  const A = arcade(F, { lives: 3 });
+  const bar = el.querySelector('.ar-time i'), barBox = el.querySelector('.ar-time');
+  const P = gpPanel(F, `<p class="dp-ptal"><span><b id="p1">0</b> ${esc(G.labs[0])}</span><span><b id="p2">0</b> ${esc(G.labs[1])}</span><span id="pk">0 / ${N}</span></p><div class="dp-pl" id="pf" aria-live="polite"></div>`, 'dp-ppn');
+  const pf = P.querySelector('#pf');
+  const ppl = DP_SEAT.map(([x, y, s, flip], i) => PV.actor({ x, y: y - 6, s, flip, op: 0, gop: 0, pose: 'sit', look: DPV.kids[i] }));
+  const tags = new Array(6).fill(null);
+  let last = 0;
+  PV.loop(svg, tt => {
+    const dt = Math.min(.05, tt - last); last = tt;
+    ppl.forEach((a, i) => {
+      PV.stepActor(a, dt);
+      const L = used[i];
+      if (!a._mv) a.pose = L && !L.done ? PV.reachTo(Object.assign({}, PV.POSE.sit), a, a.x + (a.flip ? -1 : 1) * 40 * a.s, a.y - 96 * a.s) : 'sit';
+    });
+    const f = [0, 1, 2].map(i => { const h = 24 + Math.sin(tt * (7 + i) + i) * 4 + i * 4, w = 14 - i * 3; return `<path d="M${-w} 0 Q${-w * .8} ${-h * .5} ${gpF(Math.sin(tt * 5 + i) * 2)} ${gpF(-h)} Q${w * .8} ${-h * .5} ${w} 0 Z" fill="${['#c4552a', '#ee8a34', '#f8cf6a'][i]}"/>`; }).join('');
+    $('.dpp-fire').innerHTML = `<ellipse cx="0" cy="2" rx="26" ry="6" fill="#221d19"/><path d="M-22 0 L20 -6 M-20 -6 L22 0" stroke="#6f4f36" stroke-width="6" stroke-linecap="round"/>${f}${[0, 1, 2].map(i => `<circle cx="${gpF(Math.sin(tt * 2 + i * 2) * 10)}" cy="${gpF(-30 - ((tt * 24 + i * 14) % 40))}" r="1" fill="#f8cf6a" opacity="${gpF(1 - ((tt * 24 + i * 14) % 40) / 40)}"/>`).join('')}`;
+    const back = [1, 2, 3, 4].map(i => PV.drawActor(ppl[i], tt)).join(''), front = [0, 5].map(i => PV.drawActor(ppl[i], tt)).join('');
+    $('.dpp-back').innerHTML = back; $('.dpp-front').innerHTML = front;
+    $('.dpp-tags').innerHTML = tags.map((g, i) => {
+      if (!g) return '';
+      const a = ppl[i], hx = a.x, hy = a.y - 104 * a.s - 14, c = g === 'on' ? '#fbfaf6' : g === 'got' ? '#e3f1e6' : '#f7e3df', tx = g === 'on' ? String(i + 1) : g === 'got' ? '✓' : '!';
+      return `<g transform="translate(${gpF(hx)} ${gpF(hy)})"><path d="M-10 -9 H10 Q13 -9 13 -6 V5 Q13 8 10 8 H3 L0 13 L-3 8 H-10 Q-13 8 -13 5 V-6 Q-13 -9 -10 -9 Z" fill="${c}"/>${dpT(0, 3.6, tx, { s: 10, c: g === 'on' ? '#23262c' : g === 'got' ? '#2f6b47' : '#a33a2e', w: 800 })}</g>`;
+    }).join('');
+  });
+  const settle = (L, how) => {
+    if (L.done) return; L.done = true; fin++;
+    P.querySelector('#pk').textContent = `${fin} / ${N}`;
+    const it = L.it, b = L.b, a = ppl[L.slot], s = L.slot;
+    if (how === 'tap' && it.hit) { score++; A.hit(); buzz(true); FX.pop(true, byLv(G.pop) || '잡았다!'); P.querySelector('#p1').textContent = ++n1; b.className = 'dp-pit got'; tags[s] = 'got'; F.say(byLv(it.why), true); }
+    else if (how === 'tap') { wrong.push(it.tag || 'x'); buzz(false); A.miss(); b.className = 'dp-pit oops'; tags[s] = 'bad'; F.say(byLv(it.why), false); }
+    else if (it.hit) { wrong.push(it.tag || 'slip'); buzz(false); A.miss(); b.className = 'dp-pit slip'; tags[s] = 'bad'; F.say('놓쳤어요. ' + byLv(it.why), false); }
+    else { score++; P.querySelector('#p2').textContent = ++n2; b.className = 'dp-pit pass'; tags[s] = null; }
+    b.disabled = true;
+    later(b, 900, () => { b.remove(); if (used[s] === L) { used[s] = null; tags[s] = null; a.gop = 0; } });
+    if (!A.lives || fin >= N) end();
+  };
+  const spawn = () => {
+    const free = used.map((u, s) => (u ? -1 : s)).filter(s => s >= 0);
+    if (!free.length) return false;
+    const slot = free[Math.floor(Math.random() * free.length)], it = items[k++];
+    const who = byLv(it.who || '');
+    Object.assign(ppl[slot], { look: dpPopLook(who, slot), gop: 1, op: .2 });
+    const b = document.createElement('button'); b.className = 'dp-pit in'; b.dataset.s = slot;
+    b.innerHTML = `<em>${slot + 1}</em><span><small>${esc(who)}</small>${esc(byLv(it.t))}</span><i class="pr-ttl"><b></b></i>`;
+    const L = { it, b, slot, born: t, done: false }; used[slot] = L; live.push(L); tags[slot] = 'on';
+    b.onclick = () => { if (!over) settle(L, 'tap'); };
+    pf.appendChild(b); SFX.mid();
+    return true;
+  };
+  let next = 0;
+  const TOTAL = (N - 1) * GAP + LIFE + .5;
+  const tick = () => {
+    if (over || !svg.isConnected) return;
+    t = +(t + .1).toFixed(1);
+    if (k < N && t >= next) { if (spawn()) next = t + GAP; }
+    live.forEach(L => { if (L.done) return; const r = Math.max(0, 1 - (t - L.born) / LIFE); const lb = L.b.querySelector('.pr-ttl b'); if (lb) lb.style.transform = `scaleX(${r})`; if (r <= 0) settle(L, 'gone'); });
+    if (bar) { const r = Math.max(0, 1 - t / TOTAL); bar.style.transform = `scaleX(${r})`; barBox.classList.toggle('low', r < .3); }
+    if (!over) later(svg, 100, tick);
+  };
+  const end = () => {
+    if (over) return; over = true;
+    live.forEach(L => { if (!L.done) { L.done = true; L.b.disabled = true; } });
+    for (let q = k; q < N; q++) if (items[q].hit) wrong.push(items[q].tag || 'slip');
+    F.say(A.lives ? '끝까지 해냈어요!' : '기회를 다 썼어요');
+    later(el, 700, () => keyCard(F, {
+      title: byLv(G.key.title),
+      points: pickLv(G.key.points).map(p => ({ i: p.i, t: byLv(p.t), miss: !!p.miss && wrong.includes(p.miss) })),
+      note: `점수 ${score} / ${N} · 최고 ${A.best} 콤보`, next: G.next || '다음으로',
+    }, () => done({ score, max: N, wrong, skipEnd: true })));
+  };
+  F.say(byLv(G.say) || '');
+  startPad(F, byLv(G.title), byLv(G.intro).replace('여기저기서 말이 들려와요', '모닥불 둘레에서 말이 들려와요. 말은 장면 아래 목록에 떠요'), () => { barBox.hidden = false; tick(); });
+}
