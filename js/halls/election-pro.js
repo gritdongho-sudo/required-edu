@@ -619,3 +619,49 @@ function elDcScene() {
   };
 }
 if (typeof ELECTION_DC === 'object') ELECTION_DC.scene = () => (elOn() ? elDcScene() : null);
+
+// ---- 4-1. 개표: 책상 위 큰 투표지, 후보별 상자로 날아가 쌓여요. 상자 버튼은 장면 밖 ----
+function elBallotSvg(x, y, marks, o = {}) {
+  const W = o.w || 150, H = 116, rh = 28;
+  const mk = (k, t) => { const cx = W - 26, cy = 30 + k * rh + rh / 2; if (t === 'pen') return `<path d="M${cx - 7} ${cy - 4} l6 9 l9 -14" stroke="#2f4f6b" stroke-width="2" fill="none"/>`; const dx = t === 'line' ? 14 : 0, dy = t === 'line' ? rh / 2 - 1 : 0; return `<g transform="translate(${cx + dx} ${cy + dy}) rotate(-10)" opacity="${t === 'smudge' ? .8 : 1}"><circle r="10" fill="none" stroke="#b3362a" stroke-width="2"/>${t === 'smudge' ? '<circle r="12.5" fill="none" stroke="#b3362a" stroke-width="1.2" opacity=".35"/>' : ''}${elT(0, 2.6, '기표', { s: 6.4, c: '#b3362a', w: 800 })}</g>`; };
+  return `<g transform="translate(${elF(x)} ${elF(y)}) rotate(${o.rot || 0} ${W / 2} ${H / 2})"><rect x="3" y="4" width="${W}" height="${H}" rx="2" fill="#1f160e" opacity=".16"/><rect width="${W}" height="${H}" rx="2" fill="#fffdf8" stroke="#cfc7b8"/>${elT(W / 2, 20, '학생회장 투표지', { s: 8.4, w: 800 })}
+    ${ELX.cands.map((c, k) => `<g><rect x="8" y="${30 + k * rh}" width="${W - 16}" height="${rh}" fill="none" stroke="#cfc7b8" stroke-width=".8"/><path d="M${W - 44} ${30 + k * rh} V${30 + (k + 1) * rh}" stroke="#cfc7b8" stroke-width=".8"/><rect x="14" y="${36 + k * rh}" width="16" height="16" rx="2" fill="${ELC[k]}"/>${elT(22, 47.6 + k * rh, String(c.n), { s: 8, c: '#fff', w: 800 })}${elT(38, 48 + k * rh, c.name, { s: 9.4, a: 'start', w: 700 })}</g>`).join('')}
+    ${(marks || []).map(m => mk(m.k, m.t)).join('')}</g>`;
+}
+function elCountFrame(el, inner, left) {
+  const TX = [70, 150, 230, 316], TL = ['1번 한별', '2번 바다', '3번 누리', '무효'], TY = 214;
+  const F = gpFrame(el, `<defs><linearGradient id="elcw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e3d8"/><stop offset="1" stop-color="#d9d0c1"/></linearGradient><radialGradient id="elcl" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#fff3d6" stop-opacity=".5"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world"><rect width="400" height="250" fill="url(#elcw)"/><rect x="0" y="120" width="400" height="130" fill="#a98562"/><rect x="0" y="120" width="400" height="4" fill="#c4a27c"/><rect x="0" y="236" width="400" height="14" fill="#8a6a4e"/>
+      <g class="elc-trays"></g><g class="elc-b"></g><g class="elc-fx"></g><rect width="400" height="250" fill="url(#elcl)" pointer-events="none"/></g>`, left, 'elc');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '개표 책상. 가운데에 펼친 투표지 한 장이 있고, 앞에 후보별 상자와 무효 상자가 놓여 있어요');
+  const P = gpPanel(F, `<div class="rp-sr">${inner}</div>`, 'elc-pn');
+  const TR = P.querySelector('.trays'); if (TR) P.appendChild(TR);
+  const cs = P.querySelector('#cs');
+  svg.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-elt]'); if (g) { const b = P.querySelector(`.tray-b[data-k="${g.getAttribute('data-elt')}"]`); if (b) b.click(); } });
+  let cur = null, curKey = '', fly = null, last = 0, curT = 0, mine = false;
+  const counts = () => [0, 1, 2, 3].map(k => +((P.querySelector('#n' + k) || {}).textContent || 0));
+  let prev = counts();
+  const read = () => { const b = cs.querySelector('.ballot'); if (!b) return null; return [...b.querySelectorAll('.brow')].flatMap(r => [...r.querySelectorAll('.bx b')].map(m => ({ k: +r.dataset.k, t: m.classList.contains('pen') ? 'pen' : m.classList.contains('smudge') ? 'smudge' : m.classList.contains('edge') ? 'line' : 'stamp' }))); };
+  const sync = () => {
+    const n = counts(), k = n.findIndex((v, i) => v > prev[i]);
+    if (k >= 0 && cur) { fly = { marks: cur, k, t0: curT }; }
+    prev = n;
+    const html = cs.innerHTML; if (html !== curKey) { curKey = html; cur = read(); mine = !!cs.querySelector('.my-tag'); }
+  };
+  if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(P, { subtree: true, childList: true, characterData: true });
+  sync();
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t; curT = t; void dt;
+    const n = counts();
+    $('.elc-trays').innerHTML = TX.map((x, k) => `<g data-elt="${k}" style="cursor:pointer"><rect x="${x - 34}" y="${TY - 14}" width="68" height="30" rx="2" fill="#d9d2c4"/><rect x="${x - 34}" y="${TY - 14}" width="68" height="5" fill="#c3baa9"/>${[...Array(Math.min(8, n[k])).keys()].map(j => `<rect x="${x - 26 + (j % 2)}" y="${TY - 14 - 3 - j * 2.6}" width="52" height="2.6" fill="${j % 2 ? '#f4efe4' : '#fbf8f0'}" stroke="#ddd5c6" stroke-width=".3"/>`).join('')}<rect x="${x - 28}" y="${TY - 2}" width="56" height="14" rx="1.5" fill="#fbfaf6"/>${elT(x, TY + 7.6, TL[k], { s: 7, c: k < 3 ? ELC[k] : '#6b6f76', w: 800 })}${n[k] ? `<circle cx="${x + 30}" cy="${TY - 16}" r="7" fill="#23262c"/>${elT(x + 30, TY - 13.6, String(n[k]), { s: 7, c: '#fff', w: 800 })}` : ''}</g>`).join('');
+    let b = '', fx = '';
+    if (fly) {
+      const p = Math.min(1, (t - fly.t0) / .55), e = PV.ease(p), x = 125 + (TX[fly.k] - 75 - 125) * e, y = 20 + (TY - 60 - 20) * e - Math.sin(p * Math.PI) * 20, sc = 1 - e * .62;
+      if (p < 1) fx += `<g transform="translate(${elF(x + 75)} ${elF(y + 58)}) scale(${elF(sc)}) translate(-75 -58)">${elBallotSvg(0, 0, fly.marks)}</g>`; else fly = null;
+    }
+    if (cur && (!fly || t - fly.t0 > .35)) b = elBallotSvg(125, 14, cur, { rot: -1.5 }) + (mine ? elTag(300, 30, '내 표!', { s: 7.6, c: '#2f6b47' }) : '');
+    $('.elc-b').innerHTML = b; $('.elc-fx').innerHTML = fx;
+  });
+  return F;
+}

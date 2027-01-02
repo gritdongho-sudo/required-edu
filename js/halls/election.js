@@ -308,9 +308,10 @@ function electionCount(el, done, ctx) {
   ballots.forEach(b => { real[b.inv ? 3 : b.m[0].k]++; });
   let i = 0, score = 0, busy = false; const wrong = [];
   const trays = [...C.map((c, k) => ({ k, label: `${c.n}번 ${c.name}`, c: c.c })), { k: 3, label: '무효', c: '#9a95c2' }];
-  const F = elFrame(el, `<div class="el-fit count-table"><div class="ct-stage" id="cs"></div>
-      <div class="trays">${trays.map(t => `<button class="tray-b" data-k="${t.k}" style="--tc:${t.c}"><span class="pile" id="pile${t.k}"></span><b>${t.label}</b><em id="n${t.k}">0</em></button>`).join('')}</div></div>`,
-    '<span class="el-chip" id="left"></span>');
+  const CT = `<div class="el-fit count-table"><div class="ct-stage" id="cs"></div>
+      <div class="trays">${trays.map(t => `<button class="tray-b" data-k="${t.k}" style="--tc:${t.c}"><span class="pile" id="pile${t.k}"></span><b>${t.label}</b><em id="n${t.k}">0</em></button>`).join('')}</div></div>`;
+  const CL = '<span class="el-chip" id="left"></span>';
+  const F = typeof elOn === 'function' && elOn() ? elCountFrame(el, CT, CL) : elFrame(el, CT, CL);
   const cs = el.querySelector('#cs');
   const show = () => {
     if (i >= ballots.length) return result();
@@ -354,7 +355,7 @@ function electionCount(el, done, ctx) {
     if (lv() === 'h') points.push({ i: '만 18세', t: '실제 선거의 유권자예요. 신분증 챙기고 내 투표소를 확인해요' });
     keyCard(F, {
       title: win.length > 1 ? '결과: 동점!' : `결과: ${C[win[0]].n}번 ${C[win[0]].name} 당선`, wide: true,
-      extra: `<div class="kc-res">${win.length > 1 ? '' : `<div class="kc-win">${ELX.fig(C[win[0]].c)}<p class="gap"><b>${gap}표</b> 차이 · 무효 <b>${real[3]}장</b></p></div>`}<div class="tally">${bars}</div><p class="kc-mine ${same ? 'good' : 'bad'}">${same ? '내가 센 결과도 똑같아요' : '내가 센 결과와 달라요. 몇 장만 틀려도 당선자가 바뀔 수 있어요'}</p></div>`,
+      extra: `<div class="kc-res">${win.length > 1 ? '' : `<div class="kc-win">${typeof elOn === 'function' && elOn() ? `<svg viewBox="-20 -176 40 40" width="56" height="56" aria-hidden="true">${elP('stand', Object.assign({ x: -2, y: 0, scale: 1 }, ELV.cand[win[0]]))}</svg>` : ELX.fig(C[win[0]].c)}<p class="gap"><b>${gap}표</b> 차이 · 무효 <b>${real[3]}장</b></p></div>`}<div class="tally">${bars}</div><p class="kc-mine ${same ? 'good' : 'bad'}">${same ? '내가 센 결과도 똑같아요' : '내가 센 결과와 달라요. 몇 장만 틀려도 당선자가 바뀔 수 있어요'}</p></div>`,
       points, note: `개표 ${score} / ${ballots.length}`, next: '다음 라운드로',
     }, () => done(Object.assign({ score, max: ballots.length, wrong, skipEnd: true, summary: `개표 ${score} / ${ballots.length}` }, g)));
   };

@@ -1142,3 +1142,12 @@ body.skin-pro .peeker .bub{border:1px solid #d9d3c8;border-radius:8px;box-shadow
 body.skin-pro .peeker .bub::after{border-color:#d9d3c8}
 body.skin-pro .bi-btns .btn{border-radius:10px;box-shadow:none;min-height:44px;font-weight:700}
 body.skin-pro .bi-btns .btn:not(.primary){border:1px solid #dedad3;background:#fff}
+/* 선거관 개표: 상자 버튼은 장면 밖 */
+body.skin-pro .gp-pn.elc-pn{padding:12px}
+body.skin-pro .elc-pn .trays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;background:none;border:0}
+body.skin-pro .elc-pn .tray-b{position:relative;display:grid;justify-items:center;gap:2px;min-height:52px;padding:8px 4px;border:1px solid #dedad3;border-radius:8px;background:#fff;box-shadow:none;transform:none;font:inherit;color:#1b1d22;cursor:pointer}
+body.skin-pro .elc-pn .tray-b:hover{background:#f6f4f0}
+body.skin-pro .elc-pn .tray-b .pile{display:none}
+body.skin-pro .elc-pn .tray-b b{font-size:14px;font-weight:700}
+body.skin-pro .elc-pn .tray-b em{font-style:normal;font-size:12px;color:#6b6f76;font-variant-numeric:tabular-nums}
+body.skin-pro .kc-win svg{border-radius:8px;background:#efe9de}
