@@ -921,7 +921,7 @@ body.skin-pro .vpl-belt .v-zone span{position:absolute;top:2px;left:50%;translat
 body.skin-pro .vpl-belt .v-bc{position:absolute;top:14px;translate:-50% 0;padding:4px 8px;border:1px solid #d9d3c8;border-radius:6px;background:#fff;font-size:12px;font-weight:600;white-space:nowrap;color:#1b1d22}
 body.skin-pro .vpl-belt .v-bc.gone{opacity:0;transition:opacity .3s}
 body.skin-pro .vpl-say{min-height:44px;border-radius:10px!important}
-body.skin-pro .vpc-app,body.skin-pro .vpd-app{padding-bottom:84px}
+body.skin-pro .vpc-app,body.skin-pro .vpd-app{padding-bottom:62px}
 body.skin-pro .vpc-app::after,body.skin-pro .vpd-app::after{content:"";position:absolute}
 body.skin-pro .vpc-msgs .v-photo{width:44px;height:28px;font-size:0}
 body.skin-pro .gp-pn.vpm-pn{display:grid;gap:8px;padding:12px}

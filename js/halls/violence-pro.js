@@ -425,7 +425,7 @@ function vpCallFrame(el, SLOTS, pad, cards) {
   };
   memo();
   if (typeof MutationObserver === 'function') {
-    new MutationObserver(() => { if (!on && call.classList.contains('called')) { on = true; me.pose = Object.assign({}, PV.POSE.sit, { chair: false, item: 'phone', nh: 'head', fh: [22, -100], head: 4 }); talkT = performance.now(); } }).observe(call, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (!on && call.classList.contains('called')) { on = true; me.pose = Object.assign({}, PV.POSE.sit, { chair: false, item: 'phone', nh: 'head', fh: [34, -62], head: 4 }); talkT = performance.now(); } }).observe(call, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(() => { memo(); talkT = performance.now(); }).observe(el.querySelector('#mm'), { subtree: true, attributes: true, attributeFilter: ['class'] });
     new MutationObserver(() => { talkT = performance.now(); }).observe(ob, { childList: true, characterData: true, subtree: true });
   }
@@ -435,12 +435,12 @@ function vpCallFrame(el, SLOTS, pad, cards) {
     const hs = `<path d="M${vpF(op.x - 6)} ${vpF(op.y - 150 * op.s)} q${vpF(8)} -14 16 0" stroke="#2d333b" stroke-width="2" fill="none"/><circle cx="${vpF(op.x - 12)}" cy="${vpF(op.y - 140 * op.s)}" r="2" fill="#2d333b"/>`;
     const speaking = on && performance.now() - talkT < 2600, txt = ob.textContent;
     let bub = '';
-    if (speaking && txt) { const w = Math.min(176, [...txt].length * 6.2 + 14); bub = `<g><rect x="${vpF(392 - w)}" y="70" width="${vpF(w)}" height="30" rx="6" fill="#fff"/>${wrapT(txt, 392 - w + 7, 82, w - 14)}</g>`; }
+    if (speaking && txt) { const a = [...txt], per0 = 21, n = Math.min(3, Math.ceil(a.length / per0)), per = Math.ceil(a.length / n), w = Math.min(per0, per) * 6.7 + 16, x0 = 360 - w, h = n * 10 + 12;
+      bub = `<g><rect x="${vpF(x0)}" y="66" width="${vpF(w)}" height="${h}" rx="6" fill="#fff"/><path d="M${vpF(x0 + w - 40)} ${66 + h} l6 7 l4 -7 Z" fill="#fff"/>${[0, 1, 2].slice(0, n).map(i => vpT(x0 + 8, 78 + i * 10, a.slice(i * per, (i + 1) * per).join(''), { s: 6.6, a: 'start', w: 600 })).join('')}</g>`; }
     const sig = on ? [0, 1, 2].map(i => `<path d="M${112 + i * 7} ${96 - i * 2} q6 ${-6 - i * 2} 0 ${-12 - i * 4}" stroke="#bcd9ff" stroke-width="1.6" fill="none" opacity="${vpF(.3 + .7 * ((Math.sin(t * 5 - i) + 1) / 2))}"/>`).join('') : '';
     $('.vpcl-act').innerHTML = PV.drawActor(me, t) + PV.drawActor(op, t) + hs + sig;
     $('.vpcl-fx').innerHTML = bub + (on ? '' : `<g transform="translate(100 44)"><rect x="-44" y="-10" width="88" height="18" rx="5" fill="#fbfaf6" opacity=".95"/>${vpT(0, 3, '연습용 전화예요', { s: 7.4, w: 700 })}</g>`);
   });
-  const wrapT = (s, x, y, w) => { const per = Math.max(6, Math.floor(w / 6.2)), a = [...s]; const l1 = a.slice(0, per).join(''), l2 = a.slice(per, per * 2).join(''); return vpT(x, y, l1, { s: 6.6, a: 'start', w: 600 }) + (l2 ? vpT(x, y + 10, l2 + (a.length > per * 2 ? '…' : ''), { s: 6.6, a: 'start', w: 600 }) : ''); };
   return F;
 }
 
