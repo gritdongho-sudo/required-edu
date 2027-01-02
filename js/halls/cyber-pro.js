@@ -420,3 +420,84 @@ function cpPopRound(el, done, ctx, G) {
   F.say(byLv(G.say) || '');
   startPad(F, byLv(G.title), byLv(G.intro) + ' 댓글은 휴대폰 아래 칸과 장면 밑 목록에 같은 번호로 떠요.', () => { barBox.hidden = false; tick(); });
 }
+
+// ---- 사건 2-2. 딥페이크 판별소: 증거 화면을 새 그림으로. 판정 규칙은 cyber.js 와 같아요 ----
+function cpFakeMedia(id) {
+  const P = (pose, o) => PV.person(PV.POSE[pose], o), T = (x, y, t, o) => cpT(x, y, t, o);
+  const bar = `<rect x="0" y="80" width="160" height="10" fill="#15181d"/><rect x="4" y="84" width="120" height="2.4" rx="1.2" fill="#3a3f48"/><rect x="4" y="84" width="58" height="2.4" rx="1.2" fill="#e5e7eb"/><path d="M146 82 l6 3.5 l-6 3.5 Z" fill="#fff"/>`;
+  const tag = (t, c = '#c9852c') => `<rect x="5" y="5" width="${t.length * 7 + 10}" height="12" rx="3" fill="${c}"/>${T(10, 13.6, t, { s: 7.4, c: '#fff', w: 800, a: 'start' })}`;
+  const M = {
+    ad: `<defs><radialGradient id="cfad" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#5a4b64"/><stop offset="1" stop-color="#1d1a24"/></radialGradient></defs><rect width="160" height="90" fill="url(#cfad)"/>
+      <circle cx="30" cy="20" r="18" fill="#f3c27a" opacity=".18"/><circle cx="132" cy="26" r="22" fill="#f3c27a" opacity=".14"/>
+      ${P('point', Object.assign({ x: 74, y: 196, scale: .9 }, { shirt: '#2f3540', tone: 0, style: 'short', hair: 2 }))}
+      <rect x="96" y="52" width="56" height="20" rx="4" fill="#f4d35e"/>${T(124, 66, '1만 원!', { s: 11, c: '#1b1d22', w: 800 })}${tag('광고')}${bar}`,
+    voice: `<rect width="160" height="90" fill="#e9eef2"/><rect x="12" y="22" width="136" height="46" rx="12" fill="#fff"/><rect x="12.5" y="22.5" width="135" height="45" rx="11.5" fill="none" stroke="#d6d9de"/>
+      <circle cx="36" cy="45" r="12" fill="#2f6b7a"/><path d="M32 38 l10 7 l-10 7 Z" fill="#fff"/>
+      ${[10, 18, 26, 14, 22, 30, 12, 24, 16, 28, 10, 18].map((h, k) => `<rect class="cpf-wv" style="animation-delay:${k * 80}ms" x="${56 + k * 6.4}" y="${45 - h / 2}" width="3.6" height="${h}" rx="1.8" fill="#2f4a5c"/>`).join('')}
+      ${T(130, 62, '0:12', { s: 7, c: '#6b7280', a: 'end' })}${T(80, 15, '음성 메시지 · 저장 안 된 번호', { s: 7.4, c: '#3b3f46', w: 700 })}`,
+    storm: `<rect width="160" height="90" fill="#c9dbe6"/><path d="M98 0 Q86 40 112 90 H160 V0 Z" fill="#a8c49a"/><path d="M98 0 Q86 40 112 90" stroke="#7e9c70" fill="none"/>
+      <g transform="translate(58 46)"><g class="cpf-spin"><circle r="17" fill="#fff" opacity=".85"/><path d="M0 -17 Q17 -17 15 -2 M0 17 Q-17 17 -15 2" stroke="#2f6b7a" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><circle r="4" fill="#2f6b7a"/></g>
+      <path d="M76 48 Q92 44 108 30" stroke="#c9503f" stroke-width="2" stroke-dasharray="4 3" fill="none"/>${T(8, 14, '태풍 예상 경로', { s: 7.6, c: '#2f4a5c', w: 800, a: 'start' })}`,
+    friend: `<rect width="160" height="90" fill="#efe6d4"/><rect x="0" y="62" width="160" height="28" fill="#d9ccb4"/>
+      <g opacity=".95">${P('arms', Object.assign({ x: 80, y: 188, scale: .78 }, { shirt: '#7fae4a', tone: 2, style: 'short' }))}</g>
+      <g transform="translate(80 30) rotate(-10) scale(1.35)"><circle r="12" fill="#e9c3a0"/><path d="M-12 -3 Q-10 -14 0 -14 Q10 -14 12 -3 Q6 -8 0 -8 Q-6 -8 -12 -3 Z" fill="#3a2c25"/><circle cx="-4.4" cy="0" r="1.4" fill="#2b211c"/><circle cx="4.4" cy="0" r="1.4" fill="#2b211c"/><path d="M-4 5 Q0 8 4 5" stroke="#2b211c" stroke-width="1.2" fill="none"/></g>
+      <circle cx="80" cy="30" r="21" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>${T(16, 22, 'ㅋㅋㅋ', { s: 10, c: '#c9503f', w: 800, a: 'start' })}${T(124, 28, 'ㅋㅋ', { s: 10, c: '#c9503f', w: 800, a: 'start' })}`,
+    vote: `<defs><linearGradient id="cfvt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34496a"/><stop offset="1" stop-color="#1c2740"/></linearGradient></defs><rect width="160" height="90" fill="url(#cfvt)"/>
+      ${P('shout', Object.assign({ x: 80, y: 190, scale: .82 }, { shirt: '#3f4a5c', tone: 1, style: 'short', hair: 0 }))}
+      <path d="M44 60 H116 L112 80 H48 Z" fill="#8a6a4e"/><rect x="62" y="62" width="36" height="8" rx="2" fill="#fbfaf7"/>${T(80, 68, '후보 연설', { s: 6, c: '#23262c', w: 700 })}${tag('속보', '#c9503f')}${bar}`,
+  };
+  return M[id] ? `<svg viewBox="0 0 160 90" aria-hidden="true" class="cpf-m cpf-${id}">${M[id]}</svg>` : '';
+}
+// 고르기 상자를 장면 밖(장면 아래 정보 상자)으로 옮겨요
+function cpPickOut(F, el) {
+  const pk = el.querySelector('#pk'); if (!pk || !cpOn()) return pk;
+  const P = gpPanel(F, '', 'cpp-pn'); pk.className = 'dp-pk cpp-pk'; P.appendChild(pk); return pk;
+}
+
+// ---- 사건 3-1. 영상 편집실: 모니터 속 미리보기가 칸을 채울 때마다 바뀌어요 (음악 = 소리 막대, 사진 = 화단 사진, 그림 = 친구 그림) ----
+function cpCopyScene(el) {
+  const sc = el.querySelector('.cy-screen'); if (!sc || !cpOn()) return;
+  sc.insertAdjacentHTML('afterbegin', `<svg class="cpc-pv" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cpcs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cde3"/><stop offset="1" stop-color="#eef1e6"/></linearGradient></defs>
+    <rect width="160" height="90" fill="url(#cpcs)"/><circle cx="136" cy="16" r="7" fill="#fff3c8"/><path d="M0 60 Q40 52 80 56 T160 54 V90 H0 Z" fill="#9bbd7f"/>
+    <rect x="30" y="26" width="100" height="36" fill="#e7ddd0"/><rect x="26" y="22" width="108" height="5" fill="#a99884"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${36 + i * 19}" y="32" width="10" height="9" fill="#9fb6c2"/><rect x="${36 + i * 19}" y="46" width="10" height="9" fill="#9fb6c2"/>`).join('')}<rect x="74" y="48" width="12" height="14" fill="#7d6b5a"/>
+    <g class="cpc-photo"><rect x="8" y="50" width="42" height="30" rx="2" fill="#fff"/><rect x="10" y="52" width="38" height="22" fill="#cfe0c4"/>${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${14 + i * 6}" cy="${66 - (i % 2) * 3}" r="2.4" fill="${['#e07a8a', '#f4c34e', '#e9a0c0'][i % 3]}"/><path d="M${14 + i * 6} ${68 - (i % 2) * 3} V74" stroke="#5d8a52" stroke-width=".8"/>`).join('')}${cpT(29, 79, '내가 찍은 화단', { s: 4.2, c: '#3b3f46', w: 700 })}</g>
+    <g class="cpc-art"><rect x="110" y="48" width="42" height="32" rx="2" fill="#fbfaf6"/><circle cx="131" cy="60" r="7" fill="#f4c34e"/><circle cx="128.6" cy="59" r=".9" fill="#3a2c25"/><circle cx="133.4" cy="59" r=".9" fill="#3a2c25"/><path d="M128.6 62.4 Q131 64 133.4 62.4" stroke="#3a2c25" stroke-width=".7" fill="none"/><path d="M124 71 Q131 66 138 71" stroke="#e07a8a" stroke-width="2" fill="none"/>${cpT(131, 78, '친구 그림', { s: 4.2, c: '#3b3f46', w: 700 })}</g>
+    <g class="cpc-wave">${Array.from({ length: 22 }, (_, i) => `<rect class="cpf-wv" style="animation-delay:${(i * 57) % 600}ms" x="${36 + i * 4}" y="80" width="2.4" height="6" rx="1" fill="#fff" opacity=".9"/>`).join('')}</g>
+    <rect x="0" y="86" width="160" height="4" fill="#15181d" opacity=".5"/><rect class="cpc-prog" x="0" y="86" width="0" height="4" fill="#e5e7eb"/></svg>`);
+  const sync = () => el.querySelectorAll('.cy-slot').forEach(s => sc.classList.toggle('has-' + s.dataset.s, s.classList.contains('full')));
+  if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(el.querySelector('.cy-track'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+}
+
+// ---- 사건 3-2. AI 작업대: 모니터 속 AI 창이 요청서를 읽고, 도장을 고르면 손이 내려와 찍어요 ----
+function cpAiDesk(el) {
+  const bot = el.querySelector('.cq-bot'); if (!bot || !cpOn()) return;
+  bot.innerHTML = `<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="8" y="6" width="104" height="66" rx="5" fill="#1b1d22"/><rect x="13" y="11" width="94" height="56" rx="2" fill="#eef1f4"/>
+    <rect x="13" y="11" width="94" height="10" fill="#dfe3e8"/><circle cx="19" cy="16" r="2" fill="#c9675c"/><circle cx="25" cy="16" r="2" fill="#d4a94a"/><circle cx="31" cy="16" r="2" fill="#5fa57a"/>
+    <rect x="19" y="27" width="24" height="12" rx="4" fill="#2f6b7a"/>${cpT(31, 35.6, 'AI', { s: 7, c: '#fff', w: 800 })}
+    <rect x="48" y="28" width="52" height="4" rx="2" fill="#c8cdd3"/><rect x="48" y="35" width="36" height="4" rx="2" fill="#c8cdd3"/>
+    <rect x="19" y="46" width="62" height="4" rx="2" fill="#c8cdd3" class="cpa-ln"/><rect class="cpa-cur" x="84" y="45" width="2" height="6" fill="#2f6b7a"/>
+    <path d="M52 72 L48 86 H72 L68 72 Z" fill="#2d2f34"/><rect x="38" y="86" width="44" height="4" rx="2" fill="#2d2f34"/></svg>`;
+  const tk = el.querySelector('#tk');
+  tk.insertAdjacentHTML('afterend', `<svg class="cpa-hand" viewBox="0 0 60 80" aria-hidden="true"><rect x="22" y="0" width="16" height="30" rx="6" fill="#e3b48f"/><path d="M14 30 H46 Q50 30 50 34 V44 H10 V34 Q10 30 14 30 Z" fill="#6e4a36"/><rect x="8" y="44" width="44" height="10" rx="2" fill="#3b3f46"/><rect x="10" y="54" width="40" height="4" fill="var(--sc,#2f6b47)"/></svg>`);
+  const hand = el.querySelector('.cpa-hand');
+  if (typeof MutationObserver === 'function') new MutationObserver(() => {
+    const m = tk.querySelector('.cq-mark'); if (!m || m.dataset.cp) return; m.dataset.cp = 1;
+    hand.style.setProperty('--sc', m.style.getPropertyValue('--sc')); hand.classList.remove('go'); void hand.getBoundingClientRect(); hand.classList.add('go');
+  }).observe(tk, { childList: true });
+}
+
+// ---- 사건 4-1. 나의 하루 시계: 창밖 하늘이 아침에서 밤으로 바뀌고, 꺼 둘 때 켜 둔 휴대폰은 빛나요 ----
+function cpDayScene(el) {
+  const box = el.querySelector('.cy-clockbox'); if (!box || !cpOn()) return;
+  box.insertAdjacentHTML('afterbegin', `<svg class="cpd-room" viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+      <linearGradient id="cpdw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e1d4"/><stop offset="1" stop-color="#d8ccbb"/></linearGradient></defs>
+    <rect width="200" height="110" fill="url(#cpdw)"/><rect x="26" y="12" width="84" height="58" rx="2" fill="#8a7a68"/><rect class="cpd-sky" x="30" y="16" width="76" height="50"/>
+    <circle class="cpd-sun" cx="52" cy="40" r="7" fill="#fff1b8"/><circle class="cpd-moon" cx="86" cy="30" r="5" fill="#eeeacb"/><path d="M68 16 V66 M30 41 H106" stroke="#8a7a68" stroke-width="2.4"/>
+    <path d="M0 84 H200 V110 H0 Z" fill="#8a6a4e"/><path d="M0 84 H200" stroke="#a5845f" stroke-width="1.5"/>
+    <g transform="translate(150 84)"><rect x="-12" y="-5" width="24" height="4" rx="1" fill="#2d2f34"/><rect class="cpd-scr" x="-10" y="-4.4" width="20" height="2.8" rx=".6" fill="#3a3f48"/><ellipse class="cpd-glow" cx="0" cy="-8" rx="22" ry="12" fill="#bcd9ff" opacity="0"/></g>
+    <g transform="translate(132 84)"><path d="M-6 0 L-3 -26 L3 -26 L6 0 Z" fill="#3b3f46"/><path d="M-3 -26 L-14 -20 L-9 -14 Z" fill="#46494f"/></g>
+    <rect class="cpd-dark" width="200" height="110" fill="#0d1424" opacity="0" pointer-events="none"/></svg>`);
+  const glow = () => { const on = [...el.querySelectorAll('.cy-tile.on')].length; box.classList.toggle('cpd-lit', on > 3); };
+  glow();
+  if (typeof MutationObserver === 'function') new MutationObserver(glow).observe(el.querySelector('.cy-tiles'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+}

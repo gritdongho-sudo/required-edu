@@ -174,7 +174,9 @@ function cyCopy(el, done, ctx) {
       <div class="cy-shelf">${cards.map(c => `<button class="cy-mat m-${c.s}" data-i="${c.i}"><i aria-hidden="true"></i><span>${esc(c.t)}</span></button>`).join('')}</div>
       <div class="cp-pick" id="pk" hidden></div>
     </div>`, `<span class="gb-count" id="ct">0 / 3칸</span>`);
+  if (typeof cpPickOut === 'function') cpPickOut(F, el);
   const pk = el.querySelector('#pk');
+  if (typeof cpCopyScene === 'function') cpCopyScene(el);
   F.say('누구나 보는 영상 채널에 올릴 영상이에요. 써도 되는 재료를 눌러 칸을 채워요');
   el.querySelectorAll('.cy-mat').forEach(b => b.onclick = () => {
     const c = cards[+b.dataset.i], slot = el.querySelector(`.cy-slot[data-s="${c.s}"]`);
@@ -238,12 +240,14 @@ function cyDay(el, done, ctx) {
       <div class="cy-tiles">${B.map((b, i) => `<button class="cy-tile on" data-i="${i}"><b>${i + 1}</b><span>${esc(b.t)}</span><em>휴대폰 켜짐</em></button>`).join('')}</div>
       <div class="cp-pick" id="pk" hidden></div>
     </div>`, '<span class="cy-key"><i class="on"></i>켜짐 <i></i>꺼 둠</span>');
+  if (typeof cpPickOut === 'function') cpPickOut(F, el);
   const pk = el.querySelector('#pk');
   const paint = i => {
     const t = el.querySelector(`.cy-tile[data-i="${i}"]`), o = off.has(i);
     t.classList.toggle('on', !o); t.querySelector('em').textContent = o ? '휴대폰 꺼 둠' : '휴대폰 켜짐';
     el.querySelector('#sc' + i).classList.toggle('off', o);
   };
+  if (typeof cpDayScene === 'function') cpDayScene(el);
   F.say('지금은 하루 내내 휴대폰이 켜져 있어요. 꺼 두면 좋을 때를 눌러 바꾼 뒤 하루를 돌려요');
   el.querySelectorAll('.cy-tile').forEach(t => t.onclick = () => {
     if (ran) return; const i = +t.dataset.i;
@@ -552,6 +556,7 @@ function cyLock(el, done, ctx) {
         <ol class="cq-log" id="lg"><li class="cq-wait">설정을 바꾼 뒤 <b>공격 시뮬레이션</b>을 눌러요. 공격 ${AT.length}개가 차례로 들어와요.</li></ol></div>
       <div class="cp-pick" id="pk" hidden></div>
     </div>`, '<span class="el-chip">설정 점검</span>');
+  if (typeof cpPickOut === 'function') cpPickOut(F, el);
   const pk = el.querySelector('#pk');
   const paint = r => {
     const b = el.querySelector(`.cq-row[data-id="${r.id}"]`), v = s[r.id] ? r.good : r.bad;
@@ -672,6 +677,7 @@ function cyFake(el, done, ctx) {
         { t: '싫어하는 후보니까 사실이든 아니든 퍼뜨려요', why: '사실인지 모르는 영상을 퍼뜨리면 나도 가짜 뉴스를 돕게 돼요' },
       ] },
   ];
+  if (typeof cpOn === 'function' && cpOn() && typeof cpFakeMedia === 'function') ALL.forEach(c => { const m = cpFakeMedia(c.id); if (m) c.media = m; });
   const C = shuffle(pickLv(ALL));
   const T = [{ id: 'look', n: '화면 살피기' }, { id: 'acct', n: '계정·날짜 보기' }, { id: 'src', n: '공식 출처 찾기' }];
   const N = C.length; let i = 0, score = 0, seen = new Set(), lock = true; const wrong = [];
@@ -682,6 +688,7 @@ function cyFake(el, done, ctx) {
         <ul class="cq-clues" id="cl" aria-live="polite"></ul></div>
       <div class="cp-pick" id="pk" hidden></div>
     </div>`, elDots(N));
+  if (typeof cpPickOut === 'function') cpPickOut(F, el);
   const pk = el.querySelector('#pk'), sh = el.querySelector('#sh'), cl = el.querySelector('#cl'), tools = [...el.querySelectorAll('.cq-tool')];
   let jb = null;
   const show = () => {
@@ -755,6 +762,7 @@ function cyAiLab(el, done, ctx) {
       <div class="cq-stamps">${ST.map((s, k) => `<button class="cq-stamp" data-s="${s.id}" style="--sc:${s.c}" disabled><span class="cq-sink">${s.n}</span>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>
     </div>`);
   const A = arcade(F, { lives: 3 });
+  if (typeof cpAiDesk === 'function') cpAiDesk(el);
   const tk = el.querySelector('#tk'), pads = [...el.querySelectorAll('.cq-stamp')];
   const show = () => {
     const it = items[i]; lock = false; pads.forEach(b => b.disabled = false);
