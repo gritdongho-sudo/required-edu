@@ -521,13 +521,13 @@ function elBoothFrame(el, inner, left, people) {
   if (typeof MutationObserver === 'function') new MutationObserver(sync).observe(F.st, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-step', 'disabled'] });
   PV.loop(svg, t => {
     const dt = Math.min(.05, t - last); last = t; curT = t;
-    let ppl = '', fx = ''; const bubs = [];
+    let ppl = '', fx = ''; const bubs = [], pl = [];
     const hidden = me && inBooth && Math.abs(me.x - 214) < 4;
     $('.elp-booths').innerHTML = `<g data-elz="booth" style="cursor:pointer">${elBooth(214, 204, .96, { feet: hidden })}${elBooth(270, 204, .96)}</g>`;
     people.forEach(p => {
       const b = P.querySelector(`.ps-p[data-id="${p.id}"]`); if (!b) return;
       const a = A[p.id]; a.pose = poseOf(p); const caught = b.classList.contains('caught'), fine = b.classList.contains('fine');
-      ppl += `<g data-elb="${p.id}" style="cursor:pointer">${PV.drawActor(a, t)}${prop(p, a, t)}<rect x="${elF(a.x - 22)}" y="${elF(a.y - 180 * a.s)}" width="44" height="${elF(180 * a.s)}" fill="#fff" opacity="0"/></g>`;
+      pl.push([a.y, `<g data-elb="${p.id}" style="cursor:pointer">${PV.drawActor(a, t)}${prop(p, a, t)}<rect x="${elF(a.x - 22)}" y="${elF(a.y - 180 * a.s)}" width="44" height="${elF(180 * a.s)}" fill="#fff" opacity="0"/></g>`]);
       const txt = b.getAttribute('aria-label') || '';
       if (caught) fx += `<g><ellipse cx="${elF(a.x)}" cy="${elF(a.y - 90 * a.s)}" rx="${elF(30 * a.s + 6)}" ry="${elF(100 * a.s + 6)}" fill="none" stroke="#b3362a" stroke-width="1.8"/>${elTag(a.x, a.y + 2, (b.querySelector('.tag') || {}).textContent || '', { s: 7, c: '#b3362a' })}</g>`;
       else if (fine) fx += elTag(a.x, a.y + 2, '괜찮아요', { s: 7, c: '#2f6b47' });
@@ -535,7 +535,7 @@ function elBoothFrame(el, inner, left, people) {
     });
     bubs.sort((p, q) => p.x - q.x).forEach((b, k, L) => { for (let j = 0; j < k; j++) { const o = L[j]; if (Math.abs(o.x - b.x) < (o.w + b.w) / 2 + 2 && Math.abs(o.y - b.y) < 17) b.y = o.y - 18; } fx += elTag(b.x, b.y, b.txt, { s: 6.6, tx: b.x, ty: b.ty }); });
     if (me) PV.stepActor(me, dt);
-    $('.elp-ppl').innerHTML = ppl;
+    $('.elp-ppl').innerHTML = pl.sort((p, q) => p[0] - q[0]).map(v => v[1]).join('');
     $('.elp-me').innerHTML = me && !hidden ? PV.drawActor(me, t) + (step === 2 ? `<rect x="${elF(me.x + 8)}" y="${elF(me.y - 104 * me.s)}" width="10" height="6" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/>` : '') : '';
     if (me && step >= 0 && step < 3) { const Z = [[126, 150, '명부'], [214, 92, '기표소'], [350, 150, '투표함']][step]; fx += `<g opacity="${elF(.6 + Math.sin(t * 4) * .4)}"><path d="M${Z[0] - 6} ${Z[1] - 16} l6 8 l6 -8" fill="#2f6b47"/></g>`; }
     if (got) { const q = Math.min(1, (t - got) / .6); fx += `<g transform="translate(350 ${elF(156 + q * 14)})" opacity="${elF(1 - q)}"><rect x="-6" y="-4" width="12" height="7" fill="#fbf8f0" stroke="#c9c2b4" stroke-width=".5"/></g>` + (q >= 1 ? elTag(336, 112, '투표 완료', { s: 7.4, c: '#2f6b47' }) : ''); }
