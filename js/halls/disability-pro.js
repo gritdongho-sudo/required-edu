@@ -610,7 +610,7 @@ function dsOrderFrame(el, inner, left) {
 function dsDcScene() {
   let svg = null, LP = null, S = null, last = 0;
   const g = 'dsd';
-  const stage = (ramp) => `<rect x="232" y="128" width="168" height="10" fill="#b89672"/><rect x="232" y="138" width="168" height="62" fill="#8a6a4e"/><rect x="246" y="60" width="140" height="22" rx="2" fill="#4f7f76"/>${dsT(316, 75, '축제 무대', { s: 9, c: '#fff', w: 800 })}<path d="M250 82 V128 M382 82 V128" stroke="#6d737b" stroke-width="2"/>
+  const stage = (ramp) => `<rect x="232" y="128" width="168" height="10" fill="#b89672"/><rect x="232" y="138" width="168" height="62" fill="#8a6a4e"/><rect x="276" y="50" width="112" height="22" rx="2" fill="#4f7f76"/>${dsT(332, 65, '축제 무대', { s: 9, c: '#fff', w: 800 })}<path d="M282 72 V128 M382 72 V128" stroke="#6d737b" stroke-width="2"/>
     ${ramp ? `<path d="M232 138 L150 200 H232 Z" fill="#aeb3b8"/><path d="M232 138 L150 200" stroke="#d9b24a" stroke-width="2.4"/>` : `<path d="M204 200 V186 H213 V172 H222 V158 H232 V200 Z" fill="#b5a28a"/><path d="M204 186 H213 M213 172 H222 M222 158 H232" stroke="#e2d6c4" stroke-width="2"/>`}`;
   const BG = {
     stage: () => dsFest(g, { gy: 200, bx: 20, bw: 200 }),
