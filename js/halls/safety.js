@@ -1218,14 +1218,14 @@ function safetyAlarmPro(el, done, ctx) {
     { id: 'push', n: '앞사람 밀며 먼저 나가기', ok: false },
   ];
   let got = 0, score = 0, phase = 1; const wrong = [], miss = new Set();
-  const S = { smoke: .15, alarm: 0, shout: 0, teacher: -1, me: 'idle', meX: 206, walk: 0, look: 0, kidsUp: 0 };
-  const kidAt = [[.24, .36], [.5, .36], [.76, .36]];
+  const S = { smoke: .15, alarm: 0, shout: 0, teacher: -1, me: 'idle', meX: 236, walk: 0, look: 0, kidsUp: 0 };
+  const kidAt = [[.2, .46], [.5, .46], [.8, .46]];
   const F = sfpFrame(el, `<defs>${PV.smokeDefs()}<radialGradient id="sfa-glow"><stop offset="0" stop-color="#ff5a45" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a45" stop-opacity="0"/></radialGradient></defs>
     <g class="pv-world">${PV.room({ boardText: '과학' })}
       <g class="sfa-bell"><path d="M80 104 L92 101 V117 L80 120 Z" fill="#b8322b"/><circle cx="86" cy="110.5" r="3.6" fill="#e9e3da"/><circle class="sfa-lamp" cx="86" cy="96" r="3" fill="#ff8a6b"/><circle class="sfa-halo" cx="86" cy="100" r="40" fill="url(#sfa-glow)" opacity="0"/></g>
       ${kidAt.map(([u, d]) => PV.desk(u, d)).join('')}
       <g class="sfa-kids"></g>
-      ${PV.desk(.5, .74)}
+      ${PV.desk(.26, .1)}
       <g class="sfa-bag"><path d="M-14 0 C-15 -16 -12 -24 0 -25 C12 -24 15 -16 14 0 Z" fill="#3f5874"/><path d="M-9 -12 h18 v9 h-18 z" fill="#33495f"/><path d="M-6 -25 C-6 -31 6 -31 6 -25" fill="none" stroke="#2c3e52" stroke-width="2.4"/></g>
       <g class="sfa-who"></g><g class="sfa-tea"></g>
       ${PV.smoke(18)}
@@ -1236,10 +1236,10 @@ function safetyAlarmPro(el, done, ctx) {
   F.svg.setAttribute('aria-label', '연기가 문 위로 들어오는 과학실. 나와 친구들, 벽의 비상벨이 보여요');
   const svg = F.svg, $ = s => svg.querySelector(s);
   // 가방은 앞 책상 위에
-  $('.sfa-bag').setAttribute('transform', `translate(${PV.floorX(.56, .74)} ${PV.floorY(.74) - 34 * PV.scaleAt(.74) - 2}) scale(${(PV.scaleAt(.74) * .9).toFixed(2)})`);
+  $('.sfa-bag').setAttribute('transform', `translate(${PV.floorX(.3, .1)} ${PV.floorY(.1) - 62 * PV.scaleAt(.1) - 3}) scale(1.1)`);
   const drawKids = t => {
     $('.sfa-kids').innerHTML = kidAt.map(([u, d], i) => {
-      const x = PV.floorX(u, d) + 14 * PV.scaleAt(d), y = PV.floorY(d) + 4, s = PV.scaleAt(d) * .62;
+      const x = PV.floorX(u, d) + 24 * PV.scaleAt(d), y = PV.floorY(d) + 4, s = PV.scaleAt(d) * .8;
       const up = S.kidsUp > i * .3;
       const pose = up ? (S.me === 'crouch' ? PV.walkPose(t * 7 + i, true) : 'idle') : 'sit';
       return PV.person(pose, Object.assign({ x: up ? x - 24 * s : x, y, scale: s, flip: true }, SFP.kids[i]));
@@ -1251,13 +1251,13 @@ function safetyAlarmPro(el, done, ctx) {
     else if (S.me === 'shout') pose = 'shout';
     else if (S.me === 'reach') pose = { hip: [0, -84], tilt: 4, head: -14, nf: [6, -4], ff: [-6, -4], nh: [-64, -120], fh: [-4, -78] };
     const flip = S.me === 'reach' || S.look || (S.me === 'crouch' && S.walk);
-    $('.sfa-who').innerHTML = PV.person(pose, Object.assign({ x: S.meX, y: 240, scale: .74, flip: S.me === 'reach' ? false : flip }, SFP.me));
+    $('.sfa-who').innerHTML = PV.person(pose, Object.assign({ x: S.meX, y: 244, scale: .8, flip: S.me === 'reach' ? false : flip }, SFP.me));
   };
   const drawTea = t => {
     if (S.teacher < 0) { $('.sfa-tea').innerHTML = ''; return; }
     const k = Math.min(1, S.teacher), x = PV.lerp(440, 336, PV.ease(k));
     const pose = k < 1 ? PV.walkPose(t * 7) : 'point';
-    $('.sfa-tea').innerHTML = PV.person(pose, Object.assign({ x, y: 238, scale: .78, flip: true }, SFP.teacher));
+    $('.sfa-tea').innerHTML = PV.person(pose, Object.assign({ x, y: 242, scale: .84, flip: true }, SFP.teacher));
   };
   let last = 0;
   PV.loop(svg, t => {
@@ -1265,7 +1265,7 @@ function safetyAlarmPro(el, done, ctx) {
     if (phase < 3) S.smoke = Math.min(phase === 1 ? .55 : .75, S.smoke + dt * .02);
     PV.smokeTo(svg, S.smoke * 110, t);
     if (S.alarm) { const f = (Math.sin(t * 9) + 1) / 2; $('.sfa-red').setAttribute('opacity', (f * .12).toFixed(3)); $('.sfa-halo').setAttribute('opacity', f.toFixed(2)); $('.sfa-lamp').setAttribute('fill', f > .5 ? '#ff3b2f' : '#ff9a7e'); }
-    if (S.shout > 0) { S.shout = Math.max(0, S.shout - dt * .6); $('.sfa-shout').setAttribute('opacity', Math.min(1, S.shout * 2).toFixed(2)); $('.sfa-shout').setAttribute('transform', `translate(${S.meX - 206} 0)`); }
+    if (S.shout > 0) { S.shout = Math.max(0, S.shout - dt * .6); $('.sfa-shout').setAttribute('opacity', Math.min(1, S.shout * 2).toFixed(2)); $('.sfa-shout').setAttribute('transform', `translate(${S.meX - 206} -6)`); }
     if (S.teacher >= 0 && S.teacher < 1) S.teacher = Math.min(1, S.teacher + dt * .7);
     if (S.me === 'crouch' && S.walk) S.meX = Math.max(60, S.meX - dt * 26);
     drawKids(t); drawMe(t); drawTea(t);
@@ -1353,22 +1353,22 @@ function safetyQuakePro(el, done, ctx) {
   const gone = names[2];
   const home = lv() === 'h';
   let score = 0, max = 0, phase = 1, r = null; const wrong = [], miss = new Set();
-  const S = { amp: 3.2, me: 'idle', meX: 212, goX: 212, kids: 'idle', fall: 0, crack: 0, out: 0 };
-  const kidAt = [[.22, .4], [.5, .4], [.78, .4]];
+  const S = { amp: 3.2, me: 'idle', meX: 150, goX: 150, kids: 'idle', fall: 0, crack: 0, out: 0 };
+  const kidAt = [[.2, .5], [.5, .5], [.8, .5]];
   const F = sfpFrame(el, `<defs>${PV.smokeDefs()}</defs><g class="pv-world">${PV.room({ boardText: '지진 대피 훈련' })}
       <g class="sfq-crack" opacity="0"><path d="M352 86 l-10 14 l6 8 l-12 16 M352 86 l8 18 l-4 12 M344 100 l-14 -4" stroke="#fdfdfd" stroke-width="1.2" fill="none"/></g>
       <g class="sfq-books"><rect x="276" y="102" width="8" height="10" fill="#a9483d"/><rect x="286" y="104" width="12" height="8" fill="#4f6f95"/></g>
       <g class="sfq-kids"></g><g class="sfq-me"></g>
-      <g class="sfq-fd">${PV.desk(.53, .78)}</g>
+      <g class="sfq-fd">${PV.desk(.62, .1)}</g>
     </g>`, '<span class="el-chip" id="tm">흔들림</span>');
   F.svg.setAttribute('aria-label', '흔들리는 교실. 천장 전등이 흔들리고 사물함 위 책이 떨어져요');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.querySelector('.pv-cabtop') && svg.querySelectorAll('.pv-cab rect:nth-last-child(-n+2)').forEach(x => x.remove());
   const drawKids = t => {
     $('.sfq-kids').innerHTML = kidAt.map(([u, d], i) => {
-      const x = PV.floorX(u, d), y = PV.floorY(d) + 2, s = PV.scaleAt(d) * .62;
+      const x = PV.floorX(u, d), y = PV.floorY(d) + 2, s = PV.scaleAt(d) * .8;
       let pose = S.kids, px = x + 8 * s;
-      if (S.kids === 'duck') { pose = 'duck'; px = x + 14 * s; }
+      if (S.kids === 'duck') { pose = 'duck'; px = x - 6 * s; }
       if (S.out) { pose = PV.walkPose(t * 7 + i); px = x - S.out * (120 + i * 30); }
       const fig = PV.person(pose, Object.assign({ x: px, y, scale: s, flip: S.kids !== 'duck' || S.out }, SFP.kids[i]));
       return (S.kids === 'duck' && !S.out) ? fig + PV.desk(u, d) : PV.desk(u, d) + fig;
@@ -1380,8 +1380,8 @@ function safetyQuakePro(el, done, ctx) {
     if (moving) pose = PV.walkPose(t * 10);
     const flip = S.goX < S.meX || S.out;
     if (S.out) pose = PV.walkPose(t * 8);
-    const x = S.me === 'duck' && !S.out ? PV.floorX(.53, .78) + 10 : S.meX - S.out * 180;
-    $('.sfq-me').innerHTML = PV.person(pose, Object.assign({ x, y: 246, scale: .7, flip: S.me === 'duck' && !S.out ? false : flip }, SFP.me));
+    const x = S.me === 'duck' && !S.out ? PV.floorX(.62, .1) - 8 : S.meX - S.out * 180;
+    $('.sfq-me').innerHTML = PV.person(pose, Object.assign({ x, y: S.me === 'duck' && !S.out ? PV.floorY(.1) - 2 : 246, scale: .8, flip: S.me === 'duck' && !S.out ? false : flip }, SFP.me));
     // 책상 아래에 들어가면 앞 책상이 사람 위에 그려져요
     const fd = $('.sfq-fd'); if (S.me === 'duck' && !S.out && fd.nextSibling !== null) svg.querySelector('.pv-world').appendChild(fd);
   };
@@ -1403,9 +1403,9 @@ function safetyQuakePro(el, done, ctx) {
     const s = spots.find(x => x.id === b.dataset.k); buzz(s.ok);
     if (!s.ok) {
       b.classList.add('miss'); b.disabled = true; if (!miss.has('cover')) { miss.add('cover'); wrong.push(s.id); } F.say(s.why, false);
-      if (s.id === 'win') { S.goX = 320; later(el, 900, () => { S.crack = 1; S.goX = 212; }); }
-      if (s.id === 'door') { S.goX = 90; later(el, 1100, () => { S.goX = 212; }); }
-      if (s.id === 'shelf') { S.goX = 282; later(el, 1100, () => { S.goX = 212; }); }
+      if (s.id === 'win') { S.goX = 320; later(el, 900, () => { S.crack = 1; S.goX = 150; }); }
+      if (s.id === 'door') { S.goX = 70; later(el, 1100, () => { S.goX = 150; }); }
+      if (s.id === 'shelf') { S.goX = 262; later(el, 1100, () => { S.goX = 150; }); }
       return;
     }
     b.classList.add('right'); max++; if (!miss.has('cover')) score++;
@@ -1532,7 +1532,7 @@ function sqBagPro(el, done, ctx, items, ess, cap) {
       <circle cx="300" cy="${(22 + spring + 8).toFixed(1)}" r="9" fill="#f2efe8" stroke="#8a8780" stroke-width="1.4"/>
       <path d="M300 ${(22 + spring + 8).toFixed(1)} l${(Math.sin(ang * Math.PI / 180) * 7).toFixed(1)} ${(-Math.cos(ang * Math.PI / 180) * 7).toFixed(1)}" stroke="${over ? '#c0392b' : '#2b2f36'}" stroke-width="1.6" stroke-linecap="round"/>
       <path d="M300 ${(22 + spring + 17).toFixed(1)} v6" stroke="#6f6c66" stroke-width="2"/>`;
-    const w = 40 + k * 14, h = 78 + k * 12, y0 = top + 6, sag = k * 10;
+    const w = 62 + k * 18, h = 64 + k * 10, y0 = top + 6, sag = k * 9;
     const peek = inBag.slice(-4).map((id, i) => PV.obj(id, 300 - 18 + i * 12, y0 + 14 - i % 2 * 3, .42)).join('');
     $('.sqb-bag').innerHTML = `<path d="M288 ${y0} C288 ${y0 - 12} 312 ${y0 - 12} 312 ${y0}" fill="none" stroke="#6b3020" stroke-width="3.4"/>
       <g clip-path="inset(0)">${peek}</g>

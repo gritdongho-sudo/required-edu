@@ -53,7 +53,7 @@ const PV = (() => {
     reach: { hip: [0, -84], tilt: 6, head: -8, nf: [10, -4], ff: [-6, -4], nh: [46, -128], fh: [-2, -80] },
     phone: { hip: [0, -84], tilt: 4, head: 12, nf: [6, -4], ff: [-6, -4], nh: [12, -134], fh: [-4, -80], item: 'phone' },
     crouch: { hip: [-2, -62], tilt: 44, head: -34, nf: [24, -4], ff: [-18, -4], nh: 'mouth', fh: [40, -64], cloth: true },
-    duck: { hip: [-14, -46], tilt: 56, head: 22, nf: [-36, -3], ff: [-40, -3], nh: 'back', fh: [42, -30], kneel: true },
+    duck: { hip: [-6, -38], tilt: 64, head: 46, nf: [-28, -3], ff: [-32, -3], nh: 'back', fh: [30, -14], kneel: true },
     sit: { hip: [0, -48], tilt: 6, head: 2, nf: [40, -4], ff: [36, -4], nh: [34, -76], fh: [30, -78], chair: true },
     bend: { hip: [-6, -80], tilt: 58, head: -20, nf: [10, -4], ff: [-10, -4], nh: [40, -24], fh: [30, -30] },
     carry: { hip: [0, -84], tilt: 8, head: -2, nf: [10, -4], ff: [-6, -4], nh: [18, -96], fh: [14, -98] },
@@ -154,7 +154,7 @@ const PV = (() => {
   const floorX = (u, d) => lerp(lerp(0, RM.bx0, d), lerp(RM.W, RM.bx1, d), u);
   const scaleAt = d => lerp(1, (RM.bx1 - RM.bx0) / RM.W, d);
   function desk(u, d, o = {}) {
-    const x = floorX(u, d), y = floorY(d), s = scaleAt(d), w = 62 * s, dp = 18 * s, h = 34 * s;
+    const x = floorX(u, d), y = floorY(d), s = scaleAt(d), w = 96 * s, dp = 30 * s, h = 62 * s;
     const top = o.top || '#c9a77c', leg = '#7d848d';
     const k = (x - 200) / 200 * 6 * s;
     return `<g class="pv-desk">
