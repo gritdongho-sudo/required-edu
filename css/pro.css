@@ -1082,3 +1082,14 @@ body.skin-pro .dsb-pn .dq-tool small{padding:0!important;border:0!important;back
 body.skin-pro :is(.dsp-pn .dq-fmt,.dsr-pn .d-rc)[aria-pressed="true"]:not(.right):not(.miss){border-color:#2d333b!important;background:#2d333b!important;color:#fff!important}
 body.skin-pro .dsb-pn .dq-tool{justify-items:center}
 body.skin-pro .dsbo-pn .dq-rrow b{padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:#f6f4f0;box-shadow:none}
+/* 우리 학교 선거날(선거관) 새 디자인 */
+body.skin-pro .gp-pn.els-pn{display:grid;gap:8px;padding:12px}
+body.skin-pro .els-pn .stb-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;border:0;background:none}
+body.skin-pro .els-pn .stb-pad{position:relative;display:grid;justify-items:center;gap:2px;min-height:52px;margin:0;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:none;transform:none;font:inherit;color:#1b1d22;cursor:pointer;animation:none}
+body.skin-pro .els-pn .stb-pad:hover:not(:disabled){background:#f6f4f0}
+body.skin-pro .els-pn .stb-pad .stb-ink{padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;font-family:inherit!important;font-size:15px;font-weight:800;color:var(--sc)}
+body.skin-pro .els-pn .stb-pad small{font-size:11px;font-weight:600;color:#6b7280}
+body.skin-pro .els-pn .stb-pad kbd{position:absolute;top:4px;right:6px;font-size:10px;color:#9aa0a8;border:0;background:none;padding:0}
+body.skin-pro .els-pn .stb-pad:disabled{cursor:default;opacity:.7}
+body.skin-pro .els-pn .stb-pad[data-p="bo"]{--sc:#b5683c}body.skin-pro .els-pn .stb-pad[data-p="pe"]{--sc:#3f7391}body.skin-pro .els-pn .stb-pad[data-p="jk"]{--sc:#4f8060}body.skin-pro .els-pn .stb-pad[data-p="bi"]{--sc:#6d5f8e}
+@media (max-width:420px){body.skin-pro .els-pn .stb-pad small{display:none}body.skin-pro .els-pn .stb-pad{min-height:44px}}

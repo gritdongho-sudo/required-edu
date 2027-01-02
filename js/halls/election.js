@@ -641,15 +641,16 @@ function electionStamp(el, done, ctx) {
   ]));
   const SEC = byLv({ e: 9, m: 7, h: 6 });
   let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set();
-  const F = elFrame(el, `<div class="el-fit stb">
+  const STB = `<div class="el-fit stb">
       <div class="stb-belt"><div class="stb-track" aria-hidden="true"></div><div class="stb-card" id="sc" aria-live="polite"></div><p class="stb-ix" id="ix"></p></div>
       <div class="stb-pads">${PR.map((p, k) => `<button class="stb-pad" data-p="${p.id}" style="--sc:${p.c}" disabled><span class="stb-ink">${p.n}</span><small>${p.t}</small>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>
-    </div>`);
+    </div>`;
+  const F = typeof elOn === 'function' && elOn() ? elStampFrame(el, STB) : elFrame(el, STB);
   const A = arcade(F, { lives: 3 });
   const sc = el.querySelector('#sc'), pads = [...el.querySelectorAll('.stb-pad')];
   const show = () => {
     const it = items[i]; lock = false; pads.forEach(b => b.disabled = false);
-    sc.className = 'stb-card in'; sc.innerHTML = `<p>${esc(byLv(it.t))}</p>`;
+    sc.className = 'stb-card in'; sc.dataset.ic = it.ic; sc.innerHTML = `<p>${esc(byLv(it.t))}</p>`;
     el.querySelector('#ix').textContent = `${i + 1} / ${items.length}`;
     F.say('이 장면이 지키는 선거 원칙 도장을 찍어요');
     A.timer(Math.max(3.5, SEC - i * .12), () => hit(null));
