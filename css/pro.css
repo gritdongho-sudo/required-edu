@@ -1270,3 +1270,6 @@ body.skin-pro .fme-pn .fq-tile i{flex:none;font-style:normal;font-size:11px;font
 body.skin-pro .fme-pn .fq-tile:hover:not(:disabled){background:#f6f4f0}
 body.skin-pro .fme-pn .fq-tile.right{border-color:#2f6b47;background:#eef6f0}body.skin-pro .fme-pn .fq-tile.right span::after{content:" ✓";color:#2f6b47}
 body.skin-pro .fme-pn .fq-tile.miss{border-color:#a33a2e;background:#fbf1ef}
+body.skin-pro .fmc-pn .fq-grid{max-width:288px}
+body.skin-pro .el-stage:has(.pv-fit) .el-left .el-chip{border:1px solid #dedad3;border-radius:6px;padding:4px 8px;background:#fff;box-shadow:none;font-size:13px;font-weight:600;color:#3a3f46}
+body.skin-pro .el-stage:has(.pv-fit) .el-left .el-chip b{font-weight:800}
