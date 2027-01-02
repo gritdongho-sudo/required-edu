@@ -801,3 +801,10 @@ body.skin-pro .prop-sns .kc-pts b{color:#2f6b7a;border-right-color:#d6d2ca}
 body.skin-pro .prop-sns .kc-pts li.miss b{color:#a33a2e}
 body.skin-pro .pp-snsbar{border-top-color:#e4e0d8;font-weight:600;color:#6b6f76}
 body.skin-pro .pp-snsbar span::before,body.skin-pro .pp-snsbar span+span::before,body.skin-pro .pp-snsbar span+span+span::before{color:#6b6f76}
+/* 학교폭력 예방관 새 그림 */
+@media (max-width:620px){body.skin-pro .el-fit.hu.vp-hu .hu-cv{width:100%}body.skin-pro .el-fit.hu.vp-hu .hu-pic{overflow:hidden}}
+body.skin-pro .vph-wh{animation:vpWh 2.4s ease-in-out infinite;transform-origin:91px 100px}
+body.skin-pro .vph-toast{animation:vpToast 3.2s ease-in-out infinite}
+@keyframes vpWh{0%,100%{opacity:.35;transform:scale(.94)}40%,70%{opacity:1;transform:scale(1)}}
+@keyframes vpToast{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){body.skin-pro .vph-wh,body.skin-pro .vph-toast{animation:none}}

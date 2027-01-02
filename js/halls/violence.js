@@ -450,7 +450,7 @@ function violenceHunt(el, done, ctx) {
     kick: { n: '사이버 따돌림', t: '단톡방에서 일부러 내보내거나 혼자 빼놓는 것도 사이버 따돌림이에요.' },
     alone: { n: '따돌림', t: '모둠에서 한 사람만 이름을 지우고 빼는 것은 따돌림이에요.' },
   };
-  hunt(el, done, ctx, {
+  hunt(el, done, ctx, Object.assign({
     scene, targets: T, noteTitle: '흔적 노트',
     spots: [
       { id: 'scribble', x: 64, y: 63, w: 17, h: 12, label: '지호 책상 위 글씨' },
@@ -466,7 +466,7 @@ function violenceHunt(el, done, ctx) {
     title: '교실 돋보기: 괴롭힘 흔적 찾기',
     intro: { e: '3월 둘째 주 점심시간, 지호 자리 둘레에 괴롭힘 흔적 5곳이 있어요. 시간 안에 찾아 눌러요. 엉뚱한 곳을 누르면 기회가 줄어요.', m: '3월 둘째 주 점심시간 교실이에요. 지호가 겪고 있는 괴롭힘의 흔적 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
     say: '괴롭힘의 흔적을 찾아 눌러요', sec: { e: 100, m: 80, h: 65 }, next: '다음 라운드로',
-  });
+  }, typeof vpOn === 'function' && vpOn() ? Object.assign({ cls: 'vp-hu' }, vpHuntRound()) : {}));
 }
 
 // ---- 신고 연습 뒤에 덧붙인 상황 카드 ----
