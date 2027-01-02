@@ -46,7 +46,7 @@ const HERO = (() => {
       <text class="cap1" x="200" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#f1eee8" font-family="Pretendard, system-ui, sans-serif">연기는 천장부터 차올라요</text>
     </svg>`;
     mount(cover, { svg, title: '연기 아래로, 낮게 비상구까지', sub: '연기와 뜨거운 공기는 위부터 차요. 젖은 천으로 입을 막고 자세를 낮춰 벽을 짚고 나가요', period: 9, still: .7, tick(s, k) {
-      const depth = lerp(20, 74, ease(clamp(k / .7)));
+      const depth = lerp(18, 54, ease(clamp(k / .7)));
       $(s, '.layer').setAttribute('height', depth + 10);
       s.querySelectorAll('.pf').forEach(p => { const i = +p.dataset.i; p.setAttribute('cy', depth - 6 + Math.sin(k * 12 + i) * 5); p.setAttribute('cx', ((20 + i * 28 + k * 60) % 420) - 10); });
       const x = lerp(96, 300, ease(clamp((k - .12) / .8)));
