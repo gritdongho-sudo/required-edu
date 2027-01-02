@@ -41,7 +41,7 @@ const HERO = (() => {
         <path d="M6 122 C2 116 4 108 12 106 C20 104 26 110 24 118 C23 122 18 124 14 123 Z" fill="#d7a888"/>
         <path d="M8 110 C9 104 16 102 22 106 C20 106 16 106 12 110 Z" fill="#2a2420"/>
         <path d="M16 116 L26 117 L25 122 L16 121 Z" fill="#e8e5df"/><path d="M14 124 C20 124 24 120 26 118" stroke="#3f4a5c" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <path d="M-2 128 C-8 124 -10 116 -8 108" stroke="#3f4a5c" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+        <path d="M0 128 C4 136 9 141 15 143" stroke="#35404f" stroke-width="5" stroke-linecap="round" fill="none"/></g>
       <rect class="layer" x="0" y="0" width="400" height="40" fill="url(#hs-layer)"/>${puffs}
       <text class="cap1" x="200" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#f1eee8" font-family="Pretendard, system-ui, sans-serif">연기는 천장부터 차올라요</text>
     </svg>`;
