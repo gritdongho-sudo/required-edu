@@ -569,3 +569,53 @@ function vdcScene() {
     },
   };
 }
+
+// ---- 첫 화면: 교실 벽 온도계가 한 학기 동안 내려가요 (3월 알아채기 → 7월 회복) ----
+if (typeof HERO === 'object') HERO.violence = cover => {
+  if (!cover || typeof PV !== 'object' || !HERO.mount) return;
+  const Z = [['3월 · 알아채기', '놀림과 빼기를 알아채요'], ['5월 · 멈추기', '"그만하자" 한마디'], ['6월 · 돕기', '캡처하고 117에 알려요'], ['7월 · 회복', '진짜 사과와 다시 웃는 교실']];
+  const svg = `<svg viewBox="0 14 400 225" preserveAspectRatio="xMidYMid slice" role="img" aria-label="우리 반 온도계. 교실에서 혼자 앉은 지호 곁으로 친구가 다가가고, 벽 온도계가 차례로 내려가요">
+    ${PV.room({ cab: false, board: true, boardText: '우리 반 온도계' })}${PV.desk(.62, .4)}<g class="th"></g><g class="who"></g><g class="fx"></g><g class="lab"></g></svg>`;
+  const T = [72, 58, 42, 26];
+  HERO.mount(cover, { svg, title: '우리 반 온도계, 한 학기', sub: '괴롭힘을 알아채고, 멈추고, 돕고, 관계를 되돌려요', period: 16, still: .85, tick(s, k) {
+    const zi = Math.min(3, Math.floor(k * 4)), ph = (k * 4) % 1, t = Math.round(T[zi] + (T[Math.min(3, zi + 1)] - T[zi]) * (zi < 3 ? Math.max(0, ph - .6) / .4 : 0));
+    s.querySelector('.th').innerHTML = vpThermo(112, 56, 70, t, 'vph0');
+    const dx = PV.floorX(.62, .4), dy = PV.floorY(.4), ds = PV.scaleAt(.4);
+    const jh = { x: dx + 30, y: dy - 6, s: ds * .9, flip: true };
+    const jPose = zi >= 3 ? Object.assign({}, PV.POSE.sit, { head: -4 }) : zi >= 1 && ph > .5 ? Object.assign({}, PV.POSE.sit, { head: 10 }) : Object.assign({}, PV.POSE.sit, { head: 30, tilt: 16 });
+    const mx = zi === 0 ? 150 : 200, me = { x: mx, y: 238, s: .9 };
+    const mPose = zi === 1 ? 'arms' : zi === 2 ? 'phone' : zi === 3 ? PV.reachTo('stand', me, jh.x - 20, jh.y - 90 * jh.s) : 'idle';
+    s.querySelector('.who').innerHTML = PV.person(jPose, Object.assign({ x: jh.x, y: jh.y, scale: jh.s, flip: true }, VPV.jiho)) + PV.desk(.62, .36) + PV.person(mPose, Object.assign({ x: me.x, y: me.y, scale: me.s }, VPV.me))
+      + (zi === 0 ? PV.person(PV.POSE.point, Object.assign({ x: 96, y: 196, scale: .62 }, VPV.junseo)) : '');
+    const bub = (x, y, txt, col = '#23262c') => `<g><rect x="${x - [...txt].length * 4 - 8}" y="${y - 11}" width="${[...txt].length * 8 + 16}" height="18" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/>${vpT(x, y + 2, txt, { s: 8.4, c: col, w: 700 })}</g>`;
+    let f = '';
+    if (zi === 0) f = ph > .3 ? bub(96, 76, '수군수군', '#6b5f55') : '';
+    if (zi === 1) f = bub(200, 90, '"그만하자"', '#2f6b47');
+    if (zi === 2) f = `<g transform="translate(236 118)"><rect x="-6" y="-10" width="12" height="20" rx="2" fill="#1b1d22"/><rect x="-4.8" y="-8.4" width="9.6" height="15" fill="#e3f1e6"/></g>` + (ph > .4 ? bub(260, 90, '캡처 · 117', '#2f6b47') : '');
+    if (zi === 3) f = bub(jh.x, 84, '"고마워"', '#2f6b47');
+    s.querySelector('.fx').innerHTML = f;
+    s.querySelector('.lab').innerHTML = Z.map(([n, tt], i) => { const on = i === zi; return `<g transform="translate(292 ${52 + i * 40})" opacity="${on ? 1 : .5}"><rect x="0" y="0" width="100" height="32" rx="6" fill="${on ? '#1b1d22' : '#fbfaf7'}"/>${vpT(10, 14, n, { s: 8, c: on ? '#fff' : '#23262c', w: 800, a: 'start' })}${vpT(10, 26, tt, { s: 6.2, c: on ? '#d8dbe0' : '#6b6f76', a: 'start' })}</g>`; }).join('');
+  } });
+};
+
+// ---- 스테이지 그림 ----
+function vpQuestPro(id) {
+  const wrap = (inner, label) => `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${inner}</svg>`;
+  if (id === 'q1') return wrap(vpHuntArt().art, '3월 알아채기: 교실에서 혼자 앉은 지호와 책상 위 놀림 글씨');
+  if (id === 'q2') {
+    const P = (pose, x, y, s, lk, fl) => PV.person(typeof pose === 'string' ? PV.POSE[pose] : pose, Object.assign({ x, y, scale: s, flip: fl }, lk));
+    return wrap(vpMapBg('vpq2') + P('cheer', 56, 154, .31, VPV.kids[0]) + P('wave', 78, 155, .31, VPV.kids[1], true) + P('stand', 196, 228, .42, VPV.jiho) + P('arms', 226, 229, .42, VPV.me, true) + `<g><rect x="168" y="138" width="86" height="20" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/>${vpT(211, 152, '"누구나 실수해"', { s: 8.4, c: '#2f6b47', w: 700 })}</g>`, '5월 멈추기: 체육대회 운동장, 계주 출발선에서 지호 곁에 선 나');
+  }
+  if (id === 'q3') {
+    const { x, y, w } = GP_SCR;
+    const scr = `<rect x="${x}" y="${y}" width="${w}" height="250" fill="#eef0f3"/>${vpT(x + 10, 52, '2학년 3반 단톡방', { s: 8.6, w: 800, a: 'start' })}
+      ${[['준서', '이걸로 짤 만들어 돌리자', 1], ['하은', '내일 수행평가 몇 쪽?', 0], ['나', '그만하자. 허락 없이 이러는 거 아니야', 2]].map(([n, m, k], i) => k === 2 ? `<g transform="translate(${x + w - 10} ${78 + i * 30})"><rect x="-128" y="-12" width="128" height="22" rx="8" fill="#2d333b"/>${vpT(-64, 2.4, m, { s: 6.6, c: '#fff', w: 700 })}</g>` : `<g transform="translate(${x + 10} ${78 + i * 30})"><rect x="0" y="-12" width="${[...m].length * 7 + 14}" height="22" rx="8" fill="#fff"${k ? ' stroke="#2d333b" stroke-width="1.2"' : ''}/>${vpT(7, 2.4, m, { s: 6.6, w: 600, a: 'start' })}${k ? vpT([...m].length * 7 + 8, -5, '캡처', { s: 5, c: '#2d333b', w: 800, a: 'end' }) : ''}</g>`).join('')}`;
+    return wrap(gpPhoneScene('vpq3', scr, { bg: '#eef0f3' }), '6월 돕기: 밤 단톡방에서 놀림을 캡처하고 "그만하자"를 보내요');
+  }
+  const dx = PV.floorX(.5, .34), dy = PV.floorY(.34), ds = PV.scaleAt(.34);
+  return wrap(`${PV.room({ cab: false, boardText: '7월 · 학기 말' })}<rect width="400" height="250" fill="#ffb86b" opacity=".08"/>
+    ${PV.person(PV.POSE.stand, Object.assign({ x: dx - 70, y: 232, scale: .8 }, VPV.jiho))}${PV.person(PV.reachTo('stand', { x: dx + 10, y: 236, s: .82, flip: true }, dx - 50, 150), Object.assign({ x: dx + 10, y: 236, scale: .82, flip: true }, VPV.minjae))}
+    <g transform="translate(${vpF(dx - 42)} 142) rotate(-8)"><rect x="-12" y="-9" width="24" height="18" fill="#fffdf6"/><path d="M-8 -4 h14 M-8 0 h16 M-8 4 h10" stroke="#8d8578" stroke-width=".8"/></g>
+    ${PV.person(PV.POSE.idle, Object.assign({ x: 300, y: 240, scale: .84, flip: true }, VPV.me))}${PV.person(PV.POSE.point, Object.assign({ x: 352, y: 236, scale: .8, flip: true }, VPV.teacher))}`, '7월 회복: 민재가 지호에게 사과 편지를 건네고, 선생님과 내가 곁에 있어요');
+}
+if (typeof HALLS === 'object') { const H = HALLS.find(h => h.id === 'violence'); if (H) H.questArtPro = id => vpQuestPro(id); }
