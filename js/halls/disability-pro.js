@@ -81,7 +81,7 @@ function dsTapTo(svg, P, attr, sel) {
   const hit = e => { const g = e.target.closest && e.target.closest(`[${attr}]`); return g ? g.getAttribute(attr) : null; };
   const go = v => { const b = P.querySelector(sel(v)); if (b && !b.disabled) b.click(); };
   svg.addEventListener('pointerdown', e => { down = hit(e); });
-  svg.addEventListener('click', e => { const v = hit(e) || down; window.__dbg && __dbg('tap '+v+' '+e.target.tagName); down = null; if (v) go(v); });
+  svg.addEventListener('click', e => { const v = hit(e) || down; down = null; if (v) go(v); });
   svg.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const v = hit(e); if (v) { e.preventDefault(); go(v); } });
 }
 
@@ -154,6 +154,7 @@ function dsPosterFrame(el, lines, inner, left) {
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '회의실 벽에 붙은 축제 안내문 초안. 어려운 줄을 쉬운 글로 바꾸고 읽기 쉽게 꾸며요');
   const P = gpPanel(F, `<div class="rp-sr">${inner.pp}</div>${inner.tr}`, 'dsp-pn');
+  P.addEventListener('pointerdown', e => { if (e.target.closest('.dq-card')) e.stopPropagation(); }, true);
   const me = PV.actor({ x: 344, y: 246, s: .86, flip: true, pose: 'idle', look: DSV.me });
   const doh = { x: 56, y: 246, s: .82 };
   let seen = '', last = 0;
@@ -273,6 +274,7 @@ function dsBuildFrame(el, SP, inner, left) {
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '비스듬히 내려다본 학교 축제장. 무대, 관람석, 정문 길, 방송 화면처럼 고칠 곳이 흩어져 있어요');
   const P = gpPanel(F, `<div class="rp-sr">${inner.map}</div>${inner.box}`, 'dsb-pn');
+  P.addEventListener('pointerdown', e => { if (e.target.closest('.dq-tool')) e.stopPropagation(); }, true);
   const trio = [
     PV.actor({ x: -30, y: 244, s: .52, wheel: true, pose: DS_SIT, look: DSV.seo, sp: 70 }),
     PV.actor({ x: -60, y: 246, s: .52, cane: true, pose: DS_CANE, look: DSV.doh, sp: 70 }),
