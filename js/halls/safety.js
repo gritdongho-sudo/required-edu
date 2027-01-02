@@ -679,6 +679,11 @@ function sqSmoke(el, done, ctx) {
   const A = arcade(F, { lives: 3 });
   F.left.insertAdjacentHTML('beforeend', '<span class="el-chip" id="mv">이동 0</span>');
   F.act.innerHTML = '<button class="sq-tg" id="tLow" aria-pressed="false">몸 낮추기</button><button class="sq-tg" id="tTow" aria-pressed="false">젖은 수건</button>';
+  if (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) {
+    const box = el.querySelector('.sq-smoke'); box.classList.add('pv-smk'); box.insertAdjacentHTML('afterbegin', sfpPlan(MAP));
+    el.querySelector('#me').innerHTML = sfpTop();
+    F.act.querySelectorAll('.sq-tg').forEach(b => b.classList.add('pv-op'));
+  }
   const paint = () => {
     el.querySelectorAll('.sq-cell[data-r]').forEach(b => {
       const r = +b.dataset.r, c = +b.dataset.c, s = lvAt(r, c);
@@ -757,6 +762,7 @@ function sqSmoke(el, done, ctx) {
 
 // 문 그림. rev 이면 손잡이 온도를 보여 줘요.
 function sqDoorArt(d, rev) {
+  if (typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on()) return sfpDoorArt(d, rev);
   const K = '#1f1b4d', hot = rev && d.hot;
   return `<svg viewBox="0 0 160 190" class="sq-dsvg" aria-hidden="true"><rect width="160" height="190" fill="#e2e8f0"/><rect y="172" width="160" height="18" fill="#cbd5e1"/><path d="M0 172h160" stroke="${K}" stroke-width="2.5"/>
     <rect x="30" y="16" width="100" height="156" fill="${K}"/><rect x="36" y="22" width="88" height="148" fill="${d.fire ? '#94a3b8' : '#c08457'}" stroke="${K}" stroke-width="2.5"/>
@@ -785,9 +791,11 @@ function sqDoor(el, done, ctx) {
       <div class="sq-therm" id="th" hidden><i></i><b></b></div></div><div class="sq-dbtn" id="db"></div></div>`, '');
   const A = arcade(F, { lives: 3 });
   F.left.insertAdjacentHTML('beforeend', `<span class="el-chip" id="dc">문 1 / ${list.length}</span>`);
+  const PRO2 = typeof PV === 'object' && typeof CPRO === 'object' && CPRO.on();
+  if (PRO2) { const db = el.querySelector('#db'); db.className = 'pv-pick pv-c2'; el.querySelector('.sq-doors').classList.add('pv-dr'); F.st.querySelector('.el-bar').insertBefore(db, F.act); }
   const btns = arr => {
     cur = arr; const db = el.querySelector('#db');
-    db.innerHTML = arr.map((b, k) => `<button class="sq-db" data-k="${k}"><b aria-hidden="true">${k + 1}</b>${esc(b.t)}</button>`).join('');
+    db.innerHTML = arr.map((b, k) => PRO2 ? `<button class="pv-op" data-k="${k}"><span>${k + 1} · ${esc(b.t)}</span></button>` : `<button class="sq-db" data-k="${k}"><b aria-hidden="true">${k + 1}</b>${esc(b.t)}</button>`).join('');
     db.querySelectorAll('button').forEach(x => x.onclick = () => { const f = cur[+x.dataset.k]; if (f) f.fn(); });
   };
   const clear = () => { cur = []; el.querySelector('#db').innerHTML = ''; };
@@ -1708,7 +1716,7 @@ function sqPatrolPro(el, done, ctx, items) {
     btns.forEach(b => { b.disabled = true; if ((b.dataset.k === '1') === v) b.classList.add(ok ? 'right' : 'miss'); });
     buzz(ok);
     if (ok) score++; else { wrong.push(it.id); miss.add(it.kind); }
-    if (!it.ok) { const g = svg; PV.tween(g, 500, k => { g.style.opacity = String(1 - Math.sin(k * Math.PI) * .6); }, () => { g.style.opacity = ''; }); later(el, 250, () => { svg.innerHTML = sfpPatrolArt(it.kind, it.fixed) + '<g><rect x="12" y="20" width="64" height="24" rx="4" fill="#2f7d57"/><text x="44" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">고친 뒤</text></g>'; }); }
+    if (!it.ok) { const g = svg; PV.tween(g, 500, k => { g.style.opacity = String(1 - Math.sin(k * Math.PI) * .6); }, () => { g.style.opacity = ''; }); later(el, 250, () => { svg.innerHTML = sfpPatrolArt(it.kind, it.fixed) + '<g><rect x="46" y="22" width="64" height="24" rx="4" fill="#2f7d57"/><text x="78" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">고친 뒤</text></g>'; }); }
     F.say((ok ? '맞아요. ' : '다시 봐요. ') + it.why, ok);
     i++; later(el, ok ? 1500 : 2800, show);
   };
@@ -1729,4 +1737,47 @@ function sqPatrolPro(el, done, ctx, items) {
     }, () => done({ score, max: items.length, wrong, skipEnd: true }));
   };
   show();
+}
+
+// 대피 지도(새 디자인): 위에서 본 실제 건물 평면. 벽은 두께가 있고, 계단은 계단참, 과학실에는 불빛이 비쳐요
+function sfpPlan(MAP) {
+  const S = 100, RN = MAP.length, CN = MAP[0].length;
+  let g = `<defs><pattern id="spt" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" fill="#e3ddd2"/><path d="M25 0 V25 H0" fill="none" stroke="#cfc7b9" stroke-width="1.2"/></pattern>
+    <pattern id="spwd" width="100" height="12" patternUnits="userSpaceOnUse"><rect width="100" height="12" fill="#b99a74"/><path d="M0 12 H100 M40 0 V12" stroke="#a5865f" stroke-width="1"/></pattern>
+    <radialGradient id="spfire"><stop offset="0" stop-color="#ffb15c"/><stop offset=".45" stop-color="#e8622f" stop-opacity=".85"/><stop offset="1" stop-color="#e8622f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${CN * S}" height="${RN * S}" fill="url(#spt)"/>`;
+  const T = (x, y, t, c = '#fff') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="700" fill="${c}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
+  MAP.forEach((row, r) => [...row].forEach((ch, c) => {
+    const x = c * S, y = r * S;
+    if (ch === '#') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#6f7277"/><rect x="${x + 4}" y="${y + 4}" width="${S - 8}" height="${S - 8}" fill="#85888d"/><rect x="${x + 4}" y="${y + 4}" width="${S - 8}" height="10" fill="#979a9f"/>`;
+    if (ch === 'F') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#spwd)"/><circle cx="${x + 50}" cy="${y + 55}" r="62" fill="url(#spfire)" class="sp-glow"/><path class="sp-flame" d="M${x + 40} ${y + 80} C${x + 30} ${y + 60} ${x + 46} ${y + 52} ${x + 44} ${y + 34} C${x + 56} ${y + 46} ${x + 62} ${y + 40} ${x + 60} ${y + 26} C${x + 74} ${y + 44} ${x + 72} ${y + 66} ${x + 62} ${y + 80} Z" fill="#f08a3c"/>${T(x + 50, y + 22, '과학실', '#3b2a1e')}`;
+    if (ch === 'M') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#spwd)"/>${[0, 1].map(i => [0, 1].map(j => `<rect x="${x + 18 + j * 38}" y="${y + 38 + i * 26}" width="26" height="14" rx="2" fill="#d7c29f"/>`).join('')).join('')}`;
+    if (ch === 'S' || ch === 'E') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#cfd3d6"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${x + 10}" y="${y + 20 + i * 10}" width="${S - 20}" height="8" fill="${i % 2 ? '#b7bcc0' : '#c3c8cc'}"/>`).join('')}<rect x="${x + 22}" y="${y + 4}" width="56" height="13" rx="2" fill="#2f9e62"/>`;
+    if (ch === 'V') g += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#b3b8bd"/><rect x="${x + 14}" y="${y + 14}" width="34" height="72" fill="#9aa0a6"/><rect x="${x + 52}" y="${y + 14}" width="34" height="72" fill="#a6acb2"/>`;
+  }));
+  // 복도 벽 쪽 초록 유도등
+  g += `<rect x="108" y="96" width="20" height="8" rx="2" fill="#4fc47f"/><rect x="408" y="296" width="20" height="8" rx="2" fill="#4fc47f"/>`;
+  return `<svg class="sp-plan" viewBox="0 0 ${CN * S} ${RN * S}" preserveAspectRatio="none" aria-hidden="true" data-calm="1">${g}</svg>`;
+}
+const sfpTop = (color = '#b98a4e') => `<svg viewBox="-20 -20 40 40" class="sp-tok" aria-hidden="true"><ellipse cx="0" cy="3" rx="15" ry="9" fill="#000" opacity=".18"/><ellipse cx="0" cy="0" rx="14" ry="8" fill="${color}"/><circle cx="0" cy="-1" r="6.6" fill="#2a2420"/><path d="M-4 -6 a6 6 0 0 1 8 0" fill="#e4b794"/></svg>`;
+
+// 문손잡이(새 디자인): 복도의 실제 문. 확인하면 쪼그려 앉은 내가 손등을 손잡이에 대요. 뜨거운 문은 틈이 붉게 빛나고, 연기 문은 아래 틈으로 연기가 새요
+function sfpDoorArt(d, rev) {
+  const hot = rev && d.hot;
+  const T = (x, y, t, s = 11, c = '#fff') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${c}" font-family="Pretendard, system-ui, sans-serif">${t}</text>`;
+  const puffs = d.smoke ? `<g filter="url(#sdb)" class="sd-smk">${[0, 1, 2, 3, 4].map(i => `<ellipse class="sd-p" style="animation-delay:${-i * .6}s" cx="${140 + i * 26}" cy="200" rx="26" ry="10" fill="#585c63" opacity=".75"/>`).join('')}</g>` : '';
+  const me = rev ? PV.person({ hip: [-10, -58], tilt: 30, head: -18, nf: [18, -4], ff: [-22, -4], nh: [52, -106], fh: [24, -60], cloth: true }, Object.assign({ x: 272, y: 240, scale: .86, flip: true }, SFP.me)) : '';
+  return `<svg viewBox="0 0 400 250" class="sq-dsvg pv-dsvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-calm="1"><defs>
+      <linearGradient id="sdw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e3da"/><stop offset="1" stop-color="#d5cec2"/></linearGradient>
+      <linearGradient id="sdd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${d.fire ? '#8f979e' : '#9a7a5e'}"/><stop offset=".5" stop-color="${d.fire ? '#a7afb6' : '#b48f6e'}"/><stop offset="1" stop-color="${d.fire ? '#8f979e' : '#9a7a5e'}"/></linearGradient>
+      <radialGradient id="sdh"><stop offset="0" stop-color="#ff6a3d" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+      <filter id="sdb" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <rect width="400" height="190" fill="url(#sdw)"/><rect y="186" width="400" height="64" fill="#b9ab96"/><rect y="184" width="400" height="5" fill="#a89c8a"/>
+    <rect x="128" y="26" width="124" height="162" fill="#6d5b4c"/><rect x="136" y="32" width="108" height="154" fill="url(#sdd)"/>
+    ${d.fire ? T(190, 62, '방화문', 13) + T(190, 78, '항상 닫아 두세요', 8, '#eef0f2') : `<rect x="152" y="46" width="76" height="46" rx="2" fill="#aebfca"/><path d="M152 46 l76 46" stroke="#fff" stroke-opacity=".3" stroke-width="6"/>`}
+    <rect x="136" y="184" width="108" height="3" fill="#1f1d1b"/>
+    ${hot ? `<rect x="130" y="182" width="120" height="8" fill="url(#sdh)"/><path d="M134 32 v154 M246 32 v154" stroke="#ff7a45" stroke-width="2.5" opacity=".7"/><circle cx="216" cy="120" r="22" fill="url(#sdh)"/>` : ''}
+    <rect x="206" y="114" width="26" height="8" rx="4" fill="${hot ? '#d94a2b' : '#c9c2b2'}"/><circle cx="210" cy="118" r="6" fill="${hot ? '#e0553a' : '#d6d0c2'}"/>
+    ${puffs}${me}
+  </svg>`;
 }
