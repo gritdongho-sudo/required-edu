@@ -299,9 +299,9 @@ function elTimeScene(fit) {
       const now = curT;
       if (tag === 'cand') {
         const h = A.hy;
-        if (id === 'register') Object.assign(h, { gx: 150, sp: 90, flip: true, then: m => { m.pose = PV.reachTo('stand', m, 90, 176); P.reg = 1; fx = () => note('후보 등록 완료'); } });
-        if (id === 'poster') Object.assign(h, { gx: 290, sp: 90, flip: true, pose: 'stand', then: m => { m.pose = PV.reachTo('stand', m, 240, 110); P.poster = 1; fx = () => note('정해진 게시판에 붙였어요'); } });
-        if (id === 'speech') { P.kids = 1; Object.assign(h, { gx: 352, gy: 232, sp: 90, flip: true, pose: 'stand', then: m => { m.pose = 'point'; fx = () => talk(m, '"도서실을 점심에 열게요"'); } }); A.k1 = act({ x: -30, y: 244, look: ELV.kids[0], gx: 250, sp: 80 }); A.k2 = act({ x: -70, y: 246, look: ELV.kids[3], gx: 196, sp: 80 }); }
+        if (id === 'register') { P.reg = 1; fx = () => note('후보 등록 완료'); Object.assign(h, { gx: 150, sp: 90, then: m => { m.flip = true; m.pose = PV.reachTo('stand', m, 90, 176); } }); }
+        if (id === 'poster') { P.poster = 1; fx = () => note('정해진 게시판에 붙였어요'); Object.assign(h, { gx: 296, sp: 110, pose: 'stand', then: m => { m.flip = true; m.pose = PV.reachTo('stand', m, 250, 112); } }); }
+        if (id === 'speech') { P.kids = 1; fx = () => talk(h, '"도서실을 점심에 열게요"'); Object.assign(h, { gx: 352, gy: 232, sp: 110, pose: 'stand', then: m => { m.flip = true; m.pose = 'point'; } }); A.k1 = act({ x: -30, y: 244, look: ELV.kids[0], gx: 250, sp: 80 }); A.k2 = act({ x: -70, y: 246, look: ELV.kids[3], gx: 196, sp: 80 }); }
       }
       if (tag === 'voter') {
         const me = A.me;
