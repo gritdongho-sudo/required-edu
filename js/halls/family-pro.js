@@ -547,7 +547,7 @@ function fmDcScene() {
   const render = (t, dt) => {
     const order = Object.values(S.a).filter(a => !a.hide).sort((p, q) => p.y - q.y);
     Object.values(S.a).forEach(a => PV.stepActor(a, dt));
-    svg.querySelector('.fmd-act').innerHTML = order.map(a => PV.drawActor(a, t)).join('') + (S.id === 'n1' ? PV.desk(.3, .55) : '');
+    svg.querySelector('.fmd-act').innerHTML = order.map(a => PV.drawActor(a, t)).join('');
     svg.querySelector('.fmd-over').innerHTML = S.over ? S.over(t) : '';
     S.dim += (S.gdim - S.dim) * Math.min(1, dt * 1.2); svg.querySelector('.fmd-dim').setAttribute('opacity', fmF(S.dim));
     svg.querySelector('.fmd-fx').innerHTML = S.fx ? S.fx(t) : '';
