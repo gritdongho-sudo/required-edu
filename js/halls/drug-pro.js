@@ -446,10 +446,14 @@ function dpLungRound(el, done, ctx) {
   const X = (c, r) => 200 + (c - 2.5) * wB(r);
   const cx = (c, r) => 200 + (c - 2) * wB(r + .5), cy = r => yB(r) + 17, sAt = r => .24 + r * .032;
   const quad = (r, c, d = 0) => `M${gpF(X(c, r) + d)} ${gpF(yB(r) + d * .6)} L${gpF(X(c + 1, r) - d)} ${gpF(yB(r) + d * .6)} L${gpF(X(c + 1, r + 1) - d)} ${gpF(yB(r + 1) - d * .6)} L${gpF(X(c, r + 1) + d)} ${gpF(yB(r + 1) - d * .6)} Z`;
-  const F = gpFrame(el, `<defs>${PV.smokeDefs()}<linearGradient id="dplsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ea"/><stop offset="1" stop-color="#eef1ee"/></linearGradient>
+  const F = gpFrame(el, `<defs>${PV.smokeDefs()}<linearGradient id="dplsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c6da"/><stop offset=".7" stop-color="#e9dcc8"/><stop offset="1" stop-color="#f3e6d2"/></linearGradient>
+      <radialGradient id="dplsun" cx=".16" cy=".1" r=".9"><stop offset="0" stop-color="#fff4d6" stop-opacity=".75"/><stop offset=".45" stop-color="#fff4d6" stop-opacity=".12"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="dplgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8cdbb"/><stop offset="1" stop-color="#b9ab97"/></linearGradient>
+      <linearGradient id="dplwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d8c4"/><stop offset="1" stop-color="#c9b69e"/></linearGradient>
+      <linearGradient id="dplhz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc8" stop-opacity="0"/><stop offset="1" stop-color="#efe3cf" stop-opacity=".85"/></linearGradient>
       <filter id="dplbl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
     <rect width="400" height="250" fill="url(#dplsk)"/>
-    <g class="dpl-far"></g><g class="dpl-ground"></g><g class="dpl-cells"></g><g class="dpl-fx"></g><g class="dpl-rows"></g><g class="dpl-smk"></g><g class="dpl-top"></g>`, '', 'dp-lung');
+    <g class="dpl-far"></g><g class="dpl-ground"></g><g class="dpl-cells"></g><g class="dpl-fx"></g><g class="dpl-rows"></g><g class="dpl-smk"></g><rect width="400" height="250" fill="url(#dplsun)" pointer-events="none"/><g class="dpl-top"></g>`, '', 'dp-lung');
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '비스듬히 내려다본 동네 길. 건물과 나무 사이로 도착 지점까지 가요');
   const A = arcadeTimerOnly(F);
@@ -488,9 +492,17 @@ function dpLungRound(el, done, ctx) {
   };
   const tree = (r, c) => { const x = cx(c, r), y = cy(r) + 10, s = sAt(r) / .42; return `<g transform="translate(${gpF(x)} ${gpF(y)}) scale(${gpF(s)})"><ellipse cx="0" cy="0" rx="18" ry="5" fill="#000" opacity=".12"/><rect x="-3" y="-30" width="6" height="30" rx="2" fill="#7a5a40"/><circle cx="-10" cy="-38" r="13" fill="#5f8f5c"/><circle cx="10" cy="-40" r="14" fill="#6b9b62"/><circle cx="0" cy="-54" r="15" fill="#7aa86d"/><circle cx="6" cy="-58" r="6" fill="#9cc48a" opacity=".6"/></g>`; };
   const building = (r, c) => {
-    const h = 30 + r * 4, x0 = X(c, r) + 2, x1 = X(c + 1, r) - 2, x2 = X(c + 1, r + 1) - 2, x3 = X(c, r + 1) + 2, y0 = yB(r), y1 = yB(r + 1);
-    const win = [.25, .6].map(k => `<rect x="${gpF(x3 + (x2 - x3) * k)}" y="${gpF(y1 - h + 8)}" width="${gpF((x2 - x3) * .2)}" height="${gpF(h * .3)}" rx="1" fill="#cfe0ea"/>`).join('');
-    return `<path d="M${gpF(x0)} ${gpF(y0 - h)} L${gpF(x1)} ${gpF(y0 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x3)} ${gpF(y1 - h)} Z" fill="#c9bfb2"/><path d="M${gpF(x3)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1)} L${gpF(x3)} ${gpF(y1)} Z" fill="#a9998a"/>${win}<rect x="${gpF((x2 + x3) / 2 - 5)}" y="${gpF(y1 - 14)}" width="10" height="14" rx="1.5" fill="#6f5f52"/>`;
+    const h = 24 + r * 4, rh = 10 + r * 1.6, x0 = X(c, r) + 3, x1 = X(c + 1, r) - 3, x2 = X(c + 1, r + 1) - 3, x3 = X(c, r + 1) + 3, y0 = yB(r) + 4, y1 = yB(r + 1) - 2;
+    const xm0 = (x0 + x3) / 2, xm1 = (x1 + x2) / 2, ym = (y0 + y1) / 2, fw = x2 - x3;
+    const sh = `<path d="M${gpF(x2)} ${gpF(y1)} L${gpF(x2 + fw * .32)} ${gpF(y1 - 3)} L${gpF(x1 + fw * .3)} ${gpF(y0 - 2)} L${gpF(x1)} ${gpF(y0)} Z" fill="#5b4a3c" opacity=".18"/>`;
+    const wall = `<path d="M${gpF(x3)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1 - h)} L${gpF(x2)} ${gpF(y1)} L${gpF(x3)} ${gpF(y1)} Z" fill="url(#dplwall)"/><path d="M${gpF(x3)} ${gpF(y1 - 3)} H${gpF(x2)} V${gpF(y1)} H${gpF(x3)} Z" fill="#8f7d69"/>`;
+    const roofB = `<path d="M${gpF(x0)} ${gpF(y0 - h)} L${gpF(x1)} ${gpF(y0 - h)} L${gpF(xm1)} ${gpF(ym - h - rh)} L${gpF(xm0)} ${gpF(ym - h - rh)} Z" fill="#a8614c"/>`;
+    const roofF = `<path d="M${gpF(xm0)} ${gpF(ym - h - rh)} L${gpF(xm1)} ${gpF(ym - h - rh)} L${gpF(x2 + 2)} ${gpF(y1 - h + 1)} L${gpF(x3 - 2)} ${gpF(y1 - h + 1)} Z" fill="#8e4c3b"/><path d="M${gpF(xm0)} ${gpF(ym - h - rh)} L${gpF(xm1)} ${gpF(ym - h - rh)}" stroke="#c98a6f" stroke-width="1.2"/><path d="M${gpF(x3 - 2)} ${gpF(y1 - h + 1)} L${gpF(x2 + 2)} ${gpF(y1 - h + 1)}" stroke="#5e3327" stroke-width="1.4"/>`;
+    const wy = y1 - h + 6 + rh * .1, ww = fw * .18, wh = h * .32;
+    const win = [.2, .62].map(k => { const wx = x3 + fw * k; return `<rect x="${gpF(wx - 1)}" y="${gpF(wy - 1)}" width="${gpF(ww + 2)}" height="${gpF(wh + 2)}" rx="1" fill="#efe6d7"/><rect x="${gpF(wx)}" y="${gpF(wy)}" width="${gpF(ww)}" height="${gpF(wh)}" fill="#f3d9a1"/><path d="M${gpF(wx + ww / 2)} ${gpF(wy)} V${gpF(wy + wh)}" stroke="#efe6d7" stroke-width=".8"/><rect x="${gpF(wx)}" y="${gpF(wy)}" width="${gpF(ww)}" height="${gpF(wh * .45)}" fill="#fff" opacity=".25"/>`; }).join('');
+    const dx = x3 + fw * .43, dw = fw * .14;
+    const door = `<rect x="${gpF(dx)}" y="${gpF(y1 - h * .5)}" width="${gpF(dw)}" height="${gpF(h * .5 - 3)}" rx="1" fill="#6f5443"/><circle cx="${gpF(dx + dw * .78)}" cy="${gpF(y1 - h * .25)}" r=".9" fill="#e7c98a"/><rect x="${gpF(dx - 2)}" y="${gpF(y1 - 3)}" width="${gpF(dw + 4)}" height="2" fill="#a89580"/>`;
+    return sh + roofB + wall + win + door + roofF;
   };
   const goalArt = (r, c, m) => {
     const x = cx(c, r) + 8, y = cy(r) + 8, s = sAt(r) / .4, lab = byLv(DP_GOAL[m.id] || { e: '도착', m: '도착' });
@@ -499,18 +511,20 @@ function dpLungRound(el, done, ctx) {
   const meA = PV.actor({ s: .4, pose: 'idle', look: DPV.me, sp: 150 });
   const putMe = (jump) => { const [r, c] = me; const o = { gx: cx(c, r), gy: cy(r) + 12, gs: sAt(r) }; if (jump) Object.assign(meA, { x: o.gx, y: o.gy, s: o.gs, gx: null, gy: null, gs: null }); else Object.assign(meA, o); };
   const drawStatic = () => {
-    $('.dpl-far').innerHTML = `<path d="M0 78 V44 h40 v-14 h30 v22 h36 v-30 h44 v26 h34 v-18 h40 v30 h46 v-20 h40 v14 h30 v-8 h60 V78 Z" fill="#d9d4ca"/><path d="M0 78 H400" stroke="#bdb5a8" stroke-width="2"/>`;
-    let gr = `<path d="M${X(0, 0) - 30} 78 L${X(5, 0) + 30} 78 L${X(5, 5) + 40} 250 L${X(0, 5) - 40} 250 Z" fill="#ddd6c8"/>`;
+    const sky = (y, c, op, seed) => { let d = `M0 ${y}`, x = 0, k = seed; while (x < 400) { const w = 18 + (k * 37 % 26), hh = 8 + (k * 53 % 30); d += ` V${y - hh} h${w}`; x += w; k++; } return `<path d="${d} V${y} Z" fill="${c}" opacity="${op}"/>`; };
+    let lights = ''; for (let k = 0; k < 26; k++) lights += `<rect x="${(k * 61) % 396 + 2}" y="${64 + (k * 29) % 12}" width="2.2" height="2.6" fill="#f6dfa8" opacity=".7"/>`;
+    $('.dpl-far').innerHTML = `<circle cx="64" cy="26" r="15" fill="#fff3d0" opacity=".9"/>${sky(80, '#b7bfc7', .55, 3)}${sky(80, '#a3a39e', .75, 11)}${lights}<rect y="40" width="400" height="40" fill="url(#dplhz)"/>${[20, 58, 96, 330, 366].map((x, k) => `<g transform="translate(${x} 80)"><circle cx="0" cy="-9" r="${8 + k % 3}" fill="#8aa37f" opacity=".8"/><circle cx="7" cy="-6" r="6" fill="#7f9a74" opacity=".8"/></g>`).join('')}<path d="M0 79.5 H400" stroke="#a89a86" stroke-width="1.5"/>`;
+    let gr = `<path d="M-10 78 L410 78 L410 250 L-10 250 Z" fill="url(#dplgr)"/><path d="M${X(0, 0) - 14} 78 L${X(5, 0) + 14} 78 L${X(5, 5) + 22} 250 L${X(0, 5) - 22} 250 Z" fill="#9d8f7b" opacity=".35"/>`;
     $('.dpl-ground').innerHTML = gr;
     let cells = '';
     g.forEach((row, r) => [...row].forEach((ch, c) => {
       const walk = !/[#T]/.test(ch), lab = { '#': '건물(못 지나가요)', T: '나무(못 지나가요)', S: '담배 피우는 사람', V: '전자담배 피우는 사람', H: '출발', G: '도착' }[ch] || '길';
-      cells += `<path class="dpl-c" data-r="${r}" data-c="${c}" role="button" aria-label="${r + 1}줄 ${c + 1}칸 ${lab}" d="${quad(r, c)}" fill="${walk ? ((r + c) % 2 ? '#e9e4da' : '#e2dccf') : '#d6cfc2'}" stroke="#cbc3b5" stroke-width=".8"/>`;
+      cells += `<path class="dpl-c" data-r="${r}" data-c="${c}" role="button" aria-label="${r + 1}줄 ${c + 1}칸 ${lab}" d="${quad(r, c)}" fill="${walk ? ((r + c) % 2 ? '#ebe2d2' : '#e3d8c6') : '#d2c6b3'}" stroke="#c4b6a0" stroke-width=".8"/><path d="${quad(r, c, 2)}" fill="#fff" opacity="${gpF(.16 - r * .025)}" pointer-events="none"/>`;
     }));
     $('.dpl-cells').innerHTML = cells;
   };
   const rowArt = (tt) => {
-    let out = '';
+    let out = '', ppl = '';
     g.forEach((row, r) => {
       [...row].forEach((ch, c) => {
         if (ch === '#') out += building(r, c);
@@ -518,10 +532,10 @@ function dpLungRound(el, done, ctx) {
         else if (ch === 'G') out += goalArt(r, c, curM);
         else if (ch === 'H') out += `<path d="${quad(r, c, 8)}" fill="#f4e6b8" opacity=".9"/>`;
       });
-      emit.filter(e => e.r === r).forEach(e => { out += smoker(e, tt); });
-      if (Math.round((meA.y - 12 - 17 - 78) / 34) === r) out += PV.drawActor(meA, tt) + (cough > 0 ? dpT(meA.x + 12, meA.y - 92 * meA.s, '콜록', { s: 8, c: '#7a4a3a', w: 800 }) : '');
+      emit.filter(e => e.r === r).forEach(e => { ppl += smoker(e, tt); });
+      if (Math.round((meA.y - 12 - 17 - 78) / 34) === r) ppl += PV.drawActor(meA, tt) + (cough > 0 ? dpT(meA.x + 12, meA.y - 92 * meA.s, '콜록', { s: 8, c: '#7a4a3a', w: 800 }) : '');
     });
-    return out;
+    return out + ppl;
   };
   const cur = {};
   const drawFx = () => {
@@ -661,7 +675,7 @@ function dpScratchRound(el, done, ctx) {
   const svg = F.svg, $ = s => svg.querySelector(s);
   svg.setAttribute('aria-label', '지하철 통로 벽의 광고판. 학생이 광고를 보고 있어요');
   const P = gpPanel(F, `<p class="dp-sq" id="sq"></p><p class="dp-sc" id="sc"></p><div class="dp-sj" id="sj"><button data-a="1">맞아요</button><button data-a="0">아니에요</button></div>`, 'dp-spn');
-  const me = PV.actor({ x: 340, y: 236, s: .8, flip: true, pose: 'think', look: DPV.me });
+  const me = PV.actor({ x: 320, y: 236, s: .8, flip: true, pose: 'think', look: DPV.me });
   let last = 0;
   PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; PV.stepActor(me, dt); $('.dps-me').innerHTML = PV.drawActor(me, t); });
   const poster = (c, i) => {
@@ -706,7 +720,7 @@ function dpScratchRound(el, done, ctx) {
       P.querySelectorAll('#sj button').forEach(x => { x.disabled = true; if (x === b) x.classList.add(right ? 'right' : 'miss'); });
       phase = 'scratch'; coat(true);
       P.querySelector('#sc').textContent = '광고 아래 은박을 손가락으로 긁어요. 세 번 눌러도 돼요.';
-      me.pose = 'point';
+      me.pose = PV.reachTo('stand', me, PX1 - 8, (CY0 + CY1) / 2);
       F.say(right ? '좋아요. 이제 은박을 긁어서 진실을 확인해요' : '진실은 어떨까요? 은박을 긁어 봐요', right);
     } else if (b.id === 'sn') { ci++; show(true); }
   });
@@ -919,7 +933,7 @@ function dpPopRound(el, done, ctx, G) {
     $('.dpp-back').innerHTML = back; $('.dpp-front').innerHTML = front;
     $('.dpp-tags').innerHTML = tags.map((g, i) => {
       if (!g) return '';
-      const a = ppl[i], hx = a.x, hy = a.y - 104 * a.s - 14, c = g === 'on' ? '#fbfaf6' : g === 'got' ? '#e3f1e6' : '#f7e3df', tx = g === 'on' ? String(i + 1) : g === 'got' ? '✓' : '!';
+      const a = ppl[i], hx = a.x, hy = a.y - 142 * a.s - 14, c = g === 'on' ? '#fbfaf6' : g === 'got' ? '#e3f1e6' : '#f7e3df', tx = g === 'on' ? String(i + 1) : g === 'got' ? '✓' : '!';
       return `<g transform="translate(${gpF(hx)} ${gpF(hy)})"><path d="M-10 -9 H10 Q13 -9 13 -6 V5 Q13 8 10 8 H3 L0 13 L-3 8 H-10 Q-13 8 -13 5 V-6 Q-13 -9 -10 -9 Z" fill="${c}"/>${dpT(0, 3.6, tx, { s: 10, c: g === 'on' ? '#23262c' : g === 'got' ? '#2f6b47' : '#a33a2e', w: 800 })}</g>`;
     }).join('');
   });
@@ -1090,6 +1104,11 @@ function ddcScene() {
     return '';
   };
   const note = (x, y, txt, col = '#2f6b47') => () => `<g><rect x="${x - 56}" y="${y - 12}" width="112" height="18" rx="4" fill="#fbfaf7" opacity=".95"/>${dpT(x, y + 1, txt, { s: 8, c: col, w: 700 })}</g>`;
+  const talk = (a, txt, col = '#2f6b47') => () => {
+    if (a.x > 392) return '';
+    const w = [...txt].length * 7.4 + 16, hy = a.y - 168 * a.s, x = Math.min(400 - w / 2 - 4, Math.max(w / 2 + 4, a.x)), y = hy - 14, tx = Math.min(x + w / 2 - 8, Math.max(x - w / 2 + 8, a.x));
+    return `<g><path d="M${gpF(x - w / 2)} ${gpF(y - 10)} H${gpF(x + w / 2)} V${gpF(y + 8)} H${gpF(tx + 4)} L${gpF(tx)} ${gpF(y + 14)} L${gpF(tx - 4)} ${gpF(y + 8)} H${gpF(x - w / 2)} Z" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/>${dpT(x, y + 2, txt, { s: 8.4, c: col, w: 700 })}</g>`;
+  };
   const puff = a => t => [0, 1, 2].map(i => { const p = (t * .6 + i / 3) % 1; return `<circle cx="${gpF(a.x - 6 + Math.sin(p * 6 + i) * 6)}" cy="${gpF(a.y - 118 * a.s - p * 50)}" r="${gpF(5 + p * 12)}" fill="#8e949b" opacity="${gpF((1 - p) * .5)}"/>`; }).join('');
   const glow = (a, col) => t => `<circle cx="${gpF(a.x + 16 * a.s)}" cy="${gpF(a.y - 128 * a.s)}" r="${gpF((22 + Math.sin(t * 8) * 4) * a.s)}" fill="${col}" opacity=".35"/>`;
   const build = id => {
@@ -1115,17 +1134,17 @@ function ddcScene() {
     react(id, c) {
       const a = S.a, me = a.me, good = c.tag === 'good', bad = c.tag === 'bad';
       if (id === 'n1') {
-        if (good) { me.pose = no(me); S.fx = note(210, 40, '"아니, 안 해."'); later(svg, 900, () => { me.pose = 'idle'; Object.assign(me, { gx: 440, sp: 100 }); a.sn.pose = 'sad'; S.prop = ''; }); }
+        if (good) { me.pose = no(me); S.fx = talk(me, '"아니, 안 해."'); later(svg, 900, () => { me.pose = 'idle'; Object.assign(me, { gx: 440, sp: 100 }); a.sn.pose = 'sad'; S.prop = ''; }); }
         else if (bad) { S.holder = me; me.pose = PV.reachTo('stand', me, me.x - 8, me.y - 98 * me.s); a.sn.pose = 'cheer'; S.fx = puff(me); S.gdim = .18; later(svg, 1500, () => { me.pose = 'bend'; S.fx = note(256, 40, '목이 따갑고 어지러워요', '#a3463b'); }); }
-        else { me.pose = 'hip'; S.fx = note(210, 40, '"나중에..." 다음 날 또 권했어요', '#8a5a0b'); }
+        else { me.pose = 'hip'; S.fx = talk(me, '"나중에..."', '#8a5a0b'); later(svg, 1400, () => { S.fx = note(210, 40, '다음 날 또 권했어요', '#8a5a0b'); }); }
       }
       if (id === 'n2') {
-        if (good) { me.pose = no(me); S.fx = note(250, 40, '"남의 약은 안 먹어"'); later(svg, 1000, () => { a.mom = PV.actor({ x: 440, y: 238, s: .84, flip: true, pose: 'idle', look: DPV.mom, gx: 350, sp: 110, then: m => { m.pose = PV.reachTo('reach', m, 230, 150); S.prop = ''; S.fx = note(250, 40, '어른이 약을 치웠어요'); } }); }); }
+        if (good) { me.pose = no(me); S.fx = talk(me, '"남의 약은 안 먹어"'); later(svg, 1000, () => { a.mom = PV.actor({ x: 440, y: 238, s: .84, flip: true, pose: 'idle', look: DPV.mom, gx: 350, sp: 110, then: m => { m.pose = PV.reachTo('reach', m, 230, 150); S.prop = ''; S.fx = note(250, 40, '어른이 약을 치웠어요'); } }); }); }
         else if (bad) { S.holder = me; me.pose = PV.reachTo('stand', me, me.x - 6, me.y - 100 * me.s); S.gdim = .22; later(svg, 1300, () => { me.pose = 'sad'; S.fx = note(292, 40, '심장이 두근거려요', '#a3463b'); }); }
         else { S.holder = me; me.pose = PV.reachTo('stand', me, me.x + 4, me.y - 60 * me.s); S.fx = note(250, 40, '주머니 속 약, 누가 먹을 뻔했어요', '#8a5a0b'); }
       }
       if (id === 'n3') {
-        if (good) { me.pose = PV.reachTo('stand', me, me.x - 20, me.y - 110 * me.s); S.fx = () => `<g transform="translate(${gpF(me.x - 20 * me.s / .8 * 1)} ${gpF(me.y - 110 * me.s)})"><path d="M-4 -10 h8 l-1 11 h-6 z" fill="#f4f2ee"/><path d="M-3.6 -6 h7.2 l-.8 7 h-5.6 z" fill="#f2a33a"/></g>` + note(200, 40, '"저는 주스 마실게요"')(); later(svg, 1000, () => { a.un.pose = 'cheer'; S.prop = ''; }); }
+        if (good) { me.pose = PV.reachTo('stand', me, me.x - 20, me.y - 110 * me.s); S.fx = () => `<g transform="translate(${gpF(me.x - 20 * me.s / .8 * 1)} ${gpF(me.y - 110 * me.s)})"><path d="M-4 -10 h8 l-1 11 h-6 z" fill="#f4f2ee"/><path d="M-3.6 -6 h7.2 l-.8 7 h-5.6 z" fill="#f2a33a"/></g>` + talk(me, '"저는 주스 마실게요"')(); later(svg, 1000, () => { a.un.pose = 'cheer'; S.prop = ''; }); }
         else { S.holder = me; Object.assign(me, { gx: 190, sp: 80, then: m => { m.pose = PV.reachTo('stand', m, m.x - 6, m.y - 100 * m.s); S.gdim = bad ? .25 : .12; later(svg, 1200, () => { m.pose = bad ? 'bend' : 'sad'; S.fx = note(200, 40, bad ? '속이 울렁거려요' : '머리가 아파요', '#a3463b'); }); } }); }
       }
       if (id === 'n4') {
