@@ -645,3 +645,4 @@ body.skin-pro .cpl-ev b{padding:1px 6px;border-radius:4px;font-size:12px}
 body.skin-pro .cpl-ev.ok b{background:#eef6f0;color:#2f6b47}body.skin-pro .cpl-ev.no b{background:#fbefed;color:#a33a2e}
 body.skin-pro .cpl-ev em{display:block;font-style:normal;font-weight:700;color:#1b1d22}
 body.skin-pro .cpp-pk{margin-top:4px}
+@media (max-width:620px){body.skin-pro .el-fit.hu.cp-hu .hu-cv{width:100%}body.skin-pro .el-fit.hu.cp-hu .hu-pic{overflow:hidden}}

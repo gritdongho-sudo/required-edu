@@ -270,14 +270,17 @@ function cpHuntArt() {
     { id: 'hate', x: X + 78, y: 214, w: 74, h: 32, label: '댓글', art: `${card(214, 32, X + 78, 74, '#fbefed')}${t(X + 84, 227, 6.8, '#a33a2e', '↳ 못생긴 게', 700)}${t(X + 84, 239, 6.8, '#a33a2e', '왜 올림?', 700)}` },
     { id: 'notice', x: 298, y: 146, w: 94, h: 52, label: '가정통신문', art: `<g transform="rotate(-4 345 172)"><rect x="300" y="148" width="90" height="50" rx="2" fill="#000" opacity=".18" transform="translate(2 3)"/><rect x="300" y="148" width="90" height="50" rx="2" fill="#fbfaf6"/><circle cx="345" cy="152" r="2.6" fill="#4d7fa8"/>${t(345, 166, 8, '#23262c', '가정통신문', 800, 'middle')}${t(345, 179, 6.6, '#3b3f46', '체험학습 안내', 600, 'middle')}${t(345, 191, 6, '#6b7280', '가상중학교', 500, 'middle')}</g>` },
   ];
-  const scr = `<rect x="${GP_SCR.x}" y="${GP_SCR.y}" width="${GP_SCR.w}" height="${GP_SCR.h}" fill="#eef0f3"/>${cpT(200, 33, '가상톡 피드', { s: 7.6, c: '#2f6b7a', w: 800 })}<path d="M${GP_SCR.x} 37 H${GP_SCR.x + GP_SCR.w}" stroke="#dde0e5"/>`;
+  const scr = `<rect x="${GP_SCR.x}" y="${GP_SCR.y}" width="${GP_SCR.w}" height="${GP_SCR.h}" fill="#eef0f3"/>${cpT(130, 34, '가상톡 피드', { s: 7.2, c: '#2f6b7a', w: 800, a: 'start' })}<path d="M${GP_SCR.x} 37 H${GP_SCR.x + GP_SCR.w}" stroke="#dde0e5"/>`;
   return { bg: gpPhoneScene(g, scr, { bg: '#eef0f3' }), O };
 }
 function cpHuntRound(el, done, ctx) {
-  const P = cpHuntArt(), A = huArt('두 손에 든 휴대폰 속 SNS 피드. 옆 책상에는 가정통신문이 놓여 있어요', P.bg, P.O);
-  A.scene = A.scene.replace('class="hu-art"', 'class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice"').replace(/<text /g, '<text data-fit="1" ');
+  const P = cpHuntArt(), V0 = 100, VW = 300;
+  const A = {
+    scene: `<svg viewBox="${V0} 0 ${VW} 250" class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice" role="img" aria-label="두 손에 든 휴대폰 속 SNS 피드. 옆 책상에는 가정통신문이 놓여 있어요">${P.bg}${P.O.map(o => o.art).join('')}</svg>`.replace(/<text /g, '<text data-fit="1" '),
+    spots: P.O.map(o => ({ id: o.id, x: +((o.x - V0) / VW * 100).toFixed(2), y: +(o.y / 2.5).toFixed(2), w: +(o.w / VW * 100).toFixed(2), h: +(o.h / 2.5).toFixed(2), label: o.label })),
+  };
   hunt(el, done, ctx, {
-    scene: A.scene, spots: A.spots, noteTitle: '디지털 점검 노트',
+    cls: 'cp-hu', scene: A.scene, spots: A.spots, noteTitle: '디지털 점검 노트',
     targets: {
       nosrc: { n: '출처 없는 속보', t: '출처가 "아는 사람"이면 믿고 퍼뜨리지 말고 공식 발표를 확인해요.' },
       link: { n: '수상한 링크', t: '공짜 선물 링크는 개인정보를 빼 가거나 악성 앱을 깔 수 있어요.' },
