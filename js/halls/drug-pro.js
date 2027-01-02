@@ -978,7 +978,7 @@ function dpLureRound(el, done, ctx) {
   const M = pickLv(BQ_LURES).map(m => Object.assign({}, m, { seg: m.seg.filter(s => !s[3] || s[3].includes(lv())) }));
   let k = 0, score = 0, max = 0, live = false; const wrong = [];
   const { x, y, w } = GP_SCR, g = 'dplu';
-  const pen = `<g class="dplu-pen" transform="translate(330 196) rotate(28)"><rect x="-5" y="-40" width="10" height="34" rx="3" fill="#e8d44a"/><rect x="-5" y="-40" width="10" height="9" rx="2" fill="#3b3f46"/><path d="M-5 -6 h10 l-2 8 h-6 z" fill="#f4e57a"/><path d="M-3 2 h6 l-1 4 h-4 z" fill="#f7ef9e"/></g>`;
+  const pen = `<g class="dplu-pen" pointer-events="none" transform="translate(330 196) rotate(28)"><rect x="-5" y="-40" width="10" height="34" rx="3" fill="#e8d44a"/><rect x="-5" y="-40" width="10" height="9" rx="2" fill="#3b3f46"/><path d="M-5 -6 h10 l-2 8 h-6 z" fill="#f4e57a"/><path d="M-3 2 h6 l-1 4 h-4 z" fill="#f7ef9e"/></g>`;
   const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="236"><div xmlns="http://www.w3.org/1999/xhtml" class="gp-ad dp-lu" id="mg"></div></foreignObject>`, { bg: '#eef0f3' }) + pen, elDots(M.length), 'gp-phn dp-lure');
   const svg = F.svg, mg = el.querySelector('#mg'), penG = svg.querySelector('.dplu-pen');
   svg.setAttribute('aria-label', '밤에 두 손으로 든 휴대폰. 낯선 메시지가 와 있어요');
@@ -989,7 +989,11 @@ function dpLureRound(el, done, ctx) {
     const m = svg.getScreenCTM && svg.getScreenCTM(); if (!m || !b.getBoundingClientRect) return;
     const rs = b.getClientRects ? b.getClientRects() : [], r = rs.length ? rs[rs.length - 1] : b.getBoundingClientRect(), p = svg.createSVGPoint(); p.x = r.right - 2; p.y = r.bottom; const q = p.matrixTransform(m.inverse());
     const from = penAt.slice(), to = [q.x + 4, q.y + 4], me = ++penTw;
-    PV.tween(svg, 320, t => { if (me !== penTw) return; const e = PV.ease(t); penAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e - Math.sin(t * Math.PI) * 8]; penG.setAttribute('transform', `translate(${gpF(penAt[0])} ${gpF(penAt[1])}) rotate(28)`); });
+    const put = () => penG.setAttribute('transform', `translate(${gpF(penAt[0])} ${gpF(penAt[1])}) rotate(28)`);
+    PV.tween(svg, 320, t => { if (me !== penTw) return; const e = PV.ease(t); penAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e - Math.sin(t * Math.PI) * 8]; put(); }, () => {
+      if (me !== penTw) return; const a = penAt.slice(), park = [GP_SCR.x + GP_SCR.w + 14, a[1]];
+      PV.tween(svg, 260, t => { if (me !== penTw) return; const e = PV.ease(t); penAt = [a[0] + (park[0] - a[0]) * e, a[1]]; put(); });
+    });
   };
   const show = () => {
     if (k >= M.length) return cases();
