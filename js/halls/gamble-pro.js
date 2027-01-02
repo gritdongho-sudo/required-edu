@@ -14,8 +14,11 @@ const GPV = {
   mom: { shirt: '#8c6a7a', pants: '#3b3a44', tone: 0, style: 'bob', hair: 1, sleeve: 'long' },
 };
 const gpF = v => Math.round(v * 10) / 10;
+// phone: 손에 든 휴대폰 장면. 좁은 화면에서는 정사각형 틀에 휴대폰을 크게 보여 줘요
 function gpFrame(el, inner, left, cls = '') {
-  const F = elFrame(el, `<div class="el-fit pv-fit gp-fit ${cls}"><svg class="pv-svg" data-calm="1" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img">${inner}</svg></div>`, left);
+  const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 620px)').matches, ph = /gp-phn/.test(cls);
+  const vb = ph && narrow ? '75 0 250 250" preserveAspectRatio="xMidYMid meet' : '0 0 400 250" preserveAspectRatio="xMidYMid slice';
+  const F = elFrame(el, `<div class="el-fit pv-fit gp-fit ${cls}"><svg class="pv-svg" data-calm="1" viewBox="${vb}" role="img">${inner}</svg></div>`, left);
   F.svg = el.querySelector('.pv-svg');
   return F;
 }
@@ -485,7 +488,7 @@ function gpLootRound(el, done, ctx) {
     <g class="gp-grid" opacity="0"><rect x="${X}" y="48" width="${W}" height="220" fill="#f6f4f0"/>
       <text class="gp-gl" x="200" y="66" text-anchor="middle" font-size="8" font-weight="700" fill="#1b1d22" font-family="Pretendard, system-ui, sans-serif">친구 100명 실험판</text>
       ${Array.from({ length: 100 }, (_, i) => { const cx = X + 20 + (i % 10) * 13.4, cy = 84 + Math.floor(i / 10) * 16.4; return `<g class="gp-dot" data-i="${i}"><circle cx="${gpF(cx)}" cy="${gpF(cy - 3)}" r="3" fill="#c9c4bb"/><path d="M${gpF(cx - 5)} ${gpF(cy + 5.6)} Q${gpF(cx)} ${gpF(cy - 1.6)} ${gpF(cx + 5)} ${gpF(cy + 5.6)} Z" fill="#c9c4bb"/></g>`; }).join('')}</g>`;
-  const F = gpFrame(el, gpPhoneScene(g, game, { bg: '#2a2140', defs: `${gpChestDefs(g)}<linearGradient id="${g}bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d5c"/><stop offset="1" stop-color="#1c1730"/></linearGradient>` }), `<span class="gb-count" id="ct">상자 0 / 10</span>`);
+  const F = gpFrame(el, gpPhoneScene(g, game, { bg: '#2a2140', defs: `${gpChestDefs(g)}<linearGradient id="${g}bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d5c"/><stop offset="1" stop-color="#1c1730"/></linearGradient>` }), `<span class="gb-count" id="ct">상자 0 / 10</span>`, 'gp-phn');
   F.svg.setAttribute('aria-label', '밤에 방에서 두 손으로 휴대폰을 들고 있어요. 휴대폰 게임 화면에 보물 상자와 "전설 확률 UP!" 광고가 보여요');
   const svg = F.svg, $s = s => svg.querySelector(s);
   let opened = 0, gem = 100, score = 0, max = 0, oddsSeen = false, wantOdds = false, opening = false; const wrong = [];
@@ -587,7 +590,7 @@ function gpDissectRound(el, done, ctx) {
   const L = GQ_LABELS, total = ads.reduce((n, a) => n + a.zones.length, 0);
   let ai = 0, sel = null, score = 0, left = 0, over = false, fixed = 0; const wrong = [], Z = {};
   const g = 'gpd', { x, y, w } = GP_SCR;
-  const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="232"><div xmlns="http://www.w3.org/1999/xhtml" class="gp-ad" id="sp"></div></foreignObject>`, { bg: '#fbfaf8' }), `<span class="gb-count" id="ct">0 / ${total}</span>`);
+  const F = gpFrame(el, gpPhoneScene(g, `<foreignObject x="${x}" y="${y}" width="${w}" height="232"><div xmlns="http://www.w3.org/1999/xhtml" class="gp-ad" id="sp"></div></foreignObject>`, { bg: '#fbfaf8' }), `<span class="gb-count" id="ct">0 / ${total}</span>`, 'gp-phn');
   F.svg.setAttribute('aria-label', '밤에 두 손으로 든 휴대폰에 광고가 떠 있어요');
   const pn = gpPanel(F, `<p class="gp-ph"><b id="an">광고 1 / ${ads.length}</b><span>이름표를 광고에 끌어다 놓거나, 누른 뒤 광고를 눌러요</span></p>
     <div class="gp-lbs">${L.map(l => `<button type="button" class="gq-lb gp-lb" data-l="${l.id}" style="--lc:${l.c}"><b>${l.n}</b><small>${esc(byLv(l.d))}</small></button>`).join('')}</div>`, 'gp-dis');
@@ -682,7 +685,313 @@ function gpHuntRound(el, done, ctx) {
   hunt(el, done, ctx, {
     scene: A.scene, spots: A.spots, targets: T, noteTitle: '수사 노트', decoys,
     title: '광고 돋보기: 웹툰 속 도박 광고',
-    intro: { e: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.', h: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 6곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
+    intro: { e: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.', m: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 5곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.', h: '웹툰을 보는데 광고가 떴어요. 도박으로 끌어들이는 수상한 문구 6곳을 시간 안에 찾아요. 엉뚱한 곳을 누르면 기회가 줄어요.' },
     say: '광고 속 수상한 문구를 찾아 눌러요', sec: { e: 90, m: 70, h: 60 }, next: '알림 방어전으로',
   });
+}
+
+// ---- 실험 3-1. 빚 그래프: 책상 위 날짜 카드 앞에 지폐 더미를 쌓아 빚 그래프를 만들어요 ----
+function gpGraphRound(el, done, ctx) {
+  const src = gqGraphData(), E = src.E, TOP = src.TOP, B = src.B, rules = src.rules;
+  const val = B.map(b => b.fixed ? b.v : B[0].v);
+  let score = 0, max = 0, checked = false; const wrong = [];
+  const g = 'gpg', NOTE = 3.6, baseY = 214, colX = i => 118 + i * 44;
+  const H = v => v * NOTE * (25 / TOP);
+  const F = gpFrame(el, `<defs><linearGradient id="${g}top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48a5c"/><stop offset="1" stop-color="#9a7048"/></linearGradient>
+      <linearGradient id="${g}bill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fc2a4"/><stop offset=".5" stop-color="#c3dcc4"/><stop offset="1" stop-color="#9dbfa1"/></linearGradient>
+      <radialGradient id="${g}lamp" cx=".78" cy=".1" r=".8"><stop offset="0" stop-color="#ffe3b0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe3b0" stop-opacity="0"/></radialGradient></defs>
+    <g class="pv-world">${PV.room({ board: false, cab: false, door: false })}
+      <g><rect x="120" y="58" width="62" height="58" rx="2" fill="#f7f4ee"/><rect x="120" y="58" width="62" height="12" fill="#b2473b"/>${PV.text(151, 67, '이번 달', { s: 6.4, c: '#fff' })}
+        ${Array.from({ length: 21 }, (_, i) => `<text x="${126 + (i % 7) * 8.2}" y="${80 + Math.floor(i / 7) * 11}" font-size="5.4" fill="#5b5f66" font-family="Pretendard, system-ui, sans-serif">${i + 1}</text>`).join('')}
+        <circle cx="128" cy="78.4" r="3.6" fill="none" stroke="#b2473b" stroke-width=".8"/><circle cx="127" cy="100.4" r="3.6" fill="none" stroke="#b2473b" stroke-width=".8"/></g>
+      <g class="gp-who"></g>
+      <path d="M40 ${baseY + 4} L360 ${baseY + 4} L392 250 L8 250 Z" fill="url(#${g}top)"/><path d="M40 ${baseY + 4} H360" stroke="#c9a57a" stroke-width="2"/>
+      <g class="gp-law"></g><g class="gp-stk"></g><g class="gp-ans"></g>
+      ${B.map((b, i) => `<g><rect x="${colX(i) - 18}" y="${baseY + 8}" width="36" height="${b.s ? 22 : 14}" rx="2" fill="#f7f4ee"/>${PV.text(colX(i), baseY + 17, b.d, { s: 6.6, c: '#2b2f36', w: 700 })}${b.s ? PV.text(colX(i), baseY + 26, b.s, { s: 5.4, c: '#6b7280', w: 500 }) : ''}</g>`).join('')}
+      <rect width="400" height="250" fill="url(#${g}lamp)" pointer-events="none"/>
+      ${B.map((b, i) => b.fixed ? '' : `<rect class="gp-hit" data-i="${i}" x="${colX(i) - 20}" y="${baseY - H(TOP) - 6}" width="40" height="${H(TOP) + 8}" fill="transparent" style="cursor:ns-resize"/>`).join('')}
+    </g>`, `<span class="gb-count">막대 ${B.length - 1}개</span>`);
+  F.svg.setAttribute('aria-label', `책상 위에 날짜 카드 ${B.length}장이 있고, 카드마다 지폐 더미를 쌓아 빚 그래프를 만들어요. 뒤에 ${E ? '민재' : '민재'}가 서 있어요`);
+  const svg = F.svg, $s = s => svg.querySelector(s);
+  const who = PV.actor({ x: 330, y: 212, s: .62, flip: true, pose: 'think', look: GPV.minjae });
+  let last = 0;
+  PV.loop(svg, t => { const dt = Math.min(.05, t - last); last = t; PV.stepActor(who, dt); $s('.gp-who').innerHTML = PV.drawActor(who, t); });
+  const stack = (i, v) => {
+    const x0 = colX(i), n = Math.round(v * 25 / TOP);
+    let h = '';
+    for (let k = 0; k < n; k++) { const yy = baseY - k * NOTE; h += `<path d="M${x0 - 16} ${yy} L${x0 + 14} ${yy} L${x0 + 17} ${yy - 3} L${x0 - 13} ${yy - 3} Z" fill="url(#${g}bill)" stroke="#6f9a76" stroke-width=".4"/>`; }
+    if (n) { const yy = baseY - (n - 1) * NOTE - 3; h += `<path d="M${x0 - 13} ${yy} L${x0 + 17} ${yy} L${x0 + 14} ${yy + 3} L${x0 - 16} ${yy + 3} Z" fill="#d7e8d6"/><ellipse cx="${x0 + 1}" cy="${yy + 1.5}" rx="4" ry="1.2" fill="#8fb595"/>`; }
+    return h + `<text x="${x0}" y="${gpF(baseY - Math.max(n, 1) * NOTE - 8)}" text-anchor="middle" font-size="8" font-weight="700" fill="#1b1d22" font-family="Pretendard, system-ui, sans-serif">${v}</text>`;
+  };
+  const paint = () => { $s('.gp-stk').innerHTML = B.map((b, i) => stack(i, val[i])).join(''); pn(); };
+  const set = (i, v) => { if (checked || B[i].fixed) return; val[i] = Math.max(0, Math.min(TOP, v)); paint(); SFX.mid(); };
+  svg.querySelectorAll('.gp-hit').forEach(r => r.addEventListener('pointerdown', e => {
+    const i = +r.dataset.i, bb = r.getBoundingClientRect(); if (!bb.height) return;
+    set(i, Math.round((1 - (e.clientY - bb.top - 6 * bb.height / (H(TOP) + 8)) / (bb.height * H(TOP) / (H(TOP) + 8))) * TOP));
+  }));
+  const pn = () => {
+    const box = F.st.querySelector('.gp-pn');
+    if (box && box.querySelector('.gp-ud')) { B.forEach((b, i) => { const s2 = box.querySelector(`.gp-ud[data-i="${i}"] b`); if (s2) s2.textContent = val[i]; }); }
+  };
+  gpPanel(F, `<div class="gp-graph"><p class="gp-ph"><b>${E ? '민재의 빚 장부' : '민재의 대리입금 장부'}</b><span>단위: 만 원</span></p>
+    <ol class="gp-rules">${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+    <div class="gp-uds">${B.map((b, i) => b.fixed ? `<div class="gp-ud fx"><small>${b.d}</small><b>${b.v}</b><span>처음</span></div>` : `<div class="gp-ud" data-i="${i}"><small>${b.d}</small><button type="button" class="gp-u" data-i="${i}" data-d="1" aria-label="${b.d} 1만 원 올리기">+</button><b>${val[i]}</b><button type="button" class="gp-u" data-i="${i}" data-d="-1" aria-label="${b.d} 1만 원 내리기">−</button></div>`).join('')}</div>
+    <div class="gq-ms gp-ms" id="ms" hidden></div></div>`);
+  F.st.querySelectorAll('.gp-u').forEach(b => b.onclick = () => set(+b.dataset.i, val[+b.dataset.i] + +b.dataset.d));
+  paint();
+  F.say('장부를 읽고 +, −로 날짜별 빚 더미를 맞춰요. 장면의 더미를 눌러도 높이가 바뀌어요');
+  F.button('그래프 맞춰 보기', () => {
+    if (checked) return; checked = true; F.act.innerHTML = '';
+    let ok = 0, ans = '';
+    B.forEach((b, i) => {
+      if (b.fixed) return; max++;
+      const hit = val[i] === b.v; if (hit) { ok++; score++; } else wrong.push('bar' + i);
+      const yy = baseY - Math.round(b.v * 25 / TOP) * NOTE;
+      ans += `<path d="M${colX(i) - 20} ${gpF(yy)} H${colX(i) + 20}" stroke="${hit ? '#2f6b47' : '#b23b30'}" stroke-width="1.4" stroke-dasharray="3 2"/>${PV.text(colX(i), baseY + 38, hit ? '맞아요' : `정답 ${b.v}`, { s: 6.6, c: hit ? '#2f6b47' : '#b23b30', w: 700 })}`;
+      val[i] = b.v;
+    });
+    paint(); $s('.gp-ans').innerHTML = ans; buzz(ok === max);
+    who.pose = 'sad';
+    F.st.querySelector('.gp-rules').innerHTML = B.filter(b => !b.fixed).map(b => `<li><b>${b.d}</b> ${esc(b.how)}</li>`).join('');
+    F.st.querySelectorAll('.gp-u').forEach(b => { b.disabled = true; });
+    F.say(`막대 ${max}개 가운데 ${ok}개를 맞혔어요. 빚이 ${B[0].v}만 원에서 ${B[B.length - 1].v}만 원이 됐어요`, ok === max);
+    if (!E) {
+      const yy = baseY - 5.1 * 25 / TOP * NOTE;
+      $s('.gp-law').innerHTML = `<path d="M${colX(0) - 24} ${gpF(yy)} H${colX(B.length - 1) + 24}" stroke="#2f7d57" stroke-width="1.2" stroke-dasharray="5 3"/><rect x="${colX(0) - 24}" y="${gpF(yy - 24)}" width="120" height="16" rx="3" fill="#eef6f0"/>${PV.text(colX(0) - 18, gpF(yy - 13), '법정 최고 이자로는 21일 뒤 약 5.1', { s: 6.4, a: 'start', c: '#2f6b47', w: 700 })}`;
+    }
+    later(el, 900, q1);
+  });
+  const ask = (o, tag, cb) => { max++; const ms = el.querySelector('#ms'); ms.hidden = false; gqAsk(F, ms, o, ok => { if (ok) score++; else wrong.push(tag); cb(); }); };
+  const q1 = () => ask(src.q1, E ? 'first' : 'legal', q2);
+  const q2 = () => ask(src.q2, 'roll', end);
+  const end = () => {
+    el.querySelector('#ms').hidden = true; F.say('');
+    const has = t => wrong.includes(t);
+    keyCard(F, Object.assign({}, src.card(has), { note: `점수 ${score} / ${max}` }), () => done({ score, max, wrong, skipEnd: true }));
+  };
+}
+
+// ---- 실험 3-2. 빚 눈덩이: 눈 덮인 언덕에서 빚 눈덩이가 굴러오고, 도움을 청할 때마다 곁에 사람이 늘어요 ----
+function gpDebtRound(el, done, ctx) {
+  const pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+  const Q = [
+    { kind: 'who', q: byLv({ e: '빚이 생겼어요. 누구에게 털어놓을까요? 사람을 눌러요', m: '빚이 불어나요. 누구에게 털어놓을까요? 사람을 눌러요' }), key: 'tell' },
+    { kind: 'dial', num: '112', q: byLv({ e: '"안 갚으면 친구들한테 다 말한다"는 협박 메시지! 캡처해 두고 경찰에 신고해요', m: '"안 갚으면 네 사진을 뿌린다"는 협박 메시지! 캡처해 두고 경찰에 신고해요' }), key: 'police', hint: '협박은 범죄예요. 경찰 신고는 112' },
+    { kind: 'dial', num: '1336', q: '도박이 자꾸 생각나서 끊기 힘들어요. 도박 문제 상담 번호로 전화해요', key: 'call', hint: '도박 문제 상담은 국번 없이 1336, 무료예요' },
+  ];
+  const WHO = [
+    { n: '부모님', c: '#22c55e', ok: true }, { n: '담임 선생님', c: '#3b82f6', ok: true, item: 'paper' },
+    { n: '대리입금 업자', c: '#64748b', why: '또 빌리면 빚이 더 커져요', item: 'phone' }, { n: '도박하는 선배', c: '#ef4444', why: '"한 번 더 해서 갚자"는 함정이에요', item: 'phone' },
+  ];
+  const RATE = { e: 1400, m: 1100, h: 900 }[lv()];
+  let k = 0, debt = 10, score = 0, first = true, dial = '', rolling = false, over = false; const wrong = [];
+  const gg = 'gpb';
+  const F = gpFrame(el, `<defs><linearGradient id="${gg}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aebfcd"/><stop offset="1" stop-color="#dfe5ea"/></linearGradient>
+      <linearGradient id="${gg}snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#d9e0e6"/></linearGradient>
+      <radialGradient id="${gg}ball" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3e9ee"/><stop offset="1" stop-color="#b9c4cd"/></radialGradient></defs>
+    <g class="pv-world"><rect width="400" height="250" fill="url(#${gg}sky)"/>
+      <path d="M0 96 L60 88 L110 96 L170 84 L230 98 L300 90 L400 100 V150 H0 Z" fill="#c8d2da"/>
+      ${[30, 80, 140, 200, 262, 330, 380].map((x, i) => `<rect x="${x}" y="${70 + (i * 13) % 24}" width="${28 + (i * 7) % 14}" height="${60 - (i * 13) % 24}" fill="#9aa8b4" opacity=".7"/>`).join('')}
+      <path d="M-10 70 C80 90 190 150 300 196 C340 212 370 222 410 226 V260 H-10 Z" fill="url(#${gg}snow)"/>
+      <path d="M-10 70 C80 90 190 150 300 196 C340 212 370 222 410 226" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M0 236 H400 V250 H0 Z" fill="#cfd6dc"/>
+      <g class="gp-trail"></g><g class="gp-ball"></g><g class="gp-ppl"></g>
+    </g>`);
+  F.svg.setAttribute('aria-label', '눈 덮인 언덕 아래에 민재가 휴대폰을 들고 서 있고, 언덕 위에서 빚이라고 적힌 눈덩이가 굴러와요');
+  const svg = F.svg, $s = s => svg.querySelector(s);
+  const mj = PV.actor({ x: 330, y: 238, s: .74, flip: true, pose: 'phone', look: GPV.minjae });
+  const helpers = [];
+  const HL = { tell: { n: '어른', look: GPV.mom, pose: 'point' }, police: { n: '경찰 112', look: { shirt: '#2f4763', pants: '#24282e', tone: 1, style: 'short', sleeve: 'long' }, pose: 'arms' }, call: { n: '상담 1336', look: { shirt: '#7d6a52', pants: '#3a3630', tone: 0, style: 'bob', hair: 2, sleeve: 'long' }, pose: 'phone' } };
+  // 언덕 위 자리 (0~1): 곡선을 따라 굴러요
+  const hill = u => { const x = -10 + u * 420; const t = u; const y = (1 - t) ** 3 * 70 + 3 * (1 - t) ** 2 * t * 90 + 3 * (1 - t) * t * t * 150 + t ** 3 * 196; return [x * .74, y]; };
+  let pos = .06, rot = 0, last = 0, melt = 0;
+  const target = () => Math.min(.62, .06 + (debt - 10) / 40 * .56 + k * .04);
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    const tg = target(); if (pos < tg) { pos = Math.min(tg, pos + dt * .06); rot += dt * 200; }
+    const r = (10 + Math.min(1, (debt - 10) / 30) * 20) * (1 - melt), [bx, by] = hill(pos);
+    $s('.gp-ball').innerHTML = r < 1 ? '' : `<g transform="translate(${gpF(bx)} ${gpF(by - r + 2)})"><ellipse cx="4" cy="${gpF(r - 1)}" rx="${gpF(r * .9)}" ry="${gpF(r * .22)}" fill="#000" opacity=".12"/>
+      <circle r="${gpF(r)}" fill="url(#${gg}ball)"/><g transform="rotate(${gpF(rot)})" opacity=".35">${[0, 1, 2, 3, 4].map(i => `<path d="M${gpF(Math.cos(i * 1.3) * r * .6)} ${gpF(Math.sin(i * 1.3) * r * .6)} q3 2 6 0" stroke="#9aa8b4" stroke-width="1" fill="none"/>`).join('')}</g>
+      <text y="-1" text-anchor="middle" font-size="${gpF(Math.max(6, r * .42))}" font-weight="800" fill="#7a2d26" font-family="Pretendard, system-ui, sans-serif">${debt}</text><text y="${gpF(r * .42)}" text-anchor="middle" font-size="${gpF(Math.max(4.4, r * .24))}" font-weight="600" fill="#5b6270" font-family="Pretendard, system-ui, sans-serif">만 원</text></g>`;
+    if (melt > 0 && melt < 1) melt = Math.min(1, melt + dt * .5);
+    PV.stepActor(mj, dt); helpers.forEach(h => PV.stepActor(h, dt));
+    $s('.gp-ppl').innerHTML = [mj, ...helpers].sort((a, b) => a.y - b.y).map(a => PV.drawActor(a, t)).join('');
+  });
+  const A = arcade(F, { lives: 3 });
+  const roll = () => { if (!rolling || over) return; debt++; if (debt % 3 === 0) SFX.mid(); later(el, RATE, roll); };
+  const helper = key => {
+    const h = HL[key], n = helpers.length;
+    const a = PV.actor({ x: 430, y: 236 - n * 4, s: .72 - n * .02, flip: true, pose: h.pose, look: h.look });
+    a.gx = 286 - n * 34; a.gy = 236 - n * 4; a.sp = 120; a.then = q => { q.pose = n === 0 ? 'point' : h.pose; q.flip = true; };
+    helpers.push(a);
+    mj.pose = 'idle';
+  };
+  const icon = look => `<svg viewBox="-34 -176 68 180" aria-hidden="true">${PV.figure('stand', Object.assign({ noShadow: true }, look))}</svg>`;
+  const WLOOK = [GPV.mom, GPV.adult, { shirt: '#3d3f45', pants: '#22252a', tone: 1, style: 'short', hair: 2 }, { shirt: '#8a3d35', pants: '#2b2f36', tone: 0, style: 'short', hair: 1 }];
+  const ask = () => {
+    const c = Q[k]; first = true; dial = '';
+    F.say(c.q);
+    if (c.kind === 'who') {
+      const box = gpPanel(F, `<p class="gp-tip">${esc(c.q)}</p><div class="pv-pick pv-c2 gp-who2">${WHO.map((w, i) => `<button type="button" class="pv-op gb-pp" data-i="${i}"><span class="pv-ico">${icon(WLOOK[i])}</span>${esc(w.n)}</button>`).join('')}</div>`);
+      box.querySelectorAll('.gb-pp').forEach(b => b.onclick = () => {
+        if (over || Q[k].kind !== 'who' || !rolling) return;
+        const w = WHO[+b.dataset.i];
+        if (w.ok) { b.classList.add('right'); win(`${w.n}께 털어놓았어요. 혼자 끌어안지 않는 것이 첫걸음이에요`); }
+        else { b.classList.add('miss'); b.disabled = true; fail(w.why); }
+      });
+    } else {
+      const box = gpPanel(F, `<p class="gp-tip">${esc(c.q)}</p><div class="gp-pad"><div class="gp-scr" id="sc">번호를 눌러요</div><div class="gp-keys">${pad.map(x => `<button type="button" class="gp-key" data-k="${x}">${x}</button>`).join('')}</div>
+        <div class="gp-pk2"><button type="button" class="gp-key del" id="del">지우기</button><button type="button" class="gp-key call" id="call">전화 걸기</button></div></div>`);
+      const sc = box.querySelector('#sc');
+      box.querySelectorAll('.gp-keys .gp-key').forEach(b => b.onclick = () => { if (over || !rolling || Q[k].kind !== 'dial') return; if (dial.length < 6) dial += b.dataset.k; sc.textContent = dial; SFX.mid(); });
+      box.querySelector('#del').onclick = () => { dial = dial.slice(0, -1); sc.textContent = dial || '번호를 눌러요'; };
+      box.querySelector('#call').onclick = () => {
+        if (over || !rolling || Q[k].kind !== 'dial') return;
+        if (dial === c.num) { sc.textContent = `${c.num} 연결 (연습)`; win(c.key === 'police' ? '신고했어요. 겁주며 돈을 요구하는 것은 범죄예요' : '상담을 시작했어요. 1336은 무료예요'); }
+        else { dial = ''; sc.textContent = '번호를 눌러요'; fail(c.hint); }
+      };
+    }
+    rolling = true; mj.pose = 'phone'; later(el, RATE, roll);
+    A.timer({ e: 20, m: 16, h: 13 }[lv()], () => { debt += 4; fail(c.hint || '시간이 다 됐어요. 혼자 끌어안으면 빚이 커져요', true); });
+  };
+  const fail = (why, timeout) => {
+    buzz(false); if (first) wrong.push(Q[k].key); first = false; debt += 3; mj.pose = 'sad';
+    F.say((timeout ? '시간 초과! ' : '') + why, false);
+    if (!A.miss()) return end();
+    if (timeout) next(false);
+  };
+  const next = ok => {
+    rolling = false; A.stop(); if (ok) helper(Q[k].key); k++;
+    if (k < Q.length) later(el, 1100, ask); else end();
+  };
+  const win = msg => { if (first) score++; A.hit(); buzz(true); F.say(msg, true); next(true); };
+  const end = () => {
+    if (over) return; over = true; rolling = false; A.stop();
+    for (let j = k + 1; j < Q.length; j++) wrong.push(Q[j].key);
+    PV.clearPick(F); const pb = F.st.querySelector('.gp-pn'); if (pb) pb.remove();
+    melt = .01; mj.pose = A.lives ? 'idle' : 'sad';
+    F.say(A.lives ? '도와줄 사람이 셋이나 생겼어요. 눈덩이가 멈췄어요' : '기회를 다 썼어요. 그래도 지금이라도 도움을 청하면 멈출 수 있어요', !!A.lives);
+    const max = 3;
+    const g = endGrade(ctx, score, max, [{ grade: 'S', title: '확률을 꿰뚫은 탐정' }, { grade: 'A', title: '함정을 알아챈 탐정' }, { grade: 'B', title: '한 번 더 살펴볼 탐정' }, { grade: 'C', title: '다시 실험할 탐정' }]);
+    later(el, 1200, () => caseWave(F, { title: '눈덩이 그다음', skin: 'phone', say: '휴대폰으로 유혹과 협박이 와요. 알맞게 골라요', cases: GB_DEBT_CASES }, w => {
+      score += w.score; wrong.push(...w.wrong); const mx = max + w.max;
+      F.say('');
+      keyCard(F, {
+        title: '빚과 협박은 혼자 풀지 않아요',
+        points: [
+          { i: '털어놓기', t: '더 하거나 또 빌리지 말고, 믿을 만한 어른에게 말해요', miss: wrong.includes('tell') },
+          { i: '협박', t: '메시지를 지우지 말고 캡처해 두고 112에 신고해요', miss: wrong.includes('police') },
+          { i: '1336', t: '도박 문제 상담. 국번 없이, 무료. 전화는 9시~22시', miss: wrong.includes('call') },
+          { i: '내 계좌', t: '통장이나 계좌는 빌려주지도 팔지도 않아요. 범죄에 쓰여요', miss: wrong.includes('b2') },
+        ],
+        four: true, note: `점수 ${score} / ${mx} · 빚은 ${debt}만 원에서 멈췄어요`, next: '다음 라운드로',
+      }, () => done(Object.assign({ score, max: mx, wrong, skipEnd: true }, g)));
+    }));
+  };
+  startPad(F, '빚 눈덩이 멈추기', '시간이 갈수록 빚 눈덩이가 굴러오며 커져요. 알맞은 사람을 누르거나 번호를 눌러 빨리 도움을 청해요.', ask);
+}
+
+// ---- 실험 4-1. 멈춤 브레이크: 길을 걷는 도윤이 앞으로 하루하루 표지판이 다가와요. 신호가 브레이크 칸에 오면 멈춰요 ----
+function gpBrakeRound(el, done, ctx) {
+  const SIG = pickLv([
+    { id: 'chase', t: '잃은 돈 찾으려고 또 했어', why: '잃은 돈을 되찾으려 또 하는 것, 대표적인 신호예요' },
+    { id: 'more', t: { e: '처음엔 코인 1개, 오늘은 10개 걸었어', m: '처음엔 천 원, 오늘은 만 원 걸었어' }, why: '점점 더 많이 거는 것도 신호예요' },
+    { id: 'hide', t: '부모님께 문제집 산다고 하고 돈 받았어', why: '숨기고 거짓말하는 것도 신호예요' },
+    { id: 'borrow', t: '친구한테 돈 빌려서 했어', why: '돈을 빌려서 하는 것도 신호예요' },
+    { id: 'crave', t: '안 하니까 짜증 나고 계속 생각나', why: '안 하면 짜증 나고 자꾸 생각나는 것도 신호예요', lv: 'mh' },
+    { id: 'life', t: '새벽까지 하다가 지각했어', why: '잠과 공부를 놓치는 것도 신호예요' },
+    { id: 'ctrl', t: '그만하려 했는데 또 했어', why: '멈추려 해도 못 멈추는 것도 신호예요', lv: 'h' },
+  ]).map(x => Object.assign({ sig: true }, x));
+  const OK = pickLv([
+    { id: 'ok1', t: '점심시간에 축구했어' }, { id: 'ok2', t: '수학 숙제 끝냈어' }, { id: 'ok3', t: '가족이랑 저녁 먹었어' },
+    { id: 'ok4', t: '축구 경기 결과 뉴스 봤어' }, { id: 'ok5', t: '게임 정한 시간이 돼서 껐어' }, { id: 'ok6', t: '내기 대신 응원가 부르기로 했어', lv: 'mh' },
+  ]);
+  const first = OK[0], Q = [first, ...shuffle([...SIG, ...OK.slice(1)])];
+  const DUR = byLv({ e: 5600, m: 4600, h: 3900 }), ZA = 14, ZB = 40, END = -20;
+  const gg = 'gpk';
+  const F = gpFrame(el, `<defs><linearGradient id="${gg}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d9e4"/><stop offset="1" stop-color="#eef1ec"/></linearGradient>
+      <linearGradient id="${gg}walk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8c2b6"/><stop offset="1" stop-color="#b3ac9f"/></linearGradient></defs>
+    <g class="pv-world"><rect width="400" height="250" fill="url(#${gg}sky)"/>
+      <g class="gp-far"></g><g class="gp-near"></g>
+      <path d="M0 176 H400 V250 H0 Z" fill="url(#${gg}walk)"/><path d="M0 176 H400" stroke="#9b9487" stroke-width="2"/>
+      <path d="M0 236 H400 V250 H0 Z" fill="#5d6168"/><path d="M0 236 H400" stroke="#d8d4cc" stroke-width="3"/>
+      <g class="gp-tiles"></g>
+      <g class="gp-zone"><rect x="56" y="184" width="104" height="46" rx="4" fill="#f2b84a" opacity=".16"/><rect x="56" y="184" width="104" height="46" rx="4" fill="none" stroke="#c98a2c" stroke-width="1.2" stroke-dasharray="5 3"/>${PV.text(108, 226, '브레이크 칸', { s: 7, c: '#8a5a0b', w: 700 })}</g>
+      <g class="gp-sign"></g><g class="gp-dy"></g>
+    </g>`, `<span class="gb-count" id="ix"></span>`);
+  F.svg.setAttribute('aria-label', '도윤이가 길을 걸어가고, 오른쪽에서 하루하루 있었던 일이 적힌 표지판이 다가와요');
+  const svg = F.svg, $s = s => svg.querySelector(s);
+  let k = 0, x = 110, cur = null, signOn = false, answered = false, over = false, score = 0, fast = 1, mark = ''; const wrong = [];
+  const dy = PV.actor({ x: 86, y: 222, s: .7, pose: 'idle', look: GPV.doyun });
+  let scroll = 0, last = 0, walking = true, stopT = 0;
+  const far = i => `<g>${[0, 1, 2, 3, 4, 5].map(j => { const bx = j * 90 + i; return `<rect x="${bx}" y="${70 + (j * 17) % 30}" width="70" height="${110 - (j * 17) % 30}" fill="#d9d2c6"/>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${bx + 10 + c * 20}" y="${84 + (j * 17) % 30 + r * 24}" width="12" height="14" fill="#a9bccb"/>`).join('')).join('')}`; }).join('')}</g>`;
+  const wrap = t => { if (t.length <= 11) return [t]; let m = Math.floor(t.length / 2), i = t.lastIndexOf(' ', m + 3); if (i < 3) i = t.indexOf(' ', m); if (i < 0) i = m; return [t.slice(0, i).trim(), t.slice(i).trim()]; };
+  const signSvg = () => {
+    if (!signOn || !cur) return '';
+    const sx = x / 100 * 400, L = wrap(byLv(cur.t)), w = 120, inZ = !answered && x <= ZB && x >= ZA;
+    const bd = mark === 'stop' ? '#2f6b47' : mark === 'missed' || mark === 'oops' ? '#b23b30' : inZ ? '#c98a2c' : '#8d8a84';
+    return `<g transform="translate(${gpF(sx)} 0)" class="gp-sg" role="button" tabindex="0" aria-label="${esc(byLv(cur.t))}" style="cursor:pointer">
+      <path d="M-2 228 V150 M2 228 V150" stroke="#6d737b" stroke-width="2.4"/>
+      <rect x="${-w / 2}" y="${L.length > 1 ? 104 : 116}" width="${w}" height="${L.length > 1 ? 46 : 34}" rx="4" fill="#fbfaf7" stroke="${bd}" stroke-width="${inZ || mark ? 2 : 1}"/>
+      ${L.map((ln, j) => `<text x="0" y="${(L.length > 1 ? 123 : 137) + j * 14}" text-anchor="middle" font-size="9.4" font-weight="600" fill="#1b1d22" font-family="Pretendard, system-ui, sans-serif">${esc(ln)}</text>`).join('')}
+      ${mark ? `<rect x="${-w / 2 + 6}" y="${L.length > 1 ? 92 : 104}" width="${mark === 'stop' ? 30 : 44}" height="14" rx="3" fill="${bd}"/>${PV.text(-w / 2 + (mark === 'stop' ? 21 : 28), L.length > 1 ? 102 : 114, mark === 'stop' ? '멈춤' : mark === 'pass' ? '지나감' : mark === 'missed' ? '놓침' : '아니에요', { s: 6.8, c: '#fff', w: 700 })}` : ''}
+    </g>`;
+  };
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - last); last = t;
+    if (walking) scroll += dt * 30 * fast;
+    $s('.gp-far').innerHTML = far(-(scroll * .3) % 90 - 90);
+    $s('.gp-tiles').innerHTML = Array.from({ length: 12 }, (_, i) => { const tx = i * 40 - (scroll % 40); return `<path d="M${gpF(tx)} 176 L${gpF(tx - 14)} 236" stroke="#a39c8f" stroke-width="1"/>`; }).join('');
+    dy.pose = walking ? PV.walkPose(t * 9) : stopT > 0 ? 'arms' : 'idle';
+    if (stopT > 0) { stopT -= dt; if (stopT <= 0) walking = true; }
+    $s('.gp-dy').innerHTML = PV.person(dy.pose, Object.assign({ x: dy.x, y: dy.y, scale: dy.s }, dy.look));
+    $s('.gp-sign').innerHTML = signSvg();
+  });
+  svg.addEventListener('click', e => { if (e.target.closest('.gp-sg')) brake(); });
+  const A = arcade(F, { lives: 3 });
+  const spawn = () => {
+    if (over) return;
+    cur = Q[k]; answered = false; x = 110; mark = ''; signOn = true;
+    el.querySelector('#ix').textContent = `${k + 1} / ${Q.length}`;
+    tick();
+  };
+  const tick = () => {
+    if (over || !signOn) return;
+    x -= 130 * 60 / DUR * fast * (answered ? 3 : 1) * (walking ? 1 : .15);
+    if (!answered && x < ZA) pass();
+    if (x < END) { signOn = false; k++; if (k < Q.length && A.lives) later(el, 250, spawn); else fin(); return; }
+    later(el, 60, tick);
+  };
+  const pass = () => {
+    answered = true;
+    if (cur.sig) { wrong.push(cur.id); A.soft(); SFX.bad(); mark = 'missed'; F.say(`놓쳤어요! "${byLv(cur.t)}" ${cur.why}`, false); fast = Math.min(1.5, fast + .08); }
+    else { score++; mark = 'pass'; F.say('그건 괜찮은 일이에요. 잘 지나 보냈어요', true); }
+  };
+  const brake = () => {
+    if (over || !signOn || answered) return;
+    if (x > ZB) { F.say(cur.sig ? '조금 더 가까이 오면 눌러요' : '브레이크 칸에 온 표지판만 살펴요'); return; }
+    answered = true;
+    if (cur.sig) { score++; A.hit(); buzz(true); mark = 'stop'; walking = false; stopT = 1.1; F.say(`멈춤! ${cur.why}`, true); }
+    else { wrong.push('over'); buzz(false); mark = 'oops'; F.say('그건 괜찮은 일이에요. 멈출 신호가 아니에요', false); if (!A.miss()) { over = true; later(el, 900, fin); } }
+  };
+  F.button('멈춤', brake);
+  arKeys(el, e => { if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); brake(); } });
+  const lane = { set innerHTML(v) { signOn = false; } };
+  let finned = false;
+  const fin = () => {
+    if (finned) return; finned = true; over = true; A.stop(); lane.innerHTML = ''; F.say('');
+    for (let j = k + (signOn ? 1 : 0); j < Q.length; j++) if (Q[j].sig) wrong.push(Q[j].id);
+    const has = (...t) => t.some(z => wrong.includes(z));
+    keyCard(F, {
+      title: '도박 문제 신호', four: true,
+      points: [
+        { i: '본전 생각', t: '잃은 돈을 되찾으려 또 할 때가 바로 멈출 때예요', miss: has('chase') },
+        { i: '점점 더', t: '더 많이, 더 오래, 멈추려 해도 못 멈추면 신호예요', miss: has('more', 'crave', 'ctrl') },
+        { i: '숨기기·빌리기', t: '거짓말하거나 돈을 빌려서 하면 혼자 멈추기 어려워요', miss: has('hide', 'borrow') },
+        { i: '도움', t: byLv({ e: '신호가 보이면 부모님, 선생님께 말해요. 1336도 있어요', m: '신호가 보이면 어른과 1336(무료, 9~22시)에 털어놓아요' }), miss: has('life', 'over') },
+      ],
+      note: `점수 ${score} / ${Q.length} · 최고 ${A.best} 콤보`, next: '다음 라운드로',
+    }, () => done({ score, max: Q.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '멈춤 브레이크', '도윤이의 하루가 표지판으로 다가와요. 도박 문제 신호가 브레이크 칸에 들어오면 멈춤을 눌러요. 괜찮은 일은 그냥 지나가게 둬요.', spawn);
 }
