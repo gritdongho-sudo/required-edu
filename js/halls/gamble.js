@@ -638,6 +638,7 @@ function gqAsk(F, box, o, cb) {
 
 // ---- 실험 1-2. 20명 확률 시뮬레이터: 판 수 막대를 바꿔 돌리고, 그래프를 읽어요 ----
 function gqSim(el, done, ctx) {
+  if (typeof gpOn === 'function' && gpOn()) return gpSimRound(el, done, ctx);
   const P = 20, MAX = 500, START = 100, WIN = .45;
   let paths = [];
   const up = n => paths.filter(p => p[n] > START).length;
@@ -742,6 +743,7 @@ function gqSim(el, done, ctx) {
 // ---- 실험 1-3. 뽑기 상자: 직접 열어 보고, 확률표를 보고, 친구 100명 판으로 계산해요 ----
 const gqChest = '<svg viewBox="0 0 80 64" aria-hidden="true"><rect x="6" y="26" width="68" height="34" rx="5" fill="#a16207" stroke="#1f1b4d" stroke-width="3.5"/><path d="M6 30q0-22 34-22t34 22z" fill="#ca8a04" stroke="#1f1b4d" stroke-width="3.5"/><rect x="34" y="24" width="12" height="16" rx="3" fill="#fde047" stroke="#1f1b4d" stroke-width="3"/><path d="M6 44h68" stroke="#1f1b4d" stroke-width="3"/></svg>';
 function gqLoot(el, done, ctx) {
+  if (typeof gpOn === 'function' && gpOn()) return gpLootRound(el, done, ctx);
   const SEQ = ['c', 'r', 'c', 'c', 'c', 'n', 'c', 'r', 'c', 'c'];
   const RES = { c: ['일반 칼', 'common'], r: ['희귀 방패', 'rare'], n: ['일반 모자', 'near'] };
   const T = pickLv([

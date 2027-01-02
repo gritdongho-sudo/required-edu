@@ -99,7 +99,8 @@ function gpMonitorSet(svg, x, y, w, h, vals, lo, hi, base, label) {
 // 과학실: 원근 교실에 칠판과 뒤쪽 실험대
 function gpLab(o = {}) {
   const { bx0, by1 } = PV.RM;
-  return `${PV.room({ boardText: o.board || '확률 실험', cab: false, door: o.door !== false, window: o.window !== false })}
+  return `${PV.room({ board: false, cab: false, door: o.door !== false, window: o.window !== false })}
+    <rect x="${bx0 + 14}" y="58" width="64" height="16" rx="2" fill="#f3efe6"/>${PV.text(bx0 + 46, 69, o.board || '확률 실험실', { s: 8, c: '#4b4237', w: 700 })}
     <g class="gp-bench"><rect x="${bx0 + 6}" y="${by1 - 30}" width="96" height="30" fill="#6f665c"/><rect x="${bx0 + 4}" y="${by1 - 34}" width="100" height="5" fill="#3d3f44"/>
       <path d="M${bx0 + 20} ${by1 - 34} v-14 h6 v14 M${bx0 + 17} ${by1 - 48} h12" stroke="#cdd6da" stroke-width="1.4" fill="none"/><path d="M${bx0 + 40} ${by1 - 34} l4 -12 h6 l4 12 z" fill="#b9d5c4" opacity=".8"/>
       <rect x="${bx0 + 62}" y="${by1 - 44}" width="14" height="10" rx="2" fill="#d9a94a" opacity=".85"/><path d="M${bx0 + 14} ${by1 - 24} h80 M${bx0 + 14} ${by1 - 12} h80" stroke="#5d554c" stroke-width="1"/></g>`;
@@ -114,7 +115,7 @@ function gpMachineRound(el, done, ctx) {
   let coins = 100, n = 0, score = 0, busy = false, guess = 1000; const hist = [100], wrong = [];
   const g = 'gpm', MX = 146, MY = 232, MS = .86;
   const F = gpFrame(el, `<defs>${gpMachineDefs(g)}<radialGradient id="${g}pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>
-    <g class="pv-world">${gpLab()}${gpMonitor(214, 62, 80, 52, '내 코인')}
+    <g class="pv-world">${gpLab()}${gpMonitor(206, 58, 88, 60, '내 코인')}
       <ellipse class="gp-pool" cx="${MX}" cy="${MY - 4}" rx="90" ry="20" fill="url(#${g}pool)"/>
       <g transform="translate(${MX} ${MY}) scale(${MS})">${gpMachine(g)}</g>
       <g class="gp-me"></g><g class="gp-fly"></g>
@@ -123,7 +124,8 @@ function gpMachineRound(el, done, ctx) {
   const svg = F.svg, $ = s => svg.querySelector(s);
   const me = PV.actor({ x: 236, y: 238, s: .8, flip: true, pose: 'idle', look: GPV.me });
   const btnW = [MX + 18 * MS, MY - 86 * MS];
-  const ROLL = [0, 0, 0], SYM = ['s', 's', 's'];
+  const ROLL = [0, 0, 0], SYM = ['h', 's', 'd'];
+  [0, 1, 2].forEach(i => { svg.querySelector(`.gp-reel[data-i="${i}"]`).innerHTML = GP_SYM[SYM[i]](g); });
   let flash = 0, last = 0, lure = null;
   const setReel = (i, k) => { SYM[i] = k; svg.querySelector(`.gp-reel[data-i="${i}"]`).innerHTML = GP_SYM[k](g); };
   PV.loop(svg, t => {
@@ -140,7 +142,7 @@ function gpMachineRound(el, done, ctx) {
     if (flash) flash = Math.max(0, flash - dt);
     if (lure) lure(t, dt);
   });
-  const mon = () => gpMonitorSet(svg, 214, 62, 80, 52, hist.length > 1 ? hist : [100, 100], 40, 160, 100, `${coins}`);
+  const mon = () => gpMonitorSet(svg, 206, 58, 88, 60, hist.length > 1 ? hist : [100, 100], 40, 160, 100, `${coins}`);
   mon();
   // 장면 밖: 코인 수, 돌리기 버튼, 결과
   const info = () => gpPanel(F, `<div class="gp-stats"><span><small>내 코인</small><b id="cn">${coins}</b></span><span><small>돌린 횟수</small><b>${n} / ${N}</b></span><span class="gp-res" id="nt">${n ? '' : '아직 돌리지 않았어요'}</span></div>`);
@@ -195,7 +197,7 @@ function gpMachineRound(el, done, ctx) {
     // 벽 화면에 100번 그래프를 천천히 그려요
     let k = 0;
     const lo = Math.min(guess, ...run) - 60, hi = Math.max(1100, guess + 60, ...run);
-    const draw = () => { k = Math.min(run.length, k + 4); gpMonitorSet(svg, 214, 62, 80, 52, run.slice(0, k), lo, hi, 1000, `${run[k - 1]}`); if (k < run.length) later(el, 40, draw); };
+    const draw = () => { k = Math.min(run.length, k + 4); gpMonitorSet(svg, 206, 58, 88, 60, run.slice(0, k), lo, hi, 1000, `${run[k - 1]}`); if (k < run.length) later(el, 40, draw); };
     draw();
     me.pose = 'arms';
     gpPanel(F, `<div class="gp-result"><p class="gp-rh">100번 더 돌려 보니</p>
@@ -266,5 +268,313 @@ function gpMachineRound(el, done, ctx) {
     };
     gpPanel(F, `<p class="gp-tip">기계 화면에 뜨는 말 가운데, 계속 돌리게 만드는 <b>미끼</b>만 눌러요. 사실 안내는 누르지 않아요.</p>`);
     startPad(F, '미끼 잡기', '기계 화면에 말이 번쩍 떴다 사라져요. 계속 돌리게 만드는 미끼만 눌러 잡아요. 사실 안내는 누르지 않아요.', pop);
+  };
+}
+
+// ---- 실험 1-2. 20명 시뮬레이터: 20명이 자기 코인 더미 옆에 서 있고, 판이 쌓일수록 더미가 줄어 금고로 가요 ----
+function gpSimRound(el, done, ctx) {
+  const P = 20, MAX = 500, START = 100, WIN = .45;
+  let paths = [];
+  const up = n => paths.filter(p => p[n] > START).length;
+  const avg = n => paths.reduce((a, p) => a + p[n], 0) / P;
+  for (let sd = 1; sd < 400; sd++) {
+    const R = gqRng(sd * 7919 + 13);
+    paths = Array.from({ length: P }, () => { let c = START; const a = [c]; for (let i = 0; i < MAX; i++) { if (c > 0) c += R() < WIN ? 1 : -1; a.push(c); } return a; });
+    if (up(10) >= 3 && up(10) <= 8 && up(500) <= 1 && up(100) < up(10) && avg(100) < START - 3) break;
+  }
+  const vault = n => P * START - paths.reduce((a, p) => a + p[n], 0);
+  const n10 = up(10), n500 = up(500), v500 = vault(500);
+  const rule = byLv({
+    e: '20명이 실험용 코인 100개씩 들고 시작해요. 한 판에 1코인을 걸고, 이기면 2코인을 받아요. 이길 확률은 100번에 45번이에요.',
+    m: '20명이 100코인씩 들고 시작해요. 한 판에 1코인, 이기면 건 코인의 두 배를 받아요. 이길 확률은 45%, 절반보다 조금 낮게 짜여 있어요.',
+  });
+  const S = [
+    { run: 10, tip: '판 수를 10판으로 맞추고 "실험 시작"을 눌러요' },
+    { tag: 'up10', q: '20명 가운데 코인이 처음(100)보다 늘어난 사람은 몇 명인가요? 장면에서 팔을 든 사람이나 아래 숫자를 봐요', opts: [{ t: `${n10}명`, ok: true, why: '짧게 하면 따는 사람도 나와요. 이 모습이 "나도 딸 수 있다"는 미끼가 돼요.' }, { t: '0명' }, { t: '20명 모두' }] },
+    { run: 100, tip: '이번엔 판 수를 100판으로 바꿔 돌려요' },
+    { tag: 'avg', q: '빨간 선(20명 평균)은 어떻게 움직였나요?', opts: [{ t: '시작선보다 아래로 내려갔어요', ok: true, why: '판이 쌓일수록 평균은 아래로 내려가요. 이길 확률이 절반보다 낮게 짜여 있기 때문이에요.' }, { t: '시작선보다 위로 올라갔어요' }, { t: '시작선 그대로예요' }] },
+    { tag: 'predict', q: '판 수를 500판으로 늘리면, 코인이 늘어난 사람은 어떻게 될까요? 먼저 예상해요', opts: [{ t: '거의 없어져요', ok: true, why: '오래 할수록 거의 모두 잃어요. 실험으로 확인해 봐요.' }, { t: '더 많아져요', why: '오래 하면 따는 사람이 늘 것 같지만 반대예요.' }, { t: '그대로예요' }], next: '500판 실험하러' },
+    { run: 500, tip: '판 수를 500판으로 맞추고 돌려 예상을 확인해요' },
+    { tag: 'up500', q: '500판 뒤 코인이 늘어난 사람은 몇 명인가요?', opts: [{ t: `${n500}명`, ok: true, why: `10판일 때는 ${n10}명이었는데, 500판 뒤에는 ${n500}명이에요. 오래 할수록 거의 모두 잃어요.` }, { t: `${n10}명` }, { t: '20명 모두' }] },
+    { tag: 'vault', q: '500판 뒤 운영자 금고는 어떻게 됐나요?', opts: [{ t: `${v500}코인 늘었어요`, ok: true, why: '20명이 잃은 코인이 모두 운영자 금고로 가요. 그래서 운영하는 쪽은 결국 이겨요.' }, { t: '줄었어요' }, { t: '그대로예요' }] },
+    lv() === 'e'
+      ? { tag: 'ev', q: '이렇게 짜인 게임을 오래 하면 결국 누가 이길까요?', opts: [{ t: '운영하는 쪽', ok: true, why: '운영하는 쪽은 처음부터 이기도록 확률을 짜 놓아요.' }, { t: '운이 좋은 사람' }, { t: '끝까지 버틴 사람' }] }
+      : { tag: 'ev', q: '이 게임은 10코인을 걸면 평균 9코인이 돌아오게 짜여 있어요. 100코인을 걸면 평균 몇 코인을 잃을까요?', opts: [{ t: '10코인', ok: true, why: '걸 때마다 평균 10%를 잃어요. 이렇게 평균을 내다보는 값을 기댓값이라고 해요.' }, { t: '0코인' }, { t: '50코인' }] },
+  ];
+  if (lv() === 'h') S.push({ tag: 'edge', q: '건 돈의 평균 10%가 운영자 몫이 되는 것을 하우스 엣지라고 해요. 20명이 1코인씩 500판 하면 운영자 몫은 대략?', opts: [{ t: '약 1,000코인', ok: true, why: `20명 × 500판 = 1만 코인을 걸었고, 그 10%예요. 실제 금고 ${v500}코인과 비교해 봐요.` }, { t: '약 100코인' }, { t: '0코인' }] });
+  const QN = S.filter(s => !s.run).length;
+  // 두 줄로 선 20명. 뒷줄은 작고 뒤에 있어요. 자세와 방향을 조금씩 달리해요
+  const POS = Array.from({ length: P }, (_, i) => {
+    const back = i < 10, j = i % 10, d = back ? .46 : .14, u = .1 + j * (.8 / 9) + (back ? .02 : 0);
+    return { x: PV.floorX(u, d), y: PV.floorY(d), s: PV.scaleAt(d) * (back ? .44 : .5), cs: PV.scaleAt(d) * .62, look: GPV.kids[(i * 3 + 1) % GPV.kids.length], flip: (i * 7) % 3 === 0, base: ['idle', 'arms', 'hip', 'stand', 'think'][(i * 5) % 5] };
+  });
+  const g = 'gps';
+  const F = gpFrame(el, `<defs><linearGradient id="${g}gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe0e6" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#cfe0e6" stop-opacity=".45"/></linearGradient></defs>
+    <g class="pv-world">${gpLab({ board: '20명 확률 실험', door: false })}
+      <g class="gp-vault"><rect x="160" y="70" width="80" height="62" rx="3" fill="#5b5f66"/><rect x="164" y="74" width="72" height="54" rx="2" fill="#2a2d33"/>
+        <g class="gp-vc"></g><rect x="164" y="74" width="72" height="54" rx="2" fill="url(#${g}gl)"/>
+        <rect x="170" y="56" width="60" height="12" rx="2" fill="#f3efe6"/>${PV.text(200, 65, '운영자 금고', { s: 7.4, c: '#3f3a33', w: 700 })}
+        <text class="gp-vn" x="200" y="144" text-anchor="middle" font-size="8" font-weight="700" fill="#6b4d12" font-family="Pretendard, system-ui, sans-serif"></text></g>
+      <g class="gp-crowd"></g>
+    </g>`, `<span class="gb-count" id="ct">미션 1 / ${S.length}</span>`);
+  F.svg.setAttribute('aria-label', '과학실에 20명이 두 줄로 서 있고, 저마다 발 앞에 코인 더미가 있어요. 뒷벽에 운영자 금고가 있어요');
+  const svg = F.svg, $s = s => svg.querySelector(s);
+  let shown = 0;
+  const drawCrowd = (n, t = 0) => {
+    const html = POS.map((p, i) => {
+      const c = paths[i][n], pose = n === 0 ? p.base : c > START ? 'cheer' : c <= 0 ? 'floor' : c < START - 8 ? 'sad' : p.base;
+      const stack = gpCoins(p.x + (p.flip ? -14 : 14) * p.s / .5, p.y, c / 10, p.cs);
+      return stack + PV.person(pose, Object.assign({ x: p.x, y: p.y, scale: p.s, flip: p.flip, noShadow: false }, p.look));
+    }).join('');
+    $s('.gp-crowd').innerHTML = html;
+    const v = Math.max(0, vault(n));
+    $s('.gp-vc').innerHTML = Array.from({ length: Math.min(60, Math.round(v / 20)) }, (_, k) => `<ellipse cx="${gpF(172 + (k * 17) % 56 + (Math.floor(k / 4) % 2) * 3)}" cy="${gpF(124 - Math.floor(k / 4) * 2.4)}" rx="4.6" ry="1.8" fill="${k % 2 ? '#c89a2e' : '#ddb043'}"/>`).join('');
+    $s('.gp-vn').textContent = n ? `+${vault(n)}코인` : '';
+  };
+  drawCrowd(0);
+  const COL = ['#c98a2c', '#5f86a6', '#8a7aa8', '#5d9274', '#b56f7c'];
+  gpPanel(F, `<div class="gp-sim">
+      <div class="gp-plot"><p class="gp-ph"><b>20명 코인 그래프</b><span id="gn">아직 돌리지 않았어요</span></p>
+        <svg id="gp" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="gp-key"><i class="p"></i>한 사람 <i class="a"></i>20명 평균 <i class="s"></i>시작 100</p></div>
+      <div class="gp-st3"><span><small>늘어난 사람</small><b id="su">-</b></span><span><small>평균 코인</small><b id="sa">-</b></span><span><small>운영자 금고</small><b id="sv">-</b></span></div>
+      <p class="gp-rule">${esc(rule)}</p>
+      <div class="gp-n"><span>판 수 <b id="nv">10</b>판</span><div class="gp-pre">${[10, 100, 500].map(n => `<button type="button" class="pv-op gq-pb" data-n="${n}">${n}판</button>`).join('')}</div></div>
+      <div class="gq-ms gp-ms" id="ms" aria-live="polite"></div></div>`);
+  const $ = s => el.querySelector(s), ms = $('#ms'), nv = $('#nv'), pbs = [...el.querySelectorAll('.gq-pb')];
+  let k = 0, N = 10, busy = false, score = 0; const wrong = [];
+  const setN = n => { N = n; nv.textContent = N; pbs.forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === N ? 'true' : 'false')); };
+  setN(10);
+  pbs.forEach(b => b.onclick = () => { if (!busy) { setN(+b.dataset.n); SFX.mid(); } });
+  const draw = (n, upto) => {
+    const st = Math.max(1, Math.floor(n / 100)), idx = []; for (let i = 0; i <= upto; i += st) idx.push(i); if (idx[idx.length - 1] !== upto) idx.push(upto);
+    let lo = START, hi = START; paths.forEach(p => { for (let i = 0; i <= n; i += st) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); } });
+    lo -= 4; hi += 4;
+    const y = v => (58 - (v - lo) / (hi - lo) * 54).toFixed(1), x = i => (i / n * 100).toFixed(1);
+    const line = (p, a) => `<polyline points="${idx.map(i => `${x(i)},${y(p[i])}`).join(' ')}" ${a}/>`;
+    const av = idx.map(i => avg(i));
+    $('#gp').innerHTML = `<line x1="0" x2="100" y1="${y(START)}" y2="${y(START)}" stroke="#2b2f36" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>
+      ${paths.map((p, j) => line(p, `fill="none" stroke="${COL[j % COL.length]}" stroke-width="1" opacity=".6" vector-effect="non-scaling-stroke"`)).join('')}
+      <polyline points="${idx.map((i, j) => `${x(i)},${y(av[j])}`).join(' ')}" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  };
+  const stats = n => {
+    const v = vault(n);
+    $('#su').textContent = `${up(n)} / ${P}명`; $('#sa').textContent = `${Math.round(avg(n))}코인`;
+    $('#sv').textContent = `${v >= 0 ? '+' : ''}${v}코인`;
+    $('#gn').textContent = `${n}판 돌린 결과`;
+  };
+  const run = () => {
+    if (busy) return; const s = S[k];
+    if (!s || !s.run) { F.say('아래 미션 질문에 먼저 답해요', false); return; }
+    if (N !== s.run) { F.say(`판 수를 ${s.run}판으로 맞춰요`, false); return; }
+    busy = true; F.act.innerHTML = ''; SFX.mid();
+    ['#su', '#sa', '#sv'].forEach(q => { $(q).textContent = '…'; });
+    F.say(`${N}판을 돌리는 중이에요. 코인 더미를 봐요`);
+    PV.tween(svg, 1600, kk => { const m = Math.round(kk * N); if (m !== shown) { shown = m; drawCrowd(m); draw(N, Math.max(1, m)); } }, () => {
+      busy = false; stats(N); SFX.card(); k++; step();
+    });
+  };
+  const step = () => {
+    const s = S[k]; $('#ct').textContent = `미션 ${Math.min(k + 1, S.length)} / ${S.length}`;
+    if (!s) return end();
+    if (s.run) { ms.innerHTML = `<p class="gp-tip">${esc(s.tip)}</p>`; F.say(s.tip); F.button('실험 시작', run); return; }
+    F.act.innerHTML = '';
+    gqAsk(F, ms, s, ok => { if (ok) score++; else wrong.push(s.tag); k++; step(); });
+  };
+  const end = () => {
+    ms.innerHTML = ''; F.say('');
+    const has = t => wrong.includes(t);
+    keyCard(F, {
+      title: '20명 실험 결과', four: true,
+      points: [
+        { i: '짧게는', t: '따는 사람도 나와요. 그 모습이 "나도 딸 수 있다"는 미끼예요', miss: has('up10') },
+        { i: '오래 할수록', t: '평균선은 아래로, 늘어난 사람은 거의 없어져요', miss: has('avg') || has('predict') || has('up500') },
+        { i: '운영자 금고', t: '모두가 잃은 코인이 운영하는 쪽으로 쌓여요', miss: has('vault') },
+        { i: lv() === 'h' ? '하우스 엣지' : '기댓값', t: lv() === 'h' ? '건 돈의 일정 비율이 처음부터 운영자 몫으로 짜여 있어요' : '걸 때마다 평균적으로 잃게 짜여 있어요', miss: has('ev') || has('edge') },
+      ],
+      note: `점수 ${score} / ${QN}`, next: '다음 라운드로',
+    }, () => done({ score, max: QN, wrong, skipEnd: true }));
+  };
+  step();
+}
+
+// ---- 손에 든 휴대폰 장면: 밤 방 안, 스탠드 불빛, 두 손으로 쥔 휴대폰. 화면은 x 120~280, y 18~268 ----
+const GP_SCR = { x: 120, y: 18, w: 160, h: 250 };
+function gpPhoneScene(g, screen, o = {}) {
+  const { x, y, w, h } = GP_SCR;
+  return `<defs>
+      <linearGradient id="${g}wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#343c48"/><stop offset="1" stop-color="#232932"/></linearGradient>
+      <radialGradient id="${g}lamp" cx=".14" cy=".5" r=".6"><stop offset="0" stop-color="#ffd08a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${g}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2740"/><stop offset="1" stop-color="#2d3e5a"/></linearGradient>
+      <linearGradient id="${g}desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5340"/><stop offset="1" stop-color="#4a392c"/></linearGradient>
+      <linearGradient id="${g}skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c2a4"/><stop offset="1" stop-color="#c99473"/></linearGradient>
+      <radialGradient id="${g}glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#cfe3ff" stop-opacity=".22"/><stop offset="1" stop-color="#cfe3ff" stop-opacity="0"/></radialGradient>
+      <filter id="${g}dof" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.8"/></filter>
+      <clipPath id="${g}clip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/></clipPath>
+      ${o.defs || ''}
+    </defs>
+    <g filter="url(#${g}dof)">
+      <rect width="400" height="250" fill="url(#${g}wall)"/>
+      <rect x="306" y="22" width="80" height="118" rx="2" fill="#4a4f57"/><rect x="310" y="26" width="72" height="110" fill="url(#${g}sky)"/><circle cx="360" cy="52" r="9" fill="#e9e6d8" opacity=".8"/>
+      <path d="M346 26 V136 M310 80 H382" stroke="#4a4f57" stroke-width="3"/>
+      <rect width="400" height="250" fill="url(#${g}lamp)"/>
+      <path d="M22 70 L58 58 L66 80 L32 92 Z" fill="#d9cdb8"/><path d="M44 86 L40 196" stroke="#8d8578" stroke-width="3"/><ellipse cx="40" cy="198" rx="16" ry="4" fill="#5d564d"/>
+      <path d="M0 196 H400 V250 H0 Z" fill="url(#${g}desk)"/><path d="M0 196 H400" stroke="#826650" stroke-width="2"/>
+      <rect x="320" y="176" width="46" height="22" rx="2" fill="#8a4a3e"/><rect x="324" y="168" width="40" height="9" rx="2" fill="#4f6f95"/>
+    </g>
+    <ellipse cx="200" cy="200" rx="170" ry="80" fill="url(#${g}glow)"/>
+    <path d="M60 250 C70 214 94 196 114 202 L120 250 Z" fill="url(#${g}skin)"/>
+    <path d="M340 250 C330 214 306 196 286 202 L280 250 Z" fill="url(#${g}skin)"/>
+    <rect x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 30}" rx="20" fill="#121418"/>
+    <rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 28}" rx="19" fill="none" stroke="#3a3e45" stroke-width="1.2"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${o.bg || '#f6f4f0'}"/>
+    <g clip-path="url(#${g}clip)" class="gp-scr-in">${screen}</g>
+    <rect x="${x + w / 2 - 20}" y="${y + 4}" width="40" height="8" rx="4" fill="#121418"/>
+    <path d="M${x + 6} ${y} L${x + 46} ${y} L${x + 6} ${y + 90} Z" fill="#fff" opacity=".05"/>
+    <path d="M112 252 C102 226 98 194 108 176 C113 168 121 170 121 180 L121 206 C125 218 124 238 119 252 Z" fill="url(#${g}skin)"/>
+    <path d="M288 252 C298 226 302 196 292 182 C287 175 279 178 279 188 L279 210 C275 222 276 240 281 252 Z" fill="url(#${g}skin)"/>
+    ${[140, 164].map(yy => `<path d="M288 ${yy} c5 0 7 3 7 7 s-2 8 -7 8" fill="#d3a386"/>`).join('')}`;
+}
+
+// 보물 상자 (가운데 아래 0,0, 폭 약 64)
+const gpChest = (g, open) => `<g class="gp-chest">
+  <ellipse cx="0" cy="3" rx="40" ry="6" fill="#000" opacity=".25"/>
+  <path d="M-32 -30 H32 V-2 Q32 2 28 2 H-28 Q-32 2 -32 -2 Z" fill="url(#${g}wood)"/>
+  <path d="M-32 -30 H32 V-24 H-32 Z" fill="#000" opacity=".15"/>
+  <rect x="-34" y="-31" width="6" height="33" rx="1.5" fill="url(#${g}gold)"/><rect x="28" y="-31" width="6" height="33" rx="1.5" fill="url(#${g}gold)"/>
+  <rect x="-6" y="-24" width="12" height="14" rx="2" fill="url(#${g}gold)"/><circle cx="0" cy="-17" r="2" fill="#5a3b12"/>
+  <g class="gp-lid" transform="${open ? 'translate(0 -30) rotate(-38 -32 0) translate(0 30)' : ''}">
+    <path d="M-34 -30 Q-34 -54 0 -56 Q34 -54 34 -30 Z" fill="url(#${g}wood2)"/>
+    <path d="M-34 -30 Q-34 -54 0 -56 Q34 -54 34 -30" fill="none" stroke="url(#${g}gold)" stroke-width="3"/>
+    <path d="M-6 -55.6 V-30 M6 -55.6 V-30" stroke="url(#${g}gold)" stroke-width="3"/>
+  </g></g>`;
+const gpChestDefs = g => `${gpSymDefs(g)}
+  <linearGradient id="${g}wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2e"/><stop offset="1" stop-color="#5e3b1b"/></linearGradient>
+  <linearGradient id="${g}wood2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06c38"/><stop offset="1" stop-color="#744a24"/></linearGradient>
+  <radialGradient id="${g}beam" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#ffe8a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe8a8" stop-opacity="0"/></radialGradient>`;
+// 상자에서 나온 물건 그림
+const GP_ITEM = {
+  c: `<path d="M-2 -26 L2 -26 L3 4 L-3 4 Z" fill="#c8ced4"/><path d="M-2 -26 L0 -30 L2 -26 Z" fill="#e3e7ea"/><rect x="-9" y="4" width="18" height="3" rx="1.2" fill="#8a6a3a"/><rect x="-2" y="7" width="4" height="9" rx="1.2" fill="#5e4628"/>`,
+  r: `<path d="M0 -24 L16 -18 V-4 Q16 10 0 18 Q-16 10 -16 -4 V-18 Z" fill="#4f7fa8"/><path d="M0 -24 L16 -18 V-4 Q16 10 0 18 Z" fill="#000" opacity=".14"/><path d="M0 -16 V10 M-9 -4 H9" stroke="#e3c46b" stroke-width="2.4"/>`,
+  n: `<path d="M-16 6 Q-16 -14 0 -16 Q16 -14 16 6 Z" fill="#7a8896"/><rect x="-20" y="4" width="40" height="5" rx="2" fill="#5e6b78"/>`,
+};
+
+// ---- 실험 1-3. 뽑기 상자: 손에 든 휴대폰 속 게임, 확률표, 친구 100명 실험판 ----
+function gpLootRound(el, done, ctx) {
+  const SEQ = ['c', 'r', 'c', 'c', 'c', 'n', 'c', 'r', 'c', 'c'];
+  const RES = { c: ['일반 칼', 'common'], r: ['희귀 방패', 'rare'], n: ['일반 모자', 'near'] };
+  const T = pickLv([
+    { p: 1, k: 10 }, { p: 1, k: 100 }, { p: 3, k: 30 }, { p: .5, k: 100, lv: 'h' },
+  ]).map(t => Object.assign(t, { n: Math.round(100 * (1 - Math.pow(1 - t.p / 100, t.k))) }));
+  const BK = [[0, 20], [21, 40], [41, 60], [61, 80], [81, 100]];
+  const g = 'gpl', X = GP_SCR.x, W = GP_SCR.w, T2 = PV.text;
+  const game = `<rect x="${X}" y="18" width="${W}" height="250" fill="url(#${g}bgg)"/>
+    <rect x="${X}" y="18" width="${W}" height="30" fill="#1d1830" opacity=".7"/>
+    ${T2(X + 10, 38, '가상 히어로즈', { s: 8.4, a: 'start', c: '#f3e9ff', w: 700 })}
+    <g transform="translate(${X + W - 48} 28)"><rect width="40" height="14" rx="7" fill="#2c2446"/><path d="M8 3 L12 7 L8 11 L4 7 Z" fill="#7fd3f0"/><text class="gp-gem" x="27" y="10.4" text-anchor="middle" font-size="7.6" font-weight="700" fill="#fff" font-family="Pretendard, system-ui, sans-serif">100</text></g>
+    <g class="gp-hype"><rect x="${X + 16}" y="58" width="${W - 32}" height="22" rx="4" fill="#f2b84a"/><text class="gp-hy" x="200" y="73" text-anchor="middle" font-size="8.6" font-weight="800" fill="#3b2406" font-family="Pretendard, system-ui, sans-serif">전설 확률 UP! 이번엔 꼭!</text></g>
+    <ellipse class="gp-beam" cx="200" cy="170" rx="60" ry="70" fill="url(#${g}beam)" opacity="0"/>
+    <g class="gp-ch" transform="translate(200 184)">${gpChest(g, false)}</g>
+    <g class="gp-item" opacity="0"></g>
+    <text class="gp-got" x="200" y="212" text-anchor="middle" font-size="8.4" font-weight="700" fill="#f3e9ff" font-family="Pretendard, system-ui, sans-serif">상자를 열어 봐요</text>
+    <g class="gp-odds" transform="translate(0 120)" opacity="0"><rect x="${X + 8}" y="150" width="${W - 16}" height="92" rx="8" fill="#fbfaf7"/>
+      ${T2(X + 20, 168, '확률 공개', { s: 8.4, a: 'start', c: '#1b1d22', w: 700 })}
+      ${[['전설', '1%', '#c98a2c'], ['희귀', '20%', '#4f7fa8'], ['일반', '79%', '#6b7280']].map(([a, b, c], i) => `<rect x="${X + 20}" y="${178 + i * 19}" width="${W - 40}" height="15" rx="3" fill="#f1efeb"/>${T2(X + 28, 188.6 + i * 19, a, { s: 7.6, a: 'start', c, w: 700 })}${T2(X + W - 28, 188.6 + i * 19, b, { s: 8, a: 'end', c: '#1b1d22', w: 800 })}`).join('')}</g>
+    <g class="gp-grid" opacity="0"><rect x="${X}" y="48" width="${W}" height="220" fill="#f6f4f0"/>
+      <text class="gp-gl" x="200" y="66" text-anchor="middle" font-size="8" font-weight="700" fill="#1b1d22" font-family="Pretendard, system-ui, sans-serif">친구 100명 실험판</text>
+      ${Array.from({ length: 100 }, (_, i) => { const cx = X + 20 + (i % 10) * 13.4, cy = 84 + Math.floor(i / 10) * 16.4; return `<g class="gp-dot" data-i="${i}"><circle cx="${gpF(cx)}" cy="${gpF(cy - 3)}" r="3" fill="#c9c4bb"/><path d="M${gpF(cx - 5)} ${gpF(cy + 5.6)} Q${gpF(cx)} ${gpF(cy - 1.6)} ${gpF(cx + 5)} ${gpF(cy + 5.6)} Z" fill="#c9c4bb"/></g>`; }).join('')}</g>`;
+  const F = gpFrame(el, gpPhoneScene(g, game, { bg: '#2a2140', defs: `${gpChestDefs(g)}<linearGradient id="${g}bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d5c"/><stop offset="1" stop-color="#1c1730"/></linearGradient>` }), `<span class="gb-count" id="ct">상자 0 / 10</span>`);
+  F.svg.setAttribute('aria-label', '밤에 방에서 두 손으로 휴대폰을 들고 있어요. 휴대폰 게임 화면에 보물 상자와 "전설 확률 UP!" 광고가 보여요');
+  const svg = F.svg, $s = s => svg.querySelector(s);
+  let opened = 0, gem = 100, score = 0, max = 0, oddsSeen = false, wantOdds = false, opening = false; const wrong = [];
+  const info = () => gpPanel(F, `<div class="gp-stats"><span><small>보석</small><b>${gem}</b></span><span><small>연 상자</small><b>${opened} / 10</b></span><span class="gp-res" id="nt">${opened ? esc(RES[SEQ[opened - 1]][0]) : '아직 열지 않았어요'}</span></div>
+    <div class="gq-ms gp-ms" id="ms" hidden></div>`);
+  info();
+  PV.loop(svg, t => { const h = $s('.gp-hype'); if (h) h.setAttribute('transform', `translate(200 69) scale(${gpF(1 + Math.sin(t * 5) * .025 * 10) / 10}) translate(-200 -69)`); });
+  const openOne = () => {
+    if (opened >= 10 || opening) return; opening = true;
+    const r = SEQ[opened++], [name] = RES[r]; gem -= 10; SFX.mid();
+    $s('.gp-gem').textContent = gem; el.querySelector('#ct').textContent = `상자 ${opened} / 10`;
+    const ch = $s('.gp-ch'), it = $s('.gp-item'), beam = $s('.gp-beam');
+    it.setAttribute('opacity', '0');
+    PV.tween(svg, 420, k => { ch.setAttribute('transform', `translate(${gpF(200 + Math.sin(k * 40) * 2.4 * (1 - k))} 184)`); }, () => {
+      ch.innerHTML = gpChest(g, true);
+      const col = r === 'r' ? '#8ec3ee' : r === 'n' ? '#ffd58a' : '#f3e9ff';
+      it.innerHTML = `<g transform="translate(200 120)">${GP_ITEM[r]}</g>`;
+      PV.tween(svg, 500, k => { it.setAttribute('opacity', gpF(k)); it.setAttribute('transform', `translate(0 ${gpF((1 - PV.ease(k)) * 30)})`); beam.setAttribute('opacity', gpF(k * (r === 'r' ? .9 : .5))); });
+      const got = $s('.gp-got'); got.setAttribute('fill', col);
+      got.textContent = r === 'n' ? `${name}… 전설 바로 옆 칸에서 멈췄어요` : `획득: ${name}`;
+      $s('.gp-hy').textContent = opened >= 7 ? '거의 다 왔어요! 다음엔 꼭 전설!' : '전설 확률 UP! 이번엔 꼭!';
+      F.say(r === 'n' ? '"아깝다!"가 또 나왔어요' : `${opened}번 열었어요`);
+      info();
+      later(el, 700, () => { ch.innerHTML = gpChest(g, false); beam.setAttribute('opacity', '0'); opening = false; if (opened >= 10) { F.act.innerHTML = ''; later(el, 300, fall); } });
+    });
+  };
+  F.say('상자 열기를 눌러요. 무엇이 나오는지 봐요');
+  F.button('상자 열기 · 보석 10', openOne);
+  const ask = (o, tag, cb) => { max++; const ms = el.querySelector('#ms'); ms.hidden = false; gqAsk(F, ms, o, ok => { if (ok) score++; else wrong.push(tag); cb(); }); };
+  const fall = () => ask({
+    q: '10번 열었는데 전설이 안 나왔어요. 11번째에 전설이 나올 확률은?',
+    opts: [{ t: '그대로예요', ok: true, why: '상자는 앞의 결과를 기억하지 않아요. 몇 번째든 확률은 같아요. "이번엔 꼭!"은 확률을 바꾸지 않아요.' }, { t: '안 나온 만큼 훨씬 높아져요', why: '그렇게 느껴지지만 착각이에요.' }, { t: '거의 100%예요' }],
+  }, 'fall', odds);
+  const odds = () => {
+    el.querySelector('#ms').innerHTML = '<p class="gp-tip">"확률 보기"를 눌러 게임 속 진짜 확률을 확인해요</p>';
+    wantOdds = true; F.say('"확률 보기"를 눌러요');
+    F.button('확률 보기', showOdds);
+  };
+  const showOdds = () => {
+    F.act.innerHTML = ''; SFX.card();
+    const o = $s('.gp-odds');
+    PV.tween(svg, 420, k => { o.setAttribute('opacity', gpF(Math.min(1, k * 2))); o.setAttribute('transform', `translate(0 ${gpF((1 - PV.ease(k)) * 120)})`); });
+    if (!oddsSeen) { oddsSeen = true; if (wantOdds) later(el, 500, oddQ); }
+  };
+  const oddQ = () => ask(lv() === 'e' ? {
+    q: '"전설 확률 UP!"이라는 글을 봤어요. 뽑기 전에 먼저 확인할 것은?',
+    opts: [{ t: '확률표에 적힌 진짜 확률', ok: true, why: '큰 글씨 광고 대신 확률표를 봐요. 전설은 100번에 1번뿐이에요.' }, { t: '"이번엔 꼭!" 글자' }, { t: '친구가 뽑은 화면' }],
+  } : {
+    q: '우리나라에서 게임 뽑기(확률형 아이템) 확률은 어떻게 해야 할까요?',
+    opts: [{ t: '게임 안, 누리집, 광고에 알아보기 쉽게 공개해야 해요', ok: true, why: '2024년 3월 22일부터 게임 회사는 뽑기 확률을 알아보기 쉽게 공개해야 해요. 뽑기 전에 확률부터 확인해요.' }, { t: '회사 비밀이라 숨겨도 돼요' }, { t: '돈을 많이 쓴 사람에게만 알려 줘요' }],
+  }, 'odds', () => { const gr = $s('.gp-grid'); PV.tween(svg, 400, k => gr.setAttribute('opacity', gpF(k))); trial(0); });
+  const dots = () => [...svg.querySelectorAll('.gp-dot')];
+  const fill = n => {
+    const D = dots(); D.forEach(d => d.querySelectorAll('circle,path').forEach(x => x.setAttribute('fill', '#c9c4bb')));
+    const ord = shuffle(D.map((d, i) => i)).slice(0, n); let j = 0;
+    const go = () => { const e = Math.min(n, j + 8); for (; j < e; j++) D[ord[j]].querySelectorAll('circle,path').forEach(x => x.setAttribute('fill', '#c98a2c')); if (j < n) later(el, 40, go); };
+    go();
+  };
+  const trial = t => {
+    if (t >= T.length) return cost();
+    const x = T[t], Pp = String(x.p);
+    dots().forEach(d => d.querySelectorAll('circle,path').forEach(z => z.setAttribute('fill', '#c9c4bb')));
+    $s('.gp-gl').textContent = `실험 ${t + 1}: 전설 ${Pp}% · 100명이 ${x.k}번씩`;
+    const why = `계산하면 약 ${x.n}명이에요. 100명 가운데 ${100 - x.n}명은 ${x.k}번을 뽑고도 전설을 못 얻어요.` + (lv() === 'h' ? ` (1 − ${(1 - x.p / 100).toFixed(3).replace(/0+$/, '')}^${x.k} ≈ ${(x.n / 100).toFixed(2)})` : '');
+    ask({
+      q: `전설 확률 ${Pp}%. 친구 100명이 각자 ${x.k}번씩 뽑으면, 전설을 하나라도 얻는 친구는 몇 명쯤일까요?`, keep: true,
+      opts: BK.map(([a, b]) => { const ok = x.n >= a && x.n <= b; return { t: `${a}~${b}명`, ok, why: ok ? why : undefined }; }),
+      onPick: () => fill(x.n), next: t + 1 < T.length ? '다음 실험' : '다음',
+    }, 'odds' + t, () => trial(t + 1));
+  };
+  const cost = () => {
+    const x = T.find(z => z.k === 100);
+    dots().forEach(d => d.querySelectorAll('circle,path').forEach(z => z.setAttribute('fill', '#c9c4bb')));
+    $s('.gp-gl').textContent = '뽑기에 드는 돈';
+    ask({
+      q: `한 번 뽑는 데 1,000원이라면, 100번 뽑는 데 드는 돈은? (그래도 100명 가운데 ${100 - x.n}명은 전설을 못 얻어요)`,
+      opts: [{ t: '10만 원', ok: true, why: '1,000원 × 100번 = 10만 원이에요. 확률이 낮은 뽑기는 큰돈을 써도 못 얻을 수 있어요. 빌려서 뽑지 않고, 쓸 돈과 횟수를 미리 정해요.' }, { t: '1만 원' }, { t: '1천 원' }],
+    }, 'cost', end);
+  };
+  const end = () => {
+    el.querySelector('#ms').hidden = true; F.say('');
+    const has = t => wrong.some(w => w.startsWith(t));
+    keyCard(F, {
+      title: '뽑기 상자의 비밀', four: true,
+      points: [
+        { i: '기억 못 해요', t: '열 번 꽝이어도 다음 판 확률은 그대로예요. "이번엔 꼭!"은 미끼예요', miss: has('fall') },
+        { i: '확률표 먼저', t: lv() === 'e' ? '큰 글씨 광고 말고 확률표의 숫자를 봐요' : '뽑기 확률은 공개해야 해요. 뽑기 전에 확률표를 확인해요', miss: wrong.includes('odds') },
+        { i: '낮은 확률', t: '100번을 뽑아도 못 얻는 사람이 많아요', miss: wrong.some(w => /^odds\d/.test(w)) },
+        { i: '돈 계산', t: '돈을 내고 운에 맡기는 뽑기는 도박과 닮았어요. 빌려서 뽑지 않아요', miss: has('cost') },
+      ],
+      note: `점수 ${score} / ${max}`, next: '실험 1 결과 보기',
+    }, () => done({ score, max, wrong, skipEnd: true }));
   };
 }
