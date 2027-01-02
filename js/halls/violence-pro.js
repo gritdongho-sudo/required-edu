@@ -32,12 +32,12 @@ function vpHuntArt() {
     ${vpT(122, 80, '3월 12일 (목)', { s: 7.4, c: '#dfe8e2', a: 'start' })}${vpT(122, 94, '당번: 하은', { s: 7.4, c: '#dfe8e2', a: 'start' })}${vpT(122, 106, '5교시 체육 · 운동장', { s: 6.6, c: '#b9cdc4', a: 'start' })}
     ${[PV.desk(.2, .78), PV.desk(.5, .78), PV.desk(.8, .78)].join('')}`;
   const kids = `<g class="vph-kids">${vpP(PV.reachTo('stand', { x: 104, y: 204, s: .66 }, 150, 150), { x: 104, y: 204, scale: .66, ...VPV.junseo })}${vpP('arms', { x: 130, y: 206, scale: .65, flip: true, ...VPV.kids[2] })}
-      <g class="vph-wh"><rect x="62" y="84" width="58" height="18" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/><path d="M98 101 l4 7 l3 -7 Z" fill="#fbfaf7"/>${vpT(91, 96.5, '수군수군', { s: 8, c: '#6b5f55', w: 700 })}</g></g>`;
-  const mid = PV.desk(.22, .46) + PV.desk(.78, .46) + vpP(Object.assign({}, PV.POSE.sit), { x: PV.floorX(.5, .52) + 14, y: PV.floorY(.52), scale: PV.scaleAt(.52) * .9, flip: true, ...VPV.kids[3] }) + PV.desk(.5, .46);
-  const jiho = vpP({ hip: [0, -48], tilt: 18, head: 34, nf: [40, -4], ff: [36, -4], nh: [30, -86], fh: [24, -84], item: 'phone', chair: true }, { x: dx + 30, y: dy - 6, scale: ds * .86, flip: true, ...VPV.jiho });
+      <g class="vph-wh"><rect x="50" y="84" width="58" height="18" rx="6" fill="#fbfaf7" stroke="#d9d3c8" stroke-width=".8"/><path d="M92 101 l4 7 l3 -7 Z" fill="#fbfaf7"/>${vpT(79, 96.5, '수군수군', { s: 8, c: '#6b5f55', w: 700 })}</g></g>`;
+  const mid = PV.desk(.22, .46) + PV.desk(.5, .46) + PV.desk(.78, .46);
+  const jiho = vpP({ hip: [0, -48], tilt: 18, head: 34, nf: [40, -4], ff: [36, -4], nh: [30, -86], fh: [24, -84], item: 'phone', chair: true }, { x: dx + 56, y: dy - 8, scale: ds * .86, flip: true, ...VPV.jiho });
   const O = [
     { id: 'scribble', x: dx - 44, y: top - 14, w: 46, h: 18, label: '지호 책상 위 글씨', art: `<g transform="rotate(-4 ${vpF(dx - 22)} ${vpF(top - 5)})">${vpT(dx - 22, top - 2, '흘림이 ㅋㅋ', { s: 10, c: '#b2392e', w: 800 })}</g>` },
-    { id: 'errand', x: dx + 8, y: top - 38, w: 36, h: 36, label: '지호 책상 위 노란 쪽지', art: `<g transform="rotate(6 ${vpF(dx + 26)} ${vpF(top - 20)})"><rect x="${vpF(dx + 10)}" y="${vpF(top - 36)}" width="32" height="30" fill="#f4d66a"/><rect x="${vpF(dx + 10)}" y="${vpF(top - 36)}" width="32" height="5" fill="#e3c155"/>${vpT(dx + 26, top - 21, '빵 사 와', { s: 6.6, w: 700 })}${vpT(dx + 26, top - 11, '안 오면 알지?', { s: 5.6, c: '#a33a2e', w: 700 })}</g>` },
+    { id: 'errand', x: dx + 2, y: top - 38, w: 36, h: 36, label: '지호 책상 위 노란 쪽지', art: `<g transform="rotate(6 ${vpF(dx + 20)} ${vpF(top - 20)})"><rect x="${vpF(dx + 4)}" y="${vpF(top - 36)}" width="32" height="30" fill="#f4d66a"/><rect x="${vpF(dx + 4)}" y="${vpF(top - 36)}" width="32" height="5" fill="#e3c155"/>${vpT(dx + 20, top - 21, '빵 사 와', { s: 6.6, w: 700 })}${vpT(dx + 20, top - 11, '안 오면 알지?', { s: 5.6, c: '#a33a2e', w: 700 })}</g>` },
     { id: 'kick', x: 122, y: 122, w: 96, h: 34, label: '지호의 휴대폰 알림', art: `<g class="vph-toast"><rect x="124" y="124" width="92" height="30" rx="7" fill="#fff" opacity=".97"/><rect x="129" y="129" width="9" height="9" rx="2.5" fill="#f2d648"/>${vpT(142, 136, '반 단톡방 · 방금', { s: 6, c: '#6b7280', a: 'start' })}${vpT(129, 148, '준서 님이 지호 님을 내보냈어요', { s: 6.4, c: '#a33a2e', w: 700, a: 'start' })}<path d="M204 154 l8 10 l-1 -10 Z" fill="#fff"/></g>` },
     { id: 'alone', x: 240, y: 62, w: 56, h: 54, label: '벽에 붙은 모둠 자리표', art: `<g><rect x="242" y="64" width="52" height="50" fill="url(#${g}pap)"/><circle cx="268" cy="67" r="2" fill="#c9503f"/>${vpT(268, 77, '2모둠 자리표', { s: 6.4, w: 700 })}${vpT(250, 89, '하은 · 준서', { s: 5.8, c: '#3b3f46', a: 'start' })}${vpT(250, 99, '민재', { s: 5.8, c: '#3b3f46', a: 'start' })}${vpT(250, 109, '지호', { s: 5.8, c: '#9aa0a6', a: 'start' })}<path d="M248 107 h18" stroke="#b2392e" stroke-width="1.6"/></g>` },
     { id: 'bag', x: 30, y: 176, w: 56, h: 60, label: '쓰레기통 옆 가방', art: `<g><ellipse cx="58" cy="232" rx="30" ry="5" fill="#2f2a24" opacity=".22"/><path d="M40 196 h30 l-4 36 h-22 Z" fill="#8f979f"/><ellipse cx="55" cy="196" rx="15" ry="3.6" fill="#6f777f"/><path d="M44 204 v24 M55 204 v26 M66 204 v24" stroke="#7c848c" stroke-width="1"/>
@@ -55,4 +55,88 @@ function vpHuntRound(el, done, ctx) {
   const scene = `<svg viewBox="${V0} 0 ${VW} 250" class="hu-art pv-hu" data-calm="1" preserveAspectRatio="xMidYMid slice" role="img" aria-label="점심시간 교실. 지호가 혼자 앉아 휴대폰을 보고, 뒤쪽에서 친구 둘이 수군대요">${P.art}</svg>`.replace(/<text /g, '<text data-fit="1" ');
   const spots = P.O.map(o => ({ id: o.id, x: +((o.x - V0) / VW * 100).toFixed(2), y: +(o.y / 2.5).toFixed(2), w: +(o.w / VW * 100).toFixed(2), h: +(o.h / 2.5).toFixed(2), label: o.label }));
   return { scene, spots };
+}
+
+// 반 온도계 (벽에 붙은 실물 온도계). t: 0~100
+const vpThermo = (x, y, h, t, g) => {
+  const hot = t >= 55, lv = Math.max(4, h * t / 100), col = hot ? '#c9503f' : '#d98b5f';
+  return `<g class="vp-th"><rect x="${x - 9}" y="${y - 6}" width="18" height="${h + 26}" rx="9" fill="#fbfaf6"/><rect x="${x - 3}" y="${y}" width="6" height="${h}" rx="3" fill="#e6e1d8"/>
+    <rect class="vp-thl" x="${x - 3}" y="${vpF(y + h - lv)}" width="6" height="${vpF(lv + 4)}" rx="3" fill="${col}"/><circle cx="${x}" cy="${y + h + 8}" r="7" fill="${col}"/>
+    ${[0, 1, 2, 3].map(i => `<path d="M${x + 4} ${vpF(y + h * i / 4 + 4)} h4" stroke="#a09a90" stroke-width="1"/>`).join('')}
+    <rect x="${x + 11}" y="${y + h - 4}" width="30" height="15" rx="3" fill="#2d333b"/>${vpT(x + 26, y + h + 6.5, t + '도', { s: 8, c: '#fff', w: 800 })}</g>`;
+};
+
+// ---- 1-2. 유형 분류함: 교실 뒤 선반의 분류 상자 다섯 개. 카드를 고른 상자로 던지면 쌓이고, 틀리면 튕겨 나와요 ----
+function vpSortRound(el, done, ctx, BINS, items, SEC) {
+  let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set(), cnt = {};
+  const g = 'vps', BX = b => 118 + b * 38, BY = 168, BW = 32, BH = 40;
+  const box = (b, k) => `<g class="vps-box" data-b="${b.id}"><rect x="${BX(k)}" y="${BY - BH}" width="${BW}" height="${BH}" rx="2" fill="#c7a883"/><rect x="${BX(k)}" y="${BY - BH}" width="${BW}" height="5" fill="#a9865f"/>
+      <g class="vps-stack" data-b="${b.id}"></g><rect x="${BX(k)}" y="${BY - 22}" width="${BW}" height="22" fill="#b8966f"/>
+      <rect x="${BX(k) + 3}" y="${BY - 19}" width="${BW - 6}" height="11" rx="1.5" fill="#fbfaf6"/><rect x="${BX(k) + 3}" y="${BY - 19}" width="3" height="11" fill="${b.c}"/>${vpT(BX(k) + BW / 2 + 1.5, BY - 11, String(k + 1) + ' ' + b.n.slice(0, 5), { s: 5.4, w: 700 })}
+      <rect class="vps-hl" x="${BX(k) - 2}" y="${BY - BH - 2}" width="${BW + 4}" height="${BH + 4}" rx="3" fill="none" stroke="#2d333b" stroke-width="1.6" stroke-dasharray="3 2" opacity="0"/></g>`;
+  const F = gpFrame(el, `<g class="pv-world">${PV.room({ board: false, cab: false, door: false })}
+      <rect x="112" y="${BY - 2}" width="194" height="4" fill="#8d6a4e"/>
+      <rect x="150" y="60" width="118" height="22" rx="2" fill="#fbfaf6"/>${vpT(209, 75, '우리 반 사건 분류함', { s: 8.4, w: 800 })}
+      ${BINS.map(box).join('')}
+      <g class="vps-th">${vpThermo(104, 62, 70, vqTemp(ctx), g)}</g>
+      <g class="vps-me"></g><g class="vps-fly"></g></g>`, '', 'vp-sort');
+  const svg = F.svg, $ = s => svg.querySelector(s);
+  svg.setAttribute('aria-label', '교실 뒤 선반에 유형 이름표가 붙은 분류 상자 다섯 개가 있고, 벽에 반 온도계가 걸려 있어요. 내가 사건 카드를 들고 서 있어요');
+  const A = arcade(F, { lives: 3 });
+  const P = gpPanel(F, `<div class="vps-card" id="sc" aria-live="polite"></div><p class="vps-ix"><span id="ix"></span><span>고른 칸으로 카드를 넣어요</span></p>
+    <div class="vps-bins">${BINS.map((b, k) => `<button type="button" class="vps-bin" data-b="${b.id}" disabled><i style="background:${b.c}" aria-hidden="true"></i><b>${esc(b.n)}</b><small>${esc(b.s)}</small><em id="vc-${b.id}">0</em>${kbFine() ? `<kbd>${k + 1}</kbd>` : ''}</button>`).join('')}</div>`, 'vps-pn');
+  const sc = P.querySelector('#sc'), bins = [...P.querySelectorAll('.vps-bin')];
+  const me = PV.actor({ x: 66, y: 238, s: .86, pose: 'carry', look: VPV.me });
+  let fly = null, lastT = 0;
+  const cardAt = (x, y, r = 0, o = 1) => `<g transform="translate(${vpF(x)} ${vpF(y)}) rotate(${vpF(r)})" opacity="${vpF(o)}"><rect x="-11" y="-8" width="22" height="16" rx="1.5" fill="#fffdf6" stroke="#d6cfc2" stroke-width=".6"/><path d="M-7 -3 h12 M-7 1 h14 M-7 5 h8" stroke="#8d8578" stroke-width="1"/></g>`;
+  PV.loop(svg, t => {
+    const dt = Math.min(.05, t - lastT); lastT = t; PV.stepActor(me, dt);
+    let card = '';
+    if (!fly && !lock) card = cardAt(me.x + 26 * me.s, me.y - 100 * me.s + Math.sin(t * 2) * 1.2, -8);
+    if (fly) {
+      const p = Math.min(1, (t - (fly.t0 || (fly.t0 = t))) / .55), e = PV.ease(p);
+      const x = fly.sx + (fly.tx - fly.sx) * e, y = fly.sy + (fly.ty - fly.sy) * e - Math.sin(p * Math.PI) * 50;
+      if (p < 1) card = cardAt(x, y, -8 + p * 340);
+      else if (!fly.ok) { const q = Math.min(1, (t - fly.t0 - .55) / .6); card = cardAt(fly.tx + q * 24, fly.ty + q * q * (236 - fly.ty), 30 + q * 90, 1 - q * .3); if (q >= 1) fly = null; }
+      else fly = null;
+    }
+    $('.vps-me').innerHTML = PV.drawActor(me, t);
+    $('.vps-fly').innerHTML = card;
+  });
+  const stack = id => { const k = BINS.findIndex(b => b.id === id), n = cnt[id] || 0; $(`.vps-stack[data-b="${id}"]`).innerHTML = Array.from({ length: Math.min(n, 6) }, (_, j) => `<rect x="${BX(k) + 4 + (j % 2)}" y="${BY - 24 - j * 3}" width="${BW - 8}" height="6" rx="1" fill="${j % 2 ? '#f4efe4' : '#fffdf6'}" stroke="#d6cfc2" stroke-width=".5" transform="rotate(${(j % 3 - 1) * 4} ${BX(k) + BW / 2} ${BY - 21 - j * 3})"/>`).join(''); };
+  const temp = d => { $('.vps-th').innerHTML = vpThermo(104, 62, 70, vqTemp(ctx, d), g); };
+  const show = () => {
+    const it = items[i]; lock = false; bins.forEach(b => b.disabled = false); me.pose = 'carry';
+    sc.innerHTML = `<p>${esc(byLv(it.t))}</p>${it.ex ? `<span>"${esc(it.ex)}"</span>` : ''}`;
+    P.querySelector('#ix').textContent = `사건 카드 ${i + 1} / ${items.length}`;
+    F.say('이 일은 어떤 학교폭력일까요? 알맞은 상자를 골라요');
+    A.timer(Math.max(5, SEC - i * .2), () => put(null));
+  };
+  const put = bid => {
+    if (lock || over) return; lock = true; A.stop(); bins.forEach(b => b.disabled = true);
+    const it = items[i], ok = bid === it.b, bn = BINS.find(b => b.id === it.b), tk = BINS.findIndex(b => b.id === (bid || it.b));
+    me.pose = PV.reachTo('stand', me, BX(tk) + BW / 2, BY - 60);
+    fly = { sx: me.x + 26 * me.s, sy: me.y - 100 * me.s, tx: BX(tk) + BW / 2, ty: BY - BH + 6, ok: ok && bid !== null };
+    const hl = $(`.vps-box[data-b="${it.b}"] .vps-hl`);
+    if (ok) { score++; A.hit(); buzz(true); cnt[bid] = (cnt[bid] || 0) + 1; P.querySelector('#vc-' + bid).textContent = cnt[bid]; later(el, 560, () => { stack(bid); temp(-2); }); F.say(`${bn.n}! ${it.why}`, true); }
+    else { A.miss(); buzz(false); later(el, 560, () => temp(4)); wrong.push('so-' + it.b); miss.add(it.b); F.say(`${bid === null ? '시간 초과! ' : ''}${bn.n}${vqIe(bn.n)}. ${it.why}`, false); if (hl) { hl.setAttribute('opacity', '1'); later(el, 2200, () => hl.setAttribute('opacity', '0')); } }
+    P.querySelector(`.vps-bin[data-b="${it.b}"]`).classList.add(ok ? 'ok' : 'ans');
+    later(el, 1100, () => P.querySelectorAll('.vps-bin.ok,.vps-bin.ans').forEach(b => b.classList.remove('ok', 'ans')));
+    i++; later(el, ok ? 1400 : 2600, () => (i < items.length && A.lives) ? show() : end());
+  };
+  bins.forEach(b => b.onclick = () => put(b.dataset.b));
+  const off = arKeys(el, e => { const n = keyNum(e); if (n >= 1 && n <= BINS.length) { e.preventDefault(); put(BINS[n - 1].id); } });
+  const end = () => {
+    if (over) return; over = true; A.stop(); off();
+    for (let k = i; k < items.length; k++) { wrong.push('so-' + items[k].b); miss.add(items[k].b); }
+    F.say(''); me.pose = 'idle';
+    keyCard(F, { title: '이것도 모두 학교폭력', four: true, wide: true,
+      points: [
+        ...BINS.map(b => ({ i: b.n, t: { body: '때리기, 밀기, 못 나가게 가두기', word: '놀리는 별명, 모욕, 흉내 내며 비웃기', lone: '한 사람만 빼기, 다 같이 무시하기', cyber: '단톡방 내보내기, 허락 없는 사진, 저격 글', take: '겁주며 돈 가져가기, 억지 심부름, 데이터 뺏기' }[b.id], miss: miss.has(b.id) })),
+        { i: '장난?', t: '장난인지는 받는 사람이 정해요. 한 번이어도 학교폭력일 수 있어요' },
+      ],
+      note: `점수 ${score} / ${items.length} · 최고 ${A.best} 콤보 · 반 온도 ${ctx.state.temp}도`, next: '다음 라운드로' },
+      () => done({ score, max: items.length, wrong, skipEnd: true }));
+  };
+  startPad(F, '학교폭력 유형 분류함', '3월에 우리 반에서 본 일이 사건 카드로 와요. 시간 안에 알맞은 유형 상자를 골라 넣어요. 틀리면 기회가 줄고 반 온도가 올라가요.', show);
 }

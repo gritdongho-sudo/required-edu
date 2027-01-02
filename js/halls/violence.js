@@ -703,6 +703,7 @@ function violenceSort(el, done, ctx) {
     { b: 'take', t: '휴대폰 데이터를 켜서 나눠 달라고 매일 억지로 시켜요', lv: 'mh', why: '데이터나 게임 아이템을 억지로 내놓게 하는 것도 갈취·강요예요' },
   ]));
   const SEC = byLv({ e: 13, m: 10, h: 8 });
+  if (typeof vpOn === 'function' && vpOn()) return vpSortRound(el, done, ctx, BINS, items, SEC);
   let i = 0, score = 0, lock = true, over = false; const wrong = [], miss = new Set(), cnt = {};
   const F = elFrame(el, `<div class="el-fit vq-sort">
       <div class="vq-top"><p class="vq-ix" id="ix"></p><div class="vq-slot" id="sc" aria-live="polite"></div><div class="vq-th" id="th">${VTHERMO(vqTemp(ctx))}</div></div>
